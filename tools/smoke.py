@@ -57,6 +57,7 @@ async def run():
             b = await p.chromium.launch()
             # 삼성 · LG · 쿠쿠 (검색어는 저장소 단가 데이터의 첫 모델에서 가져옴)
             for page, label, first in [('index.html', '삼성', "window.SUB_DATA&&SUB_DATA.models?SUB_DATA.models[0][0]:''"),
+                                       ('index.html?price=next', '삼성 12월 단가 (12/01부터)', "window.SUB_DATA&&SUB_DATA.models&&/12월/.test(window.PRICE_BASE_LABEL||'')?SUB_DATA.models[0][0]:''"),
                                        ('lg.html', 'LG', "window.LG_DATA&&LG_DATA.m?LG_DATA.m[0][0]:''"),
                                        ('cuckoo.html', '쿠쿠', "window.CK_DATA&&CK_DATA.m?CK_DATA.m[0][0]:''")]:
                 print('■', label, BASE + page)
@@ -74,7 +75,7 @@ async def run():
                         await r.abort()
                 await pg.route('**/*', route)
                 await pg.add_init_script("localStorage.setItem('calcEmp','%s');sessionStorage.setItem('calcEmpS','%s');sessionStorage.setItem('calcTermsS','%s');var _d=new Date();localStorage.setItem('calcTermsD','%s|'+_d.getFullYear()+'-'+('0'+(_d.getMonth()+1)).slice(-2)+'-'+('0'+_d.getDate()).slice(-2));localStorage.setItem('calcMe',JSON.stringify({emp:'%s',name:'테스트',br:'%s',rank:'사원'}));" % (EMP, EMP, EMP, EMP, EMP, BR))
-                await pg.goto(U + page + ('?brand=ss' if page == 'index.html' else ''))
+                await pg.goto(U + page.replace('?', '?brand=ss&') if '?' in page else U + page + ('?brand=ss' if page == 'index.html' else ''))
                 await pg.wait_for_timeout(1500)
                 ok(not await pg.is_visible('#gate'), '사번으로 바로 입장')
                 ok(not await pg.evaluate("performance.getEntriesByType('resource').some(function(e){return /admin\\.js/.test(e.name);})"), '직원 화면은 관리자 코드(admin.js)를 내려받지 않음')
@@ -102,7 +103,7 @@ async def run():
                     async with pg.expect_download(timeout=20000) as dl:
                         await pg.click('#capBtn')
                     f = await dl.value
-                    path = os.path.join(OUT, page.replace('.html', '') + '.png')
+                    path = os.path.join(OUT, page.replace('.html', '').replace('?price=next', '-next') + '.png')
                     await f.save_as(path)
                     ok(os.path.getsize(path) > 20000, '📸 견적 캡처 이미지 ' + str(os.path.getsize(path) // 1024) + 'KB → ' + path)
                 except Exception as e:

@@ -570,28 +570,46 @@ var XLSX_URL='https:\/\/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min
 function loadXLSX(cb){if(window.XLSX){cb();return;}var sc=document.createElement('script');sc.src=XLSX_URL;sc.onload=cb;sc.onerror=function(){toast('엑셀 읽기 도구를 불러오지 못했어요');};document.head.appendChild(sc);}
 function readXlsxFile(file,cb){loadXLSX(function(){var fr=new FileReader();fr.onload=function(){try{cb(XLSX.read(new Uint8Array(fr.result),{type:'array'}));}catch(e){toast('엑셀 파일을 읽지 못했어요');}};fr.readAsArrayBuffer(file);});}
 function nz(v){return String(v==null?'':v).replace(/\s+/g,'').replace(/\(.*?\)/g,'');}
-var CAT_ORDER=['TV','냉장고','김치냉장고','세탁기','건조기','에어드레서','에어컨','공기청정기','제습기','청소기','식기세척기','전기레인지','후드','정수기','모니터','오디오','갤럭시 탭','갤럭시 북'];
+var CAT_ORDER=['TV','냉장고','김치냉장고','세탁기','건조기','에어드레서','에어컨','공기청정기','제습기','청소기','식기세척기','전기레인지','후드','오븐','정수기','모니터','오디오','갤럭시 탭','갤럭시 북'];
 function subFix(c2,code){if(String(code).indexOf('RM')===0){if(c2==='양문형')return '4도어';if(c2==='양문형 냉장고 + 스탠드형 김치냉장고')return '4도어 냉장고 + 스탠드형 김치냉장고';}return c2;}
-function parsePriceWB(wb){
-  var rows=[],warn=[],sheets=[],dup=0,seen={};
+/* 삼성 단가표 엑셀 읽기 — 두 양식 모두
+   ① 예전 양식: 모델코드 · 품목1 · 품목2 · 계약 기간 · 서비스 유형 · 월구독료 (모델마다 서비스 유형별 한 줄)
+   ② 26.12~ 양식: 서비스 유형 대신 '케어구분(Case N)' 열 + 상품명('제품' 줄에만 요금) · Case 이름은 '케어구분' 시트에서 읽음
+   같은 모델 · 기간 · 서비스가 앞 시트와 다른 요금으로 또 나오면, 뒤 시트는 지난 자료로 보고 통째로 뺌 (opt.inc[시트]=true 면 포함 · 앞 시트 값 우선) */
+function careName(t){return String(t==null?'':t).replace(/\s+/g,' ').trim().replace(/개월 주기/g,'개월주기').replace(/^방문\/셀프 /,'방문+셀프케어 ');}
+function careMap(wb){var m={};wb.SheetNames.forEach(function(sn){if(!/케어/.test(sn))return;
+  XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null}).forEach(function(row){(row||[]).forEach(function(c,i){
+    var k=String(c==null?'':c).replace(/\s+/g,'');if(/^Case\d+$/i.test(k)&&typeof row[i+1]==='string'&&row[i+1].trim()&&!m[k.toLowerCase()])m[k.toLowerCase()]=careName(row[i+1]);});});});return m;}
+function parsePriceWB(wb,opt){
+  opt=opt||{};var inc=opt.inc||{};
+  var rows=[],warn=[],sheets=[],dup=0,seen={},src={},cm=null;
   wb.SheetNames.forEach(function(sn){
     var aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});var h=-1,col={};
-    for(var r=0;r<Math.min(12,aoa.length);r++){var row=aoa[r]||[];if(row.some(function(c){return /모델(코드|명)/.test(nz(c));})){h=r;break;}}
-    if(h<0){warn.push('['+sn+'] 머리글(모델코드)을 찾지 못해 건너뜀');return;}
+    for(var r=0;r<Math.min(12,aoa.length);r++){var row=aoa[r]||[];if(row.some(function(c){return /^모델(코드|명)$/.test(nz(c));})){h=r;break;}}
+    if(h<0){if(!/^(sheet\d*|케어구분)$/i.test(sn.trim()))warn.push('['+sn+'] 머리글(모델코드)을 찾지 못해 건너뜀');return;}
     (aoa[h]||[]).forEach(function(c,i){var t=nz(c);if(!t)return;
-      if(/모델(코드|명)/.test(t)&&col.model==null)col.model=i;else if(t==='품목1'||(t==='품목'&&col.c1==null))col.c1=i;else if(t==='품목2')col.c2=i;
-      else if(/계약기간/.test(t))col.y=i;else if(/서비스유형/.test(t))col.type=i;else if(/월구독료/.test(t))col.mon=i;else if(/총구독료/.test(t))col.tot=i;});
-    if(col.c1==null||col.y==null||col.type==null||(col.mon==null&&col.tot==null)){warn.push('['+sn+'] 필요한 열(품목·계약 기간·서비스 유형·월구독료)이 없어 건너뜀');return;}
-    var n=0;
+      if(/^모델(코드|명)$/.test(t)&&col.model==null)col.model=i;else if(t==='품목1'||t==='1depth'||(t==='품목'&&col.c1==null))col.c1=i;else if(t==='품목2'||t==='2depth')col.c2=i;
+      else if(/계약기간/.test(t))col.y=i;else if(/^서비스유형$/.test(t))col.type=i;else if(/^케어구분$/.test(t))col.cs=i;else if(t==='상품명')col.nm=i;else if(/월구독료/.test(t))col.mon=i;else if(/총구독료/.test(t))col.tot=i;});
+    if(col.type==null&&col.cs!=null&&!cm)cm=careMap(wb);
+    if(col.c1==null||col.y==null||(col.type==null&&col.cs==null)||(col.mon==null&&col.tot==null)){warn.push('['+sn+'] 필요한 열(품목·계약 기간·서비스 유형(케어구분)·월구독료)이 없어 건너뜀');return;}
+    var list=[],unk={};
     for(var k=h+1;k<aoa.length;k++){var row=aoa[k]||[];var code=String(row[col.model]==null?'':row[col.model]).trim();if(!code)continue;
+      if(col.type==null&&col.nm!=null&&nz(row[col.nm])!=='제품')continue;
       var y=parseInt(String(row[col.y]).replace(/[^0-9]/g,''),10);if(!(y>=1&&y<=10))continue;
       var mon=Number(String(row[col.mon]==null?'':row[col.mon]).replace(/[^0-9.]/g,''));if(!mon&&col.tot!=null){var tt=Number(String(row[col.tot]).replace(/[^0-9.]/g,''));if(tt)mon=Math.round(tt/(y*12));}
       if(!mon)continue;
       var c1=String(row[col.c1]==null?'':row[col.c1]).trim();if(!c1)continue;
       var c2=col.c2!=null&&row[col.c2]!=null?String(row[col.c2]).trim():c1;c2=subFix(c2,code);
-      var type=String(row[col.type]==null?'':row[col.type]).trim();if(!type)continue;
-      var key=code+'|'+y+'|'+type;if(seen[key])dup++;seen[key]={c1:c1,c2:c2,code:code,y:y,type:type,mon:Math.round(mon)};n++;}
-    sheets.push({name:sn,rows:n});
+      var type;if(col.type!=null)type=String(row[col.type]==null?'':row[col.type]).trim();
+      else{var cs=String(row[col.cs]==null?'':row[col.cs]).replace(/\s+/g,'').toLowerCase();type=cm[cs]||'';if(!type&&cs){unk[cs]=1;continue;}}
+      if(!type)continue;
+      list.push({c1:c1,c2:c2,code:code,y:y,type:type,mon:Math.round(mon)});}
+    if(Object.keys(unk).length)warn.push('['+sn+'] 케어구분 시트에 없는 '+Object.keys(unk).join(', ')+' 줄은 건너뜀');
+    var cf=0,cw={};list.forEach(function(x){var key=x.code+'|'+x.y+'|'+x.type,o=seen[key];if(o&&o.mon!==x.mon&&src[key]!==sn){cf++;cw[src[key]]=1;}});
+    var sh={name:sn,rows:list.length};
+    if(cf){sh.cf=cf;sh.vs=Object.keys(cw);if(!inc[sn]){sh.off=true;sheets.push(sh);return;}}
+    list.forEach(function(x){var key=x.code+'|'+x.y+'|'+x.type;if(seen[key]){dup++;if(src[key]!==sn)return;}seen[key]=x;src[key]=sn;});
+    sheets.push(sh);
   });
   Object.keys(seen).forEach(function(k){rows.push(seen[k]);});
   if(!rows.length)return {err:'읽을 수 있는 요금 행이 없어요. 기존 요금표와 같은 양식인지 확인해 주세요.',warn:warn};
@@ -632,12 +650,16 @@ function parsePromoWB(wb){
 function admInfo(){gsr('adminDataInfo',ADM.pw,function(r){if(r&&r.ok){ADM.info=r;if(ADM.tab!=='stat')admRender();}});}
 function admPriceHtml(){
   var i=ADM.info,pm=i&&i.price,u=ADM.up.price;
-  var h='<div class="adm-card">현재 적용: <b>'+(pm?esc(pm.label):'기본 단가표 (11월, 11/05 모델 추가)')+'</b>'+(pm?'<br>파일 '+esc(pm.file)+' · '+esc(pm.at)+' 업로드 · 모델 '+pm.models+'개 · 요금 '+pm.rows+'행':'<br>모델 '+D.models.length+'개')+'</div>';
+  var h='<div class="adm-card">현재 적용: <b>'+(pm?esc(pm.label):(window.PRICE_BASE_LABEL||'기본 단가표'))+'</b>'+(pm?'<br>파일 '+esc(pm.file)+' · '+esc(pm.at)+' 업로드 · 모델 '+pm.models+'개 · 요금 '+pm.rows+'행':'<br>모델 '+D.models.length+'개')+'</div>';
   h+='<div class="adm-form"><div class="full"><label>단가표 이름 (화면 하단에 표시)</label><input type="text" id="prLabel" placeholder="예: 삼성 AI 구독 요금표 12월" value="'+esc(u&&u.label||'')+'"></div></div>';
-  h+='<label class="file-drop">📂 단가표 엑셀(.xlsx) 선택<br><small>기존 요금표와 같은 양식 (모델코드 · 계약 기간 · 서비스 유형 · 월구독료 열)</small><input type="file" id="prFile" accept=".xlsx,.xls"></label>';
+  h+='<label class="file-drop">📂 단가표 엑셀(.xlsx) 선택<br><small>삼성 AI 구독 상품가 엑셀 그대로 (모델코드 · 계약 기간 · 서비스 유형 또는 케어구분 · 월구독료 열)</small><input type="file" id="prFile" accept=".xlsx,.xls"></label>';
   if(u&&u.err)h+='<div class="warn">'+esc(u.err)+'</div>';
   if(u&&u.res&&!u.res.err){var r=u.res,d=u.diff;
-    h+='<div class="adm-card"><b>'+esc(u.file)+'</b> 읽기 완료<br>시트: '+r.sheets.map(function(x){return esc(x.name)+' '+x.rows+'행';}).join(', ')+'<br>모델 <b>'+r.models+'</b>개 · 요금 <b>'+r.rows+'</b>행'+(r.dup?' · 중복 '+r.dup+'행(마지막 값 사용)':'')
+    var off=r.sheets.filter(function(x){return x.cf;});
+    h+='<div class="adm-card"><b>'+esc(u.file)+'</b> 읽기 완료<br>시트: '+r.sheets.filter(function(x){return !x.off;}).map(function(x){return esc(x.name)+' '+x.rows+'행';}).join(', ')
+      +(off.length?'<div class="warn-t" style="margin:8px 0 4px">같은 모델이 앞 시트와 다른 요금으로 다시 나오는 시트가 있어요. 지난 자료로 보고 빼 두었어요 (포함하면 겹치는 요금은 앞 시트 값을 써요)</div>'
+        +off.map(function(x){return '<label style="display:block;font-size:13px"><input type="checkbox" class="prInc" data-sn="'+esc(x.name)+'"'+(x.off?'':' checked')+'> '+esc(x.name)+' '+x.rows+'행 포함 <small>('+esc(x.vs.join(', '))+' 시트와 '+x.cf+'행 요금 다름)</small></label>';}).join(''):'')
+      +'<br>모델 <b>'+r.models+'</b>개 · 요금 <b>'+r.rows+'</b>행'+(r.dup?' · 중복 '+r.dup+'행(앞 시트 값 사용)':'')
       +'<br>품목: '+Object.keys(r.catCount).map(function(c){return esc(c)+' '+r.catCount[c];}).join(' · ')
       +'<br><br><b>현재 단가표와 비교</b><br>신규 모델 '+d.newM.length+'개 · 없어진 모델 '+d.remM.length+'개<br>요금 인상 '+d.up+' · 인하 '+d.down+' · 동일 '+d.same+' · 신규 요금 '+d.add+' · 삭제 요금 '+d.rem
       +(d.newM.length?'<br><small>신규: '+esc(d.newM.slice(0,12).join(', '))+(d.newM.length>12?' 외':'')+'</small>':'')
@@ -815,7 +837,8 @@ function admLgBind(){
 function admBind(t){
   if(t==='price'){
     var f=$('#prFile');if(f)f.onchange=function(){var file=f.files[0];if(!file)return;toast('엑셀을 읽는 중…');var lbl=$('#prLabel').value;
-      readXlsxFile(file,function(wb){var res=parsePriceWB(wb);ADM.up.price={file:file.name,label:lbl,res:res,err:res.err,diff:res.err?null:priceDiff(res.data)};admRender();});};
+      readXlsxFile(file,function(wb){var res=parsePriceWB(wb);ADM.up.price={file:file.name,label:lbl,wb:wb,inc:{},res:res,err:res.err,diff:res.err?null:priceDiff(res.data)};admRender();});};
+    Array.prototype.forEach.call(document.querySelectorAll('.prInc'),function(cb){cb.onchange=function(){var u=ADM.up.price;if(!u||!u.wb)return;u.inc[cb.dataset.sn]=cb.checked;u.label=$('#prLabel').value;var res=parsePriceWB(u.wb,{inc:u.inc});u.res=res;u.err=res.err;u.diff=res.err?null:priceDiff(res.data);admRender();};});
     var a=$('#prApply');if(a)a.onclick=function(){var u=ADM.up.price,label=$('#prLabel').value.trim()||u.file.replace(/\.xlsx?$/i,'');
       var now=new Date(),at=now.getFullYear()+'-'+('0'+(now.getMonth()+1)).slice(-2)+'-'+('0'+now.getDate()).slice(-2)+' '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
       var meta={label:label,file:u.file,at:at,models:u.res.models,rows:u.res.rows,by:EMP||''};
