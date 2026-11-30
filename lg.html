@@ -1189,6 +1189,10 @@ function calc(code,r,pre){r._code=code;var extra=topUp(code,r),mon=r[R.fin]-extr
 /* ====== 상태 ====== */
 var S=lsGet('lgState')||{};
 S={cust:S.cust||'single',sbN:S.sbN||'1대',sel:null,cart:S.cart||[],card:S.card||'none',usage:S.usage||70,promo:S.promo!==false,multi:!!S.multi,mc:S.mc||[],mu:S.mu||{},cmpY:null,showTot:false,showFeel:false,lumpOn:false};
+/* 📦 LG 패키지(라이프스타일 패키지 자동 할인 · 💍 혼수(웨딩) 패키지): 12월 정책 미정이라 한국 시간 12/01 0시부터 숨김 (?price=next 로 미리 보기)
+   다시 켜려면 LPK_OFF 를 false 로 */
+var LPK_OFF=new Date(Date.now()+9*36e5).toISOString().slice(0,10)>='2026-12-01'||/[?&]price=next/.test(location.search);
+if(LPK_OFF)S.cart.forEach(function(it){if(it.pk){delete it.pk;delete it.pkRate;}delete it.pkName;if(it.preK&&it.preK[0]==='p')it.preK='0';});
 function save(){lsPut('lgState',{cust:S.cust,sbN:S.sbN,cart:S.cart,card:S.card,usage:S.usage,promo:S.promo,multi:S.multi,mc:S.mc,mu:S.mu});}
 function isSb(r){return D.bd[r[R.bd]]==='소상공인';}
 function pct(v){return (Math.round(v*1000)/10)+'%';}
@@ -1344,7 +1348,7 @@ var LPKN={TV:'TV',F:'냉장고(DIOS)',W:'세탁기(TROMM)',RB:'로봇청소기',
 function lpKey(cat){cat=String(cat);if(cat==='TV')return 'TV';if(/김치냉장고/.test(cat))return 'KF';if(/냉장고 \(일반\)/.test(cat))return 'GF';if(/^냉장고/.test(cat))return 'F';
   if(/^세탁기/.test(cat))return 'W';if(cat==='로봇청소기')return 'RB';if(cat==='식기세척기')return 'DW';if(cat==='스타일러')return 'ST';if(cat==='전기레인지')return 'EL';
   if(/^에어컨/.test(cat))return 'AC';if(cat==='스탠바이미')return 'SBM';if(grp(cat)==='공기청정기')return 'AP';return '';}
-function lpAssign(){var pool=[];S.cart.forEach(function(it){it._lp=null;var m=BY[it.code];if(!m||it.pk)return;var k=lpKey(D.cats[m[1]]);if(k)pool.push({it:it,k:k});});
+function lpAssign(){if(LPK_OFF){S.cart.forEach(function(it){it._lp=null;});return [];}var pool=[];S.cart.forEach(function(it){it._lp=null;var m=BY[it.code];if(!m||it.pk)return;var k=lpKey(D.cats[m[1]]);if(k)pool.push({it:it,k:k});});
   var L=LPK.slice().sort(function(a,b){return b[1]-a[1]||b[2].length-a[2].length;}),got=[];
   L.forEach(function(P){for(;;){var use=[],ok=P[2].every(function(k){var f=pool.filter(function(x){return x.k===k&&!x.it._lp&&use.indexOf(x)<0;})[0];if(f)use.push(f);return !!f;});
     if(!ok)break;var g={id:P[0],n:P[0].slice(3),r:P[1],codes:use.map(function(x){return x.it.code;}),keys:P[2]};use.forEach(function(x){x.it._lp={n:g.n,r:g.r};});got.push(g);}});
@@ -2057,7 +2061,8 @@ function lpPolicy(){var cur={};(window.LP_GOT||[]).forEach(function(g){cur[g.id]
    +'<b>💍 전자랜드 단독 웨딩 패키지 추가 혜택 (11/1~11/30)</b><br>· 웨딩 99플랜 + 캐시백 60만 · 77플랜 + 30만 · 66플랜 + 10만<br>· 웨딩 BEST-PICK + 로봇청소기(로니 포함) + 20만<br>· 웨딩 BEST-PICK + 김치냉장고(스탠드) + 60만 (스바미2 Max 제외)<br>'
    +'<span style="color:var(--sub)">※ 💍 고정형 플랜은 \'혼수(웨딩) 패키지\' 칸에서 선택 · 할인액 = 정상 구독료 × 할인율 (100원 단위) · ✅ = 지금 견적에 적용 중</span></div>';
   $('#lpBody').innerHTML=h;}
-$('#lpTab').onclick=function(){lpPolicy();drawerOpen('#lpDrawer');};$('#cpOpen2').onclick=cpOpen;
+$('#lpTab').onclick=function(){lpPolicy();drawerOpen('#lpDrawer');};
+if(LPK_OFF)['secPkg','pkgBody','lpTab'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});$('#cpOpen2').onclick=cpOpen;
 function startBeat(){if(!EMP||$('#gate').classList.contains('on'))return;fbInit();bestRender();bestLoad();beat();setInterval(beat,75000);setInterval(bestLoad,300000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){LASTIN=Date.now();if(FB.gone)fbPresence(true);}if(Date.now()-(window.__lastBeat||0)>5000)beat();});}
 
@@ -2148,7 +2153,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.77';
+var VERSION='v8.78';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
