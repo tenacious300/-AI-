@@ -1324,8 +1324,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v8.76',VER_DATE='2026.11.30';
+var VERSION='v8.77',VER_DATE='2026.11.30';
 var CHANGELOG=[
+  ['v8.77','11.30',['12월 정책 안내: 🏆 우승기념 구독료 지원은 배송 기한 문구(\'27.2.28까지 배송, 10월 주문 건 1/31까지)만 남기고 12월 체크 · 지원 계산은 끔']],
   ['v8.76','11.30',['12월 정책 안내 정리: 종료된 구독료 할인(단품) · 구독페스티벌 3/6개월 · 배송 기한 문구 삭제, 🏆 우승기념 구독료 지원 문구 유지 (관리자 판촉 기간이 12월에 걸리면 체크도 그대로 동작)']],
   ['v8.75','11.30',['쿠쿠 다품목 캐시백 12월 가이드: 더블 기간 12/4~7 · 12/11~14 (제외 품목 · 대상카드 · 일시불 필수 같음), 판매월 +3개월 인도 기한 안내 추가']],
   ['v8.74','11.30',['12월 정책 12/01 0시(한국 시간)부터 자동 적용: 구독료 할인(단품) 5% 종료 · 구독포인트 3% · N개월 구독료 지원 판촉(구독페스티벌) 종료 · 스마트 패키지 12/31까지 같은 조건','정책 안내 · 상단 기간 · 견적서 머리글 · 혜택 TOP · 추천도 12월 기준으로 계산']],
@@ -1526,7 +1527,7 @@ if(POL12)(function(){var g=function(i){return document.getElementById(i);};
     +'<li>추가 구독할인과 다품목 구독할인은 중복 불가</li><li><b>선납할인</b>: 선납 20/30/40/50% → 3/4/5/5%</li>'
     +'<li>할인율은 더해서 적용 (예: 다품목 5% + 선납 5% = 10%)</li>';
   g('polPt').innerHTML='<li>구독포인트(할인 전 정상 총 구독료 기준, 선납 여부와 무관): <b>3%</b> (11월 6%에서 축소)</li>'
-    +'<li><b>🏆 우승기념 구독료 지원</b>: 담은 모델 카드에서 체크하면 대상 모델은 리스트 \'최종\' 개월수(구독페스티벌+우승판촉)로 자동 적용</li>'
+    +'<li><b>🏆 우승기념 구독료 지원</b> 행사 기간 주문 건 \'27.2.28까지 배송 (10월 주문 건 1/31까지)</li>'
     +'<li><b>🎁 스마트 패키지</b>(다품목): 11월과 같은 조건으로 운영 · 신규 결합 · 기존 구독에서 담은 품목 수에 따라 포인트</li>';})();
 var PMETA_DEFAULT={name:'삼성라이온즈 우승기념 판촉',short:'우승기념',base:'구독페스티벌',start:'2026-11-13',end:'2026-11-24',desc:'대상 모델 구독료 최대 12개월 상당 포인트 지원'};
 var CARE=[['에어컨',[2,3,4,5,6,7]],['시스템에어컨',[8,9,10]],['세탁기 콤보',[11,12,13]],['세탁기 일반/드럼',[14,15,16]],['세탁기 원바디',[17,18,19]],['건조기',[20,21]],
@@ -1546,7 +1547,7 @@ function careLabel(c){if(c==='셀프케어')return '무상수리+셀프케어';i
 var PRE_MAX={'정수기':30,'청소기':40,'세탁기':40,'냉장고':40,'김치냉장고':40};
 function maxPre(c){return PRE_MAX[c]||50;}
 function preOpts(c){return [0,20,30,40,50].filter(function(v){return v<=maxPre(c);});}
-function promoOff(){return POL12&&!promoLive()&&!(PMETA&&PMETA.start>='2026-12-01');}
+function promoOff(){return POL12&&!(PMETA&&PMETA.start>='2026-12-01');}
 function promoOf(code){if(promoOff())return {fest:0,win:0,fin:0};var p=PROMO[code];return p?{fest:p[0]||0,win:p[1]||0,fin:p[2]||0}:{fest:0,win:0,fin:0};}
 var REC3=['TV','모니터','세탁기','건조기','에어드레서'],REC6=['식기세척기','전기레인지','청소기','공기청정기','갤럭시 북'],RECP=['냉장고','김치냉장고','갤럭시 탭'];
 function recHint(c){if(REC3.indexOf(c)>=0)return '3개월 지원 품목';if(REC6.indexOf(c)>=0)return '6개월 지원 품목';if(RECP.indexOf(c)>=0)return '일부 모델 지원';return '';}
