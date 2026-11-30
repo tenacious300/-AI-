@@ -972,7 +972,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <button class="me" id="meBtn" title="사번 변경"></button>
   <button class="me lo" id="logoutBtn" title="로그아웃" style="display:none"><span class="ic">⏻</span><span class="t"> 로그아웃</span></button>
   <button class="live off" id="liveBtn" title="실시간 접속자"><span class="ld"></span><span class="lt">접속 </span><b id="liveN">-</b>명</button>
-  <span class="per">11월 정책 · 11/1~11/30</span>
+  <span class="per" id="polPer">11월 정책 · 11/1~11/30</span>
   <button class="rst" id="resetTop">초기화</button>
 </div></header>
 
@@ -1067,9 +1067,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   </section>
 
   <section class="card pol">
-    <h2>11월 정책</h2>
+    <h2 id="polH">11월 정책</h2>
     <details class="fold" style="border:0;margin:0;padding:0"><summary>운영정책 · 할인</summary>
-      <ul>
+      <ul id="polDisc">
         <li><b>구독료 할인(단품)</b>: 전 품목 5%</li>
         <li><b>추가 구독할인</b>(기존 구독 고객): 청소기·모니터 5년 / 탭·북 4년 / 그 외 6년 계약 시 3%</li>
         <li><b>다품목 구독할인</b>(신규 결합 고객, 2품목 이상): 3년 2% · 4년 3% · 5년 3% · 6년 5% (PC·모니터·태블릿 4년, 로봇청소기 5년은 5%)</li>
@@ -1078,8 +1078,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
         <li>모든 할인율은 더해서 적용 (예: 5% + 5% + 3% = 13%)</li>
       </ul>
     </details>
-    <details class="fold"><summary>구독포인트 · 구독료 지원 판촉</summary>
-      <ul>
+    <details class="fold"><summary id="polPtS">구독포인트 · 구독료 지원 판촉</summary>
+      <ul id="polPt">
         <li>구독포인트(할인 전 정상 총 구독료 기준, 선납 여부와 무관): 전자랜드 약 5.0%</li>
         <li>3개월 구독료 상당: TV, 모니터, 냉장고(일부), 세탁기, 건조기, 에어드레서, 태블릿(일부)</li>
         <li>6개월 구독료 상당: 냉장고(일부), 식기세척기, 인덕션, 오븐, 청소기, 공기청정기, PC, 태블릿(일부)</li>
@@ -1282,8 +1282,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 
 <script>
 (function(){var d=new Date(),day=''+d.getFullYear()+(d.getMonth()+1)+d.getDate();
-/* 12월 정책 단가표: 한국 시간 2026-12-01 0시부터 자동 적용 (주소에 ?price=next 를 붙이면 미리 보기) */
+/* 12월 정책(단가표 · 할인 · 포인트): 한국 시간 2026-12-01 0시부터 자동 적용 (주소에 ?price=next 를 붙이면 미리 보기) */
 var kst=new Date(Date.now()+9*36e5).toISOString().slice(0,10),nx=kst>='2026-12-01'||/[?&]price=next/.test(location.search);
+window.POL12=nx;
 window.PRICE_BASE_LABEL=nx?'기본 단가표 (12월 정책 · 12/01 적용)':'기본 단가표 (11월, 11/05 모델 추가)';
 document.write('<script src="data/ss-rank.js?d='+day+'"><\/script><script src="data/'+(nx?'price-2612.js':'price.js')+'?d='+day+'"><\/script><script src="data/promo.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
 </script>
@@ -1323,8 +1324,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v8.73',VER_DATE='2026.11.30';
+var VERSION='v8.74',VER_DATE='2026.11.30';
 var CHANGELOG=[
+  ['v8.74','11.30',['12월 정책 12/01 0시(한국 시간)부터 자동 적용: 구독료 할인(단품) 5% 종료 · 구독포인트 3% · N개월 구독료 지원 판촉(구독페스티벌) 종료 · 스마트 패키지 12/31까지 같은 조건','정책 안내 · 상단 기간 · 견적서 머리글 · 혜택 TOP · 추천도 12월 기준으로 계산']],
   ['v8.73','11.30',['12월 정책 단가표 준비 — 12/01 0시(한국 시간)부터 자동 적용 (김치냉장고 · 냉장고 4도어 · Neo QLED 인상, 갤럭시 북 · 탭 인하, 에어컨 스탠드 · 빌트인오븐 · 프로젝터 등 신규)','관리자 단가표 업로드: 26.12 새 엑셀 양식(케어구분 Case 열) 그대로 읽기 · 앞 시트와 요금이 다른 지난 시트는 자동으로 빼고 포함 여부 선택']],
   ['v8.72','11.17',['🧾 사번별 이용에 📅 일별 기록 추가: 날짜별로 사번마다 접속 시간 · 실사용 · 조회 · 담기 · 캡처 · 인쇄 · 보관 · 쓴 계산기 확인, 이름을 누르면 그 직원의 날짜별 기록','매일 밤 9시 오늘 · 누적 이용 기록을 정리한 엑셀을 관리자 메일로 자동 발송 (일별 기록 화면에서 주소 변경 · 지금 보내기 · 켜기/끄기)']],
   ['v8.71','11.17',['🛒 구독 판매순위(삼성 · LG): 순위 옆에 직전 순위 대비 변동 표시 (▲ 상승 · ▼ 하락 · NEW 새로 진입 · - 그대로), 품목별 1위에도 표시']],
@@ -1499,6 +1501,9 @@ function fetchInfo(code,force){
 var SEARCH_BASE='https:\/\/www.samsung.com/sec/aisearch/?searchvalue=';
 function stockUrl(code){return SEARCH_BASE+encodeURIComponent(code)+'&ac=true';}
 
+/* 12월 정책 (12/01 0시~): 구독료 할인(단품) 5% 없음 · 구독포인트 6%→3% · N개월 구독료 지원 판촉 없음 · 스마트 패키지 그대로 */
+var POL12=!!window.POL12,SUB_RATE=POL12?0:0.05,PT_RATE=POL12?3:5,POL_M=POL12?'12월':'11월',POL_P=POL12?'12/1~12/31':'11/1~11/30';
+function subParts(){return SUB_RATE?[['구독료 할인',SUB_RATE]]:[];}
 var PRE_RATE={0:0,20:0.03,30:0.04,40:0.05,50:0.05};
 var MULTI={2:0.02,3:0.02,4:0.03,5:0.03,6:0.05};
 function isMX(c){return c==='갤럭시 탭'||c==='갤럭시 북';}
@@ -1511,6 +1516,17 @@ var PMETA=(window.PROMO_META===undefined)?{name:'삼성라이온즈 우승기념
 var PN=(PMETA&&PMETA.short)||'추가판촉',BN=(PMETA&&PMETA.base)||'구독페스티벌';
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function promoLive(){if(!PMETA||!Object.keys(PROMO).length)return false;var t=todayStr();if(PMETA.start&&t<PMETA.start)return false;if(PMETA.end&&t>PMETA.end)return false;return true;}
+if(POL12)(function(){var g=function(i){return document.getElementById(i);};
+  g('polPer').textContent='12월 정책 · 12/1~12/31';g('polH').textContent='12월 정책';g('polPtS').textContent='구독포인트 · 스마트 패키지';
+  var fs=document.getElementById('footSrc');if(fs)fs.textContent='기준: 삼성 AI 구독 상품가(26.12 정책)';
+  g('polDisc').innerHTML='<li><b>구독료 할인(단품)</b>: 12월은 없음 (11월 전 품목 5% 종료)</li>'
+    +'<li><b>추가 구독할인</b>(기존 구독 고객, 신규 1대↑): 청소기·모니터 5년 / 탭·북 4년 / 그 외 6년 계약 시 3%</li>'
+    +'<li><b>다품목 구독할인</b>(신규 결합 고객, 2품목 이상): 3년 2% · 4년 3% · 5년 3% · 6년 5% (PC·모니터·태블릿 4년, 로봇청소기 5년은 5%)</li>'
+    +'<li>추가 구독할인과 다품목 구독할인은 중복 불가</li><li><b>선납할인</b>: 선납 20/30/40/50% → 3/4/5/5%</li>'
+    +'<li>할인율은 더해서 적용 (예: 다품목 5% + 선납 5% = 10%)</li>';
+  g('polPt').innerHTML='<li>구독포인트(할인 전 정상 총 구독료 기준, 선납 여부와 무관): <b>3%</b> (11월 6%에서 축소)</li>'
+    +'<li>N개월 구독료 지원 판촉(구독페스티벌 · 우승기념): 12월은 없음</li>'
+    +'<li><b>🎁 스마트 패키지</b>(다품목): 11월과 같은 조건으로 운영 · 신규 결합 · 기존 구독에서 담은 품목 수에 따라 포인트</li>';})();
 var PMETA_DEFAULT={name:'삼성라이온즈 우승기념 판촉',short:'우승기념',base:'구독페스티벌',start:'2026-11-13',end:'2026-11-24',desc:'대상 모델 구독료 최대 12개월 상당 포인트 지원'};
 var CARE=[['에어컨',[2,3,4,5,6,7]],['시스템에어컨',[8,9,10]],['세탁기 콤보',[11,12,13]],['세탁기 일반/드럼',[14,15,16]],['세탁기 원바디',[17,18,19]],['건조기',[20,21]],
  ['냉장고',[22,24,25,26]],['김치냉장고',[23,24,25,27,28]],['에어드레서',[29,30,31]],['정수기',[32,33,34]],['얼음정수기',[35,36]],['공기청정기',[37,38,39,40,41]],
@@ -1529,7 +1545,8 @@ function careLabel(c){if(c==='셀프케어')return '무상수리+셀프케어';i
 var PRE_MAX={'정수기':30,'청소기':40,'세탁기':40,'냉장고':40,'김치냉장고':40};
 function maxPre(c){return PRE_MAX[c]||50;}
 function preOpts(c){return [0,20,30,40,50].filter(function(v){return v<=maxPre(c);});}
-function promoOf(code){var p=PROMO[code];return p?{fest:p[0]||0,win:p[1]||0,fin:p[2]||0}:{fest:0,win:0,fin:0};}
+function promoOff(){return POL12&&!(PMETA&&PMETA.start>='2026-12-01');}
+function promoOf(code){if(promoOff())return {fest:0,win:0,fin:0};var p=PROMO[code];return p?{fest:p[0]||0,win:p[1]||0,fin:p[2]||0}:{fest:0,win:0,fin:0};}
 var REC3=['TV','모니터','세탁기','건조기','에어드레서'],REC6=['식기세척기','전기레인지','청소기','공기청정기','갤럭시 북'],RECP=['냉장고','김치냉장고','갤럭시 탭'];
 function recHint(c){if(REC3.indexOf(c)>=0)return '3개월 지원 품목';if(REC6.indexOf(c)>=0)return '6개월 지원 품목';if(RECP.indexOf(c)>=0)return '일부 모델 지원';return '';}
 
@@ -1630,13 +1647,13 @@ function calcPlan(mon,y,parts,pre){
   return {N:N,T:mon*N,rate:rate,mon1:mon1,mon2:mon2,TD:mon1*N,P:r10(preEx*N*1.1)};
 }
 function partsFor(cat,y,pre,count){
-  var parts=[['구독료 할인',0.05]];
+  var parts=subParts();
   if(S.cust==='exist'){if(y===extraYears(cat))parts.push(['추가 구독할인',0.03]);}
   else if(S.cust==='combo'&&count>=2){var r=multiRate(cat,y);if(r)parts.push(['다품목 할인',r]);}
   if(pre)parts.push(['선납할인',PRE_RATE[pre]]);
   return parts;
 }
-var PKG={name:'스마트 패키지',start:'2026-11-01',end:'2026-11-30',big:[5,8,11,16],bonus:30000,
+var PKG={name:'스마트 패키지',start:POL12?'2026-12-01':'2026-11-01',end:'2026-12-31',big:[5,8,11,16],bonus:30000,
   tiers:[0,0,100000,150000,250000,650000,800000,950000,1450000,1650000,1850000,2450000,2700000,2950000,3200000,3500000,4200000,4500000,4800000,5100000,5400000,5700000,6000000]};
 function pkgLive(){var t=todayStr();return t>=PKG.start&&t<=PKG.end;}
 function pkgKey(it){var c=it.cat,sub=String(it.sub||'');
@@ -1791,18 +1808,18 @@ function render(){
       +'<div><span>'+(it.pre?'선납금':'할인 후 월')+'</span><b>'+(it.pre?won(it.P):won(it.mon1))+'</b></div>'
       +'<div class="hi"><span>월 납부액</span><b>'+won(it.mon2)+'</b></div></div>'
       +'<div class="item-row"><span class="k">선납</span><select data-pre="'+i+'">'+preOpts(it.cat).map(function(v){return '<option value="'+v+'" '+(it.pre===v?'selected':'')+'>'+(v?v+'% (할인 '+PRE_RATE[v]*100+'%)':'안 함')+'</option>';}).join('')+'</select></div>'
-      +'<div class="item-row"><span class="k">구독료지원</span>'
-      +(pm.fest?'<span class="tag '+(it.winOn?'gr':'g')+'">'+BN+' '+pm.fest+'개월'+(it.recPt?' · '+it.recPt.toLocaleString()+'P':'')+'</span>':(pm.fin?'':'<span class="tag gr">대상 아님</span>'))
+      +(promoOff()?'':'<div class="item-row"><span class="k">구독료지원</span>'
+      +(pm.fest?'<span class="tag '+(it.winOn?'gr':'g')+'">'+BN+' '+pm.fest+'개월'+(it.recPt?' · '+it.recPt.toLocaleString()+'P':'')+'</span>':(pm.fin||promoOff()?'':'<span class="tag gr">대상 아님</span>'))
       +(pm.fin&&promoLive()?'<label class="winchk'+(it.win?' on':'')+'"><input type="checkbox" data-win="'+i+'" '+(it.win?'checked':'')+'>🏆 '+PN+' · 최종 '+pm.fin+'개월'+(it.winM?' · '+it.winPt.toLocaleString()+'P':'')+'</label>':'')
       +((pm.fest||pm.fin)&&!it.isMax?'<span class="tag o">'+mx+'년 계약만 지급</span>':'')
-      +'</div>'
+      +'</div>')
       +'<div class="item-row"><label class="cmpchk"><input type="checkbox" data-cmp="'+i+'" '+(it.cmp!==false?'checked':'')+'>비교</label><a class="link" href="#" data-care="'+esc(careKey(it.cat,it.sub))+'">🛠 케어 서비스 보기</a><a class="link" style="margin-left:auto" target="_blank" rel="noopener" href="'+stockUrl(it.code)+'">재고확인 ↗</a></div>'
       +'</div>';
   }).join('');
 
   var msg;
-  if(S.cust==='single')msg='<b>신규 (단건)</b> · 담은 개수와 관계없이 단건 정책(구독료 할인 5%)만 적용돼요. 다품목 할인 · 스마트 패키지는 <b>신규 결합</b> 또는 <b>기존 구독</b>을 선택하세요.';
-  else if(S.cust==='combo')msg=n>=2?'<b>신규 결합 · 다품목 할인 적용 중</b> · 3년 2% · 4년 3% · 5년 3% · 6년 5% (구독료 할인 5%에 더해짐)':'<b>신규 결합</b> · 2품목 이상 담으면 다품목 할인(3년 2% ~ 6년 5%)이 더해져요. 지금 '+n+'개 담음';
+  if(S.cust==='single')msg='<b>신규 (단건)</b> · 담은 개수와 관계없이 단건 정책'+(SUB_RATE?'(구독료 할인 5%)':'(12월은 구독료 할인 없음 · 선납할인만)')+'만 적용돼요. 다품목 할인 · 스마트 패키지는 <b>신규 결합</b> 또는 <b>기존 구독</b>을 선택하세요.';
+  else if(S.cust==='combo')msg=n>=2?'<b>신규 결합 · 다품목 할인 적용 중</b> · 3년 2% · 4년 3% · 5년 3% · 6년 5%'+(SUB_RATE?' (구독료 할인 5%에 더해짐)':''):'<b>신규 결합</b> · 2품목 이상 담으면 다품목 할인(3년 2% ~ 6년 5%)이 더해져요. 지금 '+n+'개 담음';
   else msg='기존 고객은 청소기·모니터 5년 / 탭·북 4년 / 그 외 6년 계약 시 <b>추가 구독할인 3%</b>가 더해져요.';
   $('#autoMsg').innerHTML=msg;
   var PK=pkgCalc(items),pb=$('#pkgBox');
@@ -1865,7 +1882,7 @@ function render(){
 
   var sumMon=items.reduce(function(a,i){return a+i.mon;},0),sumT=items.reduce(function(a,i){return a+i.T;},0);
   var sumDisc=items.reduce(function(a,i){return a+i.disc;},0),sumP=items.reduce(function(a,i){return a+i.P;},0);
-  var chRate=5;
+  var chRate=PT_RATE;
   var pts=Math.floor(items.reduce(function(a,i){return a+i.T;},0)*chRate/100/10)*10;
   var recPts=items.reduce(function(a,i){return a+i.recPt;},0);
   var first=cs&&cs.months.length?cs.months[0]:null,firstCard=first?first.b+first.p:0;
@@ -2075,11 +2092,11 @@ function buildPrint(mode){
   if(fp)T.push([''+BN+' 지원 포인트','+'+fp.toLocaleString()+'P']);
   if(wp)T.push([''+PN+' 지원 포인트','+'+wp.toLocaleString()+'P']);
   var PKp=pkgCalc(items);if(PKp.tierPts)T.push([PKG.name+' ('+PKp.n+'품목'+(PKp.prev?', 기존 '+PKp.prev+' 포함':'')+')','+'+PKp.tierPts.toLocaleString()+'P']);if(PKp.bonusPts)T.push(['모니터·카운터탑 추가 ('+PKp.bonus.length+'대)','+'+PKp.bonusPts.toLocaleString()+'P']);
-  var chP=Math.floor(items.reduce(function(a,i){return a+i.T;},0)*5/100/10)*10;
-  if(chP)T.push(['구독포인트 (약 5%)','+'+chP.toLocaleString()+'P']);
+  var chP=Math.floor(items.reduce(function(a,i){return a+i.T;},0)*PT_RATE/100/10)*10;
+  if(chP)T.push(['구독포인트 (약 '+PT_RATE+'%)','+'+chP.toLocaleString()+'P']);
   var allP=fp+wp+chP+PKp.pts;
   T.push(['고객 총 혜택',won(sumDisc+cardTot+extra)+(allP?' + '+allP.toLocaleString()+'P':'')]);
-  var html='<div class="pq'+(mode==='lump'||mode==='feellump'?' cpt':'')+'"><div class="hd"><div><h1>삼성 AI 구독 견적서</h1><small>11월 운영정책 기준 (11/1~11/30)</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'
+  var html='<div class="pq'+(mode==='lump'||mode==='feellump'?' cpt':'')+'"><div class="hd"><div><h1>삼성 AI 구독 견적서</h1><small>'+POL_M+' 운영정책 기준 ('+POL_P+')</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'
     +'<div class="cond"><span>고객 유형: <b>'+({single:'신규 (단건)',combo:'신규 결합',exist:'기존 구독'}[S.cust]||'신규')+'</b></span><span>제휴카드: <b>'+(MC?MC.per.map(function(p){return p.name+' · 월 '+p.u+'만원↑';}).join(' / '):card?card.name+' · 월 '+S.usage+'만원↑':'미사용')+'</b></span></div>'
     +'<table><tr><th>No</th><th>제품</th><th>모델 · 계약</th><th>정상 월</th><th>할인</th><th>선납금</th><th>월 납부</th></tr>'+rows+'</table>'
     +'<div class="tot">'+T.map(function(x,k){return '<div'+(k===T.length-1?' class="em"':'')+'><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
@@ -2185,7 +2202,7 @@ function cmpRender(){
   var minPerY=Math.min.apply(null,its.map(function(i){return tot(i)/i.y;}));
   var fcard=CARDS.filter(function(c){return c.id===S.card;})[0];
   var fc=function(i){if(!fcard)return 0;var r=cardSchedule(fcard,[i],S.usage,S.promo);return r.baseSum+r.promoSum+r.extra;};
-  var fpt=function(i){return Math.floor(i.T*0.05/10)*10+i.recPt+i.winPt;};
+  var fpt=function(i){return Math.floor(i.T*PT_RATE/100/10)*10+i.recPt+i.winPt;};
   var feelT=function(i){return tot(i)-fc(i)-fpt(i);},feelM=function(i){return Math.round(feelT(i)/i.N/10)*10;};
   var minFeel=Math.min.apply(null,its.map(feelM));
   var head='<tr><th></th>'+its.map(function(i){var o=INFO[i.code]||{};
@@ -2202,7 +2219,7 @@ function cmpRender(){
    +row('총 납부액<br><span style="font-weight:500">(선납 포함)</span>',function(i){var t=tot(i),best=t===minTot;return '<td class="'+(best?'best-cell':'')+'"><span class="'+(best?'best':'')+'">'+won(t)+'</span></td>';})
    +row('1년 환산',function(i){var t=Math.round(tot(i)/i.y),best=Math.abs(tot(i)/i.y-minPerY)<1;return '<td class="'+(best?'best-cell':'')+'"><span class="'+(best?'best':'')+'">'+won(t)+'</span></td>';})
    +row('💳 카드 할인 총액<br><span style="font-weight:500">'+(fcard?esc(fcard.name):'카드 미선택')+'</span>',function(i){var v=fc(i);return '<td>'+(v?'<span style="color:#ea580c">−'+won(v)+'</span>':'-')+'</td>';})
-   +row('🎁 포인트 합계<br><span style="font-weight:500">(1P = 1원)</span>',function(i){var sp=Math.floor(i.T*0.05/10)*10;return '<td><span style="color:#059669">'+fpt(i).toLocaleString()+'P</span><br><span style="font-size:11.5px;color:var(--sub)">구독 '+sp.toLocaleString()+' · 지원 '+(i.recPt+i.winPt).toLocaleString()+'</span></td>';})
+   +row('🎁 포인트 합계<br><span style="font-weight:500">(1P = 1원)</span>',function(i){var sp=Math.floor(i.T*PT_RATE/100/10)*10;return '<td><span style="color:#059669">'+fpt(i).toLocaleString()+'P</span><br><span style="font-size:11.5px;color:var(--sub)">구독 '+sp.toLocaleString()+' · 지원 '+(i.recPt+i.winPt).toLocaleString()+'</span></td>';})
    +row('실부담 총액',function(i){return '<td>'+won(feelT(i))+'</td>';})
    +row('<b style="color:#e11d48">🔥 월 체감가</b>',function(i){var v=feelM(i),best=v===minFeel;return '<td class="'+(best?'best-cell':'')+'"><span class="big2 '+(best?'best':'')+'" style="font-size:20px">'+won(v)+'</span>'+(best?'<span class="diff" style="color:var(--ok)">최저</span>':'<span class="diff">+'+won(v-minFeel)+'</span>')+'<div style="font-size:11.5px;color:var(--sub)">정상 대비 '+Math.max(0,Math.round((1-v/i.mon)*100))+'%↓</div></td>';})
    +row('구독료 지원',function(i){return '<td>'+(i.winPt?'🏆 '+i.winPt.toLocaleString()+'P':(i.recPt?i.recPt.toLocaleString()+'P':'-'))+'</td>';})
@@ -2568,8 +2585,8 @@ var AI={cache:null,key:'',cat:null,sort:'rate',win:false};
 function aiTop(){var live=promoLive(),key=MODELS.length+'|'+Object.keys(PROMO).length+'|'+live;if(AI.cache&&AI.key===key)return AI.cache;
   var NOVS=['정수기','식기세척기','청소기','에어드레서','공기청정기'],out={};
   MODELS.forEach(function(m){var c=catOf(m),Y=maxYears(c);var ps=m[3].filter(function(p){return p[0]===Y;});if(!ps.length)return;
-    var p=ps.reduce(function(a,b){return a[2]<=b[2]?a:b;}),mon=p[2],N=Y*12,cp=calcPlan(mon,Y,[['구독료 할인',0.05]],0),pm=promoOf(m[0]);
-    var months=live&&pm.fin?pm.fin:pm.fest,T=mon*N,pts=Math.floor(T*0.05/10)*10,promo=mon*months,disc=(mon-cp.mon1)*N,ben=disc+pts+promo;
+    var p=ps.reduce(function(a,b){return a[2]<=b[2]?a:b;}),mon=p[2],N=Y*12,cp=calcPlan(mon,Y,subParts(),0),pm=promoOf(m[0]);
+    var months=live&&pm.fin?pm.fin:pm.fest,T=mon*N,pts=Math.floor(T*PT_RATE/100/10)*10,promo=mon*months,disc=(mon-cp.mon1)*N,ben=disc+pts+promo;
     (out[c]=out[c]||[]).push({code:m[0],sub:subOf(m),Y:Y,type:D.types[p[1]],mon:mon,mon1:cp.mon1,fest:pm.fest,win:live?pm.win:0,months:months,rate:ben/T,feel:r10((cp.mon1*N-pts-promo)/N),promo:promo});});
   var res={},cats=[];D.cats.forEach(function(c){if(!out[c])return;var seen={},L=[];
     out[c].sort(function(a,b){return (b.rate-a.rate)||(a.feel-b.feel);}).forEach(function(x){var k=x.sub+'|'+x.mon;if(seen[k]){seen[k].alt++;return;}x.alt=0;seen[k]=x;L.push(x);});
@@ -2588,7 +2605,7 @@ function aiRender(){var T=aiTop(),c=AI.cat,md=['🥇','🥈','🥉'];
      +'<div class="ft"><div>'+(x.win?'<span class="tg" style="background:#fef3c7;color:#92400e">🏆 '+esc(PN)+' +'+x.win+'개월</span>':'')+(x.fest?'<span class="tg" style="background:#dcfce7;color:#166534">'+esc(BN)+' '+x.fest+'개월</span>':'')+(x.promo?'<span class="tg" style="background:#f1f5f9;color:#334155">지원 '+x.promo.toLocaleString()+'P</span>':'')+'</div>'
      +'<div style="display:flex;gap:6px;margin-left:auto"><button class="btn line sm" data-aiv="'+esc(x.code)+'">보기</button><button class="btn pri sm" data-aia="'+esc(x.code)+'">+ 담기</button></div></div></div>';}).join('')
      :'<div class="empty">조건에 맞는 모델이 없어요.</div>')
-   +'<div class="hint">기준: 최장 계약 · 가장 저렴한 케어 · 단건 할인 5% · 카드 할인 제외 · 색상만 다른 모델은 묶음. 판촉 엑셀 · 단가표를 바꾸면 자동으로 다시 계산돼요.</div>';
+   +'<div class="hint">기준: 최장 계약 · 가장 저렴한 케어 '+(SUB_RATE?' · 단건 할인 5%':'')+' · 카드 할인 제외 · 색상만 다른 모델은 묶음. 판촉 엑셀 · 단가표를 바꾸면 자동으로 다시 계산돼요.</div>';
   Array.prototype.forEach.call(document.querySelectorAll('#aiTopBar [data-aic]'),function(b){b.onclick=function(){AI.cat=b.dataset.aic;aiRender();$('#aiBody').scrollTop=0;};});
   Array.prototype.forEach.call(document.querySelectorAll('#aiTopBar [data-ais]'),function(b){b.onclick=function(){AI.sort=b.dataset.ais;aiRender();};});
   var w=$('#aiWin');if(w)w.onchange=function(){AI.win=this.checked;aiRender();};
@@ -2690,7 +2707,7 @@ function promoUI(){
   $('#promoBn').style.display=live?'block':'none';
   if(has){$('#pbName').textContent=PMETA.name||PN;$('#pbDate').textContent=(PMETA.start||PMETA.end)?fmtMD(PMETA.start)+' ~ '+fmtMD(PMETA.end):'진행 중';$('#pbDate').style.display=(PMETA.start||PMETA.end)?'':'none';$('#pbDesc').textContent=(PMETA.start&&today<PMETA.start?'[예정] '+fmtMD(PMETA.start)+'부터 적용 · ':'')+(PMETA.desc||'');}
   $('#winTab').style.display=live?'':'none';$('#winTabTxt').textContent=PN+' 모델';$('#winTitle').textContent=PN;
-  var pm=window.PRICE_META;$('#footSrc').textContent='기준: '+(pm&&pm.label?pm.label+' ('+pm.at+' 업로드)':'삼성 AI 구독 요금표(11월, 11/05 모델 추가)');
+  var pm=window.PRICE_META;$('#footSrc').textContent='기준: '+(pm&&pm.label?pm.label+' ('+pm.at+' 업로드)':(POL12?'삼성 AI 구독 상품가(26.12 정책)':'삼성 AI 구독 요금표(11월, 11/05 모델 추가)'));
 }
 ADM.info=null;ADM.up={};
 /* ---------- 삼성 · LG 비교 (같은 품목에서 브랜드별 모델을 골라 나란히 비교) ---------- */
@@ -2713,7 +2730,7 @@ function xItem(it){
   if(it.b==='ss'){var m=byCode[it.code];if(!m)return null;var cat=catOf(m),ys=[];m[3].forEach(function(p){if(ys.indexOf(p[0])<0)ys.push(p[0]);});ys.sort(function(a,b){return a-b;});
     if(ys.indexOf(it.y)<0)it.y=ys[ys.length-1];var ps=m[3].filter(function(p){return p[0]===it.y;});
     var p=ps.filter(function(x){return x[1]===it.t;})[0]||ps.slice().sort(function(a,b){return a[2]-b[2];})[0];it.t=p[1];
-    var parts=partsFor(cat,it.y,0,S.cust==='combo'?2:1),c=calcPlan(p[2],it.y,parts,0),pm=promoOf(it.code),isMax=it.y===maxYears(cat),sp=Math.floor(c.T*0.05/10)*10,pp=isMax?p[2]*((pm.fin&&promoLive())?pm.fin:pm.fest):0,o=INFO[it.code]||{};
+    var parts=partsFor(cat,it.y,0,S.cust==='combo'?2:1),c=calcPlan(p[2],it.y,parts,0),pm=promoOf(it.code),isMax=it.y===maxYears(cat),sp=Math.floor(c.T*PT_RATE/100/10)*10,pp=isMax?p[2]*((pm.fin&&promoLive())?pm.fin:pm.fest):0,o=INFO[it.code]||{};
     return {b:'ss',code:it.code,cat:cat,sub:subOf(m),img:o.img,name:o.name,ys:ys,types:ps.map(function(x){return [x[1],D.types[x[1]]];}),y:it.y,t:it.t,N:c.N,mon:p[2],mon2:c.mon2,rate:c.rate,parts:parts.map(function(x){return x[0].replace(' 할인','')+' '+pct(x[1]);}),tot:c.mon2*c.N,benV:sp+pp,ben:'포인트 '+(sp+pp).toLocaleString()+'P'+(pp?' (구독 '+sp.toLocaleString()+' + 지원 '+pp.toLocaleString()+')':''),lp:infoLp(it.code),url:stockUrl(it.code)};}
   var L=xLG(),m2=XC.by[it.code];if(!m2)return null;var rows=xLgRows(m2),ys2=[];rows.forEach(function(r){if(ys2.indexOf(r[3])<0)ys2.push(r[3]);});ys2.sort(function(a,b){return a-b;});
   if(ys2.indexOf(it.y*12)<0)it.y=ys2[ys2.length-1]/12;var rs=rows.filter(function(r){return r[3]===it.y*12;});
