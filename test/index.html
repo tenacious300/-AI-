@@ -1327,8 +1327,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v8.75',VER_DATE='2026.11.30';
+var VERSION='v8.76',VER_DATE='2026.11.30';
 var CHANGELOG=[
+  ['v8.76','11.30',['12월 정책 안내 정리: 종료된 구독료 할인(단품) · 구독페스티벌 3/6개월 · 배송 기한 문구 삭제, 🏆 우승기념 구독료 지원 문구 유지 (관리자 판촉 기간이 12월에 걸리면 체크도 그대로 동작)']],
   ['v8.75','11.30',['쿠쿠 다품목 캐시백 12월 가이드: 더블 기간 12/4~7 · 12/11~14 (제외 품목 · 대상카드 · 일시불 필수 같음), 판매월 +3개월 인도 기한 안내 추가']],
   ['v8.74','11.30',['12월 정책 12/01 0시(한국 시간)부터 자동 적용: 구독료 할인(단품) 5% 종료 · 구독포인트 3% · N개월 구독료 지원 판촉(구독페스티벌) 종료 · 스마트 패키지 12/31까지 같은 조건','정책 안내 · 상단 기간 · 견적서 머리글 · 혜택 TOP · 추천도 12월 기준으로 계산']],
   ['v8.73','11.30',['12월 정책 단가표 준비 — 12/01 0시(한국 시간)부터 자동 적용 (김치냉장고 · 냉장고 4도어 · Neo QLED 인상, 갤럭시 북 · 탭 인하, 에어컨 스탠드 · 빌트인오븐 · 프로젝터 등 신규)','관리자 단가표 업로드: 26.12 새 엑셀 양식(케어구분 Case 열) 그대로 읽기 · 앞 시트와 요금이 다른 지난 시트는 자동으로 빼고 포함 여부 선택']],
@@ -1521,15 +1522,14 @@ var PN=(PMETA&&PMETA.short)||'추가판촉',BN=(PMETA&&PMETA.base)||'구독페�
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function promoLive(){if(!PMETA||!Object.keys(PROMO).length)return false;var t=todayStr();if(PMETA.start&&t<PMETA.start)return false;if(PMETA.end&&t>PMETA.end)return false;return true;}
 if(POL12)(function(){var g=function(i){return document.getElementById(i);};
-  g('polPer').textContent='12월 정책 · 12/1~12/31';g('polH').textContent='12월 정책';g('polPtS').textContent='구독포인트 · 스마트 패키지';
+  g('polPer').textContent='12월 정책 · 12/1~12/31';g('polH').textContent='12월 정책';
   var fs=document.getElementById('footSrc');if(fs)fs.textContent='기준: 삼성 AI 구독 상품가(26.12 정책)';
-  g('polDisc').innerHTML='<li><b>구독료 할인(단품)</b>: 12월은 없음 (11월 전 품목 5% 종료)</li>'
-    +'<li><b>추가 구독할인</b>(기존 구독 고객, 신규 1대↑): 청소기·모니터 5년 / 탭·북 4년 / 그 외 6년 계약 시 3%</li>'
+  g('polDisc').innerHTML='<li><b>추가 구독할인</b>(기존 구독 고객, 신규 1대↑): 청소기·모니터 5년 / 탭·북 4년 / 그 외 6년 계약 시 3%</li>'
     +'<li><b>다품목 구독할인</b>(신규 결합 고객, 2품목 이상): 3년 2% · 4년 3% · 5년 3% · 6년 5% (PC·모니터·태블릿 4년, 로봇청소기 5년은 5%)</li>'
     +'<li>추가 구독할인과 다품목 구독할인은 중복 불가</li><li><b>선납할인</b>: 선납 20/30/40/50% → 3/4/5/5%</li>'
     +'<li>할인율은 더해서 적용 (예: 다품목 5% + 선납 5% = 10%)</li>';
   g('polPt').innerHTML='<li>구독포인트(할인 전 정상 총 구독료 기준, 선납 여부와 무관): <b>3%</b> (11월 6%에서 축소)</li>'
-    +'<li>N개월 구독료 지원 판촉(구독페스티벌 · 우승기념): 12월은 없음</li>'
+    +'<li><b>🏆 우승기념 구독료 지원</b>: 담은 모델 카드에서 체크하면 대상 모델은 리스트 \'최종\' 개월수(구독페스티벌+우승판촉)로 자동 적용</li>'
     +'<li><b>🎁 스마트 패키지</b>(다품목): 11월과 같은 조건으로 운영 · 신규 결합 · 기존 구독에서 담은 품목 수에 따라 포인트</li>';})();
 var PMETA_DEFAULT={name:'삼성라이온즈 우승기념 판촉',short:'우승기념',base:'구독페스티벌',start:'2026-11-13',end:'2026-11-24',desc:'대상 모델 구독료 최대 12개월 상당 포인트 지원'};
 var CARE=[['에어컨',[2,3,4,5,6,7]],['시스템에어컨',[8,9,10]],['세탁기 콤보',[11,12,13]],['세탁기 일반/드럼',[14,15,16]],['세탁기 원바디',[17,18,19]],['건조기',[20,21]],
@@ -1549,7 +1549,7 @@ function careLabel(c){if(c==='셀프케어')return '무상수리+셀프케어';i
 var PRE_MAX={'정수기':30,'청소기':40,'세탁기':40,'냉장고':40,'김치냉장고':40};
 function maxPre(c){return PRE_MAX[c]||50;}
 function preOpts(c){return [0,20,30,40,50].filter(function(v){return v<=maxPre(c);});}
-function promoOff(){return POL12&&!(PMETA&&PMETA.start>='2026-12-01');}
+function promoOff(){return POL12&&!promoLive()&&!(PMETA&&PMETA.start>='2026-12-01');}
 function promoOf(code){if(promoOff())return {fest:0,win:0,fin:0};var p=PROMO[code];return p?{fest:p[0]||0,win:p[1]||0,fin:p[2]||0}:{fest:0,win:0,fin:0};}
 var REC3=['TV','모니터','세탁기','건조기','에어드레서'],REC6=['식기세척기','전기레인지','청소기','공기청정기','갤럭시 북'],RECP=['냉장고','김치냉장고','갤럭시 탭'];
 function recHint(c){if(REC3.indexOf(c)>=0)return '3개월 지원 품목';if(REC6.indexOf(c)>=0)return '6개월 지원 품목';if(RECP.indexOf(c)>=0)return '일부 모델 지원';return '';}
