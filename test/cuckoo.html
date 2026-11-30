@@ -968,7 +968,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
         <li><b>약정 할인가</b>: 쿠쿠 홈페이지 기본 구독료(정상가)에서 약정 기간 · 관리 유형별로 할인된 월 구독료예요</li>
         <li><b>반값 할인</b>: 대상 모델은 처음 N개월(3 · 6 · 9 · 12개월) 월 구독료를 반으로 계산해요</li>
         <li><b>패키지 할인</b>: 2대 이상 같이 구독하면 모델마다 월 2,000원 (무선청소기 등 일부 10%) 더 빠져요 · 반값 기간에는 할인된 요금의 반값</li>
-        <li><b>다품목 캐시백</b> (쿠쿠 다품목 캐시백 가이드 2026.11): 2품목 이상 같이 사면 모델별 캐시백 · <b>일시불 품목이 1개 이상 꼭 들어가야 지급</b> (구독+구독 = 지급 불가 / 일시불+구독 = 지급)</li><li>같은 품목 2개 이상은 1품목으로 집계 (캐시백 큰 1개만) · 대상카드 5대카드(삼성 · 롯데 · 신한 · 농협 · 우리) · 인도 기준 익월 반영</li><li><b>더블 기간</b>: 10/30~11/02 · 11/06~09 · 11/13~16 · 11/20~23 · 11/27~30 → 캐시백 2배 (김치냉장고 · 냉동고 · 세탁기 · 냉장고 · 건조기 제외) · 더블 아닌 기간에 전표 만든 뒤 더블 기간에 다시 등록하면 제외</li>
+        <li><b>다품목 캐시백</b> (쿠쿠 다품목 캐시백 가이드 2026.12): 2품목 이상 같이 사면 모델별 캐시백 · <b>일시불 품목이 1개 이상 꼭 들어가야 지급</b> (구독+구독 = 지급 불가 / 일시불+구독 = 지급)</li><li>같은 품목 2개 이상은 1품목으로 집계 (캐시백 큰 1개만) · 대상카드 5대카드(삼성 · 롯데 · 신한 · 농협 · 우리) · 인도 기준 익월 반영 (12월 판매 → 12월 인도 → 27.1월 반영 → 27.2월 지급) · 판매월 +3개월까지 인도해야 지급 (이후 소급 불가) · 쿠쿠전자 / 쿠쿠홈시스 품목 교차 적용</li><li><b>더블 기간</b>: 12/04~07 · 12/11~14 (11월은 11/27~30까지) → 캐시백 2배 (김치냉장고 · 냉동고 · 세탁기 · 냉장고 · 건조기 제외) · 더블 아닌 기간에 전표 만든 뒤 더블 기간에 다시 등록하면 제외</li>
         <li>패키지 · 반값 대상이 아닌 모델(엑셀 'x')은 그대로 계산돼요</li>
       </ul>
     </details>
@@ -1345,7 +1345,7 @@ function renderLump(MC){
       return '<tr><td style="text-align:left"><b>'+esc(e.name)+'</b></td><td>'+esc(e.cat)+'</td><td>'+e.kind+'</td><td>'+won(e.amt)+(k&&e.x2?' ×2':'')+'</td><td>'+(!MC.ok?'<span style="color:var(--sub)">조건 미달</span>':k?'<b style="color:var(--ok)">'+won(e.pay)+'</b>':'<span style="color:#dc2626">같은 품목 중복 · 제외</span>')+'</td></tr>';}).join('')
     +'<tr><td colspan="4" style="text-align:left"><b>합계</b> ('+MC.E.length+'개 → '+MC.nCat+'품목)</td><td><b style="color:var(--pri)">'+won(MC.total)+'</b></td></tr></table></div>';
   if(MC.dup)h+='<div class="note">같은 품목이 '+(MC.dup+1)+'개 이상이라 1품목으로 집계했어요 (캐시백 큰 모델 기준).</div>';
-  h+='<div class="note">더블 기간: '+MU.dbl.map(function(p){return md(p[0])+'~'+md(p[1]);}).join(' · ')+' (김치냉장고 · 냉동고 · 세탁기 · 냉장고 · 건조기 제외) · 대상카드 '+esc(MU.cards||'')+' · 인도 기준 익월 반영 · 인수자 2명 이상 제외 · 더블 아닌 기간에 만든 전표를 더블 기간에 다시 등록하면 제외</div>';
+  h+='<div class="note">더블 기간: '+MU.dbl.map(function(p){return md(p[0])+'~'+md(p[1]);}).join(' · ')+' (김치냉장고 · 냉동고 · 세탁기 · 냉장고 · 건조기 제외) · 대상카드 '+esc(MU.cards||'')+' · 인도 기준 익월 반영 · 판매월 +3개월 안에 인도해야 지급 · 인수자 2명 이상 제외 · 더블 아닌 기간에 만든 전표를 더블 기간에 다시 등록하면 제외</div>';
   $('#mcbInfo').innerHTML=h;}
 $('#lq').addEventListener('input',function(){render();});
 $('#lqClr').onclick=function(){$('#lq').value='';render();};
@@ -1772,7 +1772,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.74';
+var VERSION='v8.75';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
