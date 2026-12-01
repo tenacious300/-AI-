@@ -1123,7 +1123,8 @@ var MU=window.CK_MULTI||{lump:[],sub:{},dbl:[],dblEx:[]};
 if(!MU.sub&&MU.subRaw){MU.sub={};var CODES=D.m.map(function(m){return m[0];});
   var baseOfNm=function(nm){if(CODES.indexOf(nm)>=0)return nm;var b='';CODES.forEach(function(c){if(/\d$/.test(c)&&nm.indexOf(c)===0&&c.length>b.length)b=c;});if(b)return b;var L=CODES.filter(function(c){return c.indexOf(nm)===0;});return L.length===1?L[0]:'';};
   MU.subRaw.forEach(function(x){var m=/^(.+?)-(\d)Y(?:-(\d+)V)?(?:\.CD\w*)?$/.exec(String(x[0]).trim());if(!m)return;var b=baseOfNm(m[1]);if(!b)return;var k=b+'|'+(+m[2]*12)+'|'+(m[3]||'');MU.sub[k]=Math.max(MU.sub[k]||0,+x[1]||0);});}
-function subCB(code,r){var m=/\/(\d+)C\b/.exec(r[R.erp]),v=m?m[1]:'',k=code+'|'+r[R.term]+'|';if(MU.sub[k+v]!=null)return MU.sub[k+v];
+/* 구독 다품목 캐시백: 단가 엑셀(구독 모델별 내용)의 '다품목' 칸이 우선 · 비어 있으면 다품목 캐시백 가이드 금액 */
+function subCB(code,r){if(+r[R.cb]>0)return +r[R.cb];var m=/\/(\d+)C\b/.exec(r[R.erp]),v=m?m[1]:'',k=code+'|'+r[R.term]+'|';if(MU.sub[k+v]!=null)return MU.sub[k+v];
   if(!v){var ks=Object.keys(MU.sub).filter(function(x){return x.indexOf(k)===0;});if(ks.length===1)return MU.sub[ks[0]];}return 0;}
 function catN(c){return {'인덕션레인지':'인덕션'}[c]||c;}
 function lumpOfName(n){return MU.lump.filter(function(x){return x[1]===n;})[0];}
@@ -1769,7 +1770,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.81';
+var VERSION='v8.82';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
