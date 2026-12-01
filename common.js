@@ -131,3 +131,12 @@ function rkMove(R,cat,code,i){var P=R&&R.prev&&R.prev[cat];if(!P||!P.length)retu
   if(j<0)return '<span class="rk-mv nw">NEW</span>';var d=j-i;
   return d>0?'<span class="rk-mv up">▲'+d+'</span>':d<0?'<span class="rk-mv dn">▼'+(-d)+'</span>':'<span class="rk-mv eq">-</span>';}
 function rkPrevNote(R){return R&&R.prev&&R.prevAt?' · 옆 ▲▼는 직전 순위('+String(R.prevAt).slice(5).replace('-','.')+') 대비':'';}
+
+/* 📅 정책 달 표시: data-polm 이 붙은 제목을 오늘(한국 시간) 달로 자동 표시 → 달이 바뀌면 '1월 정책' 처럼 저절로 바뀜
+   data-polm=""    → '12월 정책'
+   data-polm="per" → '12월 정책 · 12/1~12/31' */
+function polMonth(){var d=new Date(Date.now()+9*36e5),y=d.getUTCFullYear(),m=d.getUTCMonth()+1,last=new Date(Date.UTC(y,m,0)).getUTCDate();
+  return {m:m,mon:m+'월',per:m+'/1~'+m+'/'+last,txt:m+'월 정책'};}
+function polMonthApply(){var p=polMonth();Array.prototype.forEach.call(document.querySelectorAll('[data-polm]'),function(el){el.textContent=el.getAttribute('data-polm')==='per'?p.txt+' · '+p.per:p.txt;});}
+polMonthApply();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)polMonthApply();});

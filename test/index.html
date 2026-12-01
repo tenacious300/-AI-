@@ -975,7 +975,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <button class="me" id="meBtn" title="사번 변경"></button>
   <button class="me lo" id="logoutBtn" title="로그아웃" style="display:none"><span class="ic">⏻</span><span class="t"> 로그아웃</span></button>
   <button class="live off" id="liveBtn" title="실시간 접속자"><span class="ld"></span><span class="lt">접속 </span><b id="liveN">-</b>명</button>
-  <span class="per" id="polPer">11월 정책 · 11/1~11/30</span>
+  <span class="per" id="polPer" data-polm="per">12월 정책 · 12/1~12/31</span>
   <button class="rst" id="resetTop">초기화</button>
 </div></header>
 
@@ -1070,7 +1070,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   </section>
 
   <section class="card pol">
-    <h2 id="polH">11월 정책</h2>
+    <h2 id="polH" data-polm="">12월 정책</h2>
     <details class="fold" style="border:0;margin:0;padding:0"><summary>운영정책 · 할인</summary>
       <ul id="polDisc">
         <li><b>구독료 할인(단품)</b>: 전 품목 5%</li>
@@ -1327,8 +1327,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v8.82',VER_DATE='2026.12.01';
+var VERSION='v8.83',VER_DATE='2026.12.01';
 var CHANGELOG=[
+  ['v8.83','12.1',['정책 제목 자동: 삼성 · LG · 쿠쿠 \'○월 정책\' 제목과 삼성 상단 기간 · 견적서 머리글이 오늘(한국 시간) 달로 자동 표시 (LG 11월 정책 → 12월 정책)']],
   ['v8.82','12.1',['쿠쿠 구독 다품목 캐시백: 단가 엑셀 \'다품목\' 금액을 우선 적용 (CVC-DEM2510NW 5만 · 정수기 CP-WS601 등 2만 · CSD-AHA110LW 5만 등), 비어 있으면 다품목 가이드 금액']],
   ['v8.81','12.1',['쿠쿠 12월 구독 단가표 · 제휴카드 반영: 정수기 반값 기간 연장(최대 15개월), 신모델 정수기 CP-AR011W · 음식물처리기 3종 · 로봇청소기 3년 추가, 제휴카드 12월 혜택표(신규발급 추가할인 12/1~12/31 · 신한 VISA 캐시백 12/1~1/31)','쿠쿠 단가 엑셀 위에 \'전월대비 변경내용 요약\' 표가 붙어도 관리자 업로드가 읽도록 수정']],
   ['v8.80','12.1',['쿠쿠 구독 단가표 기준 표시 2026.11 → 2026.12 (상단 · 견적서 · 하단 기준 · 정책 제목), 단가는 그대로 · 제휴카드 신규발급 추가할인 기간은 11월 그대로']],
@@ -1513,7 +1514,7 @@ var SEARCH_BASE='https:\/\/www.samsung.com/sec/aisearch/?searchvalue=';
 function stockUrl(code){return SEARCH_BASE+encodeURIComponent(code)+'&ac=true';}
 
 /* 12월 정책 (12/01 0시~): 구독료 할인(단품) 5% 없음 · 구독포인트 6%→3% · N개월 구독료 지원 판촉 없음 · 스마트 패키지 그대로 */
-var POL12=!!window.POL12,SUB_RATE=POL12?0:0.05,PT_RATE=POL12?3:5,POL_M=POL12?'12월':'11월',POL_P=POL12?'12/1~12/31':'11/1~11/30';
+var POL12=!!window.POL12,SUB_RATE=POL12?0:0.05,PT_RATE=POL12?3:5,POL_M=POL12?(typeof polMonth==='function'?polMonth().mon:'12월'):'11월',POL_P=POL12?(typeof polMonth==='function'?polMonth().per:'12/1~12/31'):'11/1~11/30';   /* 견적서 머리글 '12월 운영정책 기준' — 달이 바뀌면 자동 */
 function subParts(){return SUB_RATE?[['구독료 할인',SUB_RATE]]:[];}
 var PRE_RATE={0:0,20:0.03,30:0.04,40:0.05,50:0.05};
 var MULTI={2:0.02,3:0.02,4:0.03,5:0.03,6:0.05};
@@ -1528,7 +1529,7 @@ var PN=(PMETA&&PMETA.short)||'추가판촉',BN=(PMETA&&PMETA.base)||'구독페�
 function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function promoLive(){if(!PMETA||!Object.keys(PROMO).length)return false;var t=todayStr();if(PMETA.start&&t<PMETA.start)return false;if(PMETA.end&&t>PMETA.end)return false;return true;}
 if(POL12)(function(){var g=function(i){return document.getElementById(i);};
-  g('polPer').textContent='12월 정책 · 12/1~12/31';g('polH').textContent='12월 정책';
+
   var fs=document.getElementById('footSrc');if(fs)fs.textContent='기준: 삼성 AI 구독 상품가(26.12 정책)';
   g('polDisc').innerHTML='<li><b>추가 구독할인</b>(기존 구독 고객, 신규 1대↑): 청소기·모니터 5년 / 탭·북 4년 / 그 외 6년 계약 시 3%</li>'
     +'<li><b>다품목 구독할인</b>(신규 결합 고객, 2품목 이상): 3년 2% · 4년 3% · 5년 3% · 6년 5% (PC·모니터·태블릿 4년, 로봇청소기 5년은 5%)</li>'
