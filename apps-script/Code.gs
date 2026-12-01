@@ -1011,6 +1011,18 @@ function fuCntParse_(s) {
   String(s || '').split(',').forEach(function (p) { var i = p.lastIndexOf(':'); if (i > 0) { var e = p.slice(0, i); o[e] = (o[e] || 0) + (Number(p.slice(i + 1)) || 0); } });
   return o;
 }
+/** 기능통계 '사번' 칸 읽기. 여러 사번 '711860,103145' 을 구글 시트가 숫자(711,860,103,145)로 바꿔 저장해서
+ *  15자리 넘는 뒷부분이 잘리고 가짜 사번(711860103145711)이 생기던 문제 → 숫자로 읽히면 '사번별 횟수' 칸의 사번으로 되살림 */
+function fuEmps_(d, cnt) {
+  if (typeof d !== 'number') return String(d || '');
+  var ks = Object.keys(fuCntParse_(cnt));
+  if (ks.length) return ks.join(',');
+  var s = String(Math.round(d)), o = [];
+  for (var i = 0; i + 6 <= s.length; i += 6) o.push(s.slice(i, i + 6));   // 사번별 횟수가 없던 옛 줄: 6자리씩 (잘린 꼬리는 버림)
+  return o.join(',');
+}
+/** 위 문제로 이미 '일별이용'에 들어간 가짜 사번 (숫자 12자리 이상) */
+function fakeEmp_(e) { return /^\d{12,}$/.test(String(e)); }
 function fuCntStr_(o) { return Object.keys(o || {}).map(function (e) { return e + ':' + o[e]; }).join(',').slice(0, 45000); }
 /** mvMaybeFlush_ 안(락 보유)에서 호출 */
 function fuFlush_(cache) {
@@ -1018,7 +1030,8 @@ function fuFlush_(cache) {
   if (!keys.length) return;
   var sh = fuSheet_(), n = sh.getLastRow(), idx = {}, vals = [];
   if (!sh.getRange(1, 5).getValue()) sh.getRange(1, 5).setValue('사번별 횟수').setFontWeight('bold').setBackground('#e0e7ff');
-  if (n >= 2) { vals = sh.getRange(2, 1, n - 1, 5).getValues(); vals.forEach(function (r, i) { idx[String(r[0]) + '|' + String(r[1])] = i; }); }
+  if (n >= 2) { vals = sh.getRange(2, 1, n - 1, 5).getValues(); vals.forEach(function (r, i) { r[3] = fuEmps_(r[3], r[4]); idx[String(r[0]) + '|' + String(r[1])] = i; }); }
+  sh.getRange('D:D').setNumberFormat('@');   // 사번 목록은 글자 그대로 (숫자로 바뀌지 않게)
   var add = [];
   keys.forEach(function (k) {
     var a = buf[k], i = idx[k];
@@ -1049,7 +1062,7 @@ function fuAgg_(from, to, brand) {
     o.n += Number(c || 0);
     String(emps || '').split(',').forEach(function (e) { if (e) o.e[e] = 1; });
   };
-  if (n >= 2) sh.getRange(2, 1, n - 1, 4).getValues().forEach(function (r) { addRow(String(r[0]), String(r[1]), r[2], r[3]); });
+  if (n >= 2) sh.getRange(2, 1, n - 1, 5).getValues().forEach(function (r) { addRow(String(r[0]), String(r[1]), r[2], fuEmps_(r[3], r[4])); });
   var buf = JSON.parse(CacheService.getScriptCache().get('fubuf') || '{}');
   Object.keys(buf).forEach(function (k) { var p = k.split('|'); addRow(p[0], p[1], buf[k][0], buf[k][1]); });
   return out;
@@ -1065,7 +1078,7 @@ function fuDaily_(nDays, brand) {
     String(emps || '').split(',').forEach(function (e) { if (e) out[d].e[e] = 1; });
   };
   var sh = fuSheet_(), n = sh.getLastRow();
-  if (n >= 2) sh.getRange(2, 1, n - 1, 4).getValues().forEach(function (r) { add(String(r[0]), String(r[1]), r[2], r[3]); });
+  if (n >= 2) sh.getRange(2, 1, n - 1, 5).getValues().forEach(function (r) { add(String(r[0]), String(r[1]), r[2], fuEmps_(r[3], r[4])); });
   var buf = JSON.parse(CacheService.getScriptCache().get('fubuf') || '{}');
   Object.keys(buf).forEach(function (k) { var p = k.split('|'); add(p[0], p[1], buf[k][0], buf[k][1]); });
   return Object.keys(out).sort().map(function (d) { return { d: d, n: out[d].n, u: Object.keys(out[d].e).length }; });
@@ -1115,7 +1128,7 @@ function adminEmpUsage(arg) {
     });
   };
   var sh = fuSheet_(), n = sh.getLastRow();
-  if (n >= 2) sh.getRange(2, 1, n - 1, 5).getValues().forEach(function (r) { add(r[0], r[1], r[3], fuCntParse_(r[4])); });
+  if (n >= 2) sh.getRange(2, 1, n - 1, 5).getValues().forEach(function (r) { add(r[0], r[1], fuEmps_(r[3], r[4]), fuCntParse_(r[4])); });
   var buf = JSON.parse(CacheService.getScriptCache().get('fubuf') || '{}');
   Object.keys(buf).forEach(function (k) { var p = k.split('|'); add(p[0], p[1], buf[k][1], buf[k][2]); });
   var cnt = function (o) { return o ? Object.keys(o).length : 0; }, last = function (o) { var k = o ? Object.keys(o).sort() : []; return k.length ? k[k.length - 1] : ''; };
@@ -1721,7 +1734,7 @@ function fuEmpDays_(from, to) {
     });
   };
   var sh = fuSheet_(), n = sh.getLastRow();
-  if (n >= 2) sh.getRange(2, 1, n - 1, 5).getValues().forEach(function (r) { add(r[0], r[1], r[3], fuCntParse_(r[4])); });
+  if (n >= 2) sh.getRange(2, 1, n - 1, 5).getValues().forEach(function (r) { add(r[0], r[1], fuEmps_(r[3], r[4]), fuCntParse_(r[4])); });
   var buf = JSON.parse(CacheService.getScriptCache().get('fubuf') || '{}');
   Object.keys(buf).forEach(function (k) { var p = k.split('|'); add(p[0], p[1], buf[k][1], buf[k][2]); });
   return out;
@@ -1736,6 +1749,7 @@ function dayLive_(d, Fd, allProps) {
   var keys = {}, out = {};
   [P, U, Fd].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
   Object.keys(keys).forEach(function (e) {
+    if (fakeEmp_(e)) return;
     var p = P[e] || {}, u = U[e] || [0, 0, 0, 0], f = Fd[e] || { b: [0, 0, 0], u: [0, 0, 0], ad: 0, q: 0, cap: 0 }, r = dayEmpty_();
     r.f = p.first || ''; r.l = p.last || ''; r.n = Number(p.n) || 0; r.dev = p.dev || '';
     r.am = Math.round((Number(u[0]) || 0) / 60); r.v = Number(u[1]) || 0; r.ad = Math.max(Number(u[2]) || 0, f.ad); r.c = Math.max(Number(u[3]) || 0, f.cap);
@@ -1767,7 +1781,7 @@ function dayRead_(from, to) {
   if (n < 2) return out;
   sh.getRange(2, 1, n - 1, DAY_HEAD.length).getDisplayValues().forEach(function (r) {
     var d = dayNorm_(r[0]), e = cleanEmp_(r[1]);
-    if (!d || !e || d < from || d > to) return;
+    if (!d || !e || fakeEmp_(e) || d < from || d > to) return;
     var used = String(r[16] || ''), x = dayEmpty_();
     x.f = r[4]; x.l = r[5]; x.n = Number(r[6]) || 0; x.am = Number(r[7]) || 0; x.v = Number(r[8]) || 0; x.ad = Number(r[9]) || 0; x.c = Number(r[10]) || 0;
     x.p = Number(r[11]) || 0; x.s = Number(r[12]) || 0; x.b = [Number(r[13]) || 0, Number(r[14]) || 0, Number(r[15]) || 0];
