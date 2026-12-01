@@ -963,7 +963,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     <details class="fold" style="border:0;margin:0;padding:0"><summary>구독료 · 할인</summary>
       <ul>
         <li><b>약정 할인가</b>: 쿠쿠 홈페이지 기본 구독료(정상가)에서 약정 기간 · 관리 유형별로 할인된 월 구독료예요</li>
-        <li><b>반값 할인</b>: 대상 모델은 처음 N개월(3 · 6 · 9 · 12개월) 월 구독료를 반으로 계산해요</li>
+        <li><b>반값 할인</b>: 대상 모델은 처음 N개월(3 · 6 · 9 · 12 · 15개월) 월 구독료를 반으로 계산해요</li>
         <li><b>패키지 할인</b>: 2대 이상 같이 구독하면 모델마다 월 2,000원 (무선청소기 등 일부 10%) 더 빠져요 · 반값 기간에는 할인된 요금의 반값</li>
         <li><b>다품목 캐시백</b> (쿠쿠 다품목 캐시백 가이드 2026.12): 2품목 이상 같이 사면 모델별 캐시백 · <b>일시불 품목이 1개 이상 꼭 들어가야 지급</b> (구독+구독 = 지급 불가 / 일시불+구독 = 지급)</li><li>같은 품목 2개 이상은 1품목으로 집계 (캐시백 큰 1개만) · 대상카드 5대카드(삼성 · 롯데 · 신한 · 농협 · 우리) · 인도 기준 익월 반영 (12월 판매 → 12월 인도 → 27.1월 반영 → 27.2월 지급) · 판매월 +3개월까지 인도해야 지급 (이후 소급 불가) · 쿠쿠전자 / 쿠쿠홈시스 품목 교차 적용</li><li><b>더블 기간</b>: 12/04~07 · 12/11~14 → 캐시백 2배 (김치냉장고 · 냉동고 · 세탁기 · 냉장고 · 건조기 제외) · 더블 아닌 기간에 전표 만든 뒤 더블 기간에 다시 등록하면 제외</li>
         <li>패키지 · 반값 대상이 아닌 모델(엑셀 'x')은 그대로 계산돼요</li>
@@ -1237,16 +1237,15 @@ function calcItems(){var out=[],on=pkgOn();S.cart=S.cart.filter(function(it){var
 function payAt(i,m){return m<=i.N?(m<=i.hm?i.halfP:i.mon2):0;}
 function termTxt(N){return N%12?N+'개월':(N/12)+'년';}
 
-/* ====== 제휴카드 (전자랜드 쿠쿠 구독 제휴카드 혜택표 · 2026.11) ======
+/* ====== 제휴카드 (전자랜드 쿠쿠 구독 제휴카드 혜택표 · 2026.12 · 단가 엑셀 '카드 판촉' 시트가 있으면 그걸 씀) ======
    tiers:[전월실적(만), 기본 청구할인, 신규 · 교체 발급 추가할인] · 할인은 쿠쿠 렌탈료 합계에서 한 번 */
-/* 제휴카드 신규발급 추가할인 기간: 11월 혜택표 기준 (단가표 기준 달과 따로) · 12월 카드 정책이 나오면 바꾸기 */
-var CARD_META=(function(){var m=/^(\d{4})\.(\d{2})$/.exec('2026.11');if(!m)return {from:'2026-11-01',to:'2026-11-30'};var last=new Date(+m[1],+m[2],0).getDate();return {from:m[1]+'-'+m[2]+'-01',to:m[1]+'-'+m[2]+'-'+last};})();
+var CARD_META=(function(){var m=/^(\d{4})\.(\d{2})$/.exec((D.meta||{}).label||'');if(!m)return {from:'2026-11-01',to:'2026-11-30'};var last=new Date(+m[1],+m[2],0).getDate();return {from:m[1]+'-'+m[2]+'-01',to:m[1]+'-'+m[2]+'-'+last};})();
 var CARDS=[
   {id:'lotte',name:'쿠쿠 롯데카드',rank:1,tiers:[[40,8000,15000],[80,12000,13000],[160,24000,3000]],baseM:72,promoM:72,fee:'2만원',ars:'1577-7182',img:'lotte'},
   {id:'woori',name:'쿠쿠 우리카드',rank:2,tiers:[[30,10000,10000],[70,15000,7000],[120,20000,5000]],baseM:72,promoM:72,fee:'1.5만원',ars:'1800-4138',img:'woori'},
   {id:'samsung',name:'쿠쿠 삼성카드',rank:3,tiers:[[30,7000,10000],[70,10000,10000],[120,13000,10000]],baseM:60,promoM:60,fee:'1.5만원',ars:'1588-9260',img:'samsung'},
   {id:'hyundai',name:'쿠쿠 현대카드',tiers:[[40,8000,5000],[80,12000,4000],[120,16000,3000]],baseM:60,promoM:60,fee:'2만원',ars:'1670-0446',img:'hyundai'},
-  {id:'shinhan',name:'쿠쿠 신한카드',tiers:[[30,13000,2000],[70,17000,2000],[150,30000,0]],baseM:60,promoM:60,fee:'2.7만원',ars:'1833-4303',img:'shinhan',extra:'10/1~11/30 VISA 브랜드 쿠쿠 신한카드로 6만원(일시불 · 할부) 이상 사용 시 6만원 캐시백 (12월 말 입금 예정)'},
+  {id:'shinhan',name:'쿠쿠 신한카드',tiers:[[30,13000,2000],[70,17000,2000],[150,30000,0]],baseM:60,promoM:60,fee:'2.7만원',ars:'1833-4303',img:'shinhan',extra:'26.12.01 ~ 27.01.31 VISA 브랜드사의 "쿠쿠 신한카드"로 6만원(일시불,할부) 이상 사용 시 6만원 캐시백 (27.02.말 입금 예정)'},
   {id:'kb',name:'KB국민 쿠쿠렌탈Ⅱ',tiers:[[30,12000,8000],[70,17000,3000]],baseM:36,promoM:36,fee:'1.5만원',ars:'1670-8440',img:'kb',extra:'신규발급 추가할인은 \'최대\' 금액이에요'},
   {id:'hana',name:'쿠쿠 하나카드',tiers:[[30,13000,0]],baseM:60,promoM:0,fee:'1.2만원',ars:'1800-1316',img:'hana'}
 ];
@@ -1770,7 +1769,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.80';
+var VERSION='v8.81';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);

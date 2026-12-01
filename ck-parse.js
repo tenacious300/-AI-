@@ -32,7 +32,7 @@
 
   function parse(aoa, srcName) {
     var h = -1, col = {};
-    for (var i = 0; i < Math.min(aoa.length, 15); i++) {
+    for (var i = 0; i < Math.min(aoa.length, 60); i++) {   // 26.12부터 위에 '전월대비 변경내용 요약' 표가 붙어 제목 줄이 23번째 줄쯤으로 내려감
       var r = aoa[i] || [];
       if (r.some(function (v) { return str(v) === 'ERP 상품명'; }) && r.some(function (v) { return str(v) === '약정/소유권'; })) { h = i; break; }
     }
