@@ -959,7 +959,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   </section>
 
   <section class="card pol">
-    <h2 id="polH">11월 정책</h2>
+    <h2 id="polH">12월 정책</h2>
     <details class="fold" style="border:0;margin:0;padding:0"><summary>구독료 · 할인</summary>
       <ul>
         <li><b>약정 할인가</b>: 쿠쿠 홈페이지 기본 구독료(정상가)에서 약정 기간 · 관리 유형별로 할인된 월 구독료예요</li>
@@ -1239,7 +1239,8 @@ function termTxt(N){return N%12?N+'개월':(N/12)+'년';}
 
 /* ====== 제휴카드 (전자랜드 쿠쿠 구독 제휴카드 혜택표 · 2026.11) ======
    tiers:[전월실적(만), 기본 청구할인, 신규 · 교체 발급 추가할인] · 할인은 쿠쿠 렌탈료 합계에서 한 번 */
-var CARD_META=(function(){var m=/^(\d{4})\.(\d{2})$/.exec((D.meta||{}).label||'');if(!m)return {from:'2026-11-01',to:'2026-11-30'};var last=new Date(+m[1],+m[2],0).getDate();return {from:m[1]+'-'+m[2]+'-01',to:m[1]+'-'+m[2]+'-'+last};})();
+/* 제휴카드 신규발급 추가할인 기간: 11월 혜택표 기준 (단가표 기준 달과 따로) · 12월 카드 정책이 나오면 바꾸기 */
+var CARD_META=(function(){var m=/^(\d{4})\.(\d{2})$/.exec('2026.11');if(!m)return {from:'2026-11-01',to:'2026-11-30'};var last=new Date(+m[1],+m[2],0).getDate();return {from:m[1]+'-'+m[2]+'-01',to:m[1]+'-'+m[2]+'-'+last};})();
 var CARDS=[
   {id:'lotte',name:'쿠쿠 롯데카드',rank:1,tiers:[[40,8000,15000],[80,12000,13000],[160,24000,3000]],baseM:72,promoM:72,fee:'2만원',ars:'1577-7182',img:'lotte'},
   {id:'woori',name:'쿠쿠 우리카드',rank:2,tiers:[[30,10000,10000],[70,15000,7000],[120,20000,5000]],baseM:72,promoM:72,fee:'1.5만원',ars:'1800-4138',img:'woori'},
@@ -1769,7 +1770,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.79';
+var VERSION='v8.80';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
