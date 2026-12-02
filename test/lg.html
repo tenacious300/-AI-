@@ -1022,10 +1022,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     </details>
     <details class="fold"><summary>제휴카드 프로모션</summary>
       <ul>
-        <li><b>LG전자 안내 금액</b>(기본 + 신규 발급 프로모션, 72개월): 신한 30만↑ 1.7만 · 70만↑ 2.7만 · 130만↑ 3.0만 / 우리 30만↑ 1.6만 · 70만↑ 2.1만 · 120만↑ 2.2만 / 우리 Platinum 100만↑ 3.5만 · 150만↑ 3.9만 · 200만↑ 4.2만 / 롯데 40만↑ 2.0만 · 80만↑ 2.3만 · 160만↑ 2.6만 / KB 30만↑ 1.5만 · 80만↑ 2.0만 (37~72개월은 1.0만 · 1.5만)</li>
+        <li><b>LG전자 안내 금액</b>(12월 · 기본 + 신규 발급 프로모션, 72개월): 신한 30만↑ 1.6만 · 70만↑ 2.8만 · 130만↑ 3.0만 / 우리 30만↑ 1.6만 · 70만↑ 2.1만 · 120만↑ 2.2만 / 우리 Platinum 100만↑ 3.5만 · 150만↑ 3.9만 · 200만↑ 4.2만 / 롯데 40만↑ 2.0만 · 80만↑ 2.3만 · 160만↑ 2.6만 / KB 30만↑ 1.5만 · 80만↑ 2.0만 (37~72개월은 1.0만 · 1.5만)</li>
         <li>프로모션 대상이 아니면 기본 할인만: 신한 1.3만 · 2.6만 · 3.0만 / 우리 1.0만 · 1.5만 · 2.0만 / Platinum 2.9만 · 3.4만 · 4.0만 / 롯데 1.3만 · 1.8만 · 2.6만 / KB 1.0만 · 1.5만</li>
-        <li>신한 70만·130만 구간은 LG 구독료 7만원 이상일 때 1만P 포함</li>
-        <li><b>선납 캐시백</b>(신한·롯데·우리·KB·NH, 카드 승인 11/1~11/30): 200만↑ 10만 · 300만↑ 20만 · 500만↑ 30만 · 700만↑ 35만 · 1,000만↑ 100만 · '27.1.29 지급</li>
+        <li>신한 70만·130만 구간은 LG 구독료 7만원 이상일 때 1만P 포함 · 신한 추가 프로모션은 마스터 한정, 롯데는 아멕스 한정</li>
+        <li>프로모션 없는 카드: 경남은행 프리빌리지 90만↑ 2.5만 · 130만↑ 3.0만 · 180만↑ 3.5만 / 현대 0.8만 · 1.2만 · 1.6만 / 하나 1.3만 · 1.7만 · 2.0만 / NH 1.0만 · 1.5만 · 2.0만 / 광주·전북 0.8만 · 2.0만</li>
+        <li id="preCbLi"><b>선납 캐시백</b>(신한·롯데·우리·KB·NH, 카드 승인 11/1~11/30): 200만↑ 10만 · 300만↑ 20만 · 500만↑ 30만 · 700만↑ 35만 · 1,000만↑ 100만 · '27.1.29 지급</li>
         <li>할인 금액보다 자동이체 청구 요금이 적으면 청구 요금만큼만 할인돼요</li>
       </ul>
     </details>
@@ -1433,21 +1434,24 @@ renderPkg();
 
 
 
-/* ====== 제휴카드 (LG전자 구독 제휴카드 안내, 2026.11 기준 · 프로모션 11/1~11/30) ====== */
-var CARD_META={from:'2026-11-01',to:'2026-11-30'};
-/* 가전구독 제휴 (26.11 가이드) · tiers:[전월실적(만), 기본 청구할인, 신규 발급 추가 프로모션, (구독료 7만↑일 때만 포함되는 포인트)] */
+/* ====== 제휴카드 (LG전자 구독 제휴카드 안내 3-1. 가전구독 제휴, 2026.12 기준 · 신규발급 추가 프로모션 12/1~12/31) ====== */
+var CARD_META={from:'2026-12-01',to:'2026-12-31'};
+/* 선납 캐시백은 11월 안내(카드 승인 11/1~11/30) 그대로 · 12월 선납 캐시백 안내가 오면 기간 · 금액 바꾸기 */
+var PRECB_META={from:'2026-11-01',to:'2026-11-30'};
+/* 가전구독 제휴 (26.12 가이드) · tiers:[전월실적(만), 기본 청구할인, 신규 발급 추가 프로모션, (구독료 7만↑일 때만 포함되는 포인트)] */
 var CARDS=[
-  {id:'shinhan',name:'신한 더구독케어',tiers:[[30,13000,4000],[70,26000,1000,10000],[130,30000,0,10000]],baseM:72,promoM:72,preCb:true,note:'70만·130만 구간은 LG 구독료 7만원 이상일 때 1만P 포함 (미만이면 1만원 적게 할인) · 할인 72개월 · 추가 프로모션은 마스터 한정 · 유효기간 7년 · 연회비 2.5만원 · ☎ 080-850-0117'},
+  {id:'shinhan',name:'신한 더구독케어',tiers:[[30,13000,3000],[70,26000,2000,10000],[130,30000,0,10000]],baseM:72,promoM:72,preCb:true,note:'70만·130만 구간은 LG 구독료 7만원 이상일 때 1만P 포함 (미만이면 1만원 적게 할인) · 할인 72개월 · 추가 프로모션은 마스터 한정 · 유효기간 7년 · 연회비 2.5만원 · ☎ 080-850-0117'},
   {id:'wooripl',name:'우리 Platinum',tiers:[[100,29000,6000],[150,34000,5000],[200,40000,2000]],baseM:72,promoM:72,preCb:true,note:'할인 72개월 · 유효기간 7년 · 연회비 2.5만원 · ☎ 1800-0864'},
   {id:'woori',name:'우리 LG전자',tiers:[[30,10000,6000],[70,15000,6000],[120,20000,2000]],baseM:72,promoM:72,preCb:true,note:'할인 72개월 · 유효기간 7년 · 연회비 1.5만원 · ☎ 1800-4137'},
   {id:'lotte',name:'롯데 구독엔로카',tiers:[[40,13000,7000],[80,18000,5000],[160,26000,0]],baseM:72,promoM:72,preCb:true,note:'할인 72개월 · 추가 프로모션은 아멕스 한정 · 해외 이용 시 2% 청구할인 (월 2만 한도) · 유효기간 7년 · 연회비 2.0만원 · ☎ 1577-9469'},
   {id:'kb',name:'KB국민 LG전자',tiers:[[30,10000,5000],[80,15000,5000]],baseM:72,promoM:36,preCb:true,note:'할인 72개월 · 1~36개월은 프로모션 포함, 37~72개월은 기본 할인만 (30만↑ 1만원 · 80만↑ 1.5만원) · 무실적 기간 프로모션 미적용 · 유효기간 7년 · 연회비 1.5만원 · ☎ 1644-8639'},
+  {id:'kn',name:'경남은행 LG전자 프리빌리지',tiers:[[90,25000,0],[130,30000,0],[180,35000,0]],baseM:72,promoM:0,note:'유효기간 7년 · 연회비 2.3만 / 2.5만원 · 무실적 기간 카드등록월 · ☎ 1670-8982'},
   {id:'hyundai',name:'현대 LG전자',tiers:[[40,8000,0],[80,12000,0],[120,16000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 2.0만원 · ☎ 1670-0442'},
   {id:'hana',name:'하나 플러스',tiers:[[30,13000,0],[70,17000,0],[100,20000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 2.3만원 · ☎ 1800-1264'},
   {id:'nh',name:'NH 올원 BEST',tiers:[[30,10000,0],[60,15000,0],[100,20000,0]],baseM:60,promoM:0,preCb:true,note:'유효기간 5년 · 연회비 1.5만 / 1.7만원 · 선납 결제는 카드 수령 후 가능 · ☎ 1644-2866'},
   {id:'best',name:'광주/전북 베스트케어',tiers:[[30,8000,0],[100,20000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 1.4만 / 1.5만원 · ☎ 광주 1588-3109 · 전북 1588-2331'}
 ];
-var USAGES=[30,40,60,70,80,100,120,130,150,160,200];
+var USAGES=[30,40,60,70,80,90,100,120,130,150,160,180,200];
 /* 카드 안내 (LG전자 제휴카드 안내 기준): 발급 방식 · 실적 인정 · 연회비 · 발급 ARS · 카드 이미지 */
 var CARD_X={
   lotte:{img:'lotte',apply:'간편신청',apt:false,sub:false,fee:'20,000원',feeNote:'아멕스로 발급 필수',ars:'청약 신청 시 발급 가능',full:'롯데 LG 구독엔로카'},
@@ -1455,6 +1459,7 @@ var CARD_X={
   shinhan:{img:'shinhan',apply:'간편신청',apt:false,sub:true,fee:'25,000원',feeNote:'해외겸용 카드 필수',ars:'청약 신청 시 발급 가능',full:'신한 LG전자 더구독케어'},
   kb:{img:'kb',apply:'개별신청',apt:true,sub:false,fee:'15,000원',ars:'1644-8639',full:'KB국민 LG전자카드',period:'72개월 (37~72개월은 기본할인 1만원)'},
   wooripl:{img:'wooripl',apply:'개별신청',apt:false,sub:true,fee:'25,000원',ars:'1800-0864',full:'우리 LG전자 우리 Platinum'},
+  kn:{fee:'23,000 / 25,000원',ars:'1670-8982',full:'경남은행 LG전자 프리빌리지',color:'#64748b'},
   hyundai:{fee:'20,000원',ars:'1670-0442',full:'현대 LG전자',color:'#111827'},
   hana:{fee:'23,000원',ars:'1800-1264',full:'하나 플러스',color:'#0f766e'},
   nh:{fee:'15,000 / 17,000원',ars:'1644-2866',full:'NH 올원 BEST',color:'#15803d'},
@@ -1519,7 +1524,9 @@ function cardPolicyHtml(c,tr,PL){var x=CARD_X[c.id]||{},row=function(k,v){return
     +'</div>';}
 /* 구독 선납 시 제휴카드 캐시백 (카드 승인 11/1~11/30 · '27.1.29 지급) */
 var PRE_CB=[[10000000,1000000],[7000000,350000],[5000000,300000],[3000000,200000],[2000000,100000]];
-function preCashback(card,P,promo){if(!card||!card.preCb||!promo||!cardPromoLive())return 0;for(var i=0;i<PRE_CB.length;i++)if(P>=PRE_CB[i][0])return PRE_CB[i][1];return 0;}
+function preCbLive(){var t=todayStr();return t>=PRECB_META.from&&t<=PRECB_META.to;}
+(function(){var li=document.getElementById('preCbLi');if(li&&!preCbLive())li.style.display='none';})();
+function preCashback(card,P,promo){if(!card||!card.preCb||!promo||!preCbLive())return 0;for(var i=0;i<PRE_CB.length;i++)if(P>=PRE_CB[i][0])return PRE_CB[i][1];return 0;}
 function cardPromoLive(){var t=todayStr();return t>=CARD_META.from&&t<=CARD_META.to;}
 function tierOf(card,u){var t=null;card.tiers.forEach(function(x){if(u>=x[0])t=x;});return t;}
 function baseOf(t,pay){return t[1]-(t[3]&&pay<70000?t[3]:0);}
@@ -1608,7 +1615,7 @@ function render(){if(S.card!=='none'&&!CARDS.some(function(c){return c.id===S.ca
     $('#cardInfo').innerHTML=(tr?'<div class="info"><div class="t">'+card.name+' · '+tr[0]+'만원↑ 구간</div><div class="v">월 '+won(tb+(PL?tr[2]:0))+' 할인 · '+card.baseM+'개월</div><div class="t">'+(tr[2]?'기본 '+won(tb)+(PL?' + 신규 발급 프로모션 '+won(tr[2])+(card.promoM<card.baseM?' (1~'+card.promoM+'개월 · 이후 '+won(tb)+')':''):' (프로모션 미적용)'):'기본 할인')+(cs.extra?' · 선납 캐시백 '+won(cs.extra):'')+'</div></div>'
       :'<div class="warn">'+card.name+'는 월 '+card.tiers[0][0]+'만원 이상 이용 시부터 할인돼요.</div>')+'<div class="note">'+card.note+'</div>'
       +(tr&&tr[3]&&n&&sumMon2<70000?'<div class="warn">월 납부액이 7만원 미만이라 1만P가 빠진 '+won(tb)+'으로 계산했어요. (2대 이상 합산 7만원 이상이면 LG전자 고객센터에 합산 요청)</div>':'')
-      +(card.preCb&&PL?'<div class="note">💰 선납 캐시백: 선납 결제 200만↑ 10만 · 300만↑ 20만 · 500만↑ 30만 · 700만↑ 35만 · 1,000만↑ 100만 (카드 승인 11/1~11/30 · \'27.1.29 지급)'+(n?' · 지금 선납 '+won(sumP)+(cs.extra?' → <b>'+won(cs.extra)+'</b>':' → 대상 아님'):'')+'</div>':'')
+      +(card.preCb&&S.promo&&preCbLive()?'<div class="note">💰 선납 캐시백: 선납 결제 200만↑ 10만 · 300만↑ 20만 · 500만↑ 30만 · 700만↑ 35만 · 1,000만↑ 100만 (카드 승인 11/1~11/30 · \'27.1.29 지급)'+(n?' · 지금 선납 '+won(sumP)+(cs.extra?' → <b>'+won(cs.extra)+'</b>':' → 대상 아님'):'')+'</div>':'')
       +(S.promo&&!cardPromoLive()?'<div class="warn">카드 프로모션 기간('+md(CARD_META.from)+'~'+md(CARD_META.to)+')이 지나 기본 할인만 계산했어요.</div>':'')
       ;$('#cardInfo').insertAdjacentHTML('afterbegin',cardPolicyHtml(card,tr,PL));
   }else $('#cardInfo').innerHTML='';
@@ -2156,7 +2163,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.83';
+var VERSION='v8.84';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
