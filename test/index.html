@@ -1180,6 +1180,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <button class="care-tab c4" id="aiTab" style="display:none">🎯 혜택 TOP</button>
   <button class="care-tab" id="rankTab" style="background:#0f766e">🛒 구독 판매순위</button>
   <button class="care-tab" id="specTab" style="background:#7c3aed">📋 스펙 비교</button>
+  <button class="care-tab" id="mcTab" style="background:#334155">🔢 채번 규칙</button>
   <button class="care-tab c2" id="cmpTab">💰 가격 비교<span class="bd" id="cmpBd" style="display:none"></span></button>
   <button class="care-tab" id="xTab" style="background:#be185d">삼성 vs LG</button>
   <button class="care-tab c3" id="winTab"><span id="winTabTxt">우승기념 모델</span></button>
@@ -1194,6 +1195,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <div class="drawer-h"><b>📋 스펙 비교 <small style="font-weight:500;color:var(--sub)">삼성닷컴 기준</small></b><button class="dclose" aria-label="닫기">✕</button></div>
   <div class="ai-top" id="specBar"></div>
   <div class="drawer-b" id="specBody" style="background:#f8fafc"></div>
+</aside>
+<aside class="drawer wide" id="mcDrawer" aria-label="모델명 채번 규칙">
+  <div class="drawer-h"><b>🔢 모델명 채번 규칙 <small style="font-weight:500;color:var(--sub)">삼성 가전</small></b><button class="dclose" aria-label="닫기">✕</button></div>
+  <div class="drawer-b" id="mcBody" style="background:#f8fafc"><div class="hint">불러오는 중…</div></div>
 </aside>
 <aside class="drawer wide" id="rankDrawer" aria-label="삼성닷컴 판매순위">
   <div class="drawer-h"><b>🛒 삼성닷컴 AI 구독 판매순위</b><button class="dclose" aria-label="닫기">✕</button></div>
@@ -2201,7 +2206,7 @@ function careShow(key){
 function careOpen(key){fuLog('care');drawerOpen('#careDrawer');
   if(!key){var it=S.cart[S.cart.length-1];key=it?careKey(it.cat,it.sub):(S.sel.m?careKey(catOf(S.sel.m),subOf(S.sel.m)):'');}
   careShow(key||careCur||CARE[0][0]);}
-function careClose(){if(window.XCMP_BACK&&$('#xDrawer').classList.contains('on')){location.href='lg.html';return;}['#careDrawer','#cmpDrawer','#winDrawer','#boxDrawer','#aiDrawer','#xDrawer','#rankDrawer','#specDrawer'].forEach(function(id){var e=$(id);if(e)e.classList.remove('on');});$('#careBg').classList.remove('on');}
+function careClose(){if(window.XCMP_BACK&&$('#xDrawer').classList.contains('on')){location.href='lg.html';return;}['#careDrawer','#cmpDrawer','#winDrawer','#boxDrawer','#aiDrawer','#xDrawer','#rankDrawer','#specDrawer','#mcDrawer'].forEach(function(id){var e=$(id);if(e)e.classList.remove('on');});$('#careBg').classList.remove('on');}
 function drawerOpen(id){careClose();$(id).classList.add('on');$('#careBg').classList.add('on');}
 Array.prototype.forEach.call(document.querySelectorAll('.dclose'),function(b){b.onclick=careClose;});
 function cmpItems(){return calcItems().filter(function(i){return i.cmp!==false;});}
@@ -2689,6 +2694,14 @@ function rankRender(){var R=window.SS_RANK,cats=rankCats();
         +'<td class="rk-pc">'+ab+'</td></tr>';}).join('')+'</table>';
   Array.prototype.forEach.call(document.querySelectorAll('#rankBar [data-rkc]'),function(b){b.onclick=function(){RK.cat=b.dataset.rkc;rankRender();$('#rankBody').scrollTop=0;};});
   Array.prototype.forEach.call(document.querySelectorAll('#rankBody [data-rka]'),function(b){b.onclick=function(){aiAdd(b.dataset.rka);b.disabled=true;b.textContent='담았어요';fuLog('rank:add');};});}
+/* 🔢 채번 규칙: mcode.js는 탭을 처음 열 때만 불러옴 */
+var MCQ=null;
+$('#mcTab').onclick=function(){fuLog('mcode');drawerOpen('#mcDrawer');markAct('채번규칙');
+  if(window.MCODE||MCQ)return;
+  MCQ=document.createElement('script');MCQ.src='mcode.js?v='+VERSION;
+  MCQ.onload=function(){try{window.MCODE.render($('#mcBody'));}catch(e){try{console.error('mcode',e);}catch(x){}}};
+  MCQ.onerror=function(){MCQ=null;$('#mcBody').innerHTML='<div class="hint">채번 규칙을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</div>';};
+  document.head.appendChild(MCQ);};
 $('#rankTab').onclick=function(){fuLog('rank');drawerOpen('#rankDrawer');rankRender();markAct('판매순위');};
 $('#aiTab').onclick=function(){aiOpen(null);};
 setInterval(function(){if(!document.hidden)bestLoad(true);},300000);
