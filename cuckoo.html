@@ -586,6 +586,15 @@ body.preview{background:#e5e7eb;padding:0}
 .cx-rec-m{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;line-height:1.5}.cx-rec-k{font-weight:800;color:var(--pri);margin-right:2px}.cx-rec-v{color:var(--pri)}.cx-rec small{color:var(--sub)}
 .cx-up{margin-top:4px;font-size:12.5px;color:var(--sub)}.cx-up a{color:var(--pri);font-weight:800}
 .cx-all{margin-top:6px}.cx-all summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--sub)}
+/* 🎯 동시구매 세트 박스: 눈에 띄게 (테두리 · 연한 빨강 배경) */
+.setbox{margin-top:14px;border:2px solid #f43f5e;border-radius:14px;background:linear-gradient(180deg,#fff1f2,#fff 85%);padding:12px 12px 14px;box-shadow:0 2px 10px rgba(244,63,94,.12)}
+.setbox .sb-hd{font-size:15px;font-weight:800;color:#be123c;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.setbox .sb-badge{background:#e11d48;color:#fff;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px}
+.setbox .sb-sub{font-size:12.5px;color:#9f1239;margin:4px 0 10px}
+.setbox .chip{border-color:#fda4af;background:#fff}
+.setbox .chip small{color:#e11d48;font-weight:700}
+.setbox .chip.on{background:#e11d48;border-color:#e11d48;color:#fff}.setbox .chip.on small{color:#fff}
+.setbox .scroll{background:#fff;border-radius:10px}
 /* ===== 새 디자인: 트렌드 테마 (토스 스타일 · 벤토 카드 · 반투명 상단바) =====
    기존 스타일 위에 덮어쓰는 묶음입니다. 이 블록만 지우면 이전 디자인으로 돌아갑니다. */
 :root{
@@ -1147,13 +1156,13 @@ function setHit(pat,n){if(pat==='CP-AMS100(D)')return n.indexOf('CP-AMS100')===0
 var SETOPEN=-1;
 function setRows(st){var dbl=dblOn();return st.it.map(function(x){var nm=x[0]==='CP-AMS100(D)'?(MU.lump.filter(function(l){return setHit(x[0],l[1]);})[0]||[])[1]:x[0],l=lumpOfName(nm)||['','',0],x2=dbl&&MU.dblEx.indexOf(catN(l[0]))<0&&MU.dblEx.indexOf(l[0])<0,mc=(l[2]||0)*(x2?2:1);return {code:x[0],add:nm,cat:l[0],price:x[2],mc:mc,x2:x2,sc:x[1],fin:x[2]-mc-x[1]};});}
 function renderSetPick(){var el=$('#setPick');if(!el)return;if(!setLive()){el.innerHTML='';return;}var dbl=dblOn();
-  var h='<div class="lbl" style="margin-top:12px">🎯 12월 동시구매 세트 <small style="font-weight:500;color:var(--sub)">12/31까지 · 고르면 세트 모델이 한 번에 담겨요'+(dbl?' · 지금 다품목 더블 기간':' · 월중(더블 아님) 기준')+'</small></div><div class="chips">'
+  var h='<div class="setbox"><div class="sb-hd">🎯 12월 동시구매 세트 <span class="sb-badge">12/31까지</span></div><div class="sb-sub">고르면 세트 모델이 한 번에 담겨요'+(dbl?' · <b>지금 다품목 더블 기간</b>':' · 월중(더블 아님) 기준')+'</div><div class="chips">'
     +CK_SETS.list.map(function(st,i){var R=setRows(st),ben=R.reduce(function(a,r){return a+r.mc+r.sc;},0);return '<button class="chip sm'+(SETOPEN===i?' on':'')+'" data-set="'+i+'">'+esc(st.name)+' <small>혜택 '+won(ben)+'</small></button>';}).join('')+'</div>';
   if(SETOPEN>=0){var st=CK_SETS.list[SETOPEN],R=setRows(st),sum=function(k){return R.reduce(function(a,r){return a+r[k];},0);};
     h+='<div class="scroll" style="margin-top:8px"><table class="tbl"><tr><th>모델</th><th>행사가</th><th>다품목</th><th>동시구매</th><th>최종혜택가</th></tr>'+R.map(function(r){return '<tr><td style="text-align:left"><b>'+esc(r.code)+'</b><br><small style="color:var(--sub)">'+esc(r.cat)+(r.code==='CFD-FFF301DCGW'?' · CFD-EFF301DCGW 499,000원도 인정':'')+(r.code==='CP-AMS100(D)'?' · 전 색상':'')+'</small></td><td>'+won(r.price)+'</td><td>−'+won(r.mc)+(r.x2?' <small>×2</small>':'')+'</td><td>−'+won(r.sc)+'</td><td><b style="color:#dc2626">'+won(r.fin)+'</b></td></tr>';}).join('')
       +'<tr><td style="text-align:left"><b>세트 합계</b> (총 혜택 '+won(sum('mc')+sum('sc'))+')</td><td>'+won(sum('price'))+'</td><td>−'+won(sum('mc'))+'</td><td>−'+won(sum('sc'))+'</td><td><b style="color:#dc2626">'+won(sum('fin'))+'</b></td></tr></table></div>'
       +'<button class="btn pri" data-setadd="'+SETOPEN+'" style="margin-top:8px;width:100%">이 세트 모델 일시불로 한 번에 담기</button>';}
-  el.innerHTML=h;}
+  el.innerHTML=h+'</div>';}
 
 function setCB(lumps){if(!setLive()||!lumps.length)return {sets:[],tot:0};var L=CK_SETS.list,best={sets:[],tot:0};
   for(var mask=1;mask<(1<<L.length);mask++){var used={},sets=[],tot=0,ok=true;
@@ -1810,7 +1819,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.88';
+var VERSION='v8.89';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
