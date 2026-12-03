@@ -1069,6 +1069,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 <div class="side-tabs">
   <button class="care-tab" id="rankTab" style="background:#a50034">🛒 구독 판매순위</button>
   <button class="care-tab" id="specTab" style="background:#7c3aed">📋 스펙 비교</button>
+  <button class="care-tab" id="lcTab" style="background:#334155">🔢 채번 규칙</button>
   <button class="care-tab c2" id="cmpTab">💰 가격 비교<span class="bd" id="cmpBd" style="display:none"></span></button>
   <button class="care-tab" id="xTab" style="background:#be185d">삼성 vs LG</button>
   <button class="care-tab c3" id="winTab">🔥 활성화 모델</button>
@@ -1076,6 +1077,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <button class="care-tab" id="lpTab" style="background:#7c3aed">📦 패키지 할인</button>
 </div>
 <div class="drawer-bg" id="careBg"></div>
+<aside class="drawer wide" id="lcDrawer" aria-label="LG 모델명 채번 규칙">
+  <div class="drawer-h"><b>🔢 모델명 채번 규칙 <small style="font-weight:500;color:var(--sub)">LG전자</small></b><button class="dclose" aria-label="닫기">✕</button></div>
+  <div class="drawer-b" id="lcBody" style="background:#f8fafc"><div class="hint">불러오는 중…</div></div>
+</aside>
 <aside class="drawer wide" id="specDrawer" aria-label="스펙 비교">
   <div class="drawer-h"><b>📋 스펙 비교 <small style="font-weight:500;color:var(--sub)">LG닷컴 기준</small></b><button class="dclose" aria-label="닫기">✕</button></div>
   <div class="ai-top" id="specBar"></div>
@@ -1830,7 +1835,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.pm-opt'),function(b){b.
 window.__previewQuote=function(mode){buildPrint(mode||'basic');document.body.classList.add('preview');};
 
 /* ====== 서랍: 비교하기 · 활성화 모델 ====== */
-function careClose(){['#cmpDrawer','#winDrawer','#cpDrawer','#lpDrawer','#rankDrawer','#specDrawer'].forEach(function(id){var e=$(id);if(e)e.classList.remove('on');});$('#careBg').classList.remove('on');}
+function careClose(){['#cmpDrawer','#winDrawer','#cpDrawer','#lpDrawer','#rankDrawer','#specDrawer','#lcDrawer'].forEach(function(id){var e=$(id);if(e)e.classList.remove('on');});$('#careBg').classList.remove('on');}
 function drawerOpen(id){careClose();$(id).classList.add('on');$('#careBg').classList.add('on');}
 /* 📋 스펙 비교 */
 /* 📋 스펙 비교 (LG닷컴 상품 스펙 · data/spec/lg/<모델>.json · 깃허브가 매주 갱신 · 우리 LG 단가표 모델만)
@@ -1874,6 +1879,14 @@ function specRender(){
     +(same.length?'<details style="margin-top:12px"><summary class="sp-sec" style="cursor:pointer">✅ 같은 항목 '+same.length+'개 보기</summary><table class="sp-t" style="margin-top:6px">'+head+'<tbody>'+same.map(function(x){return row(x,'');}).join('')+'</tbody></table></details>':'')
     +'<div class="hint" style="margin-top:10px">LG닷컴 상품 스펙 기준'+(D[0]&&D[0].at?' ('+E(D[0].at)+' 갱신)':'')+' · 모델명 뒤 코드(.AKOR 등)만 다른 모델은 같은 스펙이에요. 고지정보는 뺐어요.</div>';}
 $('#specTab').onclick=specOpen;$('#specBtn').onclick=specOpen;
+/* 🔢 채번 규칙 (LG): lcode.js는 탭을 처음 열 때만 불러옴 */
+var LCQ=null;
+$('#lcTab').onclick=function(){fuLog('mcode');drawerOpen('#lcDrawer');try{if(typeof markAct==='function')markAct('채번규칙');}catch(e){}
+  if(window.LCODE||LCQ)return;
+  LCQ=document.createElement('script');LCQ.src='lcode.js?d='+new Date().toISOString().slice(0,10);
+  LCQ.onload=function(){try{window.LCODE.render($('#lcBody'));}catch(e){try{console.error('lcode',e);}catch(x){}}};
+  LCQ.onerror=function(){LCQ=null;$('#lcBody').innerHTML='<div class="hint">채번 규칙을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</div>';};
+  document.head.appendChild(LCQ);};
 $('#rankTab').onclick=function(){fuLog('rank');drawerOpen('#rankDrawer');rankRender();};
 Array.prototype.forEach.call(document.querySelectorAll('.dclose'),function(b){b.onclick=careClose;});$('#careBg').onclick=careClose;
 function cmpRender(){
@@ -2160,7 +2173,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.84';
+var VERSION='v8.86';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
