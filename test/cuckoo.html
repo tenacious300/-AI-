@@ -1133,13 +1133,32 @@ function catN(c){return {'인덕션레인지':'인덕션'}[c]||c;}
 function lumpOfName(n){return MU.lump.filter(function(x){return x[1]===n;})[0];}
 function dblToday(){var t=todayStr();return MU.dbl.some(function(p){return t>=p[0]&&t<=p[1];});}
 function dblOn(){return S.dbl==='on'||(S.dbl!=='off'&&dblToday());}
+/* 🎯 12월 동시구매 세트 캐시백 (PS그룹 '12월 쿠쿠 동시구매 세트 최종 캐시백' 표 · 12/1~12/31 한정)
+   같은 전표로 세트 모델을 모두 일시불 구매 시 모델별 동시구매 캐시백 추가 · 더블 대상 아님 · 다품목 캐시백과 따로 더함
+   한 모델은 세트 하나에만 들어감 (세트가 겹치면 합계가 큰 조합) · 'CP-AMS100(D)'는 CP-AMS100 색상별 (D) 모델 모두 */
+var CK_SETS={from:'2026-12-01',to:'2026-12-31',list:[
+  {name:'김치냉장고 + 믹서기',it:[['CKR-DFFD1830MGW',65000],['CFM-P250G',40000]]},
+  {name:'김치냉장고 + 음식물처리기',it:[['CKR-DFFD1830MGW',60000],['CFD-FFF301DCGW',40000]]},
+  {name:'냉장고 + 음식물처리기 + 밥솥',it:[['CRG-CR4810MS',50000],['CFD-FFF301DCGW',40000],['CRP-QHLRFF0610FW',30000]]},
+  {name:'식기세척기 + 인덕션 + 밥솥',it:[['CDW-BSGL14BGIE',40000],['CIR-KS302FB',50000],['CRP-QHLRFF0610FW',30000]]},
+  {name:'정수기 + 비데 + 무선청소기',it:[['CP-AMS100(D)',50000],['CBT-RFF1321W',20000],['CVC-JE10NW',20000]]}]};
+function setLive(){var t=todayStr();return t>=CK_SETS.from&&t<=CK_SETS.to;}
+function setHit(pat,n){if(pat==='CP-AMS100(D)')return n.indexOf('CP-AMS100')===0&&/\(D\)$/.test(n);return n===pat;}
+function setCB(lumps){if(!setLive()||!lumps.length)return {sets:[],tot:0};var L=CK_SETS.list,best={sets:[],tot:0};
+  for(var mask=1;mask<(1<<L.length);mask++){var used={},sets=[],tot=0,ok=true;
+    for(var i=0;i<L.length&&ok;i++){if(!(mask&(1<<i)))continue;var got=[];
+      L[i].it.forEach(function(x){if(!ok)return;var j=-1;lumps.forEach(function(n,k){if(j<0&&!used[k]&&setHit(x[0],n))j=k;});if(j<0){ok=false;return;}used[j]=1;got.push({name:lumps[j],amt:x[1]});});
+      if(ok){var s=got.reduce(function(a,g){return a+g.amt;},0);sets.push({name:L[i].name,items:got,tot:s});tot+=s;}}
+    if(ok&&tot>best.tot)best={sets:sets,tot:tot};}
+  return best;}
 function multiCB(subItems){
   var E=(S.mode==='lump'?[]:subItems).map(function(i){return {kind:'구독',cat:catN(i.cat),name:i.code,amt:i.cb0,ref:i};})
     .concat((S.cust==='off'&&S.mode!=='lump'?[]:S.lumps||[]).map(function(n){var x=lumpOfName(n);return x?{kind:'일시불',cat:catN(x[0]),name:n,amt:x[2]}:null;}).filter(Boolean));
   var by={};E.forEach(function(e){var b=by[e.cat];if(!b||e.amt>b.amt)by[e.cat]=e;});
   var keep=Object.keys(by).map(function(k){return by[k];}),hasLump=E.some(function(e){return e.kind==='일시불';}),ok=(S.mode==='lump'||S.cust!=='off')&&hasLump&&keep.length>=2,dbl=dblOn();
   keep.forEach(function(e){e.x2=dbl&&MU.dblEx.indexOf(e.cat)<0;e.pay=ok?e.amt*(e.x2?2:1):0;});
-  return {E:E,keep:keep,ok:ok,hasLump:hasLump,nCat:keep.length,dbl:dbl,total:keep.reduce(function(a,e){return a+e.pay;},0),
+  var SC=setCB((S.cust==='off'&&S.mode!=='lump'?[]:S.lumps||[]).filter(function(n){return !!lumpOfName(n);}));
+  return {E:E,keep:keep,ok:ok,hasLump:hasLump,nCat:keep.length,dbl:dbl,total:keep.reduce(function(a,e){return a+e.pay;},0),sets:SC.sets,setTot:SC.tot,
     lumpTot:keep.filter(function(e){return e.kind==='일시불';}).reduce(function(a,e){return a+e.pay;},0),dup:E.length-keep.length};}
 function careLab(r){return D.cares[r[R.care]];}
 function minMon(m){var b=null;m[2].forEach(function(r){var v=r[R.fee];if(b===null||v<b)b=v;});return b;}
@@ -1345,6 +1364,8 @@ function renderLump(MC){
   if(MC.E.length)h+='<div class="scroll" style="margin-top:8px"><table class="tbl"><tr><th>모델</th><th>품목</th><th>구분</th><th>캐시백</th><th>지급</th></tr>'+MC.E.map(function(e){var k=MC.keep.indexOf(e)>=0;
       return '<tr><td style="text-align:left"><b>'+esc(e.name)+'</b></td><td>'+esc(e.cat)+'</td><td>'+e.kind+'</td><td>'+won(e.amt)+(k&&e.x2?' ×2':'')+'</td><td>'+(!MC.ok?'<span style="color:var(--sub)">조건 미달</span>':k?'<b style="color:var(--ok)">'+won(e.pay)+'</b>':'<span style="color:#dc2626">같은 품목 중복 · 제외</span>')+'</td></tr>';}).join('')
     +'<tr><td colspan="4" style="text-align:left"><b>합계</b> ('+MC.E.length+'개 → '+MC.nCat+'품목)</td><td><b style="color:var(--pri)">'+won(MC.total)+'</b></td></tr></table></div>';
+  if(MC.sets.length)h+='<div class="info" style="margin-top:10px;background:#fff1f2;border-color:#fecdd3"><div class="t">🎯 12월 동시구매 세트 캐시백 (더블 대상 아님)</div><div class="v">'+won(MC.setTot)+'</div><div class="t">'+MC.sets.map(function(x){return '<b>'+esc(x.name)+'</b> '+x.items.map(function(g){return esc(g.name)+' '+won(g.amt);}).join(' · ');}).join('<br>')+'</div><div class="t" style="margin-top:4px">다품목 '+won(MC.total)+' + 동시구매 '+won(MC.setTot)+' = <b>'+won(MC.total+MC.setTot)+'</b></div></div>';
+  if(setLive())h+='<div class="note">🎯 12월 동시구매 세트 (12/31까지 · 같은 전표 · 일시불): '+CK_SETS.list.map(function(x){return esc(x.name)+' '+won(x.it.reduce(function(a,y){return a+y[1];},0));}).join(' / ')+'</div>';
   if(MC.dup)h+='<div class="note">같은 품목이 '+(MC.dup+1)+'개 이상이라 1품목으로 집계했어요 (캐시백 큰 모델 기준).</div>';
   h+='<div class="note">더블 기간: '+MU.dbl.map(function(p){return md(p[0])+'~'+md(p[1]);}).join(' · ')+' (김치냉장고 · 냉동고 · 세탁기 · 냉장고 · 건조기 제외) · 대상카드 '+esc(MU.cards||'')+' · 인도 기준 익월 반영 · 판매월 +3개월 안에 인도해야 지급 · 인수자 2명 이상 제외 · 더블 아닌 기간에 만든 전표를 더블 기간에 다시 등록하면 제외</div>';
   $('#mcbInfo').innerHTML=h;}
@@ -1361,10 +1382,10 @@ function totals(items){var card=CARDS.filter(function(c){return c.id===S.card;})
   var t={items:items,n:items.length,card:card,cs:cs,sumMon:0,sumFee:0,sumMon2:0,sumDisc:0,sumT:0,totPay:0,cb:0,half:0,pk:0};
   items.forEach(function(i){t.sumMon+=i.mon;t.sumFee+=i.fee;t.sumMon2+=i.mon2;t.sumDisc+=i.disc;t.sumT+=i.T;t.totPay+=i.pay;t.cb+=i.cb;t.pk+=i.pk;if(i.hm)t.half+=(i.mon2-i.halfP)*i.hm;});
   t.firstCard=cs&&cs.months[0]?cs.months[0].b+cs.months[0].p:0;t.cardTot=cs?cs.baseSum+cs.promoSum:0;
-  t.MC=items.MC||multiCB([]);t.cb+=t.MC.lumpTot;
+  t.MC=items.MC||multiCB([]);t.cb+=t.MC.lumpTot+t.MC.setTot;
   t.first=items.reduce(function(a,i){return a+payAt(i,1);},0);t.net=Math.max(0,t.first-t.firstCard);
   t.feelN=t.n?Math.max.apply(null,items.map(function(i){return i.N;})):0;t.sameN=items.every(function(i){return i.N===t.feelN;});
-  t.feelT=t.totPay-t.cardTot-(t.cb-t.MC.lumpTot);t.feelM=t.feelN?Math.round(t.feelT/t.feelN/10)*10:0;return t;}
+  t.feelT=t.totPay-t.cardTot-(t.cb-t.MC.lumpTot-t.MC.setTot);t.feelM=t.feelN?Math.round(t.feelT/t.feelN/10)*10:0;return t;}
 function render(){if(S.card!=='none'&&!cardById(S.card))S.card='none';save();
   var items=calcItems(),n=items.length,t=totals(items),card=t.card,cs=t.cs;
   renderCond(n);renderLump(t.MC);
@@ -1418,7 +1439,8 @@ function render(){if(S.card!=='none'&&!cardById(S.card))S.card='none';save();
       +(t.first!==sumMon2?row('처음 반값 기간 월 납부액',won(t.first),'plus'):'')+(items.some(function(i){return i.nob;})?'<div class="snote" style="display:block">'+items.filter(function(i){return i.nob;}).map(function(i){return esc(i.code);}).join(', ')+'은 이 약정의 홈페이지 기본 구독료가 아직 없어 약정 할인가로 넣었어요</div>':'')+'</div>';
     if(card&&cs.tier)h+='<div class="sgrp"><div class="sg-h">💳 제휴카드 · '+card.name+'</div>'+row('카드 월 할인 (첫 달)','−'+won(t.firstCard),'minus')+row('<b>카드 적용 월 실 납부액</b>','<b>'+won(net)+'</b>')+'</div>';
     if(t.cb||t.half)h+='<div class="sgrp"><div class="sg-h">🎁 구독 혜택</div>'+(t.half?row('반값 기간 절감액','+'+won(t.half),'plus'):'')
-      +t.MC.keep.filter(function(e){return e.pay;}).map(function(e){return row(esc(e.name)+' <small style="opacity:.7">('+e.kind+(e.x2?' · 더블':'')+')</small>','+'+won(e.pay),'plus');}).join('')+'</div>';
+      +t.MC.keep.filter(function(e){return e.pay;}).map(function(e){return row(esc(e.name)+' <small style="opacity:.7">('+e.kind+(e.x2?' · 더블':'')+')</small>','+'+won(e.pay),'plus');}).join('')
+      +t.MC.sets.map(function(x){return row('🎯 동시구매 '+esc(x.name),'+'+won(x.tot),'plus');}).join('')+'</div>';
     var LP=lumpCalc(items,feelT,feelN);
     h+='<button class="stog lump-b" id="lTog" type="button">'+(S.lumpOn?'⚖️ 일시불 비교 끄기 ▴':'⚖️ 일시불 구매와 비교 <small style="font-weight:500;opacity:.8">(선택)</small> ▾')+'</button>';
     if(S.lumpOn){
@@ -1487,7 +1509,7 @@ function quoteText(){var items=calcItems(),t=totals(items),d=new Date(),me=meGet
   o.push('');o.push('▶ 월 납부액 합계 '+won(t.sumMon2)+(t.first!==t.sumMon2?' (반값 기간 '+won(t.first)+')':''));
   if(t.card&&t.cs.tier){o.push('▶ '+t.card.name+' (전월 '+S.usage+'만↑) 월 −'+won(t.firstCard));o.push('▶ 카드 적용 월 실 납부액 '+won(t.net));}
   if(S.cust!=='off'&&S.lumps&&S.lumps.length)o.push('▶ 일시불 품목: '+S.lumps.join(', '));
-  if(t.cb)o.push('▶ 다품목 캐시백 합계 '+won(t.cb)+(t.MC.dbl?' (더블 기간 2배)':''));
+  if(t.cb)o.push('▶ 다품목 캐시백 합계 '+won(t.cb)+(t.MC.dbl?' (더블 기간 2배)':'')+(t.MC.setTot?' · 동시구매 세트 '+won(t.MC.setTot)+' 포함':''));
   else if(t.n&&S.cust!=='off'&&!t.MC.hasLump)o.push('※ 다품목 캐시백은 일시불 품목이 1개 이상 들어가야 지급돼요');
   o.push('※ 반값 · 패키지 · 카드 혜택은 기간 한정이며, 실제 요금은 계약 시 확정됩니다.');
   if(me)o.push('담당: '+[me.br,me.name,me.rank].filter(Boolean).join(' '));return o.join('\n');}
@@ -1510,7 +1532,7 @@ function buildPrint(mode){
   var T=[['기본 구독료 합계 (월)',won(sumMon)],['할인 후 월 납부액',won(sumMon2)],['약정 · 패키지 · 반값 할인 총액','−'+won(sumDisc)]];
   if(card&&cs.tier){T.push([card.name+' ('+S.usage+'만↑) 월 할인','−'+won(f)]);T.push(['카드 할인 총액','−'+won(cardTot)]);}
   if(S.cust!=='off'&&S.lumps&&S.lumps.length)T.push(['일시불 품목 (다품목)',esc(S.lumps.join(', '))]);
-  if(cb)T.push(['다품목 캐시백'+(t.MC.dbl?' (더블 2배)':''),'+'+won(cb)]);
+  if(cb)T.push(['다품목 캐시백'+(t.MC.dbl?' (더블 2배)':'')+(t.MC.setTot?' · 동시구매 세트 포함':''),'+'+won(cb)]);
   T.push(['고객 총 혜택',won(sumDisc+cardTot+cb)]);
   var html='<div class="pq"><div class="hd"><div><h1>쿠쿠 구독 견적서</h1><small>전자랜드 쿠쿠 구독 '+esc(meta.label||'')+' 기준</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'
     +'<div class="cond"><span>패키지: <b>'+(pkgOn()?items.length+'대 동시 구독':'미적용')+'</b></span><span>제휴카드: <b>'+(card?esc(card.name)+' · 월 '+S.usage+'만원↑':'미사용')+'</b></span></div>'
@@ -1773,7 +1795,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.86';
+var VERSION='v8.87';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
