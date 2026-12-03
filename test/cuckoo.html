@@ -931,6 +931,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     <h2><span class="num">4</span>일시불 품목 <small style="font-size:13px;color:var(--sub);font-weight:600">다품목 캐시백용</small> <span class="cnt" id="lumpCnt"></span></h2>
     <div class="warn" id="lumpWarn" style="margin:0 0 10px">⚠️ 다품목 캐시백은 <b>일시불 품목이 1개 이상 꼭 들어가야</b> 지급돼요. (구독 + 구독 = 지급 불가 / 일시불 + 구독 = 지급)</div>
     <div id="lumpSel"></div>
+    <div id="setPick"></div>
     <div class="search" style="margin-top:10px">
       <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input type="text" id="lq" placeholder="일시불 모델코드 또는 품목 (예: 인덕션, CRP-NHTR, 에어프라이어)" autocomplete="off" spellcheck="false">
@@ -1133,17 +1134,30 @@ function catN(c){return {'인덕션레인지':'인덕션'}[c]||c;}
 function lumpOfName(n){return MU.lump.filter(function(x){return x[1]===n;})[0];}
 function dblToday(){var t=todayStr();return MU.dbl.some(function(p){return t>=p[0]&&t<=p[1];});}
 function dblOn(){return S.dbl==='on'||(S.dbl!=='off'&&dblToday());}
-/* 🎯 12월 동시구매 세트 캐시백 (PS그룹 '12월 쿠쿠 동시구매 세트 최종 캐시백' 표 · 12/1~12/31 한정)
+/* 🎯 12월 동시구매 세트 캐시백 (PS그룹 '12월 쿠쿠 동시구매 캐시백 정책표 (월중)' · 12/1~12/31 한정)
    같은 전표로 세트 모델을 모두 일시불 구매 시 모델별 동시구매 캐시백 추가 · 더블 대상 아님 · 다품목 캐시백과 따로 더함
-   한 모델은 세트 하나에만 들어감 (세트가 겹치면 합계가 큰 조합) · 'CP-AMS100(D)'는 CP-AMS100 색상별 (D) 모델 모두 */
-var CK_SETS={from:'2026-12-01',to:'2026-12-31',list:[
-  {name:'김치냉장고 + 믹서기',it:[['CKR-DFFD1830MGW',65000],['CFM-P250G',40000]]},
-  {name:'김치냉장고 + 음식물처리기',it:[['CKR-DFFD1830MGW',60000],['CFD-FFF301DCGW',40000]]},
-  {name:'냉장고 + 음식물처리기 + 밥솥',it:[['CRG-CR4810MS',50000],['CFD-FFF301DCGW',40000],['CRP-QHLRFF0610FW',30000]]},
-  {name:'식기세척기 + 인덕션 + 밥솥',it:[['CDW-BSGL14BGIE',40000],['CIR-KS302FB',50000],['CRP-QHLRFF0610FW',30000]]},
-  {name:'정수기 + 비데 + 무선청소기',it:[['CP-AMS100(D)',50000],['CBT-RFF1321W',20000],['CVC-JE10NW',20000]]}]};
+   it: [모델, 동시구매 캐시백, 행사가(월중)] · 한 모델은 세트 하나에만 (겹치면 합계가 큰 조합)
+   'CP-AMS100(D)'는 전 색상 (D) 모델 · 음식물처리기는 CFD-FFF301DCGW 또는 CFD-EFF301DCGW(행사가 499,000) */
+var CK_SETS={from:'2026-12-01',to:'2026-12-31',alt:{'CFD-EFF301DCGW':499000},list:[
+  {name:'김치냉장고 + 믹서기',it:[['CKR-DFFD1830MGW',65000,1140000],['CFM-P250G',40000,149000]]},
+  {name:'김치냉장고 + 음식물처리기',it:[['CKR-DFFD1830MGW',60000,1140000],['CFD-FFF301DCGW',40000,539000]]},
+  {name:'냉장고 + 음식물처리기 + 밥솥',it:[['CRG-CR4810MS',50000,1190000],['CFD-FFF301DCGW',40000,539000],['CRP-QHLRFF0610FW',30000,688000]]},
+  {name:'식기세척기 + 인덕션 + 밥솥',it:[['CDW-BSGL14BGIE',40000,1590000],['CIR-KS302FB',50000,2190000],['CRP-QHLRFF0610FW',30000,688000]]},
+  {name:'정수기 + 비데 + 무선청소기',it:[['CP-AMS100(D)',50000,1256400],['CBT-RFF1321W',20000,229000],['CVC-JE10NW',20000,399000]]}]};
 function setLive(){var t=todayStr();return t>=CK_SETS.from&&t<=CK_SETS.to;}
-function setHit(pat,n){if(pat==='CP-AMS100(D)')return n.indexOf('CP-AMS100')===0&&/\(D\)$/.test(n);return n===pat;}
+function setHit(pat,n){if(pat==='CP-AMS100(D)')return n.indexOf('CP-AMS100')===0&&/\(D\)$/.test(n);if(pat==='CFD-FFF301DCGW')return n===pat||n==='CFD-EFF301DCGW';return n===pat;}
+/* 세트 고르기 칸: 모델 · 행사가 · 다품목(더블 기간이면 ×2, 제외 품목 빼고) · 동시구매 · 최종혜택가 */
+var SETOPEN=-1;
+function setRows(st){var dbl=dblOn();return st.it.map(function(x){var nm=x[0]==='CP-AMS100(D)'?(MU.lump.filter(function(l){return setHit(x[0],l[1]);})[0]||[])[1]:x[0],l=lumpOfName(nm)||['','',0],x2=dbl&&MU.dblEx.indexOf(catN(l[0]))<0&&MU.dblEx.indexOf(l[0])<0,mc=(l[2]||0)*(x2?2:1);return {code:x[0],add:nm,cat:l[0],price:x[2],mc:mc,x2:x2,sc:x[1],fin:x[2]-mc-x[1]};});}
+function renderSetPick(){var el=$('#setPick');if(!el)return;if(!setLive()){el.innerHTML='';return;}var dbl=dblOn();
+  var h='<div class="lbl" style="margin-top:12px">🎯 12월 동시구매 세트 <small style="font-weight:500;color:var(--sub)">12/31까지 · 고르면 세트 모델이 한 번에 담겨요'+(dbl?' · 지금 다품목 더블 기간':' · 월중(더블 아님) 기준')+'</small></div><div class="chips">'
+    +CK_SETS.list.map(function(st,i){var R=setRows(st),ben=R.reduce(function(a,r){return a+r.mc+r.sc;},0);return '<button class="chip sm'+(SETOPEN===i?' on':'')+'" data-set="'+i+'">'+esc(st.name)+' <small>혜택 '+won(ben)+'</small></button>';}).join('')+'</div>';
+  if(SETOPEN>=0){var st=CK_SETS.list[SETOPEN],R=setRows(st),sum=function(k){return R.reduce(function(a,r){return a+r[k];},0);};
+    h+='<div class="scroll" style="margin-top:8px"><table class="tbl"><tr><th>모델</th><th>행사가</th><th>다품목</th><th>동시구매</th><th>최종혜택가</th></tr>'+R.map(function(r){return '<tr><td style="text-align:left"><b>'+esc(r.code)+'</b><br><small style="color:var(--sub)">'+esc(r.cat)+(r.code==='CFD-FFF301DCGW'?' · CFD-EFF301DCGW 499,000원도 인정':'')+(r.code==='CP-AMS100(D)'?' · 전 색상':'')+'</small></td><td>'+won(r.price)+'</td><td>−'+won(r.mc)+(r.x2?' <small>×2</small>':'')+'</td><td>−'+won(r.sc)+'</td><td><b style="color:#dc2626">'+won(r.fin)+'</b></td></tr>';}).join('')
+      +'<tr><td style="text-align:left"><b>세트 합계</b> (총 혜택 '+won(sum('mc')+sum('sc'))+')</td><td>'+won(sum('price'))+'</td><td>−'+won(sum('mc'))+'</td><td>−'+won(sum('sc'))+'</td><td><b style="color:#dc2626">'+won(sum('fin'))+'</b></td></tr></table></div>'
+      +'<button class="btn pri" data-setadd="'+SETOPEN+'" style="margin-top:8px;width:100%">이 세트 모델 일시불로 한 번에 담기</button>';}
+  el.innerHTML=h;}
+
 function setCB(lumps){if(!setLive()||!lumps.length)return {sets:[],tot:0};var L=CK_SETS.list,best={sets:[],tot:0};
   for(var mask=1;mask<(1<<L.length);mask++){var used={},sets=[],tot=0,ok=true;
     for(var i=0;i<L.length&&ok;i++){if(!(mask&(1<<i)))continue;var got=[];
@@ -1348,6 +1362,7 @@ function renderLump(MC){
   var L=S.lumps||[];$('#lumpCnt').textContent=L.length?L.length+'개':'';
   $('#lumpSel').innerHTML=L.length?'<div class="tags">'+L.map(function(n,i){var x=lumpOfName(n);return '<span class="tag" style="font-size:13px;padding:5px 10px">🛒 '+esc(n)+' <small>'+esc(x?x[0]:'')+' · '+won(x?x[2]:0)+'</small> <b data-ldel="'+i+'" style="cursor:pointer;margin-left:4px">✕</b></span>';}).join(' ')+'</div>'
     :'<div class="hint" style="margin:0">아직 고른 일시불 품목이 없어요. 아래에서 고객이 일시불로 같이 사는 품목을 골라 주세요.</div>';
+  renderSetPick();
   var raw=$('#lq').value.trim(),q=raw.toUpperCase().replace(/[^A-Z0-9]/g,''),kw=raw.replace(/\s/g,'');$('#lqClr').style.display=raw?'block':'none';
   $('#lumpCats').innerHTML=lumpCats().map(function(c){return '<button class="chip sm '+(c===LCAT?'on':'')+'" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join('');
   var list=raw?MU.lump.filter(function(x){return (q&&x[1].toUpperCase().replace(/[^A-Z0-9]/g,'').indexOf(q)>=0)||(kw&&x[0].indexOf(kw)>=0);}):LCAT?MU.lump.filter(function(x){return x[0]===LCAT;}):[];
@@ -1374,6 +1389,9 @@ $('#lqClr').onclick=function(){$('#lq').value='';render();};
 $('#lumpCats').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;LCAT=LCAT===b.dataset.v?null:b.dataset.v;render();});
 $('#lumpList').addEventListener('click',function(e){var it=e.target.closest('[data-lump]');if(!it)return;var n=it.dataset.lump,L=S.lumps||(S.lumps=[]),k=L.indexOf(n);
   L.push(n);fuLog('lumpitem');toast(n+' 담았어요'+(k>=0?' (같은 모델 '+L.filter(function(x){return x===n;}).length+'개)':'')+' · 빼려면 위 ✕');render();});
+$('#setPick').addEventListener('click',function(e){var a=e.target.closest('[data-setadd]');if(a){var R=setRows(CK_SETS.list[+a.dataset.setadd]),L=S.lumps||(S.lumps=[]);
+    R.forEach(function(r){if(r.add&&!L.some(function(n){return setHit(r.code,n);}))L.push(r.add);});fuLog('setadd');toast(CK_SETS.list[+a.dataset.setadd].name+' 세트를 담았어요'+(R.some(function(r){return r.code==='CP-AMS100(D)';})?' · 정수기 색상은 ✕ 후 다시 고를 수 있어요':''));render();return;}
+  var b=e.target.closest('[data-set]');if(!b)return;SETOPEN=SETOPEN===+b.dataset.set?-1:+b.dataset.set;render();});
 $('#lumpSel').addEventListener('click',function(e){var b=e.target.closest('[data-ldel]');if(!b)return;S.lumps.splice(+b.dataset.ldel,1);render();});
 $('#dblSel').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.dbl=b.dataset.v;render();});
 
@@ -1795,7 +1813,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.87';
+var VERSION='v8.88';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
