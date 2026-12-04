@@ -158,3 +158,21 @@ function polMonth(){var d=new Date(Date.now()+9*36e5),y=d.getUTCFullYear(),m=d.g
 function polMonthApply(){var p=polMonth();Array.prototype.forEach.call(document.querySelectorAll('[data-polm]'),function(el){el.textContent=el.getAttribute('data-polm')==='per'?p.txt+' · '+p.per:p.txt;});}
 polMonthApply();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)polMonthApply();});
+/* 🎄 크리스마스 꾸미기 (화면만 · 견적 캡처 · 인쇄에는 안 들어감) · 12/1~12/25만 켜짐 */
+(function(){var d=new Date(Date.now()+9*36e5),m=d.getUTCMonth()+1,day=d.getUTCDate();if(m!==12||day>25)return;
+  var css='@media screen{'
+    +'html.xmas .top{background:linear-gradient(90deg,#14532d,#166534 40%,#991b1b)!important}'
+    +'html.xmas .top h1{color:#fff!important}html.xmas .top h1::before{content:"🎄 "}'
+    +'html.xmas .top::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:repeating-linear-gradient(-45deg,#dc2626 0 10px,#fff 10px 20px);pointer-events:none}'
+    +'html.xmas body{background-color:#f6f3ee!important}'
+    +'html.xmas .card,html.xmas .tb{border-top:3px solid #16a34a!important}'
+    +'html.xmas .sum{background:radial-gradient(120% 90% at 100% 0%,rgba(220,38,38,.45) 0%,transparent 55%),#0f2e1d!important;border:2px solid #d4af37!important;position:relative}'
+    +'html.xmas .sum::before{content:"🎀";position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:28px;z-index:3;pointer-events:none}'
+    +'html.xmas .sum::after{content:"Merry Christmas";position:absolute;top:12px;right:16px;font:700 italic 13px Georgia,serif;color:#fde68a;pointer-events:none}'
+    +'.xm-snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}html.xmas .wrap{position:relative;z-index:1}'
+    +'.xm-snow i{position:absolute;top:-14px;color:#e2e8f0;font-style:normal;animation:xmf linear infinite;text-shadow:0 0 2px rgba(0,0,0,.15)}'
+    +'@keyframes xmf{to{transform:translateY(110vh) rotate(180deg)}}}'
+    +'@media (prefers-reduced-motion:reduce){.xm-snow{display:none}}@media print{.xm-snow{display:none}}';
+  var go=function(){if(document.getElementById('xmasCss'))return;var st=document.createElement('style');st.id='xmasCss';st.textContent=css;document.head.appendChild(st);document.documentElement.classList.add('xmas');
+    var s=document.createElement('div');s.className='xm-snow';for(var i=0;i<16;i++){var f=document.createElement('i');f.textContent='❄';f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*10)+'px';f.style.animationDuration=(9+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*15)+'s';s.appendChild(f);}document.body.appendChild(s);};
+  if(document.body)go();else document.addEventListener('DOMContentLoaded',go);})();
