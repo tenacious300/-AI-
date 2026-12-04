@@ -766,7 +766,7 @@ a.link{color:var(--tp)}
 
 
 /* 🖥 견적 보기 (PC 상담용 큰 화면) */
-#viewBtn{display:none}@media(min-width:1000px){#viewBtn.on{display:block;grid-column:1/-1;background:linear-gradient(90deg,#2563eb,#0f766e)!important;color:#fff}#viewBtn small{display:block;font-weight:500;opacity:.85;font-size:11.5px}}
+#viewRow{display:none}@media(min-width:1000px){#viewRow.on{display:flex;gap:8px;grid-column:1/-1;align-items:stretch}#viewRow #viewBtn{flex:1;background:linear-gradient(90deg,#2563eb,#0f766e)!important;color:#fff}.vhide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 12px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}.vhide input{width:18px;height:18px;min-height:0;margin:0;accent-color:#dc2626}.vhide small{font-size:11px;font-weight:700;color:#64748b}.vhide.on{border-color:#dc2626;background:#fef2f2;color:#b91c1c}.vhide.on small{color:#dc2626}#viewBtn small{display:block;font-weight:500;opacity:.85;font-size:11.5px}}
 .qv{position:fixed;inset:0;z-index:400;display:none;background:radial-gradient(1200px 600px at 10% -10%,#dbeafe,transparent),radial-gradient(1000px 600px at 110% 110%,#ccfbf1,transparent),#f8fafc;overflow:auto;color:#0f172a}
 .qv.on{display:block}body.qvon{overflow:hidden}body.qvon .rc-peek{display:none!important}
 .qv-in{max-width:1500px;margin:0 auto;padding:26px 34px 40px}
@@ -1320,7 +1320,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
       <button class="btn sm cap-btn" id="capBtn">📸 견적 캡처 <small>이미지 저장 · 카톡 전송</small></button>
       <button class="btn sm" id="saveBtn">💾 견적 보관</button>
       <button class="btn sm" id="printBtn">🖨 견적 인쇄</button>
-      <button class="btn sm" id="viewBtn" type="button">🖥 견적 보기 <small>고객 상담용 큰 화면</small></button>
+      <div id="viewRow"><button class="btn sm" id="viewBtn" type="button">🖥 견적 보기 <small>고객 상담용 큰 화면</small></button><label class="vhide" title="켜고 보면 모델명 앞 4자리만 · 모델별 금액 ***** · 혜택 항목 숨김"><input type="checkbox" id="vHide">🔒 타사 노출 방지<small id="vHideS">꺼짐</small></label></div>
       <button class="btn sm" id="bestBtn">💰 최저 조합 찾기</button>
       <button class="btn sm" id="specBtn">📋 스펙 비교</button>
       <button class="btn sm" id="copyBtn">견적 복사</button>
@@ -2185,7 +2185,7 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();rend
 
 function render(){
   if(S.lumpOn)lumpAuto();
-  var vb=$('#viewBtn');if(vb)vb.classList.toggle('on',!!(S.cart.length||(S.buy!=='sub'&&(S.lumps||[]).length)));
+  var vb=$('#viewRow');if(vb){vhSync();vb.classList.toggle('on',!!(S.cart.length||(S.buy!=='sub'&&(S.lumps||[]).length)));}
   var items=calcItems();
   var n=items.length;
   $('#cartCnt').textContent=n?n+'개':'';
@@ -2455,7 +2455,7 @@ onChip($('#lCats'),function(v){S.lcat=S.lcat===v?null:v;renderLumpCats();});
 $('#lCatList').addEventListener('click',function(e){var mn=e.target.closest('[data-lminus]');if(mn){e.stopPropagation();var k=-1;(S.lumps||[]).forEach(function(l,i){if(l.code===mn.dataset.lminus)k=i;});if(k>=0){S.lumps.splice(k,1);S.lov={};render();}return;}var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);});
 $('#lqList').addEventListener('click',function(e){var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);$('#lq').value='';renderLumpFind();});
 $('#lumpSum').addEventListener('input',function(e){var t=e.target;if(!t.dataset.lov)return;var v=t.value.replace(/[^0-9]/g,'');t.value=v?(+v).toLocaleString():'';});
-$('#prOpt').addEventListener('change',function(e){var t=e.target;if(t.id==='lDot'){S.lDot=t.checked;fuLog('ldot:'+(S.lDot?1:0));}if(t.id==='lHide'){S.lHide=t.checked;fuLog('lhide:'+(S.lHide?1:0));}});
+$('#prOpt').addEventListener('change',function(e){var t=e.target;if(t.id==='lDot'){S.lDot=t.checked;fuLog('ldot:'+(S.lDot?1:0));}if(t.id==='lHide'){S.lHide=t.checked;vhSync();fuLog('lhide:'+(S.lHide?1:0));}});
 $('#lumpSum').addEventListener('change',function(e){var t=e.target;if(!t.dataset.lov)return;S.lov=S.lov||{};S.lov[t.dataset.lov]=+(t.value.replace(/[^0-9]/g,''))||0;fuLog('lump:edit');render();});
 $('#lumpSum').addEventListener('click',function(e){var a=e.target.closest('[data-lovr]');if(!a)return;e.preventDefault();if(S.lov)delete S.lov[a.dataset.lovr];render();});
 onChip($('#lPay'),function(v){S.lpay=v;S.lov={};fuLog('lpay:'+v);render();});
@@ -2663,8 +2663,10 @@ function qvOpen(){if(!S.cart.length&&!(S.lumps||[]).length){toast('담은 모델
   Promise.all(S.cart.concat(S.lumps||[]).map(function(it){return fetchInfo(it.code,true);})).then(function(){if($('#qView').classList.contains('on'))qvRender();});}
 function qvClose(){$('#qView').classList.remove('on');document.body.classList.remove('qvon');}
 $('#viewBtn').onclick=qvOpen;
+function vhSync(){var c=$('#vHide');if(!c)return;c.checked=!!S.lHide;c.parentNode.classList.toggle('on',!!S.lHide);$('#vHideS').textContent=S.lHide?'켜짐 · 모델명/금액 가림':'꺼짐';}
+$('#vHide').addEventListener('change',function(e){S.lHide=e.target.checked;var lh=$('#lHide');if(lh)lh.checked=S.lHide;vhSync();fuLog('lhide:'+(S.lHide?1:0));});
 $('#qView').addEventListener('click',function(e){if(e.target.closest('#qvX'))qvClose();});
-$('#qView').addEventListener('change',function(e){if(e.target.id==='qvHide'){S.lHide=e.target.checked;var lh=$('#lHide');if(lh)lh.checked=S.lHide;qvRender();}});
+$('#qView').addEventListener('change',function(e){if(e.target.id==='qvHide'){S.lHide=e.target.checked;var lh=$('#lHide');if(lh)lh.checked=S.lHide;vhSync();qvRender();}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#qView').classList.contains('on'))qvClose();});
 $('#printBtn').onclick=function(){S.prScope='both';if((!S.cart.length||S.buy==='lump')&&S.buy!=='sub'&&(S.lumps||[]).length){fuLog('print');fuLog('print:lumponly');printQuote('base');return;}if(!S.cart.length){toast('담은 모델이 없어요');return;}var bothQ=S.buy!=='sub'&&(S.lumps||[]).length>0;S.prScope='both';setOn($('#pmScope'),'both');$('#pmScopeW').style.display=bothQ?'':'none';$('#pmAll').style.display=bothQ?'':'none';$('#pmModal').classList.add('on');};
 onChip($('#pmScope'),function(v){S.prScope=v;setOn($('#pmScope'),v);$('#pmAll').style.display=v==='both'?'':'none';if(v==='lump'){$('#pmModal').classList.remove('on');fuLog('print');fuLog('print:lumponly');printQuote('base');}});
