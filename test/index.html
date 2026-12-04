@@ -139,7 +139,7 @@ input:focus,select:focus{outline:3px solid var(--pri-soft);border-color:var(--pr
 #secLump .ltbl .lx{border:0;background:transparent;color:#94a3b8;font-size:14px;cursor:pointer;padding:2px 4px}
 #secLump .ltbl td.nocb{text-decoration:line-through;opacity:.45}
 #secLump .ltw{container-type:inline-size}#secLump .ltbl td.xcs{text-align:right;white-space:normal}#secLump .xc{display:inline-block;margin:1px 0 1px 4px;padding:0 6px;border-radius:5px;background:#f0fdf4;color:#166534;font-size:11px;white-space:nowrap}#secLump .xc b{font-weight:800}
-@container (max-width:620px){#secLump .ltbl thead{display:none}#secLump .ltbl,#secLump .ltbl tbody,#secLump .ltbl tfoot{display:block}#secLump .ltbl tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;padding:7px 9px;border-top:1px solid var(--line);position:relative}#secLump .ltbl td{border:0!important;padding:1px 0;display:flex;flex-direction:column;align-items:flex-end;white-space:normal}#secLump .ltbl td::before{content:attr(data-h);font-size:10.5px;color:var(--sub);font-weight:600}#secLump .ltbl td.l{grid-column:1/-1;align-items:flex-start;padding-right:26px}#secLump .ltbl td.l::before,#secLump .ltbl td.dx::before{display:none}#secLump .ltbl td.dx{position:absolute;top:5px;right:4px}#secLump .ltbl td.xcs{grid-column:1/-1}#secLump .ltbl .lin{max-width:none}}
+@container (max-width:560px){#secLump .ltbl thead{display:none}#secLump .ltbl,#secLump .ltbl tbody,#secLump .ltbl tfoot{display:block}#secLump .ltbl tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;padding:7px 9px;border-top:1px solid var(--line);position:relative}#secLump .ltbl td{border:0!important;padding:1px 0;display:flex;flex-direction:column;align-items:flex-end;white-space:normal}#secLump .ltbl td::before{content:attr(data-h);font-size:10.5px;color:var(--sub);font-weight:600}#secLump .ltbl td.l{grid-column:1/-1;align-items:flex-start;padding-right:26px}#secLump .ltbl td.l::before,#secLump .ltbl td.dx::before{display:none}#secLump .ltbl td.dx{position:absolute;top:5px;right:4px}#secLump .ltbl td.xcs{grid-column:1/-1}#secLump .ltbl .lin{max-width:none}}
 @media(max-width:700px){#secLump .ltbl thead{display:none}#secLump .ltbl,#secLump .ltbl tbody,#secLump .ltbl tfoot{display:block}
 #secLump .ltbl tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;padding:7px 9px;border-top:1px solid var(--line);position:relative}#secLump .ltbl tbody tr:first-child{border-top:0}
 #secLump .ltbl td{border:0!important;padding:1px 0;display:flex;flex-direction:column;align-items:flex-end;white-space:normal}#secLump .ltbl td::before{content:attr(data-h);font-size:10.5px;color:var(--sub);font-weight:600}
@@ -149,6 +149,43 @@ input:focus,select:focus{outline:3px solid var(--pri-soft);border-color:var(--pr
 @media(max-width:600px){#secLump .lxadd{width:100%}#secLump .lxadd input{flex:1;width:auto;min-width:0}#secLump .lxadd input#lxP,#secLump .lxadd input#lxC{width:76px;flex:none}}
 #secLump .ltbl .dot{color:#1d4ed8}#secLump .ltbl td.l .pol{display:block;font-size:11px;color:#166534;font-weight:700;white-space:normal}
 #tvpOpt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}#tvpOpt .tl{font-size:12px;color:var(--sub);font-weight:700}#tvpBase small,#tvpOpt small{font-weight:500;opacity:.75}
+#secLump .lstick{position:sticky;bottom:10px;z-index:5;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-radius:12px;background:#0f766e;color:#fff;font-size:13.5px;box-shadow:0 6px 18px rgba(15,118,110,.3)}#secLump .lstick b.r{color:#fecaca}#secLump .lstick b.f{font-size:16px}#secLump .lstick a{color:#ccfbf1;margin-left:8px;font-size:12.5px}
+@media(max-width:959px){#secLump .lstick{display:none!important}}
+#secLump .lcart-h .lclr{min-height:0;height:32px;padding:0 10px;font-size:12px;color:#b91c1c}
+
+/* 일시불 시안 A/B/C — 공통: 블록 테두리 · 결제 수단 색 */
+#secLump .lb{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;background:#fff}
+#secLump .lbh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px;flex-wrap:wrap}
+#secLump .lbh .st{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#0f766e;color:#fff;font-size:12px}
+#secLump .lbh .sub{font-weight:500;font-size:12px;color:var(--sub)}
+#secLump .lfold{margin-left:auto;border:0;background:#f1f5f9;border-radius:8px;padding:3px 10px;font-size:12px;font-weight:700;cursor:pointer}
+#secLump .lb-pick.fold .lpick-in{display:none}
+#secLump .lcart-h{margin:0 0 8px}
+.luxsw{margin-left:auto;display:inline-flex;gap:2px;background:#f1f5f9;border-radius:99px;padding:2px}.luxsw button{border:0;background:transparent;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer}.luxsw button.on{background:#0f766e;color:#fff}
+#lPay .chip{border-width:2px}
+#lPay .chip[data-v="samsung"]{border-color:#1d4ed8;color:#1d4ed8}#lPay .chip[data-v="samsung"].on{background:#1d4ed8;color:#fff}
+#lPay .chip[data-v="lotte"]{border-color:#dc2626;color:#dc2626}#lPay .chip[data-v="lotte"].on{background:#dc2626;color:#fff}
+#lPay .chip[data-v="nh"]{border-color:#16a34a;color:#15803d}#lPay .chip[data-v="nh"].on{background:#16a34a;color:#fff}
+#lPay .chip[data-v="shw"]{border-color:#0891b2;color:#0e7490}#lPay .chip[data-v="shw"].on{background:#0891b2;color:#fff}
+#lPay .chip[data-v="payco"]{border-color:#ea580c;color:#c2410c}#lPay .chip[data-v="payco"].on{background:#ea580c;color:#fff}
+#secLump[data-pay="samsung"] .lb-pay{border-color:#1d4ed8;background:#eff6ff}#secLump[data-pay="lotte"] .lb-pay{border-color:#dc2626;background:#fef2f2}#secLump[data-pay="nh"] .lb-pay{border-color:#16a34a;background:#f0fdf4}#secLump[data-pay="shw"] .lb-pay{border-color:#0891b2;background:#ecfeff}#secLump[data-pay="payco"] .lb-pay{border-color:#ea580c;background:#fff7ed}
+#secLump[data-pay="samsung"] .lstick{background:#1d4ed8}#secLump[data-pay="lotte"] .lstick{background:#b91c1c}#secLump[data-pay="nh"] .lstick{background:#15803d}#secLump[data-pay="shw"] .lstick{background:#0e7490}#secLump[data-pay="payco"] .lstick{background:#c2410c}
+#secLump .lsum{margin-top:0}
+/* 시안 B: PC에서 왼쪽 고르기 · 오른쪽 담은 모델과 합계 (위아래 이동 최소) */
+@media(min-width:1100px){
+#secLump.lux-b{display:grid;grid-template-columns:270px minmax(0,1fr);column-gap:12px;align-items:start}
+#secLump.lux-b>h2,#secLump.lux-b>.lkpi,#secLump.lux-b>.lstick{grid-column:1/-1}
+#secLump.lux-b .lb-pay{grid-column:1;grid-row:2}#secLump.lux-b .lb-pick{grid-column:1;grid-row:3/span 3;position:sticky;top:70px}
+#secLump.lux-b .lb-cart{grid-column:2;grid-row:2/span 2}#secLump.lux-b .lb-sum{grid-column:2;grid-row:4}
+#secLump.lux-b .catgrid{grid-template-columns:repeat(3,1fr)}#secLump.lux-b #lCatList{max-height:420px}
+#secLump.lux-b .lrow{grid-template-columns:1fr 84px 30px}#secLump.lux-b .lr-t,#secLump.lux-b .lr-f{display:none}
+#secLump.lux-b .lsum .lgrid2{grid-template-columns:1fr 1fr}}
+/* 시안 C: 맨 위 숫자 요약(결제 · 혜택 · 최종) + 담은 모델이 위, 고르기는 접을 수 있게 */
+#secLump .lkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+#secLump .lkpi>div{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}#secLump .lkpi small{display:block;font-size:11.5px;color:var(--sub);font-weight:700}#secLump .lkpi b{font-size:17px}#secLump .lkpi b.r{color:#dc2626}
+#secLump .lkpi .f{border-color:#0f766e;background:#f0fdfa}#secLump .lkpi .f b{color:#0f766e;font-size:19px}
+#secLump.lux-c .lbh .st{display:none}#secLump.lux-c{display:flex;flex-direction:column}#secLump.lux-c>h2{order:0}#secLump.lux-c .lkpi{order:1}#secLump.lux-c .lb-pay{order:2}#secLump.lux-c .lb-cart{order:3}#secLump.lux-c .lb-pick{order:4}#secLump.lux-c .lb-sum{order:5}
+@media(max-width:700px){#secLump .lkpi{grid-template-columns:1fr 1fr}}
 #secLump .lhint{font-size:11.5px;color:var(--sub);margin-top:5px}
 #secLump .lsum{font-size:13px;padding:8px 12px}#secLump .lsum div{padding:1px 0;align-items:center}#secLump .lsum .lov input{width:90px;padding:2px 6px;font-size:13px}#secLump .lsum .em{font-size:15px}
 #secLump .ltbl .lin,#secLump .lsum .lov input{min-height:0;height:26px;line-height:1}
@@ -1149,24 +1186,36 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     <div id="cart"></div>
   </section>
 
-  <section class="card" id="secLump">
-    <h2><span class="num" id="lumpNum">3</span>일시불 <span class="cnt" id="lumpCnt"></span> <small style="font-size:13px;color:var(--sub);font-weight:600">12월 판매가 · 캐시백 · 일시불 다품목 (구독과 따로 계산)</small></h2>
-    <div class="search">
-      <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="text" id="lq" placeholder="일시불 모델코드 또는 품목 (예: RK70, 김치냉장고, KQ77)" autocomplete="off" enterkeyhint="search">
+  <section class="card lux-a" id="secLump">
+    <h2><span class="num" id="lumpNum">3</span>일시불 <span class="cnt" id="lumpCnt"></span> <small style="font-size:13px;color:var(--sub);font-weight:600">12월 판매가 · 캐시백 · 일시불 다품목 (구독과 따로 계산)</small><span class="luxsw" id="luxSw" title="화면 시안 바꿔 보기 (test 전용)"><button data-v="a" class="on">시안 A</button><button data-v="b">시안 B</button><button data-v="c">시안 C</button></span></h2>
+    <div class="lkpi" id="lKpi" style="display:none"></div>
+    <div class="lb lb-pay" id="lbPay">
+      <div class="lbh"><span class="st">①</span>결제 수단 <span class="sub">먼저 고르면 카드 혜택까지 바로 계산돼요</span></div>
+      <div class="chips" id="lPay"></div>
+      <div id="lPayOpt" style="margin-top:6px"></div>
     </div>
-    <div class="list" id="lqList" style="display:none"></div>
-    <div class="lbl">품목 고르기 <span style="font-weight:500">· 누르면 바로 담겨요 (12월 일시불 판가표)</span></div>
-    <div class="catgrid" id="lCats"></div>
-    <div class="list" id="lCatList" style="display:none"></div>
-    <div class="lcart-h"><div class="lbl" id="lCartLbl" style="margin:0">담은 모델</div><form class="lxadd" id="lxForm" autocomplete="off"><input type="text" id="lxM" placeholder="모델명" aria-label="모델명"><input type="text" id="lxP" inputmode="numeric" placeholder="제품금액" aria-label="제품금액"><input type="text" id="lxC" inputmode="numeric" placeholder="제품캐시" aria-label="제품캐시"><button type="submit" class="btn line sm">+ 모델 추가</button></form></div>
-    <div id="lumpList"></div>
-    <div class="lbl">결제 수단</div>
-    <div class="chips" id="lPay"></div>
-    <div id="lPayOpt" style="margin-top:6px"></div>
-
-    <div class="pkg" id="lumpPkg" style="display:none"></div>
-    <div id="lumpSum"></div>
+    <div class="lb lb-pick" id="lbPick">
+      <div class="lbh"><span class="st">②</span>모델 담기 <span class="sub">검색하거나 품목을 눌러 바로 담아요 · Enter로 첫 모델 담기</span><button class="lfold" id="lFold" type="button">접기 ▴</button></div>
+      <div class="lpick-in">
+      <div class="search">
+        <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="lq" placeholder="일시불 모델코드 또는 품목 (예: RK70, 김치냉장고, KQ77)" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="list" id="lqList" style="display:none"></div>
+      <div class="catgrid" id="lCats" style="margin-top:8px"></div>
+      <div class="list" id="lCatList" style="display:none"></div>
+      </div>
+    </div>
+    <div class="lb lb-cart" id="lbCart">
+      <div class="lcart-h"><div class="lbh" style="margin:0"><span class="st">③</span><span id="lCartLbl">담은 모델</span></div><form class="lxadd" id="lxForm" autocomplete="off"><input type="text" id="lxM" placeholder="모델명" aria-label="모델명"><input type="text" id="lxP" inputmode="numeric" placeholder="제품금액" aria-label="제품금액"><input type="text" id="lxC" inputmode="numeric" placeholder="제품캐시" aria-label="제품캐시"><button type="submit" class="btn line sm">+ 모델 추가</button></form><button class="btn line sm lclr" id="lClr" type="button" style="display:none">전체 비우기</button></div>
+      <div id="lumpList"></div>
+    </div>
+    <div class="lb lb-sum" id="lbSum">
+      <div class="lbh"><span class="st">④</span>혜택 합계 <span class="sub">칸을 눌러 금액을 고칠 수 있어요</span></div>
+      <div class="pkg" id="lumpPkg" style="display:none"></div>
+      <div id="lumpSum"></div>
+    </div>
+    <div class="lstick" id="lStick" style="display:none"></div>
   </section>
 
 
@@ -2070,6 +2119,9 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();rend
     :P==='lotte'?'<div class="hint" style="margin:4px 0 0">당월 발급 + 당월 결제 (일시불 · 6/12/24개월 할부) · 발급 시 유치자 사번 꼭 입력 · 상조 결제 금액은 빼고 구간 판단</div>'
     :P==='payco'?'<div class="warn" style="margin:6px 0 0">⚠️ <b>PAYCO 결제는 캐시백 적용 불가</b> · 모델 캐시백 · 카드 · 삼세판 · BESPOKE · 다품목 모두 빠지고 PAYCO 즉시 할인만 들어가요 <small>(포인트 충전 결제만 · 1인 1회 · '+fmtMD(LD.payco.start)+'~'+fmtMD(LD.payco.end)+')</small></div>':'';
   (LD.cardSpecial||[]).forEach(function(LS){if(LS.card!==LCARDKO[P]||!lLive(LS))return;$('#lPayOpt').insertAdjacentHTML('beforeend','<div class="hint" style="margin:4px 0 0">🎯 '+esc(LS.card)+' 특별캐시백 '+fmtMD(LS.start)+'~'+fmtMD(LS.end)+': 모델별 추가 CB 자동 반영'+(LS.rules&&LS.rules.length?' · '+esc(LS.rules.slice(0,3).join(' · ')):'')+'</div>');});
+  $('#lClr').style.display=L.length?'':'none';
+  sec.dataset.pay=P;var kp=L.length?'<div><small>담은 모델</small><b>'+L.length+'대</b></div><div><small>결제 금액</small><b>'+won(LC.tot)+'</b></div><div><small>혜택 합</small><b class="r">−'+won(LC.ben)+'</b></div><div class="f"><small>일시불 최종 혜택가</small><b>'+won(LC.net)+'</b></div>':'';$('#lKpi').innerHTML=kp;$('#lKpi').style.display=L.length&&sec.classList.contains('lux-c')?'':'none';
+  $('#lStick').style.display=L.length&&!sec.classList.contains('lux-c')?'':'none';if(L.length)$('#lStick').innerHTML='<span>🛒 일시불 <b>'+L.length+'대</b> · 결제 '+won(LC.tot)+' · 혜택 <b class="r">−'+won(LC.ben)+'</b></span><span>최종 혜택가 <b class="f">'+won(LC.net)+'</b> <a href="#" data-go="1">합계 보기 ↓</a></span>';
   if(!L.length){$('#lumpPkg').style.display='none';$('#lumpSum').innerHTML='';$('#lumpList').innerHTML='<div class="hint" style="margin:0">위에서 일시불 모델을 찾아 담거나, 모델 찾기에서 <b>+ 일시불 담기</b>를 눌러 주세요.</div>';return LC;}
   var ae=document.activeElement,keep=ae&&ae.dataset&&ae.dataset.lpi!=null?+ae.dataset.lpi:-1,keepC=ae&&ae.dataset&&ae.dataset.lcbo?ae.dataset.lcbo:null;
   /* 담은 모델 표: 모델별 캐시백 종류별로 (월 · 추가 · 동시구매 · 스마트체인지 칸은 직접 수정) */
@@ -2363,6 +2415,13 @@ $('#addLumpBtn').onclick=function(){
   if(last){last.scrollIntoView({behavior:'smooth',block:'center'});}
 };
 $('#lq').addEventListener('input',renderLumpFind);
+$('#lq').addEventListener('keydown',function(e){if(e.key!=='Enter')return;e.preventDefault();var f=$('#lqList [data-ladd]');if(f)f.click();});
+(function(){var v=(location.search.match(/[?&]lux=([abc])/)||[])[1]||lsGet('lux')||'a';var sec=$('#secLump');var set=function(x){sec.classList.remove('lux-a','lux-b','lux-c');sec.classList.add('lux-'+x);setOn($('#luxSw'),x);};set(v);
+  $('#luxSw').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(!b)return;set(b.dataset.v);lsPut('lux',b.dataset.v);fuLog('lux:'+b.dataset.v);render();});
+  if(!window.TEST_MODE)$('#luxSw').style.display='none';})();
+$('#lFold').addEventListener('click',function(){var w=$('#lbPick');w.classList.toggle('fold');this.textContent=w.classList.contains('fold')?'펼치기 ▾':'접기 ▴';});
+$('#lClr').addEventListener('click',function(){var b=this;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='한 번 더 누르면 비워요';setTimeout(function(){b.dataset.s='';b.textContent='전체 비우기';},3000);return;}b.dataset.s='';b.textContent='전체 비우기';S.lumps=[];S.lov={};fuLog('lump:clear');render();});
+$('#lStick').addEventListener('click',function(e){if(e.target.closest('[data-go]')){e.preventDefault();$('#lumpSum').scrollIntoView({behavior:'smooth',block:'center'});}});
 $('#tvpBase').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)tvpAdd(b.dataset.v);});
 $('#tvpOpt').addEventListener('click',function(e){var b=e.target.closest('[data-t2]');if(!b)return;S.tvp2=b.dataset.t2;var TP=LD.tvPremium||{},on=(TP.base||[]).filter(function(c){return (S.lumps||[]).some(function(l){return l.code===c;});})[0];if(on)tvpAdd(on);else render();});
 $('#tvpOpt').addEventListener('change',function(e){if(e.target.id!=='tvpSb')return;S.tvpSb=e.target.checked;var TP=LD.tvPremium||{},on=(TP.base||[]).filter(function(c){return (S.lumps||[]).some(function(l){return l.code===c;});})[0];if(on)tvpAdd(on);else render();});
