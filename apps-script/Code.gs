@@ -71,7 +71,7 @@ function doPost(e) {
 }
 
 /** 업로드된 단가표/판촉 원본 (깃허브 화면이 받아감) */
-var DATA_KINDS = ['price', 'promo', 'lg', 'ck', 'ckm'];   // lg = LG 가전구독 단가표+활성화 · ck = 쿠쿠 구독 단가+카드 · ckm = 쿠쿠 다품목 캐시백 가이드
+var DATA_KINDS = ['price', 'promo', 'lg', 'ck', 'ckm', 'lump'];   // lg = LG 가전구독 단가표+활성화 · ck = 쿠쿠 구독 단가+카드 · ckm = 쿠쿠 다품목 캐시백 가이드 · lump = 삼성 일시불 (판매가 · 캐시백 · 삼스패 · 삼세판 · BESPOKE · 카드 특별CB)
 function kindOf_(k) { return DATA_KINDS.indexOf(k) >= 0 ? k : 'price'; }
 function getData(kind) {
   kind = kindOf_(kind);
@@ -87,7 +87,7 @@ function dataVersion_() {
   var cache = CacheService.getScriptCache();
   var c = cache.get('dv');
   if (c) return JSON.parse(c);
-  var dv = { price: '', promo: '', lg: '', ck: '', ckm: '' }, folder = dataFolder_();
+  var dv = { price: '', promo: '', lg: '', ck: '', ckm: '', lump: '' }, folder = dataFolder_();
   DATA_KINDS.forEach(function (k) {
     var it = folder.getFilesByName(k + '.json');
     if (it.hasNext()) dv[k] = String(it.next().getLastUpdated().getTime());
@@ -528,16 +528,17 @@ function safeJson_(o) {
 /** 관리자: 현재 적용 데이터 정보 */
 function adminDataInfo(pw) {
   if (!pwOk_(pw)) return { ok: false };
-  var info = { ok: true, price: null, promo: null, lg: null, ck: null, ckm: null, history: [] };
+  var info = { ok: true, price: null, promo: null, lg: null, ck: null, ckm: null, lump: null, history: [] };
   try { var p = readDataFile_('price'); if (p) info.price = JSON.parse(p).meta; } catch (e) {}
   try { var l = readDataFile_('lg'); if (l) info.lg = JSON.parse(l).meta; } catch (e) {}
   try { var c1 = readDataFile_('ck'); if (c1) info.ck = JSON.parse(c1).meta; } catch (e) {}
   try { var c2 = readDataFile_('ckm'); if (c2) info.ckm = JSON.parse(c2).meta; } catch (e) {}
+  try { var lu = readDataFile_('lump'); if (lu) info.lump = JSON.parse(lu).upload || {}; } catch (e) {}
   try { var q = readDataFile_('promo'); if (q) { var qq = JSON.parse(q); info.promo = qq.cleared ? { cleared: true } : qq.meta; } } catch (e) {}
   var it = dataFolder_().getFiles();
   while (it.hasNext()) {
     var f = it.next(), n = f.getName();
-    if (/^(price|promo|lg|ck|ckm)_\d+\.json$/.test(n)) info.history.push({ name: n, at: Utilities.formatDate(f.getDateCreated(), TZ, 'yyyy-MM-dd HH:mm') });
+    if (/^(price|promo|lg|ck|ckm|lump)_\d+\.json$/.test(n)) info.history.push({ name: n, at: Utilities.formatDate(f.getDateCreated(), TZ, 'yyyy-MM-dd HH:mm') });
   }
   info.history.sort(function (a, b) { return a.name < b.name ? 1 : -1; });
   info.history = info.history.slice(0, 20);
