@@ -2141,7 +2141,7 @@ function lpPolicy(){var cur={};(window.LP_GOT||[]).forEach(function(g){cur[g.id]
 var HPCAT={TV:'TV',SBM:'스탠바이미',AC:'에어컨',RB:'로봇청소기',SC:'청소기',AP:'공기청정기',DIOS:'냉장고',KF:'김치냉장고',DW:'식기세척기',EL:'전기레인지',OV:'광파오븐',WT:'세탁기',ST:'스타일러',HD:'가습기',BA:'바스에어시스템'};
 function hpHave(){var h={};S.cart.forEach(function(it){var m=BY[it.code];if(!m||it.pk)return;var k=hpKey(D.cats[m[1]]);if(k)h[k]=1;});return h;}
 function renderHp(){var W=$('#hpPlan');if(!W)return;var have=hpHave(),got=window.LP_GOT||[];
-  var ex=uniq(S.cart.map(function(it){var m=BY[it.code];if(!m||it.pk)return '';var c=D.cats[m[1]];return c==='냉장고 (일반)'?'일반냉장고':/^세탁기 \((드럼|통돌이|미니워시)\)/.test(c)?'세탁기 단품':c==='세탁기 (건조기)'?'건조기 단품':'';}).filter(Boolean)),exH=ex.length?'<div class="hint" style="margin-top:6px;color:#b45309">⚠ '+ex.join(' · ')+'은 홈 패키지에서 빠져요 (워시타워 · 워시콤보만 들어가요)</div>':'';
+  var ex=uniq(S.cart.map(function(it){var m=BY[it.code];if(!m||it.pk)return '';var c=D.cats[m[1]];return c==='냉장고 (일반)'?'일반냉장고':/^세탁기 \((드럼|통돌이|미니워시)\)/.test(c)?'세탁기 단품':c==='세탁기 (건조기)'?'건조기 단품':'';}).filter(Boolean)),exH=ex.length?'<div class="hint" style="margin-top:6px;color:#b45309">⚠ 홈 패키지 제외: '+ex.join(' · ')+' (세탁기는 워시타워 · 워시콤보만 들어가요)</div>':'';
   var cnt=function(P){return P.g.filter(function(k){return have[k];}).length;};
   W.innerHTML='<button class="chip sm '+(!S.hp?'on':'')+'" data-v="">자동</button>'+HPK.map(function(P){var c=cnt(P);return '<button class="chip sm '+(S.hp===P.id?'on':'')+'" data-v="'+P.id+'">'+P.n.replace(' 패키지','')+' <small>'+c+'/6</small></button>';}).join('');
   var sel=S.hp?HPK.filter(function(P){return P.id===S.hp;}):HPK.filter(function(P){return got.some(function(g){return g.id===P.id;});});
