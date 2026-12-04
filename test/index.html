@@ -2033,7 +2033,7 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
   /* 📺 TV 프리미엄 패키지: 기본 TV + 세컨드 TV 택1 → 고른 TV에 따라 프리미엄 CB · 사운드바(해당 모델) 동시 CB */
   var TP=LD.tvPremium||{},prem=0,premTxt='',sbar=0,has=function(c){return L.some(function(i){return i.code===c;});};
   if(!noCB&&lLive(TP)&&(TP.base||[]).some(has)){var ad=Object.keys(TP.addon||{}).filter(has).map(function(c){return [c,TP.addon[c]];}).sort(function(a,b){return b[1]-a[1];})[0];
-    if(ad){prem=ad[1];premTxt=ad[0];L.filter(function(i){return i.code===ad[0];})[0].at.prem=prem;Object.keys(TP.soundbar||{}).forEach(function(c){if(has(c)){sbar+=TP.soundbar[c];L.filter(function(i){return i.code===c;})[0].at.sbar=TP.soundbar[c];}});}}
+    if(ad){prem=ad[1];premTxt=ad[0];L.filter(function(i){return i.code===ad[0];})[0].at.prem=prem;var sbOk=!TP.soundbarBase||TP.soundbarBase.some(has);Object.keys(TP.soundbar||{}).forEach(function(c){if(sbOk&&has(c)){sbar+=TP.soundbar[c];L.filter(function(i){return i.code===c;})[0].at.sbar=TP.soundbar[c];}});}}
   /* 新 삼.세.판 (행사모델 3품목↑ · 품목당 1건 · 5대 카드) · BESPOKE 패키지 (냉장고 · 김치냉장고 대상 2모델↑ · 대당) */
   var S3=LD.sam3||{},sam3=0,s3n=0,s3txt='';if(lLive(S3)){var byC={},byI={};L.forEach(function(i){var x=lMatch(S3.models,i.code);if(x&&(!byC[x[0]]||byC[x[0]]<x[2])){byC[x[0]]=x[2];byI[x[0]]=i;}});
     s3n=Object.keys(byC).length;s3txt=Object.keys(byC).join(' · ');if(five&&s3n>=(S3.minCat||3)){sam3=Object.keys(byC).reduce(function(a,k){return a+byC[k];},0);Object.keys(byI).forEach(function(k){byI[k].at.s3=byC[k];});}}
@@ -2092,9 +2092,9 @@ function renderTvp(){var w=$('#tvpWrap');if(!w)return;var TP=LD.tvPremium||{};if
   $('#tvpPer').textContent=fmtMD(TP.start)+'~'+fmtMD(TP.end)+' · 기본 TV 누르면 세트로 담겨요';
   $('#tvpBase').innerHTML=TP.base.map(function(c){var r=lRow(c)||{};return '<button class="chip sm'+(c===on?' on':'')+'" data-v="'+esc(c)+'">'+esc(c.replace(/AEXKR$|AFXKR$/,''))+(r.p?' <small>'+(r.p/10000)+'만</small>':'')+'</button>';}).join('');
   $('#tvpOpt').innerHTML='<span class="tl">세컨드 TV</span>'+Object.keys(TP.addon||{}).map(function(c){return '<button class="chip sm'+(S.tvp2===c?' on':'')+'" data-t2="'+esc(c)+'">'+esc(c.replace(/AFXKR$|AXXKR$/,''))+' <small>프리미엄 '+(TP.addon[c]/10000)+'만</small></button>';}).join('')
-    +Object.keys(TP.soundbar||{}).map(function(c){return '<label class="cmpchk"><input type="checkbox" id="tvpSb" '+(S.tvpSb?'checked':'')+'>사운드바 '+esc(c.replace('/KR',''))+' <small>동시 '+(TP.soundbar[c]/10000)+'만</small></label>';}).join('');}
+    +Object.keys(TP.soundbar||{}).map(function(c){var ok=!on||!TP.soundbarBase||TP.soundbarBase.indexOf(on)>=0;return '<label class="cmpchk"'+(ok?'':' style="opacity:.45" title="'+esc(on)+'은 사운드바 정책이 없어요"')+'><input type="checkbox" id="tvpSb" '+(S.tvpSb&&ok?'checked':'')+(ok?'':' disabled')+'>사운드바 '+esc(c.replace('/KR',''))+' <small>'+(ok?'동시 '+(TP.soundbar[c]/10000)+'만':(TP.soundbarBase||[]).map(function(x){return x.replace(/AEXKR$/,'');}).join(' · ')+'만 가능')+'</small></label>';}).join('');}
 function tvpAdd(base){var TP=LD.tvPremium||{},rm=(TP.base||[]).concat(Object.keys(TP.addon||{}),Object.keys(TP.soundbar||{}));
-  S.lumps=(S.lumps||[]).filter(function(l){return rm.indexOf(l.code)<0;});var add=[base,S.tvp2].concat(S.tvpSb?Object.keys(TP.soundbar||{}):[]);
+  S.lumps=(S.lumps||[]).filter(function(l){return rm.indexOf(l.code)<0;});var add=[base,S.tvp2].concat(S.tvpSb&&(!TP.soundbarBase||TP.soundbarBase.indexOf(base)>=0)?Object.keys(TP.soundbar||{}):[]);
   add.forEach(function(c){S.lumps.push({code:c,lump:0,manual:false});if(!CUST)fetchInfo(c);});S.lov={};if(S.buy==='sub')S.buy='lump';fuLog('add:tvp');toast('📺 TV 프리미엄 패키지 '+add.length+'대 담았어요');render();}
 function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();renderTvp();var LC=lumpCalcAll(),L=LC.items,P=LC.pay;renderLumpCats();
   $('#lumpCnt').textContent=L.length?L.length+'개':'';$('#lCartLbl').textContent=L.length?'담은 모델 '+L.length+'개':'담은 모델';
