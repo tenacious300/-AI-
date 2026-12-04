@@ -1439,7 +1439,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <button class="pm-opt" data-pm="basic"><b>📄 기본 견적서</b><span>모델별 월 납부액 · 할인 · 선납금 · 카드 · 포인트 혜택</span></button>
   <button class="pm-opt feel" data-pm="feel"><b>🔥 체감가 견적서</b><span>기본 견적서 + 월 체감가와 계산 과정 (선납·카드·포인트 모두 반영)</span></button>
   <button class="pm-opt feel" data-pm="feellump"><b>🔥⚖️ 체감가 + 일시불 비교 견적서</b><span>체감가 견적서 + 일시불 구매가와 구독 총 실부담 비교 (전부 한 번에)</span></button>
-  <button class="pm-opt feel" data-pm="feelall" id="pmAll" style="display:none"><b>🔥🛒 구독 체감가 + 일시불 혜택가 한 장에</b><span>구독 체감가 견적과 일시불 견적을 한 장에 같이, 둘을 더한 고객 총 부담까지 (다른 견적서는 구독 1장 · 일시불 1장으로 나눠 인쇄)</span></button>
+  <button class="pm-opt feel" data-pm="feelall" id="pmAll" style="display:none"><b>🔥🛒 구독 체감가 + 일시불 혜택가 합계</b><span>구독 체감가 1장 · 일시불 1장으로 나눠 인쇄하고, 일시불 장 끝에 둘을 더한 고객 총 부담까지</span></button>
   <button class="pm-opt lump" data-pm="lump"><b>⚖️ 일시불 비교 견적서</b><span>기본 견적서 + 모델별 일시불 구매가와 구독 총 실부담 비교</span></button>
 </div></div>
 <div class="modal" id="verModal"><div class="modal-box">
@@ -2574,7 +2574,8 @@ function buildPrint(mode){
         +cr('일시불 최종 혜택가 <small>(결제 '+won(LCp.tot)+(hide?'':' − 혜택 '+won(LCp.ben))+')</small>',won(LCp.net))
         +cr('= 고객 총 부담',won(fT+LCp.net),'fb')
         +'<small>※ 구독 다품목과 일시불 다품목은 따로 계산했어요. 포인트는 1P=1원으로 환산한 참고 금액이에요.</small></div>';
-      html=html.replace('<div class="nt">',lb+ab+'<div class="nt">');
+      /* 동욱 12/5: 합계 견적도 구독 1장 · 일시불 1장으로 나눠서, 합계(고객 총 부담)는 일시불 장 끝에 */
+      html=html+'<div class="pbrk"></div>'+lpage.replace('<div class="nt">',ab+'<div class="nt">');
     }else html=items.length?html+'<div class="pbrk"></div>'+lpage:lpage;
   }
   $('#printArea').innerHTML=html;
