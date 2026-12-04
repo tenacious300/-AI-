@@ -1391,6 +1391,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 </div></div>
 <div class="modal" id="pmModal"><div class="modal-box" style="max-width:460px">
   <h3><span>🖨 견적서 인쇄</span><button id="pmClose" aria-label="닫기">✕</button></h3>
+  <div id="pmScopeW" style="display:none;margin-bottom:10px"><div style="font-size:12.5px;font-weight:700;margin-bottom:5px">인쇄할 견적</div><div class="chips" id="pmScope"><button class="chip sm on" data-v="both">구독 1장 + 일시불 1장</button><button class="chip sm" data-v="sub">구독만</button><button class="chip sm" data-v="lump">일시불만</button></div></div>
   <div style="font-size:13px;color:var(--sub);margin-bottom:12px">어떤 견적서로 인쇄할까요?</div>
   <button class="pm-opt" data-pm="basic"><b>📄 기본 견적서</b><span>모델별 월 납부액 · 할인 · 선납금 · 카드 · 포인트 혜택</span></button>
   <button class="pm-opt feel" data-pm="feel"><b>🔥 체감가 견적서</b><span>기본 견적서 + 월 체감가와 계산 과정 (선납·카드·포인트 모두 반영)</span></button>
@@ -1754,7 +1755,7 @@ function cxBind(onPick,onUsage){$('#secCard').addEventListener('click',function(
 
 function tierOf(card,u){var t=null;card.tiers.forEach(function(x){if(u>=x[0])t=x;});return t;}
 
-var S={buy:'sub',lcat:null,lumps:[],lpay:'samsung',lDot:true,lLite:false,lNew:false,lumpOn:true,win:false,cust:'single',ch:'5',card:'none',usage:100,promo:true,cart:[],cmpY:null,cat:null,sub:null,
+var S={buy:'sub',lcat:null,lumps:[],lpay:'samsung',lDot:true,lLite:false,lNew:false,lumpOn:false,win:false,cust:'single',ch:'5',card:'none',usage:100,promo:true,cart:[],cmpY:null,cat:null,sub:null,
   sel:{m:null,y:null,t:null,pre:0}};
 var MODELS=D.models;
 var byCode={};MODELS.forEach(function(m){byCode[m[0]]=m;});
@@ -2406,7 +2407,7 @@ $('#copyBtn').onclick=function(){
 };
 
 function buildPrint(mode){
-  var items=calcItems();
+  var items=S.prScope==='lump'?[]:calcItems();
   var card=CARDS.filter(function(c){return c.id===S.card;})[0],cs=card?cardSchedule(card,items,S.usage,S.promo):null;var MC=S.multi&&S.mc.length&&S._mc?S._mc:null;if(MC){card=MC.card;cs=MC.cs;}
   var sumMon=0,sumMon2=0,sumP=0,sumDisc=0;items.forEach(function(i){sumMon+=i.mon;sumMon2+=i.mon2;sumP+=i.P;sumDisc+=i.disc;});
   var f=cs&&cs.months[0]?cs.months[0].b+cs.months[0].p:0,cardTot=cs?cs.baseSum+cs.promoSum:0,extra=cs?cs.extra:0;
@@ -2476,12 +2477,12 @@ function buildPrint(mode){
       +'<small>※ 구독은 무상수리연장 서비스가 들어있습니다. 단순 금액 비교입니다. 일시불 구매가는 삼성닷컴 기준가(또는 상담 시 입력한 금액)입니다.'+(lSame?'':' 계약기간이 다른 모델은 최장 기간 기준입니다.')+(mode==='feellump'?' 월 체감가는 선납금과 포인트(1P=1원)를 계약 개월 수로 나눠 반영한 참고 금액이며, 실제 매달 결제 금액은 \'카드 적용 월 실 납부액\'입니다.':'')+'</small></div>';
     html=html.replace('<div class="nt">',lh+'<div class="nt">');
   }
-  var LCp=lumpCalcAll();
+  var LCp=lumpCalcAll();if(S.prScope==='sub')LCp={items:[]};
   if(LCp.items.length){
-    var hide=!!S.lHide,dotOn=S.lDot!==false&&LCp.items.some(function(i){return lDot(i.code);});
+    var hide=!!S.lHide,dotOn=(hide||S.lDot!==false)&&LCp.items.some(function(i){return lDot(i.code);});
     var lpk=LCp.PK,lrows=LCp.items.map(function(i,k){var o=INFO[i.code]||{};var img=o.st==='ok'&&o.img?'<img class="pimg" src="'+esc(o.img)+'" alt="">':'<div class="noimg">이미지 없음</div>';
       return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:96px">'+img+'</td><td>'+(hide?'<div class="pn">'+esc(String(i.code).slice(0,4))+'******</div><span style="color:#555">'+esc(i.sub&&i.sub!==i.cat?i.cat+' · '+i.sub:i.cat||'')+' · 일시불</span>'
-        :'<div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+esc(i.code)+'<br><span style="color:#555">'+esc(i.cat)+' · 일시불'+(i.cb&&!LCp.noCB?' · 모델 캐시백 '+won(i.cb):'')+'</span>')+'</td>'+(dotOn?'<td class="r" style="color:#555">'+(lDot(i.code)?won(lDot(i.code)):'-')+'</td>':'')+'<td class="r"><b>'+(i.lump?won(i.lump):'-')+'</b></td></tr>';}).join('');
+        :'<div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+esc(i.code)+'<br><span style="color:#555">'+esc(i.cat)+' · 일시불'+(i.cb&&!LCp.noCB?' · 모델 캐시백 '+won(i.cb):'')+'</span>')+'</td>'+(dotOn?'<td class="r" style="color:#555">'+(lDot(i.code)?won(lDot(i.code)):'-')+'</td>':'')+'<td class="r"><b>'+(hide?'*****':i.lump?won(i.lump):'-')+'</b></td></tr>';}).join('');
     /* 타사 노출 방지: 모델명은 앞 4자리만, 캐시백 내역은 빼고 기준가 · 결제가 · 최종 혜택가만 (동욱 2026-12-04) */
     var LT=[['결제 금액 ('+LCp.items.length+'대)',won(LCp.tot)]];
     if(!hide)LCp.lines.forEach(function(x){if(x.show&&x.v)LT.push([x.label,'−'+won(x.v)]);});
@@ -2515,7 +2516,8 @@ function printQuote(mode){
   toast('제품 이미지를 불러오는 중…');
   Promise.all(S.cart.concat(S.lumps||[]).map(function(it){return fetchInfo(it.code,true);})).then(function(){return buildPrint(mode);}).then(function(){setTimeout(function(){window.print();},200);});
 }
-$('#printBtn').onclick=function(){if((!S.cart.length||S.buy==='lump')&&S.buy!=='sub'&&(S.lumps||[]).length){fuLog('print');fuLog('print:lumponly');printQuote('base');return;}if(!S.cart.length){toast('담은 모델이 없어요');return;}$('#pmAll').style.display=S.buy!=='sub'&&(S.lumps||[]).length?'':'none';$('#pmModal').classList.add('on');};
+$('#printBtn').onclick=function(){S.prScope='both';if((!S.cart.length||S.buy==='lump')&&S.buy!=='sub'&&(S.lumps||[]).length){fuLog('print');fuLog('print:lumponly');printQuote('base');return;}if(!S.cart.length){toast('담은 모델이 없어요');return;}var bothQ=S.buy!=='sub'&&(S.lumps||[]).length>0;S.prScope='both';setOn($('#pmScope'),'both');$('#pmScopeW').style.display=bothQ?'':'none';$('#pmAll').style.display=bothQ?'':'none';$('#pmModal').classList.add('on');};
+onChip($('#pmScope'),function(v){S.prScope=v;setOn($('#pmScope'),v);$('#pmAll').style.display=v==='both'?'':'none';if(v==='lump'){$('#pmModal').classList.remove('on');fuLog('print');fuLog('print:lumponly');printQuote('base');}});
 $('#pmClose').onclick=function(){$('#pmModal').classList.remove('on');};
 Array.prototype.forEach.call(document.querySelectorAll('.pm-opt'),function(b){b.onclick=function(){$('#pmModal').classList.remove('on');
     if(b.dataset.pm==='lump'||b.dataset.pm==='feellump'){S.lumpOn=true;render();}
