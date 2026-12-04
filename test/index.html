@@ -148,6 +148,7 @@ input:focus,select:focus{outline:3px solid var(--pri-soft);border-color:var(--pr
 #secLump .lcart-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px}#secLump .lxadd{display:flex;gap:5px;align-items:center}#secLump .lxadd input{min-height:0;height:32px;padding:4px 9px;font-size:13px;border-radius:8px;width:150px}#secLump .lxadd input#lxP,#secLump .lxadd input#lxC{width:96px;text-align:right}#secLump .lxadd .btn{height:32px;min-height:0;padding:0 10px;font-size:12.5px;white-space:nowrap}
 @media(max-width:600px){#secLump .lxadd{width:100%}#secLump .lxadd input{flex:1;width:auto;min-width:0}#secLump .lxadd input#lxP,#secLump .lxadd input#lxC{width:76px;flex:none}}
 #secLump .ltbl .dot{color:#1d4ed8}#secLump .ltbl td.l .pol{display:block;font-size:11px;color:#166534;font-weight:700;white-space:normal}
+#tvpOpt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}#tvpOpt .tl{font-size:12px;color:var(--sub);font-weight:700}#tvpBase small,#tvpOpt small{font-weight:500;opacity:.75}
 #secLump .lhint{font-size:11.5px;color:var(--sub);margin-top:5px}
 #secLump .lsum{font-size:13px;padding:8px 12px}#secLump .lsum div{padding:1px 0;align-items:center}#secLump .lsum .lov input{width:90px;padding:2px 6px;font-size:13px}#secLump .lsum .em{font-size:15px}
 #secLump .ltbl .lin,#secLump .lsum .lov input{min-height:0;height:26px;line-height:1}
@@ -1078,6 +1079,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
           <button class="chip" data-v="lump">일시불</button>
           <button class="chip" data-v="both">일시불 + 구독</button>
         </div>
+      </div>
+      <div id="tvpWrap" style="display:none">
+        <div class="lbl">📺 TV 프리미엄 패키지 <small id="tvpPer" style="font-weight:500;color:var(--sub)"></small></div>
+        <div class="chips" id="tvpBase"></div>
+        <div class="tvp-opt" id="tvpOpt"></div>
       </div>
       <div id="custWrap">
         <div class="lbl">고객 유형</div>
@@ -2046,7 +2052,18 @@ function renderLumpCats(){var el=$('#lCats');if(!el)return;var C=lCatItems(),cs=
 function lDot(code){var o=INFO[code];return o&&o.st==='ok'&&o.lp?o.lp:0;}
 function lumpAdd(code){S.lov={};mvLog(code,'add');fuLog('add:lump');S.lumps.push({code:code,lump:0,manual:false});if(!CUST)fetchInfo(code);
   toast(code+' 일시불로 담았어요 (일시불 '+S.lumps.length+'개)');render();}
-function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();var LC=lumpCalcAll(),L=LC.items,P=LC.pay;renderLumpCats();
+/* 📺 TV 프리미엄 패키지 바로 담기: 기본 TV 하나 누르면 세컨드 TV(고른 것) + 사운드바(체크 시)까지 일시불로 한 번에 */
+function renderTvp(){var w=$('#tvpWrap');if(!w)return;var TP=LD.tvPremium||{};if(!lLive(TP)||!(TP.base||[]).length){w.style.display='none';return;}w.style.display='';
+  S.tvp2=S.tvp2||Object.keys(TP.addon||{})[0];if(S.tvpSb==null)S.tvpSb=true;
+  var has=function(c){return (S.lumps||[]).some(function(l){return l.code===c;});},on=(TP.base||[]).filter(has)[0];
+  $('#tvpPer').textContent=fmtMD(TP.start)+'~'+fmtMD(TP.end)+' · 기본 TV 누르면 세트로 담겨요';
+  $('#tvpBase').innerHTML=TP.base.map(function(c){var r=lRow(c)||{};return '<button class="chip sm'+(c===on?' on':'')+'" data-v="'+esc(c)+'">'+esc(c.replace(/AEXKR$|AFXKR$/,''))+(r.p?' <small>'+(r.p/10000)+'만</small>':'')+'</button>';}).join('');
+  $('#tvpOpt').innerHTML='<span class="tl">세컨드 TV</span>'+Object.keys(TP.addon||{}).map(function(c){return '<button class="chip sm'+(S.tvp2===c?' on':'')+'" data-t2="'+esc(c)+'">'+esc(c.replace(/AFXKR$|AXXKR$/,''))+' <small>프리미엄 '+(TP.addon[c]/10000)+'만</small></button>';}).join('')
+    +Object.keys(TP.soundbar||{}).map(function(c){return '<label class="cmpchk"><input type="checkbox" id="tvpSb" '+(S.tvpSb?'checked':'')+'>사운드바 '+esc(c.replace('/KR',''))+' <small>동시 '+(TP.soundbar[c]/10000)+'만</small></label>';}).join('');}
+function tvpAdd(base){var TP=LD.tvPremium||{},rm=(TP.base||[]).concat(Object.keys(TP.addon||{}),Object.keys(TP.soundbar||{}));
+  S.lumps=(S.lumps||[]).filter(function(l){return rm.indexOf(l.code)<0;});var add=[base,S.tvp2].concat(S.tvpSb?Object.keys(TP.soundbar||{}):[]);
+  add.forEach(function(c){S.lumps.push({code:c,lump:0,manual:false});if(!CUST)fetchInfo(c);});S.lov={};if(S.buy==='sub')S.buy='lump';fuLog('add:tvp');toast('📺 TV 프리미엄 패키지 '+add.length+'대 담았어요');render();}
+function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();renderTvp();var LC=lumpCalcAll(),L=LC.items,P=LC.pay;renderLumpCats();
   $('#lumpCnt').textContent=L.length?L.length+'개':'';$('#lCartLbl').textContent=L.length?'담은 모델 '+L.length+'개':'담은 모델';
   $('#lPay').innerHTML=LPAY.map(function(x){var off=x[0]==='payco'&&!lLive(LD.payco);return '<button class="chip sm '+(P===x[0]?'on':'')+'" data-v="'+x[0]+'"'+(off?' disabled title="행사 기간 아님"':'')+'>'+x[1]+'</button>';}).join('');
   $('#lPayOpt').innerHTML=P==='samsung'?'<label class="cmpchk"><input type="checkbox" id="lLite" '+(S.lLite?'checked':'')+'>라이트 할부 24만↑ 이용 <small>(500만↑ +6만 · 1,500만↑ 구간 필수)</small></label> <label class="cmpchk"><input type="checkbox" id="lNew" '+(S.lNew?'checked':'')+'>신규 발급 <small>(6개월 무실적 · +5만)</small></label>'
@@ -2346,6 +2363,9 @@ $('#addLumpBtn').onclick=function(){
   if(last){last.scrollIntoView({behavior:'smooth',block:'center'});}
 };
 $('#lq').addEventListener('input',renderLumpFind);
+$('#tvpBase').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)tvpAdd(b.dataset.v);});
+$('#tvpOpt').addEventListener('click',function(e){var b=e.target.closest('[data-t2]');if(!b)return;S.tvp2=b.dataset.t2;var TP=LD.tvPremium||{},on=(TP.base||[]).filter(function(c){return (S.lumps||[]).some(function(l){return l.code===c;});})[0];if(on)tvpAdd(on);else render();});
+$('#tvpOpt').addEventListener('change',function(e){if(e.target.id!=='tvpSb')return;S.tvpSb=e.target.checked;var TP=LD.tvPremium||{},on=(TP.base||[]).filter(function(c){return (S.lumps||[]).some(function(l){return l.code===c;});})[0];if(on)tvpAdd(on);else render();});
 onChip($('#buyType'),function(v){S.buy=v;if(v!=='sub'&&!S.lcat)S.lcat='TV';fuLog('buy:'+v);S.lov={};render();});
 onChip($('#lCats'),function(v){S.lcat=S.lcat===v?null:v;renderLumpCats();});
 $('#lCatList').addEventListener('click',function(e){var mn=e.target.closest('[data-lminus]');if(mn){e.stopPropagation();var k=-1;(S.lumps||[]).forEach(function(l,i){if(l.code===mn.dataset.lminus)k=i;});if(k>=0){S.lumps.splice(k,1);S.lov={};render();}return;}var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);});
