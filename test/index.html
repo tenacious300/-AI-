@@ -136,6 +136,8 @@ input:focus,select:focus{outline:3px solid var(--pri-soft);border-color:var(--pr
 #secLump .ltbl tfoot td{background:#f8fafc;font-weight:800;border-top:1.5px solid var(--line)}
 #secLump .ltbl .lx{border:0;background:transparent;color:#94a3b8;font-size:14px;cursor:pointer;padding:2px 4px}
 #secLump .ltbl td.nocb{text-decoration:line-through;opacity:.45}
+#secLump .ltw{container-type:inline-size}#secLump .ltbl td.xcs{text-align:right;white-space:normal}#secLump .xc{display:inline-block;margin:1px 0 1px 4px;padding:0 6px;border-radius:5px;background:#f0fdf4;color:#166534;font-size:11px;white-space:nowrap}#secLump .xc b{font-weight:800}
+@container (max-width:620px){#secLump .ltbl thead{display:none}#secLump .ltbl,#secLump .ltbl tbody,#secLump .ltbl tfoot{display:block}#secLump .ltbl tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;padding:7px 9px;border-top:1px solid var(--line);position:relative}#secLump .ltbl td{border:0!important;padding:1px 0;display:flex;flex-direction:column;align-items:flex-end;white-space:normal}#secLump .ltbl td::before{content:attr(data-h);font-size:10.5px;color:var(--sub);font-weight:600}#secLump .ltbl td.l{grid-column:1/-1;align-items:flex-start;padding-right:26px}#secLump .ltbl td.l::before,#secLump .ltbl td.dx::before{display:none}#secLump .ltbl td.dx{position:absolute;top:5px;right:4px}#secLump .ltbl td.xcs{grid-column:1/-1}#secLump .ltbl .lin{max-width:none}}
 @media(max-width:700px){#secLump .ltbl thead{display:none}#secLump .ltbl,#secLump .ltbl tbody,#secLump .ltbl tfoot{display:block}
 #secLump .ltbl tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;padding:7px 9px;border-top:1px solid var(--line);position:relative}#secLump .ltbl tbody tr:first-child{border-top:0}
 #secLump .ltbl td{border:0!important;padding:1px 0;display:flex;flex-direction:column;align-items:flex-end;white-space:normal}#secLump .ltbl td::before{content:attr(data-h);font-size:10.5px;color:var(--sub);font-weight:600}
@@ -1975,7 +1977,7 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
   var nextGain=n<tierMax?(tiers[String(Math.max(2,n+1))]||0)-tierPts:0;
   var PK={on:spOn,five:five,keys:keys,dup:dup,bonus:lite.map(function(i){return i.code;}),bonusPts:bonusPts,tierPts:tierPts,n:n,pts:tierPts+bonusPts,nextGain:nextGain,skip:skip};
   /* 모델 캐시백 (월 · 추가 · 동시구매 · 스마트체인지) */
-  var modelCB=noCB?0:L.reduce(function(a,i){return a+i.cb;},0);
+  var modelCB=noCB?0:L.reduce(function(a,i){return a+i.cb-i.cbt.sc;},0),scSum=noCB?0:L.reduce(function(a,i){return a+i.cbt.sc;},0);
   /* 결제 수단 */
   var cardTier=0,cardAdd=0,payco=0,lite6=0,newCB=0,cardTxt='',cards=LD.cards||[];
   if(P==='samsung'||P==='lotte'){var C=cards.filter(function(c){return c.id===P;})[0];
@@ -1996,7 +1998,7 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
   var BS=LD.bespoke||{},bes=0,bsn=0;if(lLive(BS)){var bm={},bi={};L.forEach(function(i){var x=lMatch(BS.models,i.code);if(x&&!bm[x[1]]){bm[x[1]]=x[2];bi[x[1]]=i;}});bsn=Object.keys(bm).length;if(!noCB&&bsn>=(BS.minModels||2)){bes=Object.keys(bm).reduce(function(a,k){return a+bm[k];},0);Object.keys(bi).forEach(function(k){bi[k].at.bs=bm[k];});}}
   /* 금액 줄: 기준값 자동 · 직접 수정 가능 (S.lov) */
   var cn={samsung:'삼성',lotte:'롯데'}[P]||'';
-  var lines=[['model','모델 캐시백 (표 합계)'+(noCB?' · PAYCO 적용 불가':''),modelCB,1],
+  var lines=[['model','모델 캐시백 (표 합계)'+(noCB?' · PAYCO 적용 불가':''),modelCB,1],['sc','🥬 김치냉장고 스마트체인지',scSum,scSum>0],
     ['cardTier',cn+'제휴 금액대별'+(cardTxt?' ('+cardTxt+')':''),cardTier,P==='samsung'||P==='lotte'],['lite6','삼성제휴 라이트 할부',lite6,P==='samsung'&&S.lLite],['newCB','삼성카드 신규 발급',newCB,P==='samsung'&&S.lNew],
     ['cardAdd',(LCARDKO[P]||'')+'카드 모델별 추가 CB',cardAdd,!!LCARDKO[P]],['payco','PAYCO 즉시 할인',payco,P==='payco'],
     ['prem','📺 TV 프리미엄 패키지 CB'+(premTxt?' (+'+premTxt+')':''),prem,prem>0],['sbar','🔊 사운드바 동시 CB',sbar,sbar>0],
@@ -2051,20 +2053,22 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();var 
   if(!L.length){$('#lumpPkg').style.display='none';$('#lumpSum').innerHTML='';$('#lumpList').innerHTML='<div class="hint" style="margin:0">위에서 일시불 모델을 찾아 담거나, 모델 찾기에서 <b>+ 일시불 담기</b>를 눌러 주세요.</div>';return LC;}
   var ae=document.activeElement,keep=ae&&ae.dataset&&ae.dataset.lpi!=null?+ae.dataset.lpi:-1,keepC=ae&&ae.dataset&&ae.dataset.lcbo?ae.dataset.lcbo:null;
   /* 담은 모델 표: 모델별 캐시백 종류별로 (월 · 추가 · 동시구매 · 스마트체인지 칸은 직접 수정) */
-  var COLS=[['mcb','월 C/B',1],['acb','추가 C/B',1],['scb','동시구매',1],['sc','스마트체인지',1],['card',(LCARDKO[P]||'')+'카드 추가',0],['s3','삼세판',0],['bs','BESPOKE',0],['prem','TV 프리미엄',0],['sbar','사운드바 동시',0]];
+  var COLS=[['mcb','월 C/B',1],['acb','추가 C/B',1],['scb','동시구매',1]],XC=[['card',(LCARDKO[P]||'')+'카드'],['s3','삼세판'],['bs','BESPOKE'],['prem','TV 프리미엄'],['sbar','사운드바']];
   var cv=function(it,k){return k in it.cbt?it.cbt[k]:it.at[k];};
-  COLS=COLS.filter(function(c){return L.some(function(it){return cv(it,c[0])||(c[2]&&it.cbov[c[0]]);});});
+  COLS=COLS.filter(function(c){return L.some(function(it){return cv(it,c[0])||(c[2]&&it.cbov[c[0]]);});});var hasX=L.some(function(it){return XC.some(function(c){return it.at[c[0]];});});
+  var xch=function(get){var o=XC.filter(function(c){return get(c[0]);}).map(function(c){return '<span class="xc">'+esc(c[1])+' <b>'+won(get(c[0]))+'</b></span>';});return o.length?o.join(''):'<span class="z">-</span>';};
   var inp=function(attr,v,ov,lbl){return '<input class="lin'+(ov?' ov':'')+'" type="text" inputmode="numeric" '+attr+' value="'+(v?v.toLocaleString():'')+'" placeholder="0" aria-label="'+esc(lbl)+'">';};
   var tot={p:0,b:0};
-  $('#lumpList').innerHTML='<div class="ltw"><table class="ltbl"><thead><tr><th class="l">모델</th><th>판매가</th>'+COLS.map(function(c){return '<th>'+esc(c[1])+'</th>';}).join('')+'<th>혜택 계</th><th>혜택가</th><th></th></tr></thead><tbody>'
-    +L.map(function(it,i){var b=LC.noCB?0:it.cb+it.at.card+it.at.s3+it.at.bs+it.at.prem+it.at.sbar;tot.p+=it.lump||0;tot.b+=b;
+  $('#lumpList').innerHTML='<div class="ltw"><table class="ltbl"><thead><tr><th class="l">모델</th><th>판매가</th>'+COLS.map(function(c){return '<th>'+esc(c[1])+'</th>';}).join('')+(hasX?'<th>추가 혜택</th>':'')+'<th>혜택 계</th><th>혜택가</th><th></th></tr></thead><tbody>'
+    +L.map(function(it,i){var b=LC.noCB?0:it.cb-it.cbt.sc+it.at.card+it.at.s3+it.at.bs+it.at.prem+it.at.sbar;tot.p+=it.lump||0;tot.b+=b;
       var src=it.manual?(it.auto?'<a href="#" data-lpr="'+i+'" title="'+esc(it.src)+'으로 되돌리기">↺</a>':''):'';
       return '<tr title="'+esc(it.note)+'"><td class="l" data-h=""><b>'+esc(it.code)+'</b>'+(it.sold?' <i class="so">소진</i>':'')+'<small>'+esc(it.sub||it.cat)+(it.spk&&it.spk!=='+3만'?' · 다품목 '+esc(it.spk):'')+(it.lite?' · 라이트':'')+(!it.auto&&!it.manual?' · <em>판매가 입력</em>':'')+(lDot(it.code)?' · <span class="dot">닷컴 '+won(lDot(it.code))+'</span>':'')+'</small></td>'
         +'<td data-h="판매가">'+inp('data-lpi="'+i+'"',it.lump,it.manual,it.code+' 판매가')+src+'</td>'
         +COLS.map(function(c){var v=cv(it,c[0]);return '<td data-h="'+esc(c[1])+'"'+(LC.noCB?' class="nocb"':'')+'>'+(c[2]?inp('data-lcbo="'+i+':'+c[0]+'"',v,it.cbov[c[0]],it.code+' '+c[1])+(it.cbov[c[0]]?'<a href="#" data-lcbor="'+i+':'+c[0]+'" title="기준값으로">↺</a>':''):(v?'<span class="cv">'+won(v)+'</span>':'<span class="z">-</span>'))+'</td>';}).join('')
+        +(hasX?'<td class="xcs'+(LC.noCB?' nocb':'')+'" data-h="추가 혜택">'+xch(function(k){return it.at[k];})+'</td>':'')
         +'<td class="bt" data-h="혜택 계">'+(b?'−'+won(b):'-')+'</td><td class="fp" data-h="혜택가">'+won((it.lump||0)-b)+'</td><td class="dx"><button class="lx" data-ldel="'+i+'" aria-label="삭제">✕</button></td></tr>';}).join('')
-    +'</tbody><tfoot><tr><td class="l">합계 '+L.length+'대</td><td data-h="판매가">'+won(tot.p)+'</td>'+COLS.map(function(c){var v=L.reduce(function(a,it){return a+cv(it,c[0]);},0);return '<td data-h="'+esc(c[1])+'"'+(LC.noCB?' class="nocb"':'')+'>'+(v?won(v):'-')+'</td>';}).join('')+'<td class="bt" data-h="혜택 계">−'+won(tot.b)+'</td><td class="fp" data-h="혜택가">'+won(tot.p-tot.b)+'</td><td class="dx"></td></tr></tfoot></table></div>'
-    +'<div class="lhint">회색 칸 금액은 눌러서 고칠 수 있어요 · 다품목(스마트 패키지) · 카드 금액대 · PAYCO는 아래 합계에서 모델 구분 없이 빠져요</div>';
+    +'</tbody><tfoot><tr><td class="l">합계 '+L.length+'대</td><td data-h="판매가">'+won(tot.p)+'</td>'+COLS.map(function(c){var v=L.reduce(function(a,it){return a+cv(it,c[0]);},0);return '<td data-h="'+esc(c[1])+'"'+(LC.noCB?' class="nocb"':'')+'>'+(v?won(v):'-')+'</td>';}).join('')+(hasX?'<td class="xcs'+(LC.noCB?' nocb':'')+'" data-h="추가 혜택">'+xch(function(k){return L.reduce(function(a,it){return a+it.at[k];},0);})+'</td>':'')+'<td class="bt" data-h="혜택 계">−'+won(tot.b)+'</td><td class="fp" data-h="혜택가">'+won(tot.p-tot.b)+'</td><td class="dx"></td></tr></tfoot></table></div>'
+    +'<div class="lhint">회색 칸 금액은 눌러서 고칠 수 있어요 · 김치냉장고 스마트체인지 · 다품목(스마트 패키지) · 카드 금액대 · PAYCO는 아래 합계에서 모델 구분 없이 빠져요</div>';
   var PK=LC.PK,TP=LD.tvPremium||{};
   if(lLive(TP)&&L.some(function(i){return (TP.base||[]).indexOf(i.code)>=0;})&&!LC.prem)$('#lumpList').insertAdjacentHTML('beforeend','<div class="warn" style="margin-top:8px">📺 TV 프리미엄 패키지 ('+fmtMD(TP.start)+'~'+fmtMD(TP.end)+'): 세컨드 TV를 하나 같이 담으면 프리미엄 CB · '+Object.keys(TP.addon||{}).map(function(c){return '<a href="#" data-ladd2="'+esc(c)+'">'+esc(c)+' '+won(TP.addon[c])+'</a>';}).join(' / ')+' · 사운드바 HW-Q800H까지 담으면 동시 61만</div>');
   if(PK.on){$('#lumpPkg').innerHTML=pkgBoxHtml(PK,true);$('#lumpPkg').style.display='block';}else $('#lumpPkg').style.display='none';
