@@ -1896,13 +1896,14 @@ function lSearch(q){q=srchNorm(q);if(q.length<2)return [];var o=[],seen={};
   MODELS.forEach(function(m){if(seen[m[0]])return;if(srchNorm(m[0]).indexOf(q)===0){seen[m[0]]=1;o.push({g:catOf(m),s:subOf(m),b:'삼성',m:m[0],p:0,sub:1});}});return o.slice(0,60);}
 var LSP={};((LD.smartPkg||{}).models||[]).forEach(function(x){LSP[x[2]]=x;});
 /* 삼스패(스마트 패키지) 대상 엑셀의 품목 = 일시불 다품목 품목 수 기준. 에어컨 단가표 코드(…RS)는 엑셀 코드(…N)와 같은 모델 */
-function lSpOf(code){code=String(code).toUpperCase();if(LSP[code])return LSP[code];var k=code.replace(/RS$/,'N');if(LSP[k])return LSP[k];return null;}
+function lAlias(code){code=String(code).toUpperCase();return (LD.alias||{})[code]||code;}
+function lSpOf(code){code=lAlias(code);if(LSP[code])return LSP[code];var k=code.replace(/RS$/,'N');if(LSP[k])return LSP[k];return null;}
 function lKey(it){if(it.lite||LLITE[it.code])return '+3만';var x=lSpOf(it.code);return x?x[0]:null;}
 function lumpItems(){return (S.lumps||[]).map(function(l){var r=lRow(l.code)||{},m=byCode[l.code],auto=r.p||infoLp(l.code)||0,o=INFO[l.code]||{};
   var cbA=(r.mcb||0)+(r.acb||0)+(r.scb||0)+(r.sc||0),cb=l.cbm!=null?l.cbm:cbA;
   return {spk:lKey({code:l.code}),cbA:cbA,cbm:l.cbm!=null,code:l.code,g:r.g||(m?catOf(m):''),s:r.s||(m?subOf(m):''),cat:r.g||(m?catOf(m):''),sub:r.s||(m?subOf(m):''),lump:l.manual?l.lump:auto,manual:!!l.manual,auto:auto,src:r.p?'12월 판매가':auto?'삼성닷컴 기준가':'',st:o.st,
     row:r,inDb:!!LBY[l.code],cb:cb,mu:!!(lSpOf(l.code)||r.lite),lite:!!(r.lite),card:r.card||[],note:r.note||'',sold:!!r.sold};});}
-function lMatch(list,code){code=String(code).toUpperCase();var o=null;(list||[]).forEach(function(x){if(o)return;var k=x[1];if(code===k||code.indexOf(k)===0||(/N$/.test(k)&&code.indexOf(k.slice(0,-1))===0&&/RS$/.test(code)))o=x;});return o;}
+function lMatch(list,code){code=String(code).toUpperCase();var al=(LD.alias||{})[code];if(al){var ra=lMatch(list,al);if(ra)return ra;}var o=null;(list||[]).forEach(function(x){if(o)return;var k=x[1];if(code===k||code.indexOf(k)===0||(/N$/.test(k)&&code.indexOf(k.slice(0,-1))===0&&/RS$/.test(code)))o=x;});return o;}
 function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.lump||0);},0),have=L.filter(function(i){return i.lump>0;}).length,P=S.lpay||'etc';
   var SP=LD.smartPkg||{},five=P!=='etc'&&P!=='payco',spOn=lLive(SP);
   /* 일시불 다품목 (스마트 패키지): 대상(다품목 ●) 모델 품목 수 · 같은 품목 1번 · 라이트 모델은 대당 3만 (최대 3대, 2품목↑ 동시구매) */
