@@ -102,17 +102,35 @@ function recAfterAdd(code){if(REC.off||REC.busy||!window.REC_PAGE)return;recLoad
   if(r.dn.length)h+='<div class="rc-h">⬇ 비슷한 모델, 더 저렴하게</div>'+r.dn.map(function(x){return row(x,'swap');}).join('');
   if(r.withL.length)h+='<div class="rc-h">'+(r.withL.some(function(w){return w.n;})?'🤝 함께 많이 담는 모델':'🤝 같이 쓰면 좋은 품목')+'</div>'+r.withL.map(function(w){return row(w.x,'with',w.n?'같이 담긴 견적 '+w.n+'건':'');}).join('');
   h+='</div><label class="rc-off"><input type="checkbox" id="rcOff"> 다음부터 담을 때 추천 안 보기</label><button class="rc-x">괜찮아요</button></div>';
+  /* 화면을 막지 않게 먼저 아래쪽에 작은 알림만 띄우고, 누르면 추천 창을 엶 (10초 뒤 저절로 사라짐) */
+  recPeekCss();var old=document.querySelector('.rc-peek');if(old)old.remove();
+  var nR=r.up.length+r.dn.length+r.withL.length,pk=document.createElement('div');pk.className='rc-peek';
+  pk.innerHTML='<button class="rc-pk-o">💡 비슷한 · 같이 쓸 <b>추천 모델 '+nR+'개</b> <u>보기</u></button><button class="rc-pk-x" aria-label="닫기">✕</button>';
+  document.body.appendChild(pk);var pkT=setTimeout(function(){pk.remove();},10000);
+  pk.querySelector('.rc-pk-x').onclick=function(){clearTimeout(pkT);pk.remove();};
+  pk.querySelector('.rc-pk-o').onclick=function(){clearTimeout(pkT);pk.remove();recOpen();PG.fuLog('rec:open');};
+  PG.fuLog('rec:show');
+  function recOpen(){
   var d=document.createElement('div');d.className='rc-ov';d.innerHTML=h;document.body.appendChild(d);
   var shown=r.up.concat(r.dn).map(function(x){return x.code;}).concat(r.withL.map(function(w){return w.x.code;})),okL=[],sent=false;
   var fb=function(){if(sent)return;sent=true;try{gsrCommon('recFb',{brand:REC_PAGE.brand,shown:shown,ok:okL,test:!!window.TEST_MODE},function(){});}catch(e){}
     shown.forEach(function(c){var f=REC.fb[c]||(REC.fb[c]=[0,0]);f[0]++;});okL.forEach(function(c){var f=REC.fb[c]||(REC.fb[c]=[0,0]);f[1]++;});};
   var close=function(){fb();if(d.querySelector('#rcOff').checked){REC.off=true;try{localStorage.setItem('recOff','1');}catch(e){}try{PG.fuLog('rec:off');}catch(e){}PG.toast('추천을 껐어요 · 💰 최저 조합 버튼 옆에서 다시 켤 수 있어요');}d.remove();};
   d.querySelector('.rc-x').onclick=close;d.onclick=function(e){if(e.target===d)close();};
-  d.querySelector('.rc-body').onclick=function(e){var b=e.target.closest('button');if(!b)return;REC.busy=true;
+  d.querySelector('.rc-body').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.swap&&!b.dataset.sure){b.dataset.sure='1';b.textContent='확정하기';b.classList.add('sure');return;}   /* 바꾸기는 실수 방지로 두 번 */
+    REC.busy=true;
     okL.push(b.dataset.swap||b.dataset.add);try{if(b.dataset.swap){var i=REC_PAGE.cart().lastIndexOf(me.code);if(i>=0)REC_PAGE.removeAt(i);REC_PAGE.add(b.dataset.swap);PG.fuLog('rec:swap');}
       else{REC_PAGE.add(b.dataset.add);PG.fuLog('rec:add');}}finally{REC.busy=false;}
     b.disabled=true;b.textContent=b.dataset.swap?'바꿨어요':'담았어요';if(b.dataset.swap)setTimeout(close,500);};
-  PG.fuLog('rec:show');}
+  }}
+function recPeekCss(){if(document.getElementById('rcPeekCss'))return;var st=document.createElement('style');st.id='rcPeekCss';
+  st.textContent='.rc-peek{position:fixed;left:50%;transform:translateX(-50%);bottom:200px;z-index:8000;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 24px);background:#fff;color:#111827;border:2px solid #facc15;border-radius:999px;box-shadow:0 10px 30px rgba(15,23,42,.3);padding:4px 4px 4px 6px;animation:rcPk .25s ease}'
+    +'.rc-peek button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}.rc-pk-o{padding:8px 10px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc-pk-o u{color:#b45309;font-weight:800;text-decoration:none;margin-left:4px}'
+    +'.rc-pk-x{width:32px;height:32px;border-radius:50%;color:#94a3b8!important;font-size:14px}.rc-pk-x:hover{background:#f1f5f9}'
+    +'@media(min-width:960px){.rc-peek{bottom:84px}}@keyframes rcPk{from{opacity:0;transform:translate(-50%,10px)}}'
+    +'.rc-b.sure{background:#dc2626!important;color:#fff!important}';
+  document.head.appendChild(st);}
 /* 💰 최저 조합 찾기: 담은 모델마다 (케어 · 서비스는 그대로) 월 납부가 가장 적은 약정을 찾아 보여 주고, 적용하면 한 번에 바꿈 */
 function recBest(){if(!window.REC_PAGE||!REC_PAGE.best)return;var b=REC_PAGE.best();if(!b||!b.rows.length){PG.toast('담은 모델이 없어요');return;}
   var E=PG.esc,sv=b.rows.reduce(function(a,x){return a+x.save;},0);

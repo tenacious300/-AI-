@@ -89,8 +89,10 @@ async def run():
                     await pg.wait_for_timeout(300)
                     await pg.click('#addBtn', timeout=5000); await pg.wait_for_timeout(600)
                     await pg.wait_for_timeout(400)
+                    if await pg.is_visible('.rc-peek'):   # 아래쪽 작은 추천 알림 → 눌러서 추천 창 열기
+                        await pg.click('.rc-pk-o'); await pg.wait_for_timeout(300)
                     rec = await pg.is_visible('.rc-ov')
-                    if await pg.evaluate('!!window.REC_PAGE'): ok(rec, '💡 추천 팝업 뜸')
+                    if await pg.evaluate('!!window.REC_PAGE'): ok(rec, '💡 추천 알림 → 추천 창 열림')
                     if rec:
                         await pg.click('.rc-x'); await pg.wait_for_timeout(300)
                     for ov in ('.sc-ov .sc-ok',):

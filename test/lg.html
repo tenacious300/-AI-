@@ -880,6 +880,22 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 @media(max-width:600px){.tbh .rk-all{white-space:normal!important;font-size:12px!important;line-height:1.25;width:76px;text-align:left;padding:2px 4px!important;flex:none}.tbh .rk-all+.per{display:none}}
 @media(max-width:600px){.rk-t .rk-pc{display:table-cell!important;width:52px}.rk-t td.rk-pc .rk-add{padding:6px 7px}}
 </style>
+<style>/* 모바일: '많이 찾는' 기간 버튼이 넘쳐 화면이 옆으로 밀리던 문제 · 모델코드가 즐겨찾기 버튼에 가리던 문제 */
+@media(max-width:600px){.tb .tbh{flex-wrap:wrap;row-gap:4px}.tb .per{margin-left:auto}
+.picked-h{flex-wrap:wrap}.picked-h>div:first-child{flex:1 1 100%;min-width:0}#pkCode{word-break:break-all}}
+</style>
+<style>/* PC 견적 버튼: 많이 쓰는 인쇄를 크게, 잘 안 쓰는 보관 · 최저 조합 · 스펙 비교 · 복사는 '더보기'로 접음 (모바일은 그대로) */
+.btns .more-btn{display:none}
+@media(min-width:960px){
+.btns{grid-template-columns:repeat(3,1fr)!important}
+.btns #printBtn{order:-2;grid-column:1/-1!important;background:#fff!important;color:#191F28!important;font-size:14px!important;min-height:42px!important}
+.btns .cap-btn{order:-1;grid-column:auto!important;background:rgba(255,255,255,.1)!important;color:#fff!important}
+.btns .cap-btn small{display:none}
+.btns .more-btn{display:block;order:1}
+.btns #resetBtn{order:0}
+.btns:not(.open) #saveBtn,.btns:not(.open) #bestBtn,.btns:not(.open) #specBtn,.btns:not(.open) #copyBtn{display:none}
+.btns.open #saveBtn,.btns.open #bestBtn,.btns.open #specBtn,.btns.open #copyBtn{order:2}}
+</style>
 </head>
 <body>
 <div class="gate" id="gate"><div class="gate-box">
@@ -1056,6 +1072,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
       <button class="btn sm" id="specBtn">📋 스펙 비교</button>
       <button class="btn sm" id="copyBtn">견적 복사</button>
       <button class="btn sm" id="resetBtn">초기화</button>
+      <button class="btn sm more-btn" id="moreBtn" type="button">더보기 ▾</button>
     </div>
   </section>
   <div class="note" style="padding:0 4px">금액은 전자랜드 LG 구독 단가표와 주간 활성화 요약 기준으로 계산했어요. 최종 금액과 구독 가능 여부는 계약 전 꼭 확인하세요.</div>
@@ -2288,6 +2305,10 @@ var VERSION='v8.93';
     var n=l.nextElementSibling;if(!n||n.classList.contains('lbl'))return;
     var b=document.createElement('div');b.className='mbox';p.insertBefore(b,l);b.appendChild(l);b.appendChild(n);});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+</script>
+<script>/* PC 견적 버튼 '더보기' 펼치기 · 접기 */
+(function(){var b=document.getElementById('moreBtn');if(!b)return;b.onclick=function(){var w=b.parentNode,o=w.classList.toggle('open');b.textContent=o?'접기 ▴':'더보기 ▾';try{localStorage.setItem('btnsOpen',o?'1':'');}catch(e){}};
+  try{if(localStorage.getItem('btnsOpen')==='1')b.click();}catch(e){}})();
 </script>
 </body>
 </html>
