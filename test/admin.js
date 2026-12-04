@@ -424,7 +424,50 @@ function admQuoteBind(){
       d.disabled=true;gsr('adminDeleteQuote',{pw:ADM.pw,id:d.dataset.adel},function(res){if(res&&res.ok){ADM.quotes.list=ADM.quotes.list.filter(function(x){return x.id!==d.dataset.adel;});ADM.quotes.total=(ADM.quotes.total||1)-1;toast('삭제했어요');admRender();}else{d.disabled=false;toast('삭제하지 못했어요');}});}
   };
 }
-function admTabsHtml(){var t=ADM.tab||'stat';return '<div class="adm-tabs" id="admTabs">'+[['stat','📊 접속 현황'],['roster','👥 직원 명부'],['best','🔥 베스트 모델'],['feat','📈 기능 사용'],['emp','🧾 사번별 이용'],['terms','✅ 약관 · PIN'],['plog','🖨 인쇄 기록'],['fb','💡 개선 요청'],['bn','📣 상단 배너'],['price','💰 단가표'],['promo','🏆 추가 판촉'],['lg','🅻 LG 단가 · 카드정책'],['ck','🅲 쿠쿠 단가 · 프로모션'],['lump','🛒 삼성 일시불'],['notice','📢 공지'],['quote','📁 견적 관리'],['ver','📝 수정 내역']].map(function(x){return '<button class="chip sm '+(t===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
+
+/* ===== 🛒 일시불 사용 (구독 기록과 따로): 누가 · 어떤 모델 · 어떻게 견적 냈는지 ===== */
+var LUSE={days:7,data:null,src:'정식',view:'emp',q:''};
+function admLuseLoad(){LUSE.data=null;gsr('adminQuoteLog',{pw:ADM.pw,days:LUSE.days,brand:'ssl'},function(r){LUSE.data=r&&r.ok?r:{ok:false};if(ADM.tab==='luse')admRender();},function(){LUSE.data={ok:false};if(ADM.tab==='luse')admRender();});}
+function luseMoney(t){return +(String(t||'').replace(/[^0-9]/g,''))||0;}
+function luseItems(x){return String(x.detail||'').split(' / ').map(function(d){var m=/^(\S+) \((.*)\)$/.exec(d);if(!m)return {code:d.trim(),info:''};var a=m[2].split(' · ');return {code:m[1],info:m[2],price:luseMoney(a[a.length-1])};}).filter(function(i){return i.code;});}
+function luseKind(d){d=String(d||'');return d.indexOf('인쇄')===0?'p':d.indexOf('보관')===0?'s':'a';}
+function admLuseHtml(){
+  var R=LUSE.data,chip=function(k,v,l,cur){return '<button class="chip sm '+(cur===v?'on':'')+'" data-'+k+'="'+v+'">'+l+'</button>';};
+  var h='<div class="pl-bar"><div class="chips" style="margin:0">'+[[1,'오늘'],[7,'7일'],[30,'30일'],[90,'90일']].map(function(x){return chip('lud',x[0],x[1],LUSE.days);}).join('')+'</div>'
+    +'<div class="chips" style="margin:0">'+[['emp','👤 직원별'],['model','📦 모델별'],['log','🧾 견적 기록']].map(function(x){return chip('luv',x[0],x[1],LUSE.view);}).join('')+'</div>'
+    +'<div class="chips" style="margin:0">'+[['정식','정식'],['테스트','테스트'],['','모두']].map(function(x){return chip('lus',x[0],x[1],LUSE.src);}).join('')+'</div>'
+    +'<input type="text" id="luQ" placeholder="사번 · 모델코드 검색" value="'+esc(LUSE.q)+'" autocomplete="off"></div>'
+    +'<div class="hint" style="margin-top:6px">삼성 일시불만 따로 모아요 (구독 인쇄 기록 · 베스트 모델과 섞이지 않아요). 담기는 모델을 담고 1분 뒤 한 번, 인쇄 · 보관은 할 때마다 기록돼요.</div>';
+  if(!R)return h+'<div class="empty" style="margin-top:12px">불러오는 중…</div>';
+  if(!R.ok)return h+'<div class="empty" style="margin-top:12px">기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
+  var q=LUSE.q.trim().toUpperCase().replace(/\s/g,'');
+  var L=R.list.filter(function(x){return (!LUSE.src||x.src===LUSE.src)&&(!q||(x.emp+x.detail).toUpperCase().replace(/\s/g,'').indexOf(q)>=0);});
+  var E={},M={},P={},nA=0,nQ=0,sumQ=0;
+  L.forEach(function(x){var k=luseKind(x.doc),it=luseItems(x),e=E[x.emp]||(E[x.emp]={a:0,p:0,s:0,m:0,last:'',amt:0});
+    e[k]++;e.m+=it.length;if(x.ts>e.last)e.last=x.ts;if(k==='a')nA++;else{nQ++;sumQ+=luseMoney(x.total);e.amt+=luseMoney(x.total);}
+    var seen={};it.forEach(function(i){if(seen[i.code])return;seen[i.code]=1;var o=M[i.code]||(M[i.code]={a:0,q:0,info:i.info.split(' · ').slice(0,2).join(' · '),emps:{}});if(k==='a')o.a++;else o.q++;o.emps[x.emp]=1;});
+    if(k!=='a'){var pay=String(x.cond||'').split(' / ')[0]||'-';P[pay]=(P[pay]||0)+1;}});
+  h+='<div class="adm-kpi" style="grid-template-columns:repeat(4,1fr)"><div><span>사용한 직원</span><b>'+Object.keys(E).length+'</b></div><div><span>모델 담기</span><b>'+nA+'</b></div><div><span>견적 냄 (인쇄 · 보관)</span><b>'+nQ+'</b></div><div><span>견적 평균 최종가</span><b>'+(nQ?won(Math.round(sumQ/nQ/1000)*1000):'-')+'</b></div></div>';
+  if(Object.keys(P).length)h+='<div class="hint" style="margin:6px 0 0">💳 견적 결제 수단: '+Object.keys(P).sort(function(a,b){return P[b]-P[a];}).map(function(k){return esc(k)+' <b>'+P[k]+'</b>';}).join(' · ')+'</div>';
+  if(!L.length)return h+'<div class="empty" style="margin-top:8px">조건에 맞는 일시불 기록이 없어요.</div>';
+  if(LUSE.view==='emp'){var ks=Object.keys(E).sort(function(a,b){var x=E[a],y=E[b];return (y.p+y.s)*3+y.a-((x.p+x.s)*3+x.a)||(y.last>x.last?1:-1);});
+    h+='<div class="adm-sec">직원별 일시불 사용 <small>견적(인쇄 · 보관) 많은 순</small></div><div style="overflow-x:auto"><table class="ae-tbl"><tr><th>#</th><th>직원</th><th>담기</th><th>인쇄</th><th>보관</th><th>담은 모델</th><th>견적 최종가 합</th><th>마지막</th></tr>'
+      +ks.map(function(k,i){var e=E[k];return '<tr><td>'+(i+1)+'</td><td>'+rWho(k)+'</td><td class="n">'+e.a+'</td><td class="n">'+e.p+'</td><td class="n">'+e.s+'</td><td class="n">'+e.m+'</td><td class="n">'+(e.amt?won(e.amt):'-')+'</td><td>'+esc(String(e.last).slice(5,16))+'</td></tr>';}).join('')+'</table></div>';}
+  else if(LUSE.view==='model'){var ms=Object.keys(M).sort(function(a,b){var x=M[a],y=M[b];return y.q*3+y.a-(x.q*3+x.a);});
+    h+='<div class="adm-sec">많이 담긴 일시불 모델 <small>견적에 들어간 횟수 많은 순 · 같은 기록 안에서는 1번</small></div><div style="overflow-x:auto"><table class="ae-tbl"><tr><th>#</th><th>모델</th><th>품목</th><th>견적 (인쇄 · 보관)</th><th>담기</th><th>직원 수</th></tr>'
+      +ms.slice(0,200).map(function(k,i){var o=M[k];return '<tr><td>'+(i+1)+'</td><td><b>'+esc(k)+'</b></td><td>'+esc(o.info)+'</td><td class="n">'+o.q+'</td><td class="n">'+o.a+'</td><td class="n">'+Object.keys(o.emps).length+'</td></tr>';}).join('')+'</table></div>';}
+  else{h+='<div class="adm-sec">일시불 견적 기록 <small>'+(R.url?'<a class="link" href="'+esc(R.url)+'" target="_blank" rel="noopener">구글 시트로 전체 보기 ↗</a>':'')+'</small></div>'
+    +L.slice(0,300).map(function(x){var ms=luseItems(x).map(function(i){return '<div class="pl-m"><b>'+esc(i.code)+'</b><span>'+esc(i.info)+'</span></div>';}).join('');
+      return '<div class="pl-it"><div class="pl-h"><span class="pl-br ss">일시불</span>'+rWho(x.emp)+'<span class="pl-ts">'+esc(String(x.ts).slice(5,16))+'</span>'+(x.src==='테스트'?'<span class="pl-t">테스트</span>':'')+'</div>'
+        +'<div class="pl-doc">'+esc(x.doc)+'</div>'+ms+'<div class="pl-f"><span>'+esc(x.cond||'')+'</span><b>최종 '+esc(x.total||'')+'</b></div></div>';}).join('')
+    +(L.length>300?'<div class="hint">최근 300건만 보여요. 전체는 구글 시트에서 확인하세요.</div>':'');}
+  return h;}
+function admLuseBind(){var b=$('#admBody');if(!b)return;
+  b.querySelectorAll('[data-lud]').forEach(function(x){x.onclick=function(){LUSE.days=+x.dataset.lud;admLuseLoad();admRender();};});
+  b.querySelectorAll('[data-luv]').forEach(function(x){x.onclick=function(){LUSE.view=x.dataset.luv;admRender();};});
+  b.querySelectorAll('[data-lus]').forEach(function(x){x.onclick=function(){LUSE.src=x.dataset.lus;admRender();};});
+  var qi=$('#luQ');if(qi)qi.oninput=function(){LUSE.q=qi.value;var p=qi.selectionStart;admRender();var n=$('#luQ');if(n){n.focus();try{n.setSelectionRange(p,p);}catch(e){}}};}
+function admTabsHtml(){var t=ADM.tab||'stat';return '<div class="adm-tabs" id="admTabs">'+[['stat','📊 접속 현황'],['roster','👥 직원 명부'],['best','🔥 베스트 모델'],['feat','📈 기능 사용'],['emp','🧾 사번별 이용'],['terms','✅ 약관 · PIN'],['plog','🖨 인쇄 기록'],['luse','🛒 일시불 사용'],['fb','💡 개선 요청'],['bn','📣 상단 배너'],['price','💰 단가표'],['promo','🏆 추가 판촉'],['lg','🅻 LG 단가 · 카드정책'],['ck','🅲 쿠쿠 단가 · 프로모션'],['lump','🛒 삼성 일시불'],['notice','📢 공지'],['quote','📁 견적 관리'],['ver','📝 수정 내역']].map(function(x){return '<button class="chip sm '+(t===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function admNoticeLoad(){NT.load=true;gsr('adminNotice',ADM.pw,function(r){NT.load=false;NT.info=r&&r.ok?r:{ok:false};if(ADM.tab==='notice')admRender();},function(){NT.load=false;NT.info={ok:false};if(ADM.tab==='notice')admRender();});
   if(!ADM.stat)gsr('adminStats',ADM.pw,function(r){if(r&&r.ok){ADM.stat=r;if(ADM.tab==='notice')admRender();}});}
 function ntPicked(){var out=[],d=NT.draft;if(NT.edit&&d.extra)d.extra.forEach(function(x,j){if(d.exOn[j]!==false)out.push(x);});CHANGELOG.forEach(function(v,k){v[2].forEach(function(x,j){if(NT.draft.pick[k+'_'+j])out.push(x);});});return out;}
@@ -508,13 +551,14 @@ function admRender(){
   else if(t==='emp')h+=admEmpHtml();
   else if(t==='terms')h+=admTmHtml();
   else if(t==='plog')h+=admPlogHtml();
+  else if(t==='luse')h+=admLuseHtml();
   else if(t==='fb')h+=admFbHtml();
   else if(t==='bn')h+=admBnHtml();
   else if(t==='notice')h+=admNoticeHtml();
   else if(t==='quote')h+=admQuoteHtml();
   else h+=admVerHtml();
   $('#admBody').innerHTML=h;
-  onChip($('#admTabs'),function(v){ADM.tab=v;if(v==='quote')ADM.quotes=null;if(v==='notice')admNoticeLoad();if(v==='best')admBestLoad();if(v==='feat')admFeatLoad();if(v==='emp')admEmpLoad();if(v==='terms')admTmLoad();if(v==='plog')admPlogLoad();if(v==='fb')admFbLoad();if(v==='bn')admBnLoad();if(v==='roster'){RS.data=null;rsLoad();}admRender();if(v==='stat')admRefresh();else if(v!=='quote'&&v!=='ver')admInfo();});
+  onChip($('#admTabs'),function(v){ADM.tab=v;if(v==='quote')ADM.quotes=null;if(v==='notice')admNoticeLoad();if(v==='best')admBestLoad();if(v==='feat')admFeatLoad();if(v==='emp')admEmpLoad();if(v==='terms')admTmLoad();if(v==='plog')admPlogLoad();if(v==='luse')admLuseLoad();if(v==='fb')admFbLoad();if(v==='bn')admBnLoad();if(v==='roster'){RS.data=null;rsLoad();}admRender();if(v==='stat')admRefresh();else if(v!=='quote'&&v!=='ver')admInfo();});
   var r=$('#admRef');if(r)r.onclick=admRefresh;
   var o=$('#admOut');if(o)o.onclick=function(){ADM.pw=null;ADM.stat=null;ADM.tab='stat';clearInterval(ADM.t);admLogin();renderVer();};
   if(t==='price'||t==='promo')admBind(t);
@@ -524,6 +568,7 @@ function admRender(){
   if(t==='emp')admEmpBind();
   if(t==='terms')admTmBind();
   if(t==='plog')admPlogBind();
+  if(t==='luse')admLuseBind();
   if(t==='fb')admFbBind();
   if(t==='bn')admBnBind();
   if(t==='quote')admQuoteBind();

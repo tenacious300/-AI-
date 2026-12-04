@@ -1473,7 +1473,7 @@ function nrToday_() {
 /* ===================== 인쇄 기록 (누가 · 언제 · 어떤 모델로 견적서를 인쇄했는지) ===================== */
 var QLOG_SHEET = '인쇄기록';
 var QLOG_HEAD = ['일시', '사번', '브랜드', '견적서', '모델 수', '모델 상세', '월 납부액', '조건', '구분'];
-var QLOG_BRAND = { ss: '삼성', lg: 'LG', ck: '쿠쿠' };
+var QLOG_BRAND = { ss: '삼성', lg: 'LG', ck: '쿠쿠', ssl: '삼성 일시불' };   // ssl = 삼성 일시불 (담기 · 인쇄 · 보관, 관리자 '🛒 일시불 사용')
 function qlogSheet_() {
   var ss = quoteSheet_().getParent(), sh = ss.getSheetByName(QLOG_SHEET);
   if (!sh) {
@@ -1571,16 +1571,19 @@ function adminQuoteLog(arg) {
   if (!pwOk_(arg.pw)) return { ok: false };
   var days = [1, 7, 30, 90].indexOf(Number(arg.days)) >= 0 ? Number(arg.days) : 7;
   var from = Utilities.formatDate(new Date(Date.now() - (days - 1) * 86400000), TZ, 'yyyy-MM-dd');
+  var bf = QLOG_BRAND[arg.brand] || '';   // brand 'ssl' → 삼성 일시불만 · 없으면 구독 인쇄 기록만 (일시불은 따로)
   var sh = qlogSheet_(), n = sh.getLastRow(), out = [];
   if (n >= 2) {
-    var start = Math.max(2, n - 4999);
+    var start = Math.max(2, n - (bf ? 19999 : 4999));
     sh.getRange(start, 1, n - start + 1, QLOG_HEAD.length).getDisplayValues().forEach(function (r) {
       if (String(r[0]).slice(0, 10) < from) return;
+      if (bf && String(r[2]) !== bf) return;
+      if (!bf && String(r[2]) === QLOG_BRAND.ssl) return;
       out.push({ ts: r[0], emp: r[1], brand: r[2], doc: r[3], n: Number(r[4]) || 0, detail: r[5], total: r[6], cond: r[7], src: r[8] });
     });
   }
   out.reverse();
-  return { ok: true, days: days, list: out.slice(0, 1000), total: out.length, url: sh.getParent().getUrl() + '#gid=' + sh.getSheetId() };
+  return { ok: true, days: days, list: out.slice(0, bf ? 5000 : 1000), total: out.length, url: sh.getParent().getUrl() + '#gid=' + sh.getSheetId() };
 }
 
 /* ===================== 개선 요청 (직원 → 관리자, 관리자 답변 · 상태) ===================== */
