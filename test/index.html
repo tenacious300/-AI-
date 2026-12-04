@@ -2077,7 +2077,7 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();var 
   $('#lumpSum').innerHTML='<div class="lsum">'+rw('결제 금액 ('+L.length+'대 판매가 합)',won(LC.tot))
     +'<div class="lgrid2">'+LC.lines.filter(function(x){return x.show;}).map(function(x){return '<div><span>'+x.label+(x.ov?' <a href="#" data-lovr="'+x.k+'" style="font-size:12px">↺ 기준 '+won(x.auto)+'</a>':'')+'</span><label class="lov'+(x.ov?' on':'')+'">−<input type="text" inputmode="numeric" data-lov="'+x.k+'" value="'+x.v.toLocaleString()+'" aria-label="'+esc(x.label)+' 금액">원</label></div>';}).join('')+'</div>'
     +rw('일시불 최종 혜택가 <small style="font-weight:500">(혜택 합 '+won(LC.ben)+')</small>',won(LC.net),'em')
-    +'<div style="justify-content:flex-start"><label class="cmpchk"><input type="checkbox" id="lDot" '+(S.lDot?'checked':'')+'>견적서 인쇄에 삼성닷컴 기준가 같이 보이기</label></div>'
+    +'<div style="justify-content:flex-start;flex-wrap:wrap;gap:4px 10px"><label class="cmpchk"><input type="checkbox" id="lDot" '+(S.lDot?'checked':'')+'>견적서 인쇄에 삼성닷컴 기준가 같이 보이기</label> <label class="cmpchk"><input type="checkbox" id="lHide" '+(S.lHide?'checked':'')+'>🔒 타사 노출 방지 인쇄 <small>(모델명 앞 4자리만 · 캐시백 내역 숨김 · 기준가 · 결제가 · 최종 혜택가만)</small></label></div>'
     +(LC.ok?'':'<div style="color:#b45309;font-size:12.5px">판매가가 비어 있는 모델이 있어요 ('+LC.have+' / '+L.length+') · 직접 입력해 주세요</div>')
     +'<div style="color:var(--sub);font-size:12px;margin-top:4px">금액은 12월 판촉 기준으로 자동으로 들어가고, 칸을 눌러 직접 고칠 수 있어요. 구독으로 담은 모델은 구독 다품목(③ 담은 모델)에서 따로 세요.</div></div>';
   if(kf){var ef=document.querySelector('#lumpSum [data-lov="'+kf+'"]');if(ef){ef.focus();try{var vl=ef.value.length;ef.setSelectionRange(vl,vl);}catch(e){}}}
@@ -2348,7 +2348,7 @@ onChip($('#lCats'),function(v){S.lcat=S.lcat===v?null:v;renderLumpCats();});
 $('#lCatList').addEventListener('click',function(e){var mn=e.target.closest('[data-lminus]');if(mn){e.stopPropagation();var k=-1;(S.lumps||[]).forEach(function(l,i){if(l.code===mn.dataset.lminus)k=i;});if(k>=0){S.lumps.splice(k,1);S.lov={};render();}return;}var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);});
 $('#lqList').addEventListener('click',function(e){var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);$('#lq').value='';renderLumpFind();});
 $('#lumpSum').addEventListener('input',function(e){var t=e.target;if(!t.dataset.lov)return;var v=t.value.replace(/[^0-9]/g,'');t.value=v?(+v).toLocaleString():'';});
-$('#lumpSum').addEventListener('change',function(e){var t=e.target;if(t.id==='lDot'){S.lDot=t.checked;fuLog('ldot:'+(S.lDot?1:0));return;}if(!t.dataset.lov)return;S.lov=S.lov||{};S.lov[t.dataset.lov]=+(t.value.replace(/[^0-9]/g,''))||0;fuLog('lump:edit');render();});
+$('#lumpSum').addEventListener('change',function(e){var t=e.target;if(t.id==='lDot'){S.lDot=t.checked;fuLog('ldot:'+(S.lDot?1:0));return;}if(t.id==='lHide'){S.lHide=t.checked;fuLog('lhide:'+(S.lHide?1:0));return;}if(!t.dataset.lov)return;S.lov=S.lov||{};S.lov[t.dataset.lov]=+(t.value.replace(/[^0-9]/g,''))||0;fuLog('lump:edit');render();});
 $('#lumpSum').addEventListener('click',function(e){var a=e.target.closest('[data-lovr]');if(!a)return;e.preventDefault();if(S.lov)delete S.lov[a.dataset.lovr];render();});
 onChip($('#lPay'),function(v){S.lpay=v;S.lov={};fuLog('lpay:'+v);render();});
 $('#lPayOpt').addEventListener('change',function(e){if(e.target.id==='lLite')S.lLite=e.target.checked;if(e.target.id==='lNew')S.lNew=e.target.checked;render();});
@@ -2476,24 +2476,26 @@ function buildPrint(mode){
   }
   var LCp=lumpCalcAll();
   if(LCp.items.length){
-    var dotOn=S.lDot!==false&&LCp.items.some(function(i){return lDot(i.code);});
+    var hide=!!S.lHide,dotOn=S.lDot!==false&&LCp.items.some(function(i){return lDot(i.code);});
     var lpk=LCp.PK,lrows=LCp.items.map(function(i,k){var o=INFO[i.code]||{};var img=o.st==='ok'&&o.img?'<img class="pimg" src="'+esc(o.img)+'" alt="">':'<div class="noimg">이미지 없음</div>';
-      return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:96px">'+img+'</td><td><div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+esc(i.code)+'<br><span style="color:#555">'+esc(i.cat)+' · 일시불'+(i.cb&&!LCp.noCB?' · 모델 캐시백 '+won(i.cb):'')+'</span></td>'+(dotOn?'<td class="r" style="color:#555">'+(lDot(i.code)?won(lDot(i.code)):'-')+'</td>':'')+'<td class="r"><b>'+(i.lump?won(i.lump):'-')+'</b></td></tr>';}).join('');
+      return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:96px">'+img+'</td><td>'+(hide?'<div class="pn">'+esc(String(i.code).slice(0,4))+'******</div><span style="color:#555">'+esc(i.sub&&i.sub!==i.cat?i.cat+' · '+i.sub:i.cat||'')+' · 일시불</span>'
+        :'<div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+esc(i.code)+'<br><span style="color:#555">'+esc(i.cat)+' · 일시불'+(i.cb&&!LCp.noCB?' · 모델 캐시백 '+won(i.cb):'')+'</span>')+'</td>'+(dotOn?'<td class="r" style="color:#555">'+(lDot(i.code)?won(lDot(i.code)):'-')+'</td>':'')+'<td class="r"><b>'+(i.lump?won(i.lump):'-')+'</b></td></tr>';}).join('');
+    /* 타사 노출 방지: 모델명은 앞 4자리만, 캐시백 내역은 빼고 기준가 · 결제가 · 최종 혜택가만 (동욱 2026-12-04) */
     var LT=[['결제 금액 ('+LCp.items.length+'대)',won(LCp.tot)]];
-    LCp.lines.forEach(function(x){if(x.show&&x.v)LT.push([x.label,'−'+won(x.v)]);});
+    if(!hide)LCp.lines.forEach(function(x){if(x.show&&x.v)LT.push([x.label,'−'+won(x.v)]);});
     var lb='<h3 style="margin:18px 0 6px;font-size:15px">🛒 일시불 구매 <small style="font-weight:500;color:#555">(구독 다품목과 따로 계산)</small></h3>'
-      +'<table><tr><th>No</th><th>제품</th><th>모델</th>'+(dotOn?'<th>삼성닷컴 기준가</th>':'')+'<th>판매가</th></tr>'+lrows+'</table>'
+      +'<table><tr><th>No</th><th>제품</th><th>모델</th>'+(dotOn?'<th>삼성닷컴 기준가</th>':'')+'<th>'+(hide?'결제가':'판매가')+'</th></tr>'+lrows+'</table>'
       +'<div class="tot">'+LT.map(function(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
       +'<div class="em pay"><span>일시불 최종 혜택가</span><span>'+won(LCp.net)+'</span></div></div>';
     var lpage='<div class="pq"><div class="hd"><div><h1>삼성 일시불 견적서</h1><small>'+POL_M+' 운영정책 기준 ('+POL_P+')</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'+lb
-      +'<div class="nt">※ 본 견적은 참고용이며 실제 구매 금액과 다를 수 있습니다. 판매가 · 캐시백은 전자랜드 12월 일시불 판촉 기준이며, 캐시백 지급 시기와 조건은 판촉 안내를 따릅니다.'+(dotOn?' 삼성닷컴 기준가는 견적일 조회 금액(참고용)입니다.':'')+'</div></div>';
+      +'<div class="nt">※ 본 견적은 참고용이며 실제 구매 금액과 다를 수 있습니다. '+(hide?'최종 혜택가는 견적일 판촉 · 결제 조건 기준이며, 지급 시기와 조건은 매장 안내를 따릅니다.':'판매가 · 캐시백은 전자랜드 12월 일시불 판촉 기준이며, 캐시백 지급 시기와 조건은 판촉 안내를 따릅니다.')+''+(dotOn?' 삼성닷컴 기준가는 견적일 조회 금액(참고용)입니다.':'')+'</div></div>';
     /* 일시불 + 구독: 구독 1장 · 일시불 1장 (페이지 나눔) */
     if(items.length&&mode==='feelall'){
       var cr=function(a,b,c){return '<div class="fr'+(c?' '+c:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';};
       var ab='<div class="feel"><h3>🧾 구독 + 일시불 합계 <small>(구독 '+(sameN?'':'최장 ')+fN+'개월 실부담 + 일시불 최종 혜택가)</small></h3>'
         +cr('구독 월 체감가 <small>(선납 · 카드 · 포인트 반영)</small>','월 '+won(fM))
         +cr('구독 '+fN+'개월 실부담 총액',won(fT))
-        +cr('일시불 최종 혜택가 <small>(결제 '+won(LCp.tot)+' − 혜택 '+won(LCp.ben)+')</small>',won(LCp.net))
+        +cr('일시불 최종 혜택가 <small>(결제 '+won(LCp.tot)+(hide?'':' − 혜택 '+won(LCp.ben))+')</small>',won(LCp.net))
         +cr('= 고객 총 부담',won(fT+LCp.net),'fb')
         +'<small>※ 구독 다품목과 일시불 다품목은 따로 계산했어요. 포인트는 1P=1원으로 환산한 참고 금액이에요.</small></div>';
       html=html.replace('<div class="nt">',lb+ab+'<div class="nt">');
@@ -3172,7 +3174,7 @@ function fmtPhone(v){var d=String(v||'').replace(/[^0-9]/g,'').slice(0,11);
 $('#qName').addEventListener('input',function(){$('#qErr').textContent='';});
 function curState(){return JSON.stringify({v:1,pkgPrev:S.pkgPrev||0,cust:S.cust,card:S.card,usage:S.usage,promo:S.promo,win:S.win,multi:!!S.multi,mc:S.mc,mu:S.mu,
   lumpOn:!!S.lumpOn,feel:!!S.showFeel,
-  lpay:S.lpay||'samsung',lDot:S.lDot!==false,lLite:!!S.lLite,lNew:!!S.lNew,buy:S.buy||'sub',lov:S.lov||{},lumps:(S.lumps||[]).map(function(l){return {code:l.code,lump:l.manual?l.lump:0,lm:!!l.manual,cbo:l.cbo};}),
+  lpay:S.lpay||'samsung',lDot:S.lDot!==false,lHide:!!S.lHide,lLite:!!S.lLite,lNew:!!S.lNew,buy:S.buy||'sub',lov:S.lov||{},lumps:(S.lumps||[]).map(function(l){return {code:l.code,lump:l.manual?l.lump:0,lm:!!l.manual,cbo:l.cbo};}),
   cart:S.cart.map(function(i){return {code:i.code,y:i.y,type:i.type,pre:i.pre,win:!!i.win,cmp:i.cmp!==false,pc:i.pc,m:i.mon,lump:i.lump||0,lm:!!i.lumpManual};})});}
 function curSummary(){var items=calcItems();
   return {items:items,summary:items.map(function(i){return i.code+'('+i.y+'년)';}).join(', '),monthly:items.reduce(function(a,i){return a+i.mon2;},0),prepay:items.reduce(function(a,i){return a+i.P;},0)};}
@@ -3206,7 +3208,7 @@ function loadQuote(q){
     var p=m[3].filter(function(p){return p[0]===c.y&&D.types[p[1]]===c.type;})[0];if(!p){miss.push(c.code);return;}
     if(c.m&&c.m!==p[2])chg.push(c.code+' '+won(c.m)+'→'+won(p[2]));
     S.cart.push({code:m[0],cat:catOf(m),sub:subOf(m),y:p[0],type:D.types[p[1]],mon:p[2],rec:0,win:!!c.win,cmp:c.cmp!==false,pre:c.pre||0,pc:c.pc,lump:c.lump||0,lumpManual:c.lm===undefined?!!c.lump:!!c.lm});if(!CUST)fetchInfo(m[0]);});
-  S.lumps=[];(st.lumps||[]).forEach(function(l){if(!byCode[l.code]&&!lRow(l.code)&&!l.lm){miss.push(l.code);return;}S.lumps.push({code:l.code,lump:l.lump||0,manual:!!l.lm,cbo:l.cbo});if(!CUST)fetchInfo(l.code);});S.lpay=st.lpay&&st.lpay!=='etc'?st.lpay:'samsung';S.lDot=st.lDot!==false;S.lov=st.lov||{};S.buy=st.buy||((st.lumps||[]).length?'both':'sub');S.lLite=!!st.lLite;S.lNew=!!st.lNew;
+  S.lumps=[];(st.lumps||[]).forEach(function(l){if(!byCode[l.code]&&!lRow(l.code)&&!l.lm){miss.push(l.code);return;}S.lumps.push({code:l.code,lump:l.lump||0,manual:!!l.lm,cbo:l.cbo});if(!CUST)fetchInfo(l.code);});S.lpay=st.lpay&&st.lpay!=='etc'?st.lpay:'samsung';S.lDot=st.lDot!==false;S.lHide=!!st.lHide;S.lov=st.lov||{};S.buy=st.buy||((st.lumps||[]).length?'both':'sub');S.lLite=!!st.lLite;S.lNew=!!st.lNew;
   S.pkgPrev=st.pkgPrev||0;S.cust=st.cust==='new'?'combo':(st.cust||'single');S._lastN=null;S.card=st.card||'none';S.usage=st.usage||100;S.promo=st.promo!==false;S.win=!!st.win;S.cmpY=null;S.multi=!!st.multi;S.mc=st.mc||[];S.mu=st.mu||{};S.lumpOn=st.lumpOn!==false;
   setOn($('#custType'),S.cust);$('#promoOn').checked=S.promo;
   if(CUST){S.showFeel=!!st.feel;return;}
