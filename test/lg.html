@@ -1100,7 +1100,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <button class="care-tab" id="xTab" style="background:#be185d">삼성 vs LG</button>
   <button class="care-tab c3" id="winTab">🔥 활성화 모델</button>
   <button class="care-tab" id="cpTab" style="background:#0f766e">💳 카드 정책</button>
-  <button class="care-tab" id="lpTab" style="background:#7c3aed">📦 패키지 할인</button>
+  <button class="care-tab" id="lpTab" style="background:#7c3aed">🏠 홈 패키지</button>
 </div>
 <div class="drawer-bg" id="careBg"></div>
 <aside class="drawer wide" id="lcDrawer" aria-label="LG 모델명 채번 규칙">
@@ -1127,7 +1127,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <div class="drawer-c" id="winChips"></div>
   <div class="drawer-b" id="winBody"></div>
 </aside>
-<aside class="drawer wide" id="lpDrawer" aria-label="패키지 할인 정책"><div class="drawer-h"><b>📦 패키지 할인 정책</b><button class="dclose" aria-label="닫기">✕</button></div><div class="drawer-b" id="lpBody"></div></aside>
+<aside class="drawer wide" id="lpDrawer" aria-label="패키지 할인 정책"><div class="drawer-h"><b>🏠 구독 홈 패키지 · 💍 웨딩 패키지</b><button class="dclose" aria-label="닫기">✕</button></div><div class="drawer-b" id="lpBody"></div></aside>
 <aside class="drawer" id="cpDrawer" aria-label="카드 정책">
   <div class="drawer-h"><b id="cpTitle">💳 카드 정책</b><button class="dclose" aria-label="닫기">✕</button></div>
   <div class="drawer-b" id="cpBody"></div>
@@ -1221,7 +1221,7 @@ function calc(code,r,pre){r._code=code;var extra=topUp(code,r),mon=r[R.fin]-extr
 /* ====== 상태 ====== */
 var S=lsGet('lgState')||{};
 S={cust:S.cust||'single',sbN:S.sbN||'1대',sel:null,cart:S.cart||[],card:S.card||'none',usage:S.usage||70,promo:S.promo!==false,multi:!!S.multi,mc:S.mc||[],mu:S.mu||{},cmpY:null,showTot:false,showFeel:false,lumpOn:false};
-/* 📦 LG 패키지(라이프스타일 패키지 자동 할인 · 💍 혼수(웨딩) 패키지): 12월 웨딩 정책(12/1~12/31) 받아서 다시 켬
+/* LG 패키지(🏠 구독 홈 패키지 자동 할인 12/4~ · 💍 혼수(웨딩) 패키지 12/1~12/31) · 라이프스타일 패키지는 12/4 운영 종료
    다음 달 정책이 늦으면 LPK_OFF 를 true 로 (숨김) */
 var LPK_OFF=false;
 if(LPK_OFF)S.cart.forEach(function(it){if(it.pk){delete it.pk;delete it.pkRate;}delete it.pkName;if(it.preK&&it.preK[0]==='p')it.preK='0';});
@@ -1371,33 +1371,42 @@ $('#addBtn').onclick=function(){if(!S.sel)return;var m=BY[S.sel.code],p=selRow(m
 
 /* ====== 계산 ====== */
 
-/* ===== 라이프스타일 패키지 자동 할인 (LG 6년 패키지 표 기준) ===== */
-var LPK=[['01 1인실속',1,['W','AC','GF']],['02 편한육아',1,['RB','DW','ST']],['03 튼튼성장',1,['DW','EL','KF']],['04 스마트웰빙',1,['RB','ST','EL']],['05 웰니스라이프',1,['W','DW','EL']],
- ['06 베스트픽(가변형)',3,['TV','W','F']],['07 베스트픽(가변형)',3,['W','F','SBM']],
- ['11 아이건강',1,['RB','DW','EL','AP']],['12 1인풀',1,['TV','W','AC','GF']],['13 신혼여유',1.5,['TV','F','W','RB']],['14 집중력강화',1.5,['TV','F','W','AC']],
- ['15 이사/리모델링',1.5,['TV','F','W','KF']],['16 미니멀라이프',1.5,['TV','F','W','RB','DW']],['17 신혼풀',1.5,['TV','F','W','RB','DW','ST']]];
-var LPKN={TV:'TV',F:'냉장고(DIOS)',W:'세탁기(TROMM)',RB:'로봇청소기',DW:'식기세척기',ST:'스타일러',EL:'전기레인지',KF:'김치냉장고',AC:'에어컨',SBM:'스탠바이미',GF:'일반냉장고',AP:'공기청정기'};
-function lpKey(cat){cat=String(cat);if(cat==='TV')return 'TV';if(/김치냉장고/.test(cat))return 'KF';if(/냉장고 \(일반\)/.test(cat))return 'GF';if(/^냉장고/.test(cat))return 'F';
-  if(/^세탁기/.test(cat))return 'W';if(cat==='로봇청소기')return 'RB';if(cat==='식기세척기')return 'DW';if(cat==='스타일러')return 'ST';if(cat==='전기레인지')return 'EL';
-  if(/^에어컨/.test(cat))return 'AC';if(cat==='스탠바이미')return 'SBM';if(grp(cat)==='공기청정기')return 'AP';return '';}
-function lpAssign(){if(LPK_OFF){S.cart.forEach(function(it){it._lp=null;});return [];}var pool=[];S.cart.forEach(function(it){it._lp=null;var m=BY[it.code];if(!m||it.pk)return;var k=lpKey(D.cats[m[1]]);if(k)pool.push({it:it,k:k});});
-  var L=LPK.slice().sort(function(a,b){return b[1]-a[1]||b[2].length-a[2].length;}),got=[];
-  L.forEach(function(P){for(;;){var use=[],ok=P[2].every(function(k){var f=pool.filter(function(x){return x.k===k&&!x.it._lp&&use.indexOf(x)<0;})[0];if(f)use.push(f);return !!f;});
-    if(!ok)break;var g={id:P[0],n:P[0].slice(3),r:P[1],codes:use.map(function(x){return x.it.code;}),keys:P[2]};use.forEach(function(x){x.it._lp={n:g.n,r:g.r};});got.push(g);}});
+/* ===== 🏠 구독 홈 패키지 자동 할인 (12/4~ · 라이프스타일 패키지 운영 종료) =====
+   리빙룸 · 키친 · 런드리룸 패키지마다 해당 제품군 3품목 이상 함께 구독하면 그 제품들 구독료 추가 할인
+   3품목 1% · 4품목 1.5% · 5품목 이상 2% · 모델 기준(계약기간 · 서비스 · 주기 · 선납 무관) · 같은 제품군은 1품목으로 셈
+   일반냉장고 · 트롬/건조기 단품 제외 · 대상 모델 = 다품목 캐시백 대상 모델 (모델 목록 엑셀이 오면 모델 단위로 좁히기) */
+var HPK=[{id:'LV',n:'리빙룸 패키지',g:['TV','SBM','AC','RB','SC','AP']},{id:'KC',n:'키친 패키지',g:['DIOS','KF','DW','EL','OV','RB']},{id:'LD',n:'런드리룸 패키지',g:['WT','ST','HD','BA','AP','SC']}];
+var HPKN={TV:'TV',SBM:'스탠바이미',AC:'에어컨',RB:'청소로봇',SC:'스틱청소기',AP:'공기청정기',DIOS:'DIOS(상냉장)',KF:'김치냉장고',DW:'식기세척기',EL:'전기레인지',OV:'광파오븐',WT:'워시타워/콤보',ST:'스타일러',HD:'가습기/제습기',BA:'바스에어'};
+var HRATE=[[5,2],[4,1.5],[3,1]];
+function hpRate(n){var r=0;HRATE.some(function(x){if(n>=x[0]){r=x[1];return true;}});return r;}
+function hpKey(cat){cat=String(cat);if(cat==='TV')return 'TV';if(cat==='스탠바이미')return 'SBM';if(/^에어컨/.test(cat))return 'AC';if(cat==='로봇청소기')return 'RB';if(cat==='청소기')return 'SC';
+  if(grp(cat)==='공기청정기')return 'AP';if(cat==='냉장고 (상냉장)')return 'DIOS';if(/김치냉장고/.test(cat))return 'KF';if(cat==='식기세척기')return 'DW';if(cat==='전기레인지')return 'EL';if(cat==='광파오븐')return 'OV';
+  if(/워시타워|워시콤보/.test(cat))return 'WT';if(cat==='스타일러')return 'ST';if(cat==='가습기'||cat==='제습기')return 'HD';if(cat==='바스에어시스템')return 'BA';return '';}
+/* 한 묶음 안 품목 → 패키지 (같은 제품군은 1품목만 · 남는 같은 제품군끼리 3품목 넘으면 한 묶음 더) */
+function hpGroups(P,xs){var left=xs.slice(),out=[];for(;;){var use=[],seen={};left.forEach(function(x){if(!seen[x.k]){seen[x.k]=1;use.push(x);}});if(use.length<3)break;
+    out.push({id:P.id,n:P.n,r:hpRate(use.length),cnt:use.length,codes:use.map(function(x){return x.it.code;}),keys:use.map(function(x){return x.k;}),xs:use});left=left.filter(function(x){return use.indexOf(x)<0;});}return out;}
+/* 청소로봇 · 공기청정기 · 스틱청소기는 두 패키지에 다 들어갈 수 있어 할인이 가장 큰 쪽으로 나눔 */
+function hpBest(pool){var sh=pool.filter(function(x){return x.ps.length>1;}),best=null,N=sh.length>10?1:Math.pow(2,sh.length);
+  for(var b=0;b<N;b++){var by={};pool.forEach(function(x){var pi=x.ps.length>1?x.ps[(b>>sh.indexOf(x))&1]:x.ps[0];(by[pi]=by[pi]||[]).push(x);});
+    var got=[];HPK.forEach(function(P,pi){if(by[pi])got=got.concat(hpGroups(P,by[pi]));});var sc=got.reduce(function(s,g){return s+g.r*g.cnt;},0);if(!best||sc>best.sc)best={sc:sc,got:got};}
+  return best?best.got:[];}
+function lpAssign(){S.cart.forEach(function(it){it._lp=null;});if(LPK_OFF)return [];var pool=[];S.cart.forEach(function(it){var m=BY[it.code];if(!m||it.pk)return;var k=hpKey(D.cats[m[1]]);if(!k)return;
+    var ps=[];HPK.forEach(function(P,pi){if(P.g.indexOf(k)>=0)ps.push(pi);});pool.push({it:it,k:k,ps:ps});});
+  var got=hpBest(pool);got.forEach(function(g){g.xs.forEach(function(x){x.it._lp={n:g.n+'('+g.cnt+'품목)',r:g.r};});delete g.xs;});
   var sig=got.map(function(g){return g.n+g.codes.join();}).join('|');if(got.length&&S.cust!=='combo'){S.cust='combo';}if(sig&&sig!==window.LP_SIG&&window.LP_READY)setTimeout(function(){lpPop(got);},50);window.LP_SIG=sig;window.LP_READY=1;return got;}
 function lpPop(got){var m=document.getElementById('lpModal');if(!m){m=document.createElement('div');m.id='lpModal';m.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:20px';document.body.appendChild(m);
     m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-lpx]'))m.style.display='none';});}
-  m.innerHTML='<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.3)"><div style="font-size:30px;text-align:center">🎉</div>'
-   +'<h3 style="margin:6px 0 4px;text-align:center;font-size:18px">라이프스타일 패키지 할인 적용</h3><p style="margin:0 0 14px;text-align:center;color:var(--sub);font-size:13px">담은 품목이 6년 패키지 조합에 맞아 할인이 들어갔어요<br><b style="color:#be185d">고객 조건이 신규 결합으로 바뀌었어요</b></p>'
-   +got.map(function(g){return '<div style="border:1.5px solid #fbcfe8;background:#fdf2f8;border-radius:14px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">📦 '+esc(g.n)+'</b><b style="color:#be185d;font-size:20px">'+g.r+'%</b></div>'
-     +'<div style="font-size:12px;color:#64748b;margin-top:4px">'+g.keys.map(function(k){return LPKN[k];}).join(' + ')+'</div><div style="font-size:11.5px;color:#94a3b8;margin-top:2px">'+g.codes.map(esc).join(' · ')+'</div></div>';}).join('')
-   +'<div style="font-size:11.5px;color:#64748b;margin:6px 0 12px">※ 정상 구독료 × 할인율 (100원 단위) · 6년 계약 기준</div><button class="btn pri" data-lpx="1" style="width:100%">확인</button></div>';m.style.display='flex';}
+  m.innerHTML='<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:22px 20px;box-shadow:0 24px 60px rgba(0,0,0,.3)"><div style="font-size:30px;text-align:center">🏠</div>'
+   +'<h3 style="margin:6px 0 4px;text-align:center;font-size:18px">구독 홈 패키지 할인 적용</h3><p style="margin:0 0 14px;text-align:center;color:var(--sub);font-size:13px">한 패키지 제품군을 3품목 이상 담아 구독료가 추가 할인돼요<br><b style="color:#be185d">고객 조건이 신규 결합으로 바뀌었어요</b></p>'
+   +got.map(function(g){return '<div style="border:1.5px solid #c7d2fe;background:#eef2ff;border-radius:14px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🏠 '+esc(g.n)+' · '+g.cnt+'품목</b><b style="color:#4338ca;font-size:20px">'+g.r+'%</b></div>'
+     +'<div style="font-size:12px;color:#64748b;margin-top:4px">'+g.keys.map(function(k){return HPKN[k];}).join(' + ')+'</div><div style="font-size:11.5px;color:#94a3b8;margin-top:2px">'+g.codes.map(esc).join(' · ')+'</div></div>';}).join('')
+   +'<div style="font-size:11.5px;color:#64748b;margin:6px 0 12px">※ 정상 구독료 × 할인율 (100원 단위) · 계약기간 · 서비스 · 주기 · 선납 무관</div><button class="btn pri" data-lpx="1" style="width:100%">확인</button></div>';m.style.display='flex';}
 function calcItems(){var out=[];window.LP_GOT=lpAssign();S.cart=S.cart.filter(function(it){var m=BY[it.code];if(!m)return false;
     var r=(it.pk?pkRows(it.code):candRows(m)).filter(function(r){return r[R.term]===it.term&&r[R.ct]===it.ct&&r[R.cs]===it.cs&&r[R.cy]===it.cy;})[0];if(!r)return false;
-    var po=preOptsOf(r);if(it.preK&&it.preK[0]==='p'){var pa=+it.preK.slice(1);po=po.concat([[it.preK,'패키지 '+(pa/10000)+'만원',pa]]);}var o=po.filter(function(x){return x[0]===it.preK;})[0]||po[0],c=calc(it.code,r.slice(),o[2]);var lpR=it.pkRate||(it._lp&&r[R.term]===72?it._lp.r:0);if(it._lp&&!it.pkRate){it.pkName=it._lp.n;}if(lpR){var pd=Math.round(r[R.base]*lpR/100/100)*100;c.monP-=pd;c.halfP=Math.max(0,c.halfP-pd);c.preCut+=pd;c.total=c.pre+(c.hm?c.halfP*c.hm+c.monP*(c.term-c.hm):c.monP*c.term);c.pkd=pd;}var a=actInfo(it.code),bdn=D.bd[r[R.bd]],parts=[];
+    var po=preOptsOf(r);if(it.preK&&it.preK[0]==='p'){var pa=+it.preK.slice(1);po=po.concat([[it.preK,'패키지 '+(pa/10000)+'만원',pa]]);}var o=po.filter(function(x){return x[0]===it.preK;})[0]||po[0],c=calc(it.code,r.slice(),o[2]);var lpR=it.pkRate||(it._lp?it._lp.r:0);if(it._lp&&!it.pkRate){it.pkName=it._lp.n;}if(lpR){var pd=Math.round(r[R.base]*lpR/100/100)*100;c.monP-=pd;c.halfP=Math.max(0,c.halfP-pd);c.preCut+=pd;c.total=c.pre+(c.hm?c.halfP*c.hm+c.monP*(c.term-c.hm):c.monP*c.term);c.pkd=pd;}var a=actInfo(it.code),bdn=D.bd[r[R.bd]],parts=[];
     if(isSb(r))parts.push(['소상공인 '+D.sb[r[R.sb]]+' '+r[R.rate]+'%','']);else if(bdn!=='결합없음')parts.push([bdn+' '+r[R.rate]+'%','']);else if(S.cust!=='single')parts.push(['기본요금','gr']);
     var promo=(isSb(r)?0:r[R.act])+c.extra;if(promo)parts.push(['활성화 −'+won(promo),'o']);
-    if(c.pre)parts.push(['선납 '+o[1]+' −'+won(c.preCut-(c.pkd||0)),'o']);if(c.pkd)parts.push([(it.pkRate?'💍 ':'📦 ')+(it.pkName||'패키지')+' '+(it.pkRate||it._lp.r)+'% −'+won(c.pkd),'o']);
+    if(c.pre)parts.push(['선납 '+o[1]+' −'+won(c.preCut-(c.pkd||0)),'o']);if(c.pkd)parts.push([(it.pkRate?'💍 ':'🏠 ')+(it.pkName||'패키지')+' '+(it.pkRate||it._lp.r)+'% −'+won(c.pkd),'o']);
     if(!it.lumpManual)it.lump=m[3]||0;
     out.push({it:it,cmp:it.cmp,code:it.code,cat:D.cats[m[1]],y:r[R.term]/12,N:r[R.term],type:typeName(r),bd:isSb(r)?'소상공인 '+D.sb[r[R.sb]]:(bdn==='결합없음'?'기본요금':bdn),
       mon:r[R.base],mon1:c.mon,mon2:c.monP,P:c.pre,preK:o[0],preLab:o[1],po:po,hm:c.hm,halfP:c.halfP,parts:parts,rate:r[R.base]?1-c.monP/r[R.base]:0,
@@ -2110,18 +2119,17 @@ function cpOpen(){fuLog('cardpol');drawerOpen('#cpDrawer');cpRender();
   fetch(CP_BASE+'list.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():{imgs:[]};}).then(function(o){if(o&&o.imgs){CP=o;lsPut('lgCardPol2',o);if($('#cpDrawer').classList.contains('on'))cpRender();}})
     .catch(function(){if(!CP){CP={imgs:[]};cpRender();}});}
 $('#cpTab').onclick=cpOpen;
-function lpPolicy(){var cur={};(window.LP_GOT||[]).forEach(function(g){cur[g.id]=1;});
-  var cols=['TV','F','W','RB','DW','ST','EL','KF','AC','SBM','GF','AP'];
-  var all=LPK.slice(0,7).concat([['08 99플랜(고정형)',3.3,['TV','F','W']],['09 66플랜(고정형)',3.6,['TV','F','W']],['10 77플랜(고정형)',3.8,['TV','F','W']]]).concat(LPK.slice(7));
-  var th='padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:11px;white-space:nowrap';
-  var h='<p style="font-size:13px;color:var(--sub);margin:0 0 10px">라이프스타일 패키지로 묶으면 <b>6년 계약</b> 모델의 정상 구독료에 할인율만큼 추가 할인돼요. 담은 품목이 조합에 맞으면 자동 적용돼요.</p>'
-   +'<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:12px;text-align:center"><tr style="background:#f5f3ff"><th style="'+th+'">수량</th><th style="'+th+'">할인</th><th style="'+th+';text-align:left">패키지</th>'
-   +cols.map(function(c){return '<th style="'+th+'">'+LPKN[c].replace(/\(.*\)/,'')+'</th>';}).join('')+'</tr>'
-   +all.map(function(P){var n=P[0].slice(3),on=cur[P[0]],fx=/고정형/.test(n);return '<tr style="'+(on?'background:#fdf2f8;font-weight:700':'')+'"><td style="'+th+'">'+P[2].length+'개</td><td style="'+th+';color:#be185d;font-weight:800">'+P[1]+'%</td><td style="'+th+';text-align:left">'+esc(n)+(on?' ✅':'')+(fx?' <small style="color:#7c3aed">💍</small>':'')+'</td>'
-     +cols.map(function(c){return '<td style="'+th+'">'+(P[2].indexOf(c)>=0?'<span style="color:#be185d">●</span>':'<span style="color:#d1d5db">-</span>')+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>'
+function lpPolicy(){var cur={};(window.LP_GOT||[]).forEach(function(g){cur[g.id]=(cur[g.id]||[]).concat(g.keys);});
+  var th='padding:6px 4px;border-bottom:1px solid #e5e7eb;font-size:12px';
+  var h='<p style="font-size:13px;color:var(--sub);margin:0 0 10px"><b>12/4부터</b> 라이프스타일 패키지는 끝나고 <b>구독 홈 패키지</b>로 바뀌었어요. 한 패키지의 제품군을 <b>3품목 이상</b> 함께 구독하면 그 제품들 구독료가 추가 할인돼요. 담은 품목이 맞으면 자동 적용돼요.</p>'
+   +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+HPK.map(function(P){var on=cur[P.id]||[];return '<div style="border:1px solid '+(on.length?'#4338ca':'#e5e7eb')+';border-radius:12px;padding:8px;background:'+(on.length?'#eef2ff':'#fff')+'"><b style="font-size:13px">🏠 '+P.n.replace(' 패키지','')+(on.length?' ✅':'')+'</b>'
+     +P.g.map(function(k){var o=on.indexOf(k)>=0;return '<div style="font-size:12px;margin-top:4px;padding:3px 6px;border-radius:6px;background:'+(o?'#4338ca':'#f1f5f9')+';color:'+(o?'#fff':'#334155')+'">'+HPKN[k]+'</div>';}).join('')+'</div>';}).join('')+'</div>'
+   +'<table style="border-collapse:collapse;width:100%;font-size:12px;text-align:center;margin-top:12px"><tr style="background:#eef2ff"><th style="'+th+'">품목 수</th><th style="'+th+'">2품목 이하</th><th style="'+th+'">3품목</th><th style="'+th+'">4품목</th><th style="'+th+'">5품목 이상</th></tr>'
+   +'<tr><td style="'+th+'">할인율</td><td style="'+th+'">없음</td><td style="'+th+';color:#4338ca;font-weight:800">1.0%</td><td style="'+th+';color:#4338ca;font-weight:800">1.5%</td><td style="'+th+';color:#4338ca;font-weight:800">2.0%</td></tr></table>'
+   +'<div style="font-size:12px;color:var(--sub);line-height:1.7;margin-top:8px">· 모델 기준 (계약기간 · 서비스 · 주기 · 선납 무관) · 같은 제품군 2대는 1품목<br>· 청소로봇 · 공기청정기 · 스틱청소기는 두 패키지 중 할인이 큰 쪽에 넣어요<br>· <b>일반냉장고 · 트롬/건조기 단품은 제외</b> · 대상: 다품목 캐시백 대상 모델 · 채널: 전자랜드 · 이마트 · 하이마트</div>'
    +'<div style="margin-top:14px;background:#f8fafc;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.7">'
    +'<b>💍 전자랜드 단독 웨딩 패키지 추가 혜택 (12/1~12/31)</b><br>· 웨딩 99플랜 + 캐시백 60만 · 77플랜 + 30만 · 66플랜 + 10만<br>· 웨딩 BEST-PICK + 로봇청소기(로니 포함) + 20만<br>· 웨딩 BEST-PICK + 김치냉장고(스탠드) + 60만 (스바미2 Max 제외)<br>'
-   +'<span style="color:var(--sub)">※ 💍 고정형 플랜은 \'혼수(웨딩) 패키지\' 칸에서 선택 · 할인액 = 정상 구독료 × 할인율 (100원 단위) · ✅ = 지금 견적에 적용 중</span></div>';
+   +'<span style="color:var(--sub)">※ 💍 웨딩 플랜은 \'혼수(웨딩) 패키지\' 칸에서 선택 (웨딩으로 담은 모델은 홈 패키지와 중복 안 됨) · 할인액 = 정상 구독료 × 할인율 (100원 단위) · ✅ = 지금 견적에 적용 중</span></div>';
   $('#lpBody').innerHTML=h;}
 $('#lpTab').onclick=function(){lpPolicy();drawerOpen('#lpDrawer');};
 if(LPK_OFF)['secPkg','pkgBody','lpTab'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});$('#cpOpen2').onclick=cpOpen;
