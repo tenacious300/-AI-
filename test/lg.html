@@ -493,6 +493,7 @@ body.preview{background:#e5e7eb;padding:0}
 .pkg .steps span b{display:block;font-size:12px;color:#334155}.pkg .steps span.big b{color:#dc2626}.pkg .steps span.on{background:#4338ca;border-color:#4338ca;color:#e0e7ff}.pkg .steps span.on b{color:#fff}
 .pkg .nx{font-size:12.5px;color:#334155}.pkg .prev{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub);margin-top:6px;flex-wrap:wrap}.pkg .prev button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:900;cursor:pointer}
 .pkg .keys{font-size:12px;color:var(--sub);margin-top:4px}
+.pkg .hpg{display:flex;flex-wrap:wrap;gap:5px}.pkg .hpg .chip{font-size:12.5px}
 .fu{display:grid;grid-template-columns:26px 1fr minmax(80px,220px) 64px 54px 52px;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);font-size:13.5px}.fu .ic{font-size:17px}.fu .nm{font-weight:700}.fu .fbar{display:block;background:#eef2ff;border-radius:99px;height:10px;overflow:hidden}.fu .fbar i{display:block;height:10px;background:linear-gradient(90deg,#6366f1,#8b5cf6);border-radius:99px}.fu .n{text-align:right;font-weight:800}.fu .u{text-align:right;color:var(--sub);font-size:12.5px}.fu .d{text-align:right;font-size:12px;font-weight:800}.fuh{font-size:12px;color:var(--sub);font-weight:700;border-bottom:2px solid var(--line)}
 @media(max-width:600px){.fu{grid-template-columns:22px 1fr 60px 50px 44px}.fu .fbar,.fuh>span:nth-child(3){display:none}}
 .split{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}@media(max-width:600px){.split{grid-template-columns:1fr}}.split>div{background:var(--soft);border-radius:12px;padding:10px 12px}.split h5{margin:0 0 8px;font-size:13px}.sb{display:flex;height:12px;border-radius:99px;overflow:hidden;margin-bottom:6px}.sl{font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 10px}.sl i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
@@ -946,6 +947,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
       </div>
     </div>
     <div id="pkgBody"></div>
+    <div id="secHp" style="margin-top:12px">
+      <div class="lbl">🏠 구독 홈 패키지 <small style="font-weight:500;color:var(--sub)">12/4~ · 한 패키지 3품목↑ 추가 할인</small></div>
+      <div class="chips" id="hpPlan"></div>
+      <div id="hpBody"></div>
+    </div>
     <div class="auto" id="autoMsg"></div>
   </section>
 
@@ -1220,12 +1226,12 @@ function calc(code,r,pre){r._code=code;var extra=topUp(code,r),mon=r[R.fin]-extr
 
 /* ====== 상태 ====== */
 var S=lsGet('lgState')||{};
-S={cust:S.cust||'single',sbN:S.sbN||'1대',sel:null,cart:S.cart||[],card:S.card||'none',usage:S.usage||70,promo:S.promo!==false,multi:!!S.multi,mc:S.mc||[],mu:S.mu||{},cmpY:null,showTot:false,showFeel:false,lumpOn:false};
+S={cust:S.cust||'single',sbN:S.sbN||'1대',sel:null,cart:S.cart||[],card:S.card||'none',usage:S.usage||70,promo:S.promo!==false,multi:!!S.multi,mc:S.mc||[],mu:S.mu||{},hp:S.hp||'',cmpY:null,showTot:false,showFeel:false,lumpOn:false};
 /* LG 패키지(🏠 구독 홈 패키지 자동 할인 12/4~ · 💍 혼수(웨딩) 패키지 12/1~12/31) · 라이프스타일 패키지는 12/4 운영 종료
    다음 달 정책이 늦으면 LPK_OFF 를 true 로 (숨김) */
 var LPK_OFF=false;
 if(LPK_OFF)S.cart.forEach(function(it){if(it.pk){delete it.pk;delete it.pkRate;}delete it.pkName;if(it.preK&&it.preK[0]==='p')it.preK='0';});
-function save(){lsPut('lgState',{cust:S.cust,sbN:S.sbN,cart:S.cart,card:S.card,usage:S.usage,promo:S.promo,multi:S.multi,mc:S.mc,mu:S.mu});}
+function save(){lsPut('lgState',{cust:S.cust,sbN:S.sbN,cart:S.cart,card:S.card,usage:S.usage,promo:S.promo,multi:S.multi,mc:S.mc,mu:S.mu,hp:S.hp});}
 function isSb(r){return D.bd[r[R.bd]]==='소상공인';}
 function pct(v){return (Math.round(v*1000)/10)+'%';}
 function uniq(arr){var o=[];arr.forEach(function(v){if(o.indexOf(v)<0)o.push(v);});return o;}
@@ -1386,7 +1392,7 @@ function hpKey(cat){cat=String(cat);if(cat==='TV')return 'TV';if(cat==='스탠�
 function hpGroups(P,xs){var left=xs.slice(),out=[];for(;;){var use=[],seen={};left.forEach(function(x){if(!seen[x.k]){seen[x.k]=1;use.push(x);}});if(use.length<3)break;
     out.push({id:P.id,n:P.n,r:hpRate(use.length),cnt:use.length,codes:use.map(function(x){return x.it.code;}),keys:use.map(function(x){return x.k;}),xs:use});left=left.filter(function(x){return use.indexOf(x)<0;});}return out;}
 /* 청소로봇 · 공기청정기 · 스틱청소기는 두 패키지에 다 들어갈 수 있어 할인이 가장 큰 쪽으로 나눔 */
-function hpBest(pool){var sh=pool.filter(function(x){return x.ps.length>1;}),best=null,N=sh.length>10?1:Math.pow(2,sh.length);
+function hpBest(pool){var fp=-1;HPK.forEach(function(P,pi){if(P.id===S.hp)fp=pi;});if(fp>=0)pool.forEach(function(x){if(x.ps.length>1&&x.ps.indexOf(fp)>=0)x.ps=[fp];});var sh=pool.filter(function(x){return x.ps.length>1;}),best=null,N=sh.length>10?1:Math.pow(2,sh.length);
   for(var b=0;b<N;b++){var by={};pool.forEach(function(x){var pi=x.ps.length>1?x.ps[(b>>sh.indexOf(x))&1]:x.ps[0];(by[pi]=by[pi]||[]).push(x);});
     var got=[];HPK.forEach(function(P,pi){if(by[pi])got=got.concat(hpGroups(P,by[pi]));});var sc=got.reduce(function(s,g){return s+g.r*g.cnt;},0);if(!best||sc>best.sc)best={sc:sc,got:got};}
   return best?best.got:[];}
@@ -1769,7 +1775,7 @@ $('#promoOn').onchange=function(){S.promo=this.checked;render();};
 $('#cmpTerm').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.cmpY=+b.dataset.v;render();});
 $('#cmpTbl').addEventListener('click',function(e){var r=e.target.closest('[data-card]');if(r){S.card=r.dataset.card;render();toast(CARDS.filter(function(c){return c.id===S.card;})[0].name+' 선택');}});
 $('#barBtn').onclick=function(){$('#secSum').scrollIntoView({behavior:'smooth'});};
-function reset(){S.cart=[];S.card='none';S.multi=false;S.mc=[];S.mu={};S.sel=null;S.cmpY=null;S.lumpOn=false;S.showFeel=false;S.showTot=false;$('#picked').style.display='none';$('#q').value='';CAT=null;SUB=null;renderCats();renderList();render();window.scrollTo(0,0);}
+function reset(){S.cart=[];S.hp='';S.card='none';S.multi=false;S.mc=[];S.mu={};S.sel=null;S.cmpY=null;S.lumpOn=false;S.showFeel=false;S.showTot=false;$('#picked').style.display='none';$('#q').value='';CAT=null;SUB=null;renderCats();renderList();render();window.scrollTo(0,0);}
 $('#resetBtn').onclick=$('#resetTop').onclick=function(){if(S.cart.length&&!confirm('담은 모델을 모두 비우고 처음부터 할까요?'))return;reset();};
 $('#logoutBtn').onclick=function(){if(!confirm('로그아웃할까요? 이 기기에 저장된 사번을 지워요.'))return;try{localStorage.removeItem('calcEmp');sessionStorage.removeItem('calcEmpS');}catch(e){}lsPut('calcMe',null);lsPut('calcLoginAt',null);location.href='./';};
 
@@ -2131,8 +2137,27 @@ function lpPolicy(){var cur={};(window.LP_GOT||[]).forEach(function(g){cur[g.id]
    +'<b>💍 전자랜드 단독 웨딩 패키지 추가 혜택 (12/1~12/31)</b><br>· 웨딩 99플랜 + 캐시백 60만 · 77플랜 + 30만 · 66플랜 + 10만<br>· 웨딩 BEST-PICK + 로봇청소기(로니 포함) + 20만<br>· 웨딩 BEST-PICK + 김치냉장고(스탠드) + 60만 (스바미2 Max 제외)<br>'
    +'<span style="color:var(--sub)">※ 💍 웨딩 플랜은 \'혼수(웨딩) 패키지\' 칸에서 선택 (웨딩으로 담은 모델은 홈 패키지와 중복 안 됨) · 할인액 = 정상 구독료 × 할인율 (100원 단위) · ✅ = 지금 견적에 적용 중</span></div>';
   $('#lpBody').innerHTML=h;}
+/* 🏠 홈 패키지 고르기: 자동(할인 큰 쪽) 또는 리빙룸 · 키친 · 런드리룸 직접 선택 → 두 패키지에 다 들어가는 품목(청소로봇 · 공기청정기 · 스틱청소기)을 고른 패키지로 넣음 */
+var HPCAT={TV:'TV',SBM:'스탠바이미',AC:'에어컨',RB:'로봇청소기',SC:'청소기',AP:'공기청정기',DIOS:'냉장고',KF:'김치냉장고',DW:'식기세척기',EL:'전기레인지',OV:'광파오븐',WT:'세탁기',ST:'스타일러',HD:'가습기',BA:'바스에어시스템'};
+function hpHave(){var h={};S.cart.forEach(function(it){var m=BY[it.code];if(!m||it.pk)return;var k=hpKey(D.cats[m[1]]);if(k)h[k]=1;});return h;}
+function renderHp(){var W=$('#hpPlan');if(!W)return;var have=hpHave(),got=window.LP_GOT||[];
+  var cnt=function(P){return P.g.filter(function(k){return have[k];}).length;};
+  W.innerHTML='<button class="chip sm '+(!S.hp?'on':'')+'" data-v="">자동</button>'+HPK.map(function(P){var c=cnt(P);return '<button class="chip sm '+(S.hp===P.id?'on':'')+'" data-v="'+P.id+'">'+P.n.replace(' 패키지','')+' <small>'+c+'/6</small></button>';}).join('');
+  var sel=S.hp?HPK.filter(function(P){return P.id===S.hp;}):HPK.filter(function(P){return got.some(function(g){return g.id===P.id;});});
+  if(!sel.length){var bi=HPK.map(cnt),mx=Math.max.apply(null,bi);sel=mx?[HPK[bi.indexOf(mx)]]:[];}
+  if(!sel.length){$('#hpBody').innerHTML='<div class="hint" style="margin-top:6px">리빙룸 · 키친 · 런드리룸 중 한 패키지 제품군을 3품목 이상 담으면 구독료가 추가 할인돼요</div>';return;}
+  $('#hpBody').innerHTML=sel.map(function(P){var g=got.filter(function(x){return x.id===P.id;})[0],oth={};got.forEach(function(x){if(x.id!==P.id)x.keys.forEach(function(k){oth[k]=1;});});var on=g?g.keys:P.g.filter(function(k){return have[k]&&!oth[k];}),n=on.length,r=hpRate(n);
+    var st=[['2↓','없음',n<3],['3품목','1%',n===3],['4품목','1.5%',n===4],['5↑','2%',n>=5]];
+    var nx=n<3?(3-n)+'품목 더 담으면 1% 할인':n<5?'1품목 더 담으면 '+hpRate(n+1)+'%로 올라가요':'최대 할인 2% 적용 중';
+    return '<div class="pkg"><div class="ph"><b>🏠 '+P.n+(S.hp?'':' <small style="font-weight:500;color:var(--sub)">자동</small>')+'</b><span class="pv">'+(r?n+'품목 · '+r+'%':n+'품목')+'</span></div>'
+      +'<div class="steps">'+st.map(function(s){return '<span class="'+(s[2]?'on':'')+'"><b>'+s[1]+'</b>'+s[0]+'</span>';}).join('')+'</div>'
+      +'<div class="hpg">'+P.g.map(function(k){var o=on.indexOf(k)>=0,h=have[k];return '<button class="chip sm'+(o?' on':'')+'" data-hk="'+k+'" title="'+(o?'적용 중':'눌러서 모델 찾기')+'">'+(o?'✓ ':h?'· ':'+ ')+HPKN[k]+'</button>';}).join('')+'</div>'
+      +'<div class="nx" style="margin-top:6px">'+nx+(n<5?' · <span style="color:var(--sub)">+ 품목을 누르면 모델을 찾아요</span>':'')+'</div></div>';}).join('');}
+$('#hpPlan').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.hp=b.dataset.v;window.LP_READY=0;render();});
+$('#hpBody').addEventListener('click',function(e){var b=e.target.closest('[data-hk]');if(!b)return;var c=HPCAT[b.dataset.hk];if(GROUPS.indexOf(c)<0)return;CAT=c;SUB=null;renderCats();renderList();var q=$('#q');if(q)q.scrollIntoView({behavior:'smooth',block:'start'});});
+var _rHp=render;render=function(){_rHp.apply(this,arguments);renderHp();};renderHp();
 $('#lpTab').onclick=function(){lpPolicy();drawerOpen('#lpDrawer');};
-if(LPK_OFF)['secPkg','pkgBody','lpTab'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});$('#cpOpen2').onclick=cpOpen;
+if(LPK_OFF)['secPkg','pkgBody','lpTab','secHp'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});$('#cpOpen2').onclick=cpOpen;
 function startBeat(){if(!EMP||$('#gate').classList.contains('on'))return;fbInit();bestRender();bestLoad();beat();setInterval(beat,75000);setInterval(bestLoad,300000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden){LASTIN=Date.now();if(FB.gone)fbPresence(true);}if(Date.now()-(window.__lastBeat||0)>5000)beat();});}
 
