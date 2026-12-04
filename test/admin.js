@@ -424,7 +424,7 @@ function admQuoteBind(){
       d.disabled=true;gsr('adminDeleteQuote',{pw:ADM.pw,id:d.dataset.adel},function(res){if(res&&res.ok){ADM.quotes.list=ADM.quotes.list.filter(function(x){return x.id!==d.dataset.adel;});ADM.quotes.total=(ADM.quotes.total||1)-1;toast('삭제했어요');admRender();}else{d.disabled=false;toast('삭제하지 못했어요');}});}
   };
 }
-function admTabsHtml(){var t=ADM.tab||'stat';return '<div class="adm-tabs" id="admTabs">'+[['stat','📊 접속 현황'],['roster','👥 직원 명부'],['best','🔥 베스트 모델'],['feat','📈 기능 사용'],['emp','🧾 사번별 이용'],['terms','✅ 약관 · PIN'],['plog','🖨 인쇄 기록'],['fb','💡 개선 요청'],['bn','📣 상단 배너'],['price','💰 단가표'],['promo','🏆 추가 판촉'],['lg','🅻 LG 단가 · 카드정책'],['ck','🅲 쿠쿠 단가 · 프로모션'],['notice','📢 공지'],['quote','📁 견적 관리'],['ver','📝 수정 내역']].map(function(x){return '<button class="chip sm '+(t===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
+function admTabsHtml(){var t=ADM.tab||'stat';return '<div class="adm-tabs" id="admTabs">'+[['stat','📊 접속 현황'],['roster','👥 직원 명부'],['best','🔥 베스트 모델'],['feat','📈 기능 사용'],['emp','🧾 사번별 이용'],['terms','✅ 약관 · PIN'],['plog','🖨 인쇄 기록'],['fb','💡 개선 요청'],['bn','📣 상단 배너'],['price','💰 단가표'],['promo','🏆 추가 판촉'],['lg','🅻 LG 단가 · 카드정책'],['ck','🅲 쿠쿠 단가 · 프로모션'],['lump','🛒 삼성 일시불'],['notice','📢 공지'],['quote','📁 견적 관리'],['ver','📝 수정 내역']].map(function(x){return '<button class="chip sm '+(t===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function admNoticeLoad(){NT.load=true;gsr('adminNotice',ADM.pw,function(r){NT.load=false;NT.info=r&&r.ok?r:{ok:false};if(ADM.tab==='notice')admRender();},function(){NT.load=false;NT.info={ok:false};if(ADM.tab==='notice')admRender();});
   if(!ADM.stat)gsr('adminStats',ADM.pw,function(r){if(r&&r.ok){ADM.stat=r;if(ADM.tab==='notice')admRender();}});}
 function ntPicked(){var out=[],d=NT.draft;if(NT.edit&&d.extra)d.extra.forEach(function(x,j){if(d.exOn[j]!==false)out.push(x);});CHANGELOG.forEach(function(v,k){v[2].forEach(function(x,j){if(NT.draft.pick[k+'_'+j])out.push(x);});});return out;}
@@ -501,6 +501,7 @@ function admRender(){
   else if(t==='promo')h+=admPromoHtml();
   else if(t==='lg')h+=admLgHtml();
   else if(t==='ck')h+=admCkHtml();
+  else if(t==='lump')h+=admLumpHtml();
   else if(t==='roster')h+=admRosterHtml();
   else if(t==='best')h+=admBestHtml();
   else if(t==='feat')h+=admFeatHtml();
@@ -519,6 +520,7 @@ function admRender(){
   if(t==='price'||t==='promo')admBind(t);
   if(t==='lg'){admLgBind();cpaBind();}
   if(t==='ck')admCkBind();
+  if(t==='lump')admLumpBind();
   if(t==='emp')admEmpBind();
   if(t==='terms')admTmBind();
   if(t==='plog')admPlogBind();
@@ -694,6 +696,39 @@ function admPromoHtml(){
 var LGA={wb:null,file:'',res:null,err:'',ps:'',as:'',cur:null};
 /* ---------- 🅲 쿠쿠 단가 · 프로모션 (관리자) : 구독 단가 엑셀(ck) · 다품목 캐시백 가이드(ckm) ---------- */
 function ckMd(s){var p=String(s||'').split('-');return p.length<3?s:(+p[1])+'/'+(+p[2]);}
+/* 🛒 삼성 일시불: 엑셀 여러 개를 한 번에 올리면 시트 내용으로 종류를 알아서 읽어요 (lump-parse.js) → 지금 정책에 덮어써서 저장 (kind 'lump') */
+var LUA={files:[],res:null,merged:null,err:''};
+function lumpLoadLibs(cb){if(window.LumpParse){loadXLSX(cb);return;}var sc=document.createElement('script');sc.src='lump-parse.js?d='+Date.now();sc.onload=function(){loadXLSX(cb);};sc.onerror=function(){toast('일시불 엑셀 읽기 도구를 불러오지 못했어요');};document.head.appendChild(sc);}
+function admLumpHtml(){
+  var i=ADM.info||{},u=i.lump,D=window.LUMP_DATA||{},A=LUA,h='';
+  var cnt=function(D){return '판매가 '+(D.items||[]).length+'모델 · 삼스패 '+((D.smartPkg||{}).models||[]).length+' · 삼세판 '+((D.sam3||{}).models||[]).length+' · BESPOKE '+((D.bespoke||{}).models||[]).length+' · 카드 특별CB '+(D.cardSpecial||[]).map(function(x){return x.card+' '+Object.keys(x.models||{}).length+'개 ('+(x.start||'').slice(5)+'~'+(x.end||'').slice(5)+')';}).join(', ');};
+  h+='<div class="adm-sec" style="margin-top:12px">🛒 삼성 일시불 정책 <small>주가 바뀌면 엑셀을 올려서 바로 반영해요</small></div>';
+  h+='<div class="adm-card">현재 적용: <b>'+(u&&u.at?'관리자 업로드 ('+esc(u.at)+(u.by?' · '+esc(u.by):'')+')':'기본값 (저장소 data/lump.js)')+'</b><br><small>'+esc(cnt(D))+'</small>'+(u&&u.files?'<br><small>올린 파일: '+esc(u.files.join(', '))+'</small>':'')+'</div>';
+  h+='<div class="hint" style="margin:8px 0">한 번에 여러 개 올려도 돼요. 올린 것만 바뀌고 나머지는 그대로예요.<br>① 삼스패 대상모델 엑셀 → 일시불 다품목 대상 · 품목 · 구간 ② 新 삼.세.판 모델별 엑셀 ③ BESPOKE 패키지 엑셀 ④ <b>일시불 단가표 · 카드 특별캐시백</b>은 아래 양식으로 (판매가 · 월/추가/동시구매/스마트체인지 C/B · 다품목 · 소진 · 비고, 카드 · 모델 · 금액 · 기간)</div>';
+  h+='<button class="btn line sm" id="luTpl">📥 지금 단가표 · 카드 특별캐시백을 엑셀 양식으로 받기</button>';
+  h+='<label class="file-drop" style="margin-top:10px">📂 일시불 엑셀(.xlsx) 선택 · 여러 개 가능<br><small>삼스패 대상모델 · 삼세판 모델별 · BESPOKE · 일시불 단가표 양식</small><input type="file" id="luFile" accept=".xlsx,.xls" multiple></label>';
+  if(A.err)h+='<div class="warn">'+esc(A.err)+'</div>';
+  if(A.res){h+='<div class="adm-card"><b>읽은 내용</b><br>'+(A.res.found.length?A.res.found.map(function(x){return '✅ '+esc(x);}).join('<br>'):'<span style="color:#dc2626">알아볼 수 있는 시트가 없어요</span>')
+      +(A.res.warn.length?'<br>'+A.res.warn.map(function(x){return '⚠️ '+esc(x);}).join('<br>'):'')
+      +(A.merged&&A.merged.diff.length?'<br><br><b>지금 정책과 비교</b><br>'+A.merged.diff.map(esc).join('<br>'):'')
+      +(A.merged?'<br><br><small>적용 후: '+esc(cnt(A.merged.data))+'</small>':'')+'</div>';
+    if(A.merged)h+='<button class="btn pri block" id="luApply" style="margin-top:10px">이 정책으로 적용하기</button>';}
+  if(u&&u.at)h+='<button class="btn line sm" id="luReset" style="margin-top:10px">기본값(저장소)으로 되돌리기</button>';
+  h+='<div class="note">적용하면 직원 화면은 다음 접속(또는 1~2분 안 자동 확인) 때 새 정책을 불러와요. 이전 파일은 드라이브 \'삼성AI구독_데이터\' 폴더에 백업돼요. 결제 카드 금액대 · PAYCO · TV 프리미엄 패키지 조건은 아직 코드 기준이라 바뀌면 알려 주세요.</div>';
+  return h;}
+function admLumpBind(){
+  var t=$('#luTpl');if(t)t.onclick=function(){lumpLoadLibs(function(){var D=window.LUMP_DATA||{};XLSX.writeFile(LumpParse.template(XLSX,D),'삼성_일시불_단가표_'+todayStr()+'.xlsx');});};
+  var f=$('#luFile');if(f)f.onchange=function(){var fs=Array.prototype.slice.call(f.files||[]);if(!fs.length)return;toast('엑셀을 읽는 중…');
+    lumpLoadLibs(function(){var got=[],left=fs.length;fs.forEach(function(file){readXlsxFile(file,function(wb){got.push({name:file.name,wb:wb});if(--left)return;
+      try{LUA.res=LumpParse.read(XLSX,got);LUA.files=got.map(function(x){return x.name;});LUA.merged=Object.keys(LUA.res.parts).length?LumpParse.merge(window.LUMP_DATA||{},LUA.res.parts,{}):null;LUA.err='';}catch(e){LUA.res=null;LUA.merged=null;LUA.err=String(e.message||e);}admRender();});});});};
+  var a=$('#luApply');if(a)a.onclick=function(){var M=LUA.merged;if(!M)return;var d=M.data;d.upload={at:ckNow(),by:EMP||'',files:LUA.files,parts:Object.keys(LUA.res.parts)};
+    a.disabled=true;a.textContent='저장 중… (20초쯤 걸릴 수 있어요)';
+    gsr('adminSaveData',{pw:ADM.pw,kind:'lump',payload:JSON.stringify(d)},function(x){if(!x||!x.ok){a.disabled=false;a.textContent='이 정책으로 적용하기';toast((x&&x.msg)||'저장하지 못했어요');return;}
+      window.LUMP_DATA=d;LUA={files:[],res:null,merged:null,err:''};toast('일시불 정책을 적용했어요 · 이 화면은 새로고침하면 반영돼요');admInfo();},
+      function(){a.disabled=false;a.textContent='이 정책으로 적용하기';toast('서버에 연결하지 못했어요');});};
+  var rs=$('#luReset');if(rs)rs.onclick=function(){if(rs.dataset.s!=='1'){rs.dataset.s='1';rs.textContent='한 번 더 누르면 되돌려요';return;}
+    gsr('adminResetData',{pw:ADM.pw,kind:'lump'},function(){toast('일시불 정책을 기본값으로 되돌렸어요');admInfo();});};
+}
 var CKA={ck:{file:'',res:null,err:''},ckm:{file:'',res:null,err:''}};
 var CKCARD_N={lotte:'쿠쿠 롯데',woori:'쿠쿠 우리',samsung:'쿠쿠 삼성',hyundai:'쿠쿠 현대',shinhan:'쿠쿠 신한',kb:'KB 쿠쿠렌탈Ⅱ',hana:'쿠쿠 하나'};
 function ckLoadLibs(cb){var need=[];if(!window.CKParse)need.push('ck-parse.js');if(!window.CK_DATA)need.push('data/ck.js');if(!window.CK_MULTI)need.push('data/ck-multi.js');

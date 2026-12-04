@@ -506,7 +506,7 @@ body.preview{background:#e5e7eb;padding:0}
 .pq.cpt th,.pq.cpt td{padding:3px 6px}.pq.cpt th{font-size:11px}.pq.cpt .pimg,.pq.cpt .noimg{width:52px;height:52px}.pq.cpt .pn{font-size:12px}
 .pq.cpt .tot{margin-top:7px;gap:2px 22px}.pq.cpt .tot div{padding:2px 0}.pq.cpt .tot .em{font-size:13.5px}.pq.cpt .tot .em.pay{padding:5px 10px!important;margin-top:3px;font-size:14px}
 .pq.cpt .lump{margin-top:8px;padding:6px 10px}.pq.cpt .lump h3{font-size:13px;margin:0 0 5px}.pq.cpt .lump .why{gap:6px;margin-bottom:5px}.pq.cpt .lump .why>div{padding:3px 8px}.pq.cpt .lump .why b{font-size:13.5px}
-.pq.cpt .lump td,.pq.cpt .lump th{padding:2px 6px}.pq.cpt .lump .calc{margin:4px 0}.pq.cpt .lump .calc .fr{font-size:11.5px;padding:1px 0}.pq.cpt .pbars{margin:5px 0 4px;padding:5px 10px;gap:4px}.pq.cpt .pt{height:9px}
+.pq.cpt .lump td,.pq.cpt .lump th{padding:2px 6px}.pq.cpt .feel{margin-top:8px;padding:6px 10px}.pq.cpt .feel h3{font-size:13px;margin:0 0 4px}.pq.cpt .feel .fr{padding:1px 0;font-size:11.5px}.pq.cpt .nt{margin-top:6px;font-size:10px}.pq.cpt h3{margin:10px 0 4px!important}.pq.cpt .lump .calc{margin:4px 0}.pq.cpt .lump .calc .fr{font-size:11.5px;padding:1px 0}.pq.cpt .pbars{margin:5px 0 4px;padding:5px 10px;gap:4px}.pq.cpt .pt{height:9px}
 .pq.cpt .verdict{padding:5px 10px;font-size:13px}.pq.cpt .nt{margin-top:8px;font-size:10px;line-height:1.45}
 .pq .lump .verdict{background:#0369a1;color:#fff;border-radius:8px;padding:7px 12px;font-size:15px;margin:4px 0}
 .pq .lump .verdict.good{background:#047857}
@@ -1391,6 +1391,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <button class="pm-opt" data-pm="basic"><b>📄 기본 견적서</b><span>모델별 월 납부액 · 할인 · 선납금 · 카드 · 포인트 혜택</span></button>
   <button class="pm-opt feel" data-pm="feel"><b>🔥 체감가 견적서</b><span>기본 견적서 + 월 체감가와 계산 과정 (선납·카드·포인트 모두 반영)</span></button>
   <button class="pm-opt feel" data-pm="feellump"><b>🔥⚖️ 체감가 + 일시불 비교 견적서</b><span>체감가 견적서 + 일시불 구매가와 구독 총 실부담 비교 (전부 한 번에)</span></button>
+  <button class="pm-opt feel" data-pm="feelall" id="pmAll" style="display:none"><b>🔥🛒 구독 체감가 + 일시불 혜택가 한 장에</b><span>구독 체감가 견적과 일시불 견적을 한 장에 같이, 둘을 더한 고객 총 부담까지 (다른 견적서는 구독 1장 · 일시불 1장으로 나눠 인쇄)</span></button>
   <button class="pm-opt lump" data-pm="lump"><b>⚖️ 일시불 비교 견적서</b><span>기본 견적서 + 모델별 일시불 구매가와 구독 총 실부담 비교</span></button>
 </div></div>
 <div class="modal" id="verModal"><div class="modal-box">
@@ -1943,7 +1944,8 @@ function renderPicked(){
 }
 
 /* 🛒 일시불 (data/lump.js = 12월 일시불 단가표 · 카드 · PAYCO · 스마트 패키지) — 일시불 다품목은 일시불 품목끼리만 셈 (구독 다품목과 따로) */
-var LD=window.LUMP_DATA||{items:[]},LBY={};(LD.items||[]).forEach(function(x){LBY[x.m]=x;});
+/* 관리자 '🛒 삼성 일시불' 탭에서 올린 정책이 있으면 그걸 먼저 써요 (저장소 기본값은 data/lump.js) */
+var LD=(function(){var o=!window.TEST_MODE&&lsGet('ovr_lump');if(o&&o.x&&o.x.items)window.LUMP_DATA=o.x;return window.LUMP_DATA||{items:[]};})(),LBY={};(LD.items||[]).forEach(function(x){LBY[x.m]=x;});
 var LLITE={};((LD.smartPkg||{}).lite||{models:[]}).models.forEach(function(x){LLITE[x[2]]=x;});
 var LEXTRA=(LD.tvPremium||{}).extraModels||{};
 var LPAY=[['samsung','삼성제휴카드'],['lotte','롯데제휴카드'],['nh','NH농협카드'],['shw','신한 · 우리카드'],['payco','PAYCO']];
@@ -1982,7 +1984,7 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
       var t=tt[tt.length-1];if(t){cardTier=t[1];cardTxt=(t[0]/10000).toLocaleString()+'만↑';if(P==='samsung'&&S.lLite&&t[2])lite6=t[2];}
       if(P==='samsung'&&S.lNew)newCB=C.newCB||0;}}
   if(LCARDKO[P])L.forEach(function(i){i.card.forEach(function(c){if(c[0]===LCARDKO[P]){cardAdd+=c[1];i.at.card+=c[1];}});});
-  var LSP2=LD.lotteSpecial;if(P==='lotte'&&LSP2&&lLive(LSP2))L.forEach(function(i){var a=(LSP2.models||{})[i.code]||(LSP2.models||{})[lAlias(i.code)];if(a){cardAdd+=a;i.at.card+=a;}});
+  (LD.cardSpecial||[]).forEach(function(X){if(X.card!==LCARDKO[P]||!lLive(X))return;L.forEach(function(i){var a=(X.models||{})[i.code]||(X.models||{})[lAlias(i.code)];if(a){cardAdd+=a;i.at.card+=a;}});});
   if(P==='payco'&&lLive(LD.payco)){var pt=(LD.payco.tiers||[]).filter(function(t){return pay>=t[0];});if(pt.length)payco=pt[pt.length-1][1];}
   /* 📺 TV 프리미엄 패키지: 기본 TV + 세컨드 TV 택1 → 고른 TV에 따라 프리미엄 CB · 사운드바(해당 모델) 동시 CB */
   var TP=LD.tvPremium||{},prem=0,premTxt='',sbar=0,has=function(c){return L.some(function(i){return i.code===c;});};
@@ -2045,7 +2047,7 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();var 
   $('#lPayOpt').innerHTML=P==='samsung'?'<label class="cmpchk"><input type="checkbox" id="lLite" '+(S.lLite?'checked':'')+'>라이트 할부 24만↑ 이용 <small>(500만↑ +6만 · 1,500만↑ 구간 필수)</small></label> <label class="cmpchk"><input type="checkbox" id="lNew" '+(S.lNew?'checked':'')+'>신규 발급 <small>(6개월 무실적 · +5만)</small></label>'
     :P==='lotte'?'<div class="hint" style="margin:4px 0 0">당월 발급 + 당월 결제 (일시불 · 6/12/24개월 할부) · 발급 시 유치자 사번 꼭 입력 · 상조 결제 금액은 빼고 구간 판단</div>'
     :P==='payco'?'<div class="warn" style="margin:6px 0 0">⚠️ <b>PAYCO 결제는 캐시백 적용 불가</b> · 모델 캐시백 · 카드 · 삼세판 · BESPOKE · 다품목 모두 빠지고 PAYCO 즉시 할인만 들어가요 <small>(포인트 충전 결제만 · 1인 1회 · '+fmtMD(LD.payco.start)+'~'+fmtMD(LD.payco.end)+')</small></div>':'';
-  var LS=LD.lotteSpecial;if(P==='lotte'&&LS&&lLive(LS))$('#lPayOpt').insertAdjacentHTML('beforeend','<div class="hint" style="margin:4px 0 0">🎯 롯데 특별캐시백 '+fmtMD(LS.start)+'~'+fmtMD(LS.end)+': 모델별 추가 CB 자동 반영 · '+esc((LS.rules||[]).slice(0,3).join(' · '))+'</div>');
+  (LD.cardSpecial||[]).forEach(function(LS){if(LS.card!==LCARDKO[P]||!lLive(LS))return;$('#lPayOpt').insertAdjacentHTML('beforeend','<div class="hint" style="margin:4px 0 0">🎯 '+esc(LS.card)+' 특별캐시백 '+fmtMD(LS.start)+'~'+fmtMD(LS.end)+': 모델별 추가 CB 자동 반영'+(LS.rules&&LS.rules.length?' · '+esc(LS.rules.slice(0,3).join(' · ')):'')+'</div>');});
   if(!L.length){$('#lumpPkg').style.display='none';$('#lumpSum').innerHTML='';$('#lumpList').innerHTML='<div class="hint" style="margin:0">위에서 일시불 모델을 찾아 담거나, 모델 찾기에서 <b>+ 일시불 담기</b>를 눌러 주세요.</div>';return LC;}
   var ae=document.activeElement,keep=ae&&ae.dataset&&ae.dataset.lpi!=null?+ae.dataset.lpi:-1,keepC=ae&&ae.dataset&&ae.dataset.lcbo?ae.dataset.lcbo:null;
   /* 담은 모델 표: 모델별 캐시백 종류별로 (월 · 추가 · 동시구매 · 스마트체인지 칸은 직접 수정) */
@@ -2419,13 +2421,13 @@ function buildPrint(mode){
   if(chP)T.push(['구독포인트 (약 '+PT_RATE+'%)','+'+chP.toLocaleString()+'P']);
   var allP=fp+wp+chP+PKp.pts;
   T.push(['고객 총 혜택',won(sumDisc+cardTot+extra)+(allP?' + '+allP.toLocaleString()+'P':'')]);
-  var html='<div class="pq'+(mode==='lump'||mode==='feellump'?' cpt':'')+'"><div class="hd"><div><h1>삼성 AI 구독 견적서</h1><small>'+POL_M+' 운영정책 기준 ('+POL_P+')</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'
+  var html='<div class="pq'+(mode==='lump'||mode==='feellump'||mode==='feelall'?' cpt':'')+'"><div class="hd"><div><h1>삼성 AI 구독 견적서</h1><small>'+POL_M+' 운영정책 기준 ('+POL_P+')</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'
     +'<div class="cond"><span>고객 유형: <b>'+({single:'신규 (단건)',combo:'신규 결합',exist:'기존 구독'}[S.cust]||'신규')+'</b></span><span>제휴카드: <b>'+(MC?MC.per.map(function(p){return p.name+' · 월 '+p.u+'만원↑';}).join(' / '):card?card.name+' · 월 '+S.usage+'만원↑':'미사용')+'</b></span></div>'
     +'<table><tr><th>No</th><th>제품</th><th>모델 · 계약</th><th>정상 월</th><th>할인</th><th>선납금</th><th>월 납부</th></tr>'+rows+'</table>'
     +'<div class="tot">'+T.map(function(x,k){return '<div'+(k===T.length-1?' class="em"':'')+'><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
     +'<div class="em pay"><span>'+(card&&cs.tier?'카드 적용 월 실 납부액 (첫 달)':'월 납부액')+'</span><span>'+won(Math.max(0,sumMon2-f))+'</span></div></div>'
     +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 구독 가능 여부와 최종 금액은 삼성닷컴 주문 화면에서 확인해 주세요.<br>※ 할인율은 합산 적용, 금액은 공급가 기준 100원 단위 절사 후 부가세 포함. 제품 이미지·명칭 출처: 삼성닷컴.</div></div>';
-  if(mode==='feel'||mode==='feellump'){
+  if(mode==='feel'||mode==='feellump'||mode==='feelall'){
     var totPay=items.reduce(function(a,i){return a+i.mon2*i.N+i.P;},0),fN=Math.max.apply(null,items.map(function(i){return i.N;}));
     var sameN=items.every(function(i){return i.N===fN;}),fT=totPay-cardTot-extra-allP,fM=Math.round(fT/fN/10)*10;
     var fr=function(a,b,c){return '<div class="fr'+(c?' '+c:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';};
@@ -2436,7 +2438,7 @@ function buildPrint(mode){
       +fr('= 월 체감가',won(fM)+' <small>(정상 월 대비 '+Math.max(0,Math.round((1-fM/sumMon)*100))+'%↓)</small>','fb');
     var fh='<div class="feel"><h3>🔥 월 체감가 (선납·카드·포인트 모두 반영 · '+(sameN?'':'최장 ')+fN+'개월 평균)</h3>'+feelRows
       +'<small>※ 선납금은 계약 시 일시불로 내며, 실제 매달 결제 금액은 위 \'카드 적용 월 실 납부액\'입니다. 포인트는 1P=1원으로 환산한 참고 금액이며, '+fN+'개월 실부담 총액은 '+won(fT)+'입니다.'+(sameN?'':' 계약기간이 다른 모델은 최장 기간으로 나눴습니다.')+'</small></div>';
-    if(mode==='feel')html=html.replace('<div class="nt">',fh+'<div class="nt">');
+    if(mode==='feel'||mode==='feelall')html=html.replace('<div class="nt">',fh+'<div class="nt">');
   }
   if(mode==='lump'||mode==='feellump'){
     var lN=Math.max.apply(null,items.map(function(i){return i.N;})),lSame=items.every(function(i){return i.N===lN;});
@@ -2482,7 +2484,16 @@ function buildPrint(mode){
     var lpage='<div class="pq"><div class="hd"><div><h1>삼성 일시불 견적서</h1><small>'+POL_M+' 운영정책 기준 ('+POL_P+')</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'+lb
       +'<div class="nt">※ 본 견적은 참고용이며 실제 구매 금액과 다를 수 있습니다. 판매가 · 캐시백은 전자랜드 12월 일시불 판촉 기준이며, 캐시백 지급 시기와 조건은 판촉 안내를 따릅니다.'+(dotOn?' 삼성닷컴 기준가는 견적일 조회 금액(참고용)입니다.':'')+'</div></div>';
     /* 일시불 + 구독: 구독 1장 · 일시불 1장 (페이지 나눔) */
-    html=items.length?html+'<div class="pbrk"></div>'+lpage:lpage;
+    if(items.length&&mode==='feelall'){
+      var cr=function(a,b,c){return '<div class="fr'+(c?' '+c:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';};
+      var ab='<div class="feel"><h3>🧾 구독 + 일시불 합계 <small>(구독 '+(sameN?'':'최장 ')+fN+'개월 실부담 + 일시불 최종 혜택가)</small></h3>'
+        +cr('구독 월 체감가 <small>(선납 · 카드 · 포인트 반영)</small>','월 '+won(fM))
+        +cr('구독 '+fN+'개월 실부담 총액',won(fT))
+        +cr('일시불 최종 혜택가 <small>(결제 '+won(LCp.tot)+' − 혜택 '+won(LCp.ben)+')</small>',won(LCp.net))
+        +cr('= 고객 총 부담',won(fT+LCp.net),'fb')
+        +'<small>※ 구독 다품목과 일시불 다품목은 따로 계산했어요. 포인트는 1P=1원으로 환산한 참고 금액이에요.</small></div>';
+      html=html.replace('<div class="nt">',lb+ab+'<div class="nt">');
+    }else html=items.length?html+'<div class="pbrk"></div>'+lpage:lpage;
   }
   $('#printArea').innerHTML=html;
   var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
@@ -2496,7 +2507,7 @@ function printQuote(mode){
   toast('제품 이미지를 불러오는 중…');
   Promise.all(S.cart.concat(S.lumps||[]).map(function(it){return fetchInfo(it.code,true);})).then(function(){return buildPrint(mode);}).then(function(){setTimeout(function(){window.print();},200);});
 }
-$('#printBtn').onclick=function(){if((!S.cart.length||S.buy==='lump')&&S.buy!=='sub'&&(S.lumps||[]).length){fuLog('print');fuLog('print:lumponly');printQuote('base');return;}if(!S.cart.length){toast('담은 모델이 없어요');return;}$('#pmModal').classList.add('on');};
+$('#printBtn').onclick=function(){if((!S.cart.length||S.buy==='lump')&&S.buy!=='sub'&&(S.lumps||[]).length){fuLog('print');fuLog('print:lumponly');printQuote('base');return;}if(!S.cart.length){toast('담은 모델이 없어요');return;}$('#pmAll').style.display=S.buy!=='sub'&&(S.lumps||[]).length?'':'none';$('#pmModal').classList.add('on');};
 $('#pmClose').onclick=function(){$('#pmModal').classList.remove('on');};
 Array.prototype.forEach.call(document.querySelectorAll('.pm-opt'),function(b){b.onclick=function(){$('#pmModal').classList.remove('on');
     if(b.dataset.pm==='lump'||b.dataset.pm==='feellump'){S.lumpOn=true;render();}
@@ -2659,6 +2670,9 @@ function syncData(dv){
       else if(x.cleared)applyData(null,{},null);else applyData(null,x.data,x.meta);
       toast(kind==='price'?'새 단가표가 적용됐어요':'판촉 정보가 업데이트됐어요');});
   });
+  if(!window.TEST_MODE){var sl=dv.lump||'',ol=lsGet('ovr_lump'),vl=ol?ol.ver:'';
+    if(sl!==vl){if(!sl){lsPut('ovr_lump',null);toast('일시불 정책이 기본값으로 바뀌었어요 · 새로고침하면 반영돼요');}
+      else gsr('getData','lump',function(x){if(!x||!x.items)return;lsPut('ovr_lump',{ver:sl,x:x});if(!(S.lumps||[]).length&&!S.cart.length){toast('새 일시불 정책을 불러왔어요');setTimeout(function(){location.reload();},900);}else toast('새 일시불 정책이 올라왔어요 · 새로고침하면 반영돼요');});}}
 }
 function beat(){
   if(!EMP)return;
