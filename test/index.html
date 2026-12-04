@@ -1979,7 +1979,7 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
   var nextGain=n<tierMax?(tiers[String(Math.max(2,n+1))]||0)-tierPts:0;
   var PK={on:spOn,five:five,keys:keys,dup:dup,bonus:lite.map(function(i){return i.code;}),bonusPts:bonusPts,tierPts:tierPts,n:n,pts:tierPts+bonusPts,nextGain:nextGain,skip:skip};
   /* 모델 캐시백 (월 · 추가 · 동시구매 · 스마트체인지) */
-  var modelCB=noCB?0:L.reduce(function(a,i){return a+i.cb-i.cbt.sc;},0),scSum=noCB?0:L.reduce(function(a,i){return a+i.cbt.sc;},0);
+  var modelCB=noCB?0:L.reduce(function(a,i){return a+i.cb-i.cbt.sc-i.cbt.pcb;},0),pcbSum=noCB?0:L.reduce(function(a,i){return a+i.cbt.pcb;},0),scSum=noCB?0:L.reduce(function(a,i){return a+i.cbt.sc;},0);
   /* 결제 수단 */
   var cardTier=0,cardAdd=0,payco=0,lite6=0,newCB=0,cardTxt='',cards=LD.cards||[];
   if(P==='samsung'||P==='lotte'){var C=cards.filter(function(c){return c.id===P;})[0];
@@ -2000,7 +2000,7 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
   var BS=LD.bespoke||{},bes=0,bsn=0;if(lLive(BS)){var bm={},bi={};L.forEach(function(i){var x=lMatch(BS.models,i.code);if(x&&!bm[x[1]]){bm[x[1]]=x[2];bi[x[1]]=i;}});bsn=Object.keys(bm).length;if(!noCB&&bsn>=(BS.minModels||2)){bes=Object.keys(bm).reduce(function(a,k){return a+bm[k];},0);Object.keys(bi).forEach(function(k){bi[k].at.bs=bm[k];});}}
   /* 금액 줄: 기준값 자동 · 직접 수정 가능 (S.lov) */
   var cn={samsung:'삼성',lotte:'롯데'}[P]||'';
-  var lines=[['model','모델 캐시백 (표 합계)'+(noCB?' · PAYCO 적용 불가':''),modelCB,1],['sc','🥬 김치냉장고 스마트체인지',scSum,scSum>0],
+  var lines=[['model','모델 캐시백 (월 · 추가 · 동시구매)'+(noCB?' · PAYCO 적용 불가':''),modelCB,1],['pcb','제품 캐시백 (표에 입력한 합계)',pcbSum,1],['sc','🥬 김치냉장고 스마트체인지',scSum,scSum>0],
     ['cardTier',cn+'제휴 금액대별'+(cardTxt?' ('+cardTxt+')':''),cardTier,P==='samsung'||P==='lotte'],['lite6','삼성제휴 라이트 할부',lite6,P==='samsung'&&S.lLite],['newCB','삼성카드 신규 발급',newCB,P==='samsung'&&S.lNew],
     ['cardAdd',(LCARDKO[P]||'')+'카드 모델별 추가 CB',cardAdd,!!LCARDKO[P]],['payco','PAYCO 즉시 할인',payco,P==='payco'],
     ['prem','📺 TV 프리미엄 패키지 CB'+(premTxt?' (+'+premTxt+')':''),prem,prem>0],['sbar','🔊 사운드바 동시 CB',sbar,sbar>0],
@@ -2055,7 +2055,7 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();var 
   if(!L.length){$('#lumpPkg').style.display='none';$('#lumpSum').innerHTML='';$('#lumpList').innerHTML='<div class="hint" style="margin:0">위에서 일시불 모델을 찾아 담거나, 모델 찾기에서 <b>+ 일시불 담기</b>를 눌러 주세요.</div>';return LC;}
   var ae=document.activeElement,keep=ae&&ae.dataset&&ae.dataset.lpi!=null?+ae.dataset.lpi:-1,keepC=ae&&ae.dataset&&ae.dataset.lcbo?ae.dataset.lcbo:null;
   /* 담은 모델 표: 모델별 캐시백 종류별로 (월 · 추가 · 동시구매 · 스마트체인지 칸은 직접 수정) */
-  var COLS=[['mcb','월 C/B',1],['acb','추가 C/B',1],['scb','동시구매',1],['pcb','제품 캐시백',2]],XC=[['card',(LCARDKO[P]||'')+'카드'],['s3','삼세판'],['bs','BESPOKE'],['prem','TV 프리미엄'],['sbar','사운드바']];
+  var COLS=[['pcb','제품 캐시백',2],['mcb','월 C/B',1],['acb','추가 C/B',1],['scb','동시구매',1]],XC=[['card',(LCARDKO[P]||'')+'카드'],['s3','삼세판'],['bs','BESPOKE'],['prem','TV 프리미엄'],['sbar','사운드바']];
   var cv=function(it,k){return k in it.cbt?it.cbt[k]:it.at[k];};
   COLS=COLS.filter(function(c){return c[2]===2||L.some(function(it){return cv(it,c[0])||(c[2]&&it.cbov[c[0]]);});});var hasX=L.some(function(it){return XC.some(function(c){return it.at[c[0]];});});
   var xch=function(get){var o=XC.filter(function(c){return get(c[0]);}).map(function(c){return '<span class="xc">'+esc(c[1])+' <b>'+won(get(c[0]))+'</b></span>';});return o.length?o.join(''):'<span class="z">-</span>';};
@@ -2345,7 +2345,7 @@ $('#addLumpBtn').onclick=function(){
   if(last){last.scrollIntoView({behavior:'smooth',block:'center'});}
 };
 $('#lq').addEventListener('input',renderLumpFind);
-onChip($('#buyType'),function(v){S.buy=v;if(v!=='sub'&&!S.lcat)S.lcat='TV';fuLog('buy:'+v);S.lov={};render();if(v!=='sub')$('#secLump').scrollIntoView({behavior:'smooth',block:'start'});});
+onChip($('#buyType'),function(v){S.buy=v;if(v!=='sub'&&!S.lcat)S.lcat='TV';fuLog('buy:'+v);S.lov={};render();});
 onChip($('#lCats'),function(v){S.lcat=S.lcat===v?null:v;renderLumpCats();});
 $('#lCatList').addEventListener('click',function(e){var mn=e.target.closest('[data-lminus]');if(mn){e.stopPropagation();var k=-1;(S.lumps||[]).forEach(function(l,i){if(l.code===mn.dataset.lminus)k=i;});if(k>=0){S.lumps.splice(k,1);S.lov={};render();}return;}var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);});
 $('#lqList').addEventListener('click',function(e){var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);$('#lq').value='';renderLumpFind();});
