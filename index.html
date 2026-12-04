@@ -763,7 +763,7 @@ a.link{color:var(--tp)}
 
 
 /* 🖥 견적 보기 (PC 상담용 큰 화면) */
-#viewRow{display:none}@media(min-width:1000px){#viewRow.on{display:flex;gap:8px;grid-column:1/-1;align-items:stretch}#viewRow #viewBtn{flex:1;background:linear-gradient(90deg,#2563eb,#0f766e)!important;color:#fff}.vhide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 12px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}.vhide input{width:18px;height:18px;min-height:0;margin:0;accent-color:#dc2626}.vhide small{font-size:11px;font-weight:700;color:#64748b}.vhide.on{border-color:#dc2626;background:#fef2f2;color:#b91c1c}.vhide.on small{color:#dc2626}#viewBtn small{display:block;font-weight:500;opacity:.85;font-size:11.5px}}
+#viewRow{display:none}#viewRow.on{display:flex;gap:8px;grid-column:1/-1;align-items:stretch}@media(max-width:999px){#viewRow #viewBtn{flex:1;background:linear-gradient(90deg,#2563eb,#0f766e)!important;color:#fff}#viewBtn small{display:block;font-weight:500;opacity:.85;font-size:11px}.vhide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 10px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-size:12.5px;font-weight:800;white-space:nowrap}.vhide input{width:17px;height:17px;min-height:0;margin:0;accent-color:#dc2626}.vhide small{font-size:10.5px;font-weight:700;color:#64748b}.vhide.on{border-color:#dc2626;background:#fef2f2;color:#b91c1c}.vhide.on small{color:#dc2626}}@media(min-width:1000px){#viewRow #viewBtn{flex:1;background:linear-gradient(90deg,#2563eb,#0f766e)!important;color:#fff}.vhide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 12px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}.vhide input{width:18px;height:18px;min-height:0;margin:0;accent-color:#dc2626}.vhide small{font-size:11px;font-weight:700;color:#64748b}.vhide.on{border-color:#dc2626;background:#fef2f2;color:#b91c1c}.vhide.on small{color:#dc2626}#viewBtn small{display:block;font-weight:500;opacity:.85;font-size:11.5px}}
 .qv{position:fixed;inset:0;z-index:400;display:none;background:radial-gradient(1200px 600px at 10% -10%,#dbeafe,transparent),radial-gradient(1000px 600px at 110% 110%,#ccfbf1,transparent),#f8fafc;overflow:auto;color:#0f172a}
 .qv.on{display:block}body.qvon{overflow:hidden}body.qvon .rc-peek{display:none!important}
 .qv-in{max-width:1500px;margin:0 auto;padding:26px 34px 40px}
@@ -787,6 +787,18 @@ a.link{color:var(--tp)}
 .qv-sum{margin-top:22px;border-radius:24px;background:#0f172a;color:#fff;padding:22px 28px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .qv-sum .eq{font-size:18px;font-weight:700;color:#cbd5e1;flex:1;min-width:300px}.qv-sum .eq b{color:#fff}.qv-sum .tt{text-align:right}.qv-sum .tt span{display:block;font-size:15px;color:#fde68a;font-weight:800}.qv-sum .tt b{font-size:46px;font-weight:900;letter-spacing:-1px}
 .qv-nt{margin-top:14px;color:#64748b;font-size:13px;line-height:1.6}
+@media(max-width:760px){.qv-in{padding:0 12px 28px}
+.qv-top{position:sticky;top:0;z-index:2;margin:0 -12px 12px;padding:10px 12px;gap:8px;background:rgba(248,250,252,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #e2e8f0}
+.qv-top h2{font-size:19px}.qv-top .dt{display:none}.qv-top label{font-size:13px;padding:6px 10px}.qv-x{padding:8px 13px;font-size:14px}.qv-x small{display:none}
+.qv-g{gap:12px}.qv-g.two{grid-template-columns:1fr}
+.qv-c{border-radius:18px;padding:14px 14px}.qv-c h3{font-size:16px}
+.qv-big{margin:8px 0 2px;padding:13px 15px;border-radius:14px}.qv-big span{font-size:13px}.qv-big b{font-size:34px;letter-spacing:-1px}.qv-big small{font-size:12.5px}
+.qv-kv{gap:6px;margin:8px 0}.qv-kv div{padding:7px 7px;border-radius:11px}.qv-kv span{font-size:11px}.qv-kv b{font-size:13.5px;white-space:nowrap;letter-spacing:-.3px}
+.qv-ch i{font-size:12px;padding:3px 8px}
+.qv-m{grid-template-columns:46px 1fr auto;gap:9px;padding:6px 8px;border-radius:12px}.qv-m img,.qv-m .ni{width:46px;height:46px}
+.qv-m .nm{font-size:14px}.qv-m .nm small{font-size:11.5px}.qv-m .pr s{font-size:11.5px}.qv-m .pr b{font-size:15.5px}
+.qv-sum{margin-top:12px;border-radius:18px;padding:14px 16px;gap:6px;flex-direction:column;align-items:stretch}.qv-sum .eq{min-width:0;font-size:13.5px}.qv-sum .tt{text-align:left}.qv-sum .tt span{font-size:13px}.qv-sum .tt b{font-size:32px}
+.qv-nt{font-size:11.5px}}
 /* 하단 고정바 · 토스트 · 보관함 */
 .bar{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid rgba(0,23,51,.06);box-shadow:none}
 .bar .btn{border-radius:16px}
@@ -1517,8 +1529,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.02',VER_DATE='2026.12.05';
+var VERSION='v9.03',VER_DATE='2026.12.05';
 var CHANGELOG=[
+  ['v9.03','12.5',['모바일 견적 보기(휴대폰 화면 맞춤) + 타사 노출 방지 버튼']],
   ['v9.02','12.5',['PC 견적 보기(고객 상담용 큰 화면) + 옆에 타사 노출 방지 켜고끄기']],
   ['v9.01','12.5',['🔄 새 버전 확인은 작은 version.txt만 받도록 (화면 파일 수백 KB를 2분마다 받지 않음)']],
   ['v9.00','12.5',['🔄 옛 버전으로 계속 못 쓰게: 화면을 열자마자 새 버전 확인 (이후 2분마다) · 새 버전이면 10초 뒤 자동 업데이트, 닫기 없음 · 입력 중이어도 최대 45초 뒤 업데이트 (담은 모델 · 일시불 유지) · 업데이트 때 데이터 파일도 새로 받기']],

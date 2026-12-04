@@ -1532,8 +1532,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.02',VER_DATE='2026.12.05';
+var VERSION='v9.03',VER_DATE='2026.12.05';
 var CHANGELOG=[
+  ['v9.03','12.5',['모바일 견적 보기(휴대폰 화면 맞춤) + 타사 노출 방지 버튼']],
   ['v9.02','12.5',['PC 견적 보기(고객 상담용 큰 화면) + 옆에 타사 노출 방지 켜고끄기']],
   ['v9.01','12.5',['🔄 새 버전 확인은 작은 version.txt만 받도록 (화면 파일 수백 KB를 2분마다 받지 않음)']],
   ['v9.00','12.5',['🔄 옛 버전으로 계속 못 쓰게: 화면을 열자마자 새 버전 확인 (이후 2분마다) · 새 버전이면 10초 뒤 자동 업데이트, 닫기 없음 · 입력 중이어도 최대 45초 뒤 업데이트 (담은 모델 · 일시불 유지) · 업데이트 때 데이터 파일도 새로 받기']],
