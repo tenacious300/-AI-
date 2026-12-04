@@ -145,9 +145,9 @@ input:focus,select:focus{outline:3px solid var(--pri-soft);border-color:var(--pr
 #secLump .ltbl td{border:0!important;padding:1px 0;display:flex;flex-direction:column;align-items:flex-end;white-space:normal}#secLump .ltbl td::before{content:attr(data-h);font-size:10.5px;color:var(--sub);font-weight:600}
 #secLump .ltbl td.l{grid-column:1/-1;align-items:flex-start;padding-right:26px}#secLump .ltbl td.l::before{display:none}#secLump .ltbl td.dx{position:absolute;top:5px;right:4px}#secLump .ltbl td.dx::before{display:none}
 #secLump .ltbl .lin{max-width:none}#secLump .ltbl tfoot tr{background:#f8fafc}}
-#secLump .lcart-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px}#secLump .lxadd{display:flex;gap:5px;align-items:center}#secLump .lxadd input{min-height:0;height:32px;padding:4px 9px;font-size:13px;border-radius:8px;width:170px}#secLump .lxadd input#lxP{width:100px;text-align:right}#secLump .lxadd .btn{height:32px;min-height:0;padding:0 10px;font-size:12.5px;white-space:nowrap}
-@media(max-width:600px){#secLump .lxadd{width:100%}#secLump .lxadd input{flex:1;width:auto;min-width:0}#secLump .lxadd input#lxP{width:86px;flex:none}}
-#secLump .ltbl .dot{color:#1d4ed8}
+#secLump .lcart-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 6px}#secLump .lxadd{display:flex;gap:5px;align-items:center}#secLump .lxadd input{min-height:0;height:32px;padding:4px 9px;font-size:13px;border-radius:8px;width:150px}#secLump .lxadd input#lxP,#secLump .lxadd input#lxC{width:96px;text-align:right}#secLump .lxadd .btn{height:32px;min-height:0;padding:0 10px;font-size:12.5px;white-space:nowrap}
+@media(max-width:600px){#secLump .lxadd{width:100%}#secLump .lxadd input{flex:1;width:auto;min-width:0}#secLump .lxadd input#lxP,#secLump .lxadd input#lxC{width:76px;flex:none}}
+#secLump .ltbl .dot{color:#1d4ed8}#secLump .ltbl td.l .pol{display:block;font-size:11px;color:#166534;font-weight:700;white-space:normal}
 #secLump .lhint{font-size:11.5px;color:var(--sub);margin-top:5px}
 #secLump .lsum{font-size:13px;padding:8px 12px}#secLump .lsum div{padding:1px 0;align-items:center}#secLump .lsum .lov input{width:90px;padding:2px 6px;font-size:13px}#secLump .lsum .em{font-size:15px}
 #secLump .ltbl .lin,#secLump .lsum .lov input{min-height:0;height:26px;line-height:1}
@@ -1153,7 +1153,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     <div class="lbl">품목 고르기 <span style="font-weight:500">· 누르면 바로 담겨요 (12월 일시불 판가표)</span></div>
     <div class="catgrid" id="lCats"></div>
     <div class="list" id="lCatList" style="display:none"></div>
-    <div class="lcart-h"><div class="lbl" id="lCartLbl" style="margin:0">담은 모델</div><form class="lxadd" id="lxForm" autocomplete="off"><input type="text" id="lxM" placeholder="판가표에 없는 모델명" aria-label="추가할 모델명"><input type="text" id="lxP" inputmode="numeric" placeholder="판매가" aria-label="판매가"><button type="submit" class="btn line sm">+ 모델 추가</button></form></div>
+    <div class="lcart-h"><div class="lbl" id="lCartLbl" style="margin:0">담은 모델</div><form class="lxadd" id="lxForm" autocomplete="off"><input type="text" id="lxM" placeholder="모델명" aria-label="모델명"><input type="text" id="lxP" inputmode="numeric" placeholder="제품금액" aria-label="제품금액"><input type="text" id="lxC" inputmode="numeric" placeholder="제품캐시" aria-label="제품캐시"><button type="submit" class="btn line sm">+ 모델 추가</button></form></div>
     <div id="lumpList"></div>
     <div class="lbl">결제 수단</div>
     <div class="chips" id="lPay"></div>
@@ -2065,7 +2065,7 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();var 
   $('#lumpList').innerHTML='<div class="ltw"><table class="ltbl"><thead><tr><th class="l">모델</th><th>판매가</th>'+COLS.map(function(c){return '<th>'+esc(c[1])+'</th>';}).join('')+(hasX?'<th>추가 혜택</th>':'')+'<th>혜택 계</th><th>혜택가</th><th></th></tr></thead><tbody>'
     +L.map(function(it,i){var b=LC.noCB?0:it.cb-it.cbt.sc+it.at.card+it.at.s3+it.at.bs+it.at.prem+it.at.sbar;tot.p+=it.lump||0;tot.b+=b;
       var src=it.manual?(it.auto?'<a href="#" data-lpr="'+i+'" title="'+esc(it.src)+'으로 되돌리기">↺</a>':''):'';
-      return '<tr title="'+esc(it.note)+'"><td class="l" data-h=""><b>'+esc(it.code)+'</b>'+(it.sold?' <i class="so">소진</i>':'')+'<small>'+esc(it.sub||it.cat)+(it.spk&&it.spk!=='+3만'?' · 다품목 '+esc(it.spk):'')+(it.lite?' · 라이트':'')+(!it.auto&&!it.manual?' · <em>판매가 입력</em>':'')+(lDot(it.code)?' · <span class="dot">닷컴 '+won(lDot(it.code))+'</span>':'')+'</small></td>'
+      return '<tr title="'+esc(it.note)+'"><td class="l" data-h=""><b>'+esc(it.code)+'</b>'+(it.sold?' <i class="so">소진</i>':'')+'<small>'+esc(it.sub||it.cat)+(it.spk&&it.spk!=='+3만'?' · 다품목 '+esc(it.spk):'')+(it.lite?' · 라이트':'')+(!it.auto&&!it.manual?' · <em>판매가 입력</em>':'')+(lDot(it.code)?' · <span class="dot">닷컴 '+won(lDot(it.code))+'</span>':'')+'</small>'+(function(r){var o=[['mcb','월'],['acb','추가'],['scb','동시구매'],['sc','스마트체인지']].filter(function(k){return r[k[0]];}).map(function(k){return k[1]+' '+(r[k[0]]/10000)+'만';});return o.length?'<span class="pol">💰 캐시백 정책 '+o.join(' · ')+'</span>':'';})(it.row||{})+'</td>'
         +'<td data-h="판매가">'+inp('data-lpi="'+i+'"',it.lump,it.manual,it.code+' 판매가')+src+'</td>'
         +COLS.map(function(c){var v=cv(it,c[0]);return '<td data-h="'+esc(c[1])+'"'+(LC.noCB?' class="nocb"':'')+'>'+(c[2]?inp('data-lcbo="'+i+':'+c[0]+'"',v,it.cbov[c[0]],it.code+' '+c[1])+(it.cbov[c[0]]?'<a href="#" data-lcbor="'+i+':'+c[0]+'" title="기준값으로">↺</a>':''):(v?'<span class="cv">'+won(v)+'</span>':'<span class="z">-</span>'))+'</td>';}).join('')
         +(hasX?'<td class="xcs'+(LC.noCB?' nocb':'')+'" data-h="추가 혜택">'+xch(function(k){return it.at[k];})+'</td>':'')
@@ -2355,10 +2355,10 @@ $('#lumpSum').addEventListener('change',function(e){var t=e.target;if(t.id==='lD
 $('#lumpSum').addEventListener('click',function(e){var a=e.target.closest('[data-lovr]');if(!a)return;e.preventDefault();if(S.lov)delete S.lov[a.dataset.lovr];render();});
 onChip($('#lPay'),function(v){S.lpay=v;S.lov={};fuLog('lpay:'+v);render();});
 $('#lPayOpt').addEventListener('change',function(e){if(e.target.id==='lLite')S.lLite=e.target.checked;if(e.target.id==='lNew')S.lNew=e.target.checked;render();});
-$('#lxForm').addEventListener('submit',function(e){e.preventDefault();var m=$('#lxM').value.trim().toUpperCase().replace(/\s+/g,''),pv=+($('#lxP').value.replace(/[^0-9]/g,''))||0;
+$('#lxForm').addEventListener('submit',function(e){e.preventDefault();var m=$('#lxM').value.trim().toUpperCase().replace(/\s+/g,''),pv=+($('#lxP').value.replace(/[^0-9]/g,''))||0,cv0=+($('#lxC').value.replace(/[^0-9]/g,''))||0;
   if(m.length<3){toast('모델명을 입력해 주세요');$('#lxM').focus();return;}
-  S.lov={};S.lumps.push({code:m,lump:pv,manual:pv>0});fuLog('add:lumpx');if(!CUST)fetchInfo(m);$('#lxM').value='';$('#lxP').value='';toast(m+' 담았어요'+(pv?'':' · 판매가를 표에 입력해 주세요'));render();});
-$('#lxP').addEventListener('input',function(){var v=+(this.value.replace(/[^0-9]/g,''))||0;this.value=v?v.toLocaleString():'';});
+  S.lov={};S.lumps.push({code:m,lump:pv,manual:pv>0,cbo:cv0?{pcb:cv0}:undefined});fuLog('add:lumpx');if(!CUST)fetchInfo(m);$('#lxM').value='';$('#lxP').value='';$('#lxC').value='';toast(m+' 담았어요'+(pv?'':' · 판매가를 표에 입력해 주세요'));render();});
+['#lxP','#lxC'].forEach(function(q){$(q).addEventListener('input',function(){var v=+(this.value.replace(/[^0-9]/g,''))||0;this.value=v?v.toLocaleString():'';});});
 $('#lumpList').addEventListener('click',function(e){if(e.target.closest('[data-ldel]'))S.lov={};var a2=e.target.closest('[data-ladd2]');if(a2){e.preventDefault();lumpAdd(a2.dataset.ladd2);return;}var d=e.target.closest('[data-ldel]');if(d){S.lumps.splice(+d.dataset.ldel,1);render();return;}
   var rc=e.target.closest('[data-lcbor]');if(rc){e.preventDefault();var pr=rc.dataset.lcbor.split(':'),lr=S.lumps[+pr[0]];if(lr&&lr.cbo){delete lr.cbo[pr[1]];render();}return;}var r=e.target.closest('[data-lpr]');if(r){e.preventDefault();var l=S.lumps[+r.dataset.lpr];if(l){l.manual=false;l.lump=0;render();}}});
 $('#lumpList').addEventListener('input',function(e){var t=e.target;if(t.dataset.lpi==null&&t.dataset.lcbo==null)return;var v=t.value.replace(/[^0-9]/g,'');t.value=v?(+v).toLocaleString():'';});
