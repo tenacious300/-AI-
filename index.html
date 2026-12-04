@@ -1529,8 +1529,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.03',VER_DATE='2026.12.05';
+var VERSION='v9.04',VER_DATE='2026.12.05';
 var CHANGELOG=[
+  ['v9.04','12.5',['견적 보기 화면 안의 타사 노출 방지 버튼 제거(버튼 옆 켜고끄기만)']],
   ['v9.03','12.5',['모바일 견적 보기(휴대폰 화면 맞춤) + 타사 노출 방지 버튼']],
   ['v9.02','12.5',['PC 견적 보기(고객 상담용 큰 화면) + 옆에 타사 노출 방지 켜고끄기']],
   ['v9.01','12.5',['🔄 새 버전 확인은 작은 version.txt만 받도록 (화면 파일 수백 KB를 2분마다 받지 않음)']],
@@ -2651,7 +2652,7 @@ function qvRender(){var F=S._feel||{},sub=S.buy!=='lump'&&S.cart.length&&F.N,LC=
   var img=function(c){var o=INFO[c]||{};return o.st==='ok'&&o.img?'<img src="'+esc(o.img)+'" alt="">':'<div class="ni">이미지</div>';};
   var nm=function(c,fb){var o=INFO[c]||{};return hide?esc(String(c).slice(0,4))+'******':esc(o.name||fb||c);};
   var h='<div class="qv-top"><h2>🧾 맞춤 견적</h2><span class="dt">'+ds+' · '+staffLine().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()+'</span><span class="sp"></span>'
-    +'<label><input type="checkbox" id="qvHide" '+(hide?'checked':'')+'>🔒 타사 노출 방지</label><button class="qv-x" id="qvX" type="button">✕ 닫기 <small style="opacity:.7;font-weight:600">Esc</small></button></div>';
+    +'<button class="qv-x" id="qvX" type="button">✕ 닫기 <small style="opacity:.7;font-weight:600">Esc</small></button></div>';
   h+='<div class="qv-g'+(sub&&LC?' two':'')+'">';
   if(sub){var its=F.items||[],rate=F.mon?Math.max(0,Math.round((1-F.M/F.mon)*100)):0;
     h+='<div class="qv-c sub"><h3><span class="tg">구독</span>'+its.length+'개 모델 · '+(F.sameN?'':'최장 ')+F.N+'개월</h3>'
@@ -2677,7 +2678,6 @@ $('#viewBtn').onclick=qvOpen;
 function vhSync(){var c=$('#vHide');if(!c)return;c.checked=!!S.lHide;c.parentNode.classList.toggle('on',!!S.lHide);$('#vHideS').textContent=S.lHide?'켜짐 · 모델명/금액 가림':'꺼짐';}
 $('#vHide').addEventListener('change',function(e){S.lHide=e.target.checked;var lh=$('#lHide');if(lh)lh.checked=S.lHide;vhSync();fuLog('lhide:'+(S.lHide?1:0));});
 $('#qView').addEventListener('click',function(e){if(e.target.closest('#qvX'))qvClose();});
-$('#qView').addEventListener('change',function(e){if(e.target.id==='qvHide'){S.lHide=e.target.checked;var lh=$('#lHide');if(lh)lh.checked=S.lHide;vhSync();qvRender();}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#qView').classList.contains('on'))qvClose();});
 $('#printBtn').onclick=function(){S.prScope='both';if((!S.cart.length||S.buy==='lump')&&S.buy!=='sub'&&(S.lumps||[]).length){fuLog('print');fuLog('print:lumponly');printQuote('base');return;}if(!S.cart.length){toast('담은 모델이 없어요');return;}var bothQ=S.buy!=='sub'&&(S.lumps||[]).length>0;S.prScope='both';setOn($('#pmScope'),'both');$('#pmScopeW').style.display=bothQ?'':'none';$('#pmAll').style.display=bothQ?'':'none';$('#pmModal').classList.add('on');};
 onChip($('#pmScope'),function(v){S.prScope=v;setOn($('#pmScope'),v);$('#pmAll').style.display=v==='both'?'':'none';if(v==='lump'){$('#pmModal').classList.remove('on');fuLog('print');fuLog('print:lumponly');printQuote('base');}});
