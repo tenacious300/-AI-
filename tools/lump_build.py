@@ -149,10 +149,9 @@ for m,mu,p,hot,sold,note in [('AF90H19D24SRS',1,3200,0,0,''),('AF90H17D24GRS',1,
     add('에어컨','에어컨','삼성',m,mu,0,p,fin=p,hot=hot,sold=sold,note=note)
 # ── 소형가전
 def bOf(m): return 'LG' if re.search(r'\.[A-Z]KOR\d?$',m) else '삼성'
-for sub,rows in [('청소기',[('VR80F01ADG',1,0,1760,''),('VR80F01ADH',1,0,1760,''),('AI927BA.BKOR',1,1,1330,''),('AI948WA.BKOR',1,1,1610,''),
-   ('A520HC.CKOR',1,1,790,''),('A720WA.CKOR',1,1,900,'※ 삼성제휴 결제시 추가 6만 CB'),('AS520WA.CKOR',1,0,590,''),
-   ('B95AWBTH.CKOR',1,0,950,'진열 소진'),('B95AWBTH.CKOR1',1,0,950,'진열 소진'),('B95AWBH.CKOR',1,0,850,'진열 소진'),('B95AWBH.CKOR1',1,0,850,'진열 소진'),
-   ('VS28D950ACB',1,0,860,'진열 소진'),('VS28D950ACA',1,0,790,'진열소진'),('AX958BWE.AKOR',0,0,759,'진열소진')]),
+# 동욱 2026-12-04: '청소기' 칸 없애고 '로봇청소기' 메뉴 — VR80F01ADG/ADH 그대로 + VR90F01SAG 계열 3개 (판매가만 받음)
+for sub,rows in [('로봇청소기',[('VR80F01ADG',1,0,1760,''),('VR80F01ADH',1,0,1760,''),
+   ('VR90F01SAG',1,0,2040,''),('VR90F01SAG98C',0,0,2080,''),('VR90F01SAG98CT',0,0,2260,'')]),
  ('전기레인지',[('NZ63DB553CFT',1,0,1810,''),('CC80H63U1HS',1,0,1540,''),('BEI3ANHLE.AKOR',1,1,1740,''),('BEI3ASB4E.AKOR',1,0,1590,''),
    ('BEI3AMB4E.AKOR',1,1,1769,'경쟁사 동일가 운영'),('BEI3ASMLE.AKOR',1,1,1690,'※ 삼성제휴 결제시 추가 6만 CB'),('BEI3QRBLE.AKOR',0,0,914,'경쟁사 동일가 운영')]),
  ('식기세척기',[('DUE6BGH1E.AKOR',1,1,1990,'경쟁사 209만 / 당사 199만 / 10만 우위 ※ 삼성제휴 결제시 추가 15만 CB'),('DW80F73Y1FEWT',0,0,1320,''),('DW90F79P1U01T',1,0,1870,'※ 롯데제휴 결제시 추가 9만 CB')]),
@@ -264,7 +263,7 @@ DB={'label':'2026.12','src':'12월 일시불 판매 단가표 이미지 (2026-12
    'modelList':'(별첨) 삼성_스마트_26.12월_모델리스트 — 아직 못 받음 (그 전에는 단가표의 다품목 ● 모델로 계산)'},
  'tvPremium':{'name':'삼성 TV 프리미엄 패키지 (판촉 예시)','start':'2026-12-04','end':'2026-12-07','rule':'기본 TV(KQ77SH85 · KQ83SH90) + 세컨드 TV 택1 → 고른 TV에 따라 프리미엄 CB (KU50MH70 35만 · KU27LSFM7 30만) · 사운드바 HW-Q800H 같이 사면 동시 61만 (해당 모델만) · 금액은 예시 기준 (동욱 확인 2026-12-04)',
    'base':['KQ77SH85AEXKR','KQ83SH90AEXKR'],'addon':{'KU50MH70AFXKR':350000,'KU27LSFM7AXXKR':300000},'soundbar':{'HW-Q800H/KR':610000},'soundbarBase':['KQ77SH85AEXKR'],
-   'soundbarPairs':[{'tv':['KU65MH80AFXKR','KU75MH80AFXKR','KU85MH80AFXKR'],'sb':'HW-Q800H/KR','amt':410000,'note':'미니 LED MH80 + 사운드바 HW-Q800H 동시구매 41만 (동욱 공지 2026-12-04 · 이 3모델만)'}],
+   'soundbarPairs':[{'start':'2026-12-04','end':'2026-12-30','tv':['KU65MH80AFXKR','KU75MH80AFXKR','KU85MH80AFXKR'],'sb':'HW-Q800H/KR','amt':410000,'note':'미니 LED MH80 + 사운드바 HW-Q800H 동시구매 41만 (동욱 공지 2026-12-04 · 이 3모델만)'}],
    'secondTV':['KU43MH70AFXKR','KU50MH70AFXKR','KU27LSFM7AXXKR'],'secondTVNote':'삼성은 대형 TV와 세컨드(작은) TV를 다른 품목으로 셈 — 모델표 받기 전까지 이 2개만 세컨드 TV',
    'extraModels':{'KU50MH70AFXKR':{'p':1190000,'lotteAdd':90000},'KU27LSFM7AXXKR':{'p':1490000},'HW-Q800H/KR':{'p':860000}},
    'examples':[

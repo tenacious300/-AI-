@@ -2035,7 +2035,7 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
   if(!noCB&&lLive(TP)&&(TP.base||[]).some(has)){var ad=Object.keys(TP.addon||{}).filter(has).map(function(c){return [c,TP.addon[c]];}).sort(function(a,b){return b[1]-a[1];})[0];
     if(ad){prem=ad[1];premTxt=ad[0];L.filter(function(i){return i.code===ad[0];})[0].at.prem=prem;var sbOk=!TP.soundbarBase||TP.soundbarBase.some(has);Object.keys(TP.soundbar||{}).forEach(function(c){if(sbOk&&has(c)){sbar+=TP.soundbar[c];L.filter(function(i){return i.code===c;})[0].at.sbar=TP.soundbar[c];}});}}
   /* 🔊 사운드바 동시구매 (TV 모델 지정 · 프리미엄 패키지와 별개): 사운드바 1대엔 1개만 — 프리미엄 사운드바가 이미 붙었으면 그것만 */
-  if(!noCB&&lLive(TP)&&!sbar)(TP.soundbarPairs||[]).forEach(function(R){if(sbar||!has(R.sb)||!(R.tv||[]).some(has))return;sbar=R.amt;L.filter(function(i){return i.code===R.sb;})[0].at.sbar=R.amt;});
+  if(!noCB&&!sbar)(TP.soundbarPairs||[]).forEach(function(R){if(sbar||!lLive(R)||!has(R.sb)||!(R.tv||[]).some(has))return;sbar=R.amt;L.filter(function(i){return i.code===R.sb;})[0].at.sbar=R.amt;});
   /* 新 삼.세.판 (행사모델 3품목↑ · 품목당 1건 · 5대 카드) · BESPOKE 패키지 (냉장고 · 김치냉장고 대상 2모델↑ · 대당) */
   var S3=LD.sam3||{},sam3=0,s3n=0,s3txt='';if(lLive(S3)){var byC={},byI={};L.forEach(function(i){var x=lMatch(S3.models,i.code);if(x&&(!byC[x[0]]||byC[x[0]]<x[2])){byC[x[0]]=x[2];byI[x[0]]=i;}});
     s3n=Object.keys(byC).length;s3txt=Object.keys(byC).join(' · ');if(five&&s3n>=(S3.minCat||3)){sam3=Object.keys(byC).reduce(function(a,k){return a+byC[k];},0);Object.keys(byI).forEach(function(k){byI[k].at.s3=byC[k];});}}
@@ -2069,7 +2069,7 @@ function renderBuy(){var b=S.buy||'sub',sh=function(id,on){var e=document.getEle
   setOn($('#buyType'),b);sh('secLump',b!=='sub');sh('secPick',b!=='lump');sh('secCart',b!=='lump');sh('secCard',b!=='lump');sh('custWrap',b!=='lump');sh('bestSec',b!=='lump');
   var ab=$('#addLumpBtn');if(ab)ab.style.display=b==='both'?'':'none';var nm=$('#lumpNum');if(nm)nm.textContent=b==='lump'?'2':'4';
   if(b==='lump'){$('#autoMsg').style.display='none';$('#pkgBox').style.display='none';}else $('#autoMsg').style.display='';}
-var LCAT_ORDER=['TV','2nd TV','벽걸이 자재','냉장고','김치냉장고','세탁기','건조기','의류관리기','전자동','에어컨','청소기','전기레인지','식기세척기','공기청정기','오디오','라이트 (3만)'];
+var LCAT_ORDER=['TV','2nd TV','벽걸이 자재','냉장고','김치냉장고','세탁기','건조기','의류관리기','전자동','에어컨','로봇청소기','전기레인지','식기세척기','공기청정기','오디오','라이트 (3만)'];
 function lCatOf(x){if(x.lite)return '라이트 (3만)';if(x.g==='TV'){var sp=lSpOf(x.m);if(sp&&sp[0]==='2nd TV')return '2nd TV';}return x.g==='소형가전'?x.s:x.g;}
 function lCatItems(){var o={};(LD.items||[]).filter(function(x){return x.b==='삼성';}).concat(Object.keys(LEXTRA).map(lRow),Object.keys(LLITE).map(lRow)).forEach(function(x){if(!x)return;var c=lCatOf(x);(o[c]=o[c]||[]).push(x);});return o;}
 function renderLumpCats(){var el=$('#lCats');if(!el)return;var C=lCatItems(),cs=LCAT_ORDER.filter(function(c){return C[c];}).concat(Object.keys(C).filter(function(c){return LCAT_ORDER.indexOf(c)<0;}));
