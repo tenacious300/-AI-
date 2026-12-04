@@ -1492,8 +1492,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.00',VER_DATE='2026.12.05';
+var VERSION='v9.01',VER_DATE='2026.12.05';
 var CHANGELOG=[
+  ['v9.01','12.5',['🔄 새 버전 확인은 작은 version.txt만 받도록 (화면 파일 수백 KB를 2분마다 받지 않음)']],
   ['v9.00','12.5',['🔄 옛 버전으로 계속 못 쓰게: 화면을 열자마자 새 버전 확인 (이후 2분마다) · 새 버전이면 10초 뒤 자동 업데이트, 닫기 없음 · 입력 중이어도 최대 45초 뒤 업데이트 (담은 모델 · 일시불 유지) · 업데이트 때 데이터 파일도 새로 받기']],
   ['v8.99','12.5',['🛒 일시불: 기준가 칸 (없으면 직접 입력 · 있어도 고치기 ↺) · 최종 혜택가 · 혜택 합 크게 · 모델 캐시백 줄은 제품 캐시백에 합침 · 인쇄 옵션(기준가 · 타사 노출 방지)은 견적 인쇄 버튼 옆으로','🖨 구독 체감가 + 일시불 합계 인쇄도 구독 1장 · 일시불 1장 (고객 총 부담은 일시불 장 끝)']],
   ['v8.98','12.5',['💳 일시불 결제 수단: 롯데제휴카드가 맨 앞 · 기본 선택','🛒 관리자 \'일시불 사용\' 메뉴: 일시불 담기 · 인쇄 · 보관을 구독 기록과 따로 기록 — 직원별 사용 순위, 많이 담긴 모델, 견적 내용(모델 · 판매가 · 결제 수단 · 혜택)']],
@@ -2723,7 +2724,7 @@ var verChk={last:0,dis:null};
 function checkNewVer(){
   if(!/github\.io$/.test(location.hostname)||!window.fetch)return;
   var now=Date.now();if(now-verChk.last<60000)return;verChk.last=now;
-  fetch(location.pathname+'?vchk='+now,{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  /* 작은 version.txt(몇 바이트)만 확인 — 화면 파일(수백 KB)을 2분마다 받지 않게. 없으면 예전처럼 화면 파일로 */fetch(location.pathname.replace(/[^\/]*$/,'')+'version.txt?vchk='+now,{cache:'no-store'}).then(function(r){return r.ok?r.text().then(function(x){return "var VERSION='"+x.trim()+"'";}):fetch(location.pathname+'?vchk='+now,{cache:'no-store'}).then(function(r2){return r2.ok?r2.text():'';});}).then(function(t){
     var m=/var VERSION='(v[0-9.]+)'/.exec(t||'');if(!m||!verLt(VERSION,m[1])||m[1]===verChk.dis)return;
     verAuto(m[1]);
   }).catch(function(){});

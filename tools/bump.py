@@ -30,6 +30,9 @@ def main():
         sys.exit('버전은 v8.50 처럼 써 주세요')
     md, ymd = '%d.%d' % (now.month, now.day), now.strftime('%Y.%m.%d')
     line = "  ['%s','%s',[%s]],\n" % (ver, md, ','.join("'" + jsq(t) + "'" for t in items))
+    # 화면이 2분마다 확인하는 작은 버전 파일 (정식 · 테스트 각각)
+    for vf in ['version.txt', 'test/version.txt']:
+        open(os.path.join(ROOT, vf), 'w', encoding='utf-8').write(ver + '\n')
     for f in FILES:
         p = os.path.join(ROOT, f)
         s = open(p, encoding='utf-8').read()

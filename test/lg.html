@@ -2258,7 +2258,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.00';
+var VERSION='v9.01';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
@@ -2269,7 +2269,7 @@ var VERSION='v9.00';
   var w=0,busy=function(){var a=document.activeElement;return w<45&&((a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||document.querySelector('.modal.on,.drawer.on'));};
   var auto=function(nv){if(T)return;var n=10;bar.classList.add('on');T=setInterval(function(){w++;if(busy()){sm.textContent=VERSION+' → '+nv+' · 입력이 끝나면 자동 업데이트';return;}n--;sm.textContent=VERSION+' → '+nv+' · '+n+'초 뒤 자동 업데이트 (담은 모델 유지)';if(n<=0){clearInterval(T);go();}},1000);};
   var last=0,check=function(){if(!/github\.io$/.test(location.hostname)||!window.fetch||Date.now()<snooze)return;var now=Date.now();if(now-last<60000)return;last=now;
-    fetch(location.pathname+'?vchk='+now,{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/var VERSION='(v[0-9.]+)'/.exec(t||'');if(m&&lt(VERSION,m[1]))auto(m[1]);}).catch(function(){});};
+    /* 작은 version.txt(몇 바이트)만 확인 — 화면 파일(수백 KB)을 2분마다 받지 않게. 없으면 예전처럼 화면 파일로 */fetch(location.pathname.replace(/[^\/]*$/,'')+'version.txt?vchk='+now,{cache:'no-store'}).then(function(r){return r.ok?r.text().then(function(x){return "var VERSION='"+x.trim()+"'";}):fetch(location.pathname+'?vchk='+now,{cache:'no-store'}).then(function(r2){return r2.ok?r2.text():'';});}).then(function(t){var m=/var VERSION='(v[0-9.]+)'/.exec(t||'');if(m&&lt(VERSION,m[1]))auto(m[1]);}).catch(function(){});};
   setInterval(check,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});setTimeout(check,1500);
 })();
 /* ===== 버전 표시 끝 ===== */
