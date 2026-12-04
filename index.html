@@ -128,6 +128,10 @@ a.link{color:var(--pri);font-size:13px;font-weight:700;text-decoration:none;whit
 @media(max-width:620px){.cond{grid-template-columns:1fr}}
 .auto{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;color:#334155;line-height:1.6}
 .auto b{color:var(--pri)}
+.combo-n{margin:10px 0 2px;background:rgba(250,204,21,.14);border:1px solid rgba(250,204,21,.45);border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.55;color:#fef3c7}
+.combo-n b{color:#fde047}
+.combo-n button{margin-top:6px;width:100%;border:0;border-radius:9px;padding:8px;background:#facc15;color:#1e293b;font-weight:800;font-size:13px;cursor:pointer}
+.auto .combo-b{margin-left:6px;border:0;border-radius:8px;padding:3px 9px;background:var(--pri);color:#fff;font-weight:700;font-size:12px;cursor:pointer}
 .hint{font-size:12.5px;color:var(--sub);margin-top:6px}
 .switch{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;user-select:none;margin-top:12px}
 .switch input{width:20px;height:20px;accent-color:var(--pri)}
@@ -956,6 +960,22 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 .sp-t{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px;table-layout:fixed}.sp-t th,.sp-t td{padding:9px 8px;border-top:1px solid #f1f5f9;vertical-align:top;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.sp-t thead th{background:#f5f3ff;color:#4c1d95;font-weight:900;border-top:0}.sp-t th.k{width:28%;color:#475569;font-weight:700;font-size:12.5px}.sp-t th.k small{display:block;color:#94a3b8;font-weight:500;font-size:11px}
 .sp-t tr.d td{background:#fffbeb;font-weight:800;color:#111827}.sp-t tr.d th.k{background:#fffbeb}.sp-plus{color:#15803d;font-weight:800}.sp-minus{color:#b91c1c;font-weight:800;text-decoration:line-through}.sp-sec{font-size:13px;font-weight:900;margin:14px 0 6px;color:#4c1d95}.sp-nm{display:block;font-size:11.5px;font-weight:500;color:#6b7280;margin-top:2px}
 </style>
+<style>/* 모바일: '많이 찾는' 기간 버튼이 넘쳐 화면이 옆으로 밀리던 문제 · 모델코드가 즐겨찾기 버튼에 가리던 문제 */
+@media(max-width:600px){.tb .tbh{flex-wrap:wrap;row-gap:4px}.tb .per{margin-left:auto}
+.picked-h{flex-wrap:wrap}.picked-h>div:first-child{flex:1 1 100%;min-width:0}#pkCode{word-break:break-all}}
+</style>
+<style>/* PC 견적 버튼: 많이 쓰는 인쇄를 크게, 잘 안 쓰는 보관 · 최저 조합 · 스펙 비교 · 복사는 '더보기'로 접음 (모바일은 그대로) */
+.btns .more-btn{display:none}
+@media(min-width:960px){
+.btns{grid-template-columns:repeat(3,1fr)!important}
+.btns #printBtn{order:-2;grid-column:1/-1!important;background:#fff!important;color:#191F28!important;font-size:14px!important;min-height:42px!important}
+.btns .cap-btn{order:-1;grid-column:auto!important;background:rgba(255,255,255,.1)!important;color:#fff!important}
+.btns .cap-btn small{display:none}
+.btns .more-btn{display:block;order:1}
+.btns #resetBtn{order:0}
+.btns:not(.open) #saveBtn,.btns:not(.open) #bestBtn,.btns:not(.open) #specBtn,.btns:not(.open) #copyBtn{display:none}
+.btns.open #saveBtn,.btns.open #bestBtn,.btns.open #specBtn,.btns.open #copyBtn{order:2}}
+</style>
 </head>
 <body>
 <div class="promo-bn" id="promoBn"><div class="promo-in">
@@ -1128,6 +1148,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     <div class="cap" id="sCap"></div>
     <div class="big" id="sBig">0원</div>
     <div class="cap" id="sSub"></div>
+    <div class="combo-n" id="sCombo" style="display:none"></div>
     <div class="due-l" id="sDue" style="display:none"></div>
     <div class="sum-l" id="sList"></div>
     <div id="sPhase"></div>
@@ -1139,6 +1160,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
       <button class="btn sm" id="specBtn">📋 스펙 비교</button>
       <button class="btn sm" id="copyBtn">견적 복사</button>
       <button class="btn sm" id="resetBtn">초기화</button>
+      <button class="btn sm more-btn" id="moreBtn" type="button">더보기 ▾</button>
     </div>
   </section>
   <div class="note" style="padding:0 4px">금액은 삼성닷컴 계산 방식(공급가 기준 100원 단위 절사, 선납금은 월 공급가 × 선납비율 100원 반올림 × 개월 × 1.1)으로 계산했어요. 최종 금액과 구독 가능 여부는 계약 전 삼성닷컴에서 꼭 확인하세요.</div>
@@ -1329,8 +1351,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v8.93',VER_DATE='2026.12.04';
+var VERSION='v8.94',VER_DATE='2026.12.04';
 var CHANGELOG=[
+  ['v8.94','12.4',['삼성 · LG: 신규(단건)으로 2개 이상 담으면 \'신규 결합이면 월 −○원\' 안내 · 바로 바꾸기 (삼성 스마트 패키지는 세탁기 · 건조기를 1품목으로)','추천 팝업은 아래쪽 작은 알림으로 · 바꾸기는 두 번 눌러 확정 · PC 견적 버튼은 인쇄를 크게, 나머지는 더보기','모바일: 화면 밀림(결과 보기 잘림) · 모델코드 가림 수정 · 🎄 크리스마스 꾸미기(12/25까지)']],
   ['v8.93','12.4',['LG 웨딩 패키지 12월(12/1~12/31) 정책 반영 · 패키지 다시 켬']],
   ['v8.92','12.4',['쿠쿠 정수기 셀프관리 요금: 1,000원 빼기 없애고 엑셀 12개월 방문 요금 그대로 (쿠쿠몰과 같게)']],
   ['v8.91','12.3',['🗑 쿠쿠 다품목 캐시백 표 · 동시구매 세트 칸에서 바로 빼기 (✕ · 일시불 전체 · 세트 빼기)']],
@@ -1683,10 +1706,18 @@ function pkgKey(it){var c=it.cat,sub=String(it.sub||'');
   var M={'냉장고':'냉장고','김치냉장고':'김치냉장고','세탁기':'세탁기','건조기':'건조기','에어드레서':'의류청정기','에어컨':'에어컨','공기청정기':'공기청정기','식기세척기':'식기세척기','전기레인지':'인덕션','후드':'후드','정수기':'정수기','모니터':'모니터','오디오':'오디오','갤럭시 탭':'태블릿','갤럭시 북':'PC'};
   if(c==='모니터'||(c==='식기세척기'&&/카운터탑/.test(sub)))return '+3만';
   if(c==='TV')return 'TV';if(c==='청소기')return /로봇/.test(sub)?'청소기(로봇)':'청소기(스틱)';return M[c]||null;}
-function pkgCalc(items){var keys=[],skip=[],bonus=[];items.forEach(function(it){var k=pkgKey(it);if(!k){skip.push(it.code);return;}if(k==='+3만'){bonus.push(it.code);return;}keys.push(k);});
+function pkgCalc(items){var keys=[],skip=[],bonus=[],dup=0;items.forEach(function(it){var k=pkgKey(it);if(!k){skip.push(it.code);return;}if(k==='+3만'){bonus.push(it.code);return;}if(k==='세탁기'||k==='건조기')k='세탁기·건조기';if(keys.indexOf(k)>=0){dup++;return;}keys.push(k);});   /* 같은 품목군(세탁기·건조기 포함)은 1품목으로 셈 */
   var on=pkgLive()&&(S.cust==='combo'||S.cust==='exist'),prev=0,n=keys.length+prev,cap=PKG.tiers.length-1;
   var bonusPts=on?bonus.length*PKG.bonus:0,tierPts=on&&n>=2?PKG.tiers[Math.min(n,cap)]:0,pts=tierPts+bonusPts,next=n<cap?PKG.tiers[Math.min(n+1,cap)]:0,bigN=PKG.big.filter(function(b){return b>n;})[0];
-  return {on:on,keys:keys,bonus:bonus,bonusPts:bonusPts,tierPts:tierPts,prev:prev,n:n,pts:pts,next:next,nextGain:next-tierPts,bigN:bigN,bigPts:bigN?PKG.tiers[bigN]:0,skip:skip};}
+  return {on:on,keys:keys,dup:dup,bonus:bonus,bonusPts:bonusPts,tierPts:tierPts,prev:prev,n:n,pts:pts,next:next,nextGain:next-tierPts,bigN:bigN,bigPts:bigN?PKG.tiers[bigN]:0,skip:skip};}
+/* 신규 (단건)으로 2개 이상 담았을 때 '신규 결합이면' 얼마나 싸지는지 */
+function comboGain(items){
+  if(S.cust!=='single'||items.length<2)return null;
+  S.cust='combo';var c=calcItems(),pk=pkgCalc(c);S.cust='single';
+  var mon=0,tot=0;items.forEach(function(it,k){mon+=it.mon2-c[k].mon2;tot+=(it.mon2-c[k].mon2)*it.N;});
+  if(mon<=0&&!pk.pts)return null;
+  return {mon:mon,tot:tot,pts:pk.pts};
+}
 function calcItems(){
   var n=S.cart.length;
   return S.cart.map(function(it){
@@ -1844,13 +1875,18 @@ function render(){
   if(S.cust==='single')msg='<b>신규 (단건)</b> · 담은 개수와 관계없이 단건 정책'+(SUB_RATE?'(구독료 할인 5%)':'(12월은 구독료 할인 없음 · 선납할인만)')+'만 적용돼요. 다품목 할인 · 스마트 패키지는 <b>신규 결합</b> 또는 <b>기존 구독</b>을 선택하세요.';
   else if(S.cust==='combo')msg=n>=2?'<b>신규 결합 · 다품목 할인 적용 중</b> · 3년 2% · 4년 3% · 5년 3% · 6년 5%'+(SUB_RATE?' (구독료 할인 5%에 더해짐)':''):'<b>신규 결합</b> · 2품목 이상 담으면 다품목 할인(3년 2% ~ 6년 5%)이 더해져요. 지금 '+n+'개 담음';
   else msg='기존 고객은 청소기·모니터 5년 / 탭·북 4년 / 그 외 6년 계약 시 <b>추가 구독할인 3%</b>가 더해져요.';
+  var CG=comboGain(items);
+  if(CG)msg+='<div style="margin-top:6px">👉 <b>'+n+'개 담음</b> · 신규 결합이면 '+(CG.mon>0?'<b>월 −'+CG.mon.toLocaleString()+'원</b>':'')+(CG.mon>0&&CG.pts?' · ':'')+(CG.pts?'<b>스마트 패키지 +'+CG.pts.toLocaleString()+'P</b>':'')+'<button class="combo-b" data-combo="1">신규 결합으로 바꾸기</button></div>';
   $('#autoMsg').innerHTML=msg;
+  var scb=$('#sCombo');
+  if(CG){scb.innerHTML='💡 신규 (단건)으로 계산 중이에요. <b>신규 결합</b>이면 '+(CG.mon>0?'<b>월 −'+CG.mon.toLocaleString()+'원</b> (계약기간 −'+CG.tot.toLocaleString()+'원)':'')+(CG.mon>0&&CG.pts?' · ':'')+(CG.pts?'<b>스마트 패키지 +'+CG.pts.toLocaleString()+'P</b>':'')+'<button data-combo="1">신규 결합으로 바꾸기</button>';scb.style.display='block';}
+  else scb.style.display='none';
   var PK=pkgCalc(items),pb=$('#pkgBox');
   if(PK.on){var man=function(v){return v>=10000?(v/10000)+'만':v;};
     pb.innerHTML='<div class="ph"><b>🎁 '+esc(PKG.name)+' · 품목 수만큼 포인트 <small style="color:var(--sub);font-weight:500">'+fmtMD(PKG.start)+'~'+fmtMD(PKG.end)+'</small></b><span>'+PK.n+'품목'+(PK.bonus.length?' + 모니터·카운터탑 '+PK.bonus.length+'대':'')+' → <span class="pv">'+(PK.pts?'+'+PK.pts.toLocaleString()+'P':'2품목부터')+'</span></span></div>'
       +'<div class="steps">'+PKG.tiers.map(function(v,k){if(k<2)return '';return '<span class="'+(k===Math.min(PK.n,PKG.tiers.length-1)?'on ':'')+(PKG.big.indexOf(k)>=0?'big':'')+'"><b>'+k+'</b>'+man(v)+'</span>';}).join('')+'</div>'
       +'<div class="nx">'+(PK.n<PKG.tiers.length-1?'👉 1품목 더 담으면 <b>+'+PK.nextGain.toLocaleString()+'P</b>'+(PK.bigN&&PK.bigN>PK.n+1?' · '+PK.bigN+'품목이면 <b style="color:#dc2626">'+man(PK.bigPts)+'P</b>':(PK.bigN===PK.n+1?' <b style="color:#dc2626">(큰 폭 상승 구간!)</b>':'')):'최대 구간이에요')+'</div>'
-      +'<div class="keys">이번 견적 품목: '+(PK.keys.length?PK.keys.map(esc).join(' · '):'없음')+(PK.bonus.length?' · <span style="color:#4338ca">품목 수 제외 · 대당 +3만P: '+PK.bonus.map(esc).join(', ')+'</span>':'')+(PK.skip.length?' · <span style="color:#b45309">대상 아님: '+PK.skip.map(esc).join(', ')+'</span>':'')+'</div>';
+      +'<div class="keys">이번 견적 품목: '+(PK.keys.length?PK.keys.map(esc).join(' · '):'없음')+(PK.dup?' · <span style="color:#b45309">같은 품목군 '+PK.dup+'대는 품목 수에서 빠짐</span>':'')+(PK.bonus.length?' · <span style="color:#4338ca">품목 수 제외 · 대당 +3만P: '+PK.bonus.map(esc).join(', ')+'</span>':'')+(PK.skip.length?' · <span style="color:#b45309">대상 아님: '+PK.skip.map(esc).join(', ')+'</span>':'')+'</div>';
     pb.style.display='block';
   }else pb.style.display='none';
 
@@ -2063,6 +2099,7 @@ $('#cart').addEventListener('change',function(e){var t=e.target;
   if(t.dataset.pre!=null)S.cart[+t.dataset.pre].pre=+t.value;
   render();});
 onChip($('#custType'),function(v){S.cust=v;setOn($('#custType'),v);render();});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-combo]');if(!b)return;S.cust='combo';setOn($('#custType'),'combo');fuLog('combo:nudge');render();toast('신규 결합으로 바꿨어요');});
 
 onChip($('#cardSel'),function(v){if(S.multi){if(v==='none')return;var k=S.mc.indexOf(v);if(k>=0)S.mc.splice(k,1);else S.mc.push(v);render();return;}S.card=v;if(v!=='none')fuLog('card:'+v);render();});
 S.multi=false;S.mc=[];S.mu={};
@@ -3172,6 +3209,10 @@ iaShow();
     var n=l.nextElementSibling;if(!n||n.classList.contains('lbl'))return;
     var b=document.createElement('div');b.className='mbox';p.insertBefore(b,l);b.appendChild(l);b.appendChild(n);});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+</script>
+<script>/* PC 견적 버튼 '더보기' 펼치기 · 접기 */
+(function(){var b=document.getElementById('moreBtn');if(!b)return;b.onclick=function(){var w=b.parentNode,o=w.classList.toggle('open');b.textContent=o?'접기 ▴':'더보기 ▾';try{localStorage.setItem('btnsOpen',o?'1':'');}catch(e){}};
+  try{if(localStorage.getItem('btnsOpen')==='1')b.click();}catch(e){}})();
 </script>
 </body>
 </html>
