@@ -3242,13 +3242,14 @@ function curState(){return JSON.stringify({v:1,pkgPrev:S.pkgPrev||0,cust:S.cust,
   lumpOn:!!S.lumpOn,feel:!!S.showFeel,
   lpay:S.lpay||'samsung',lDot:S.lDot!==false,lHide:!!S.lHide,lLite:!!S.lLite,lNew:!!S.lNew,buy:S.buy||'sub',lov:S.lov||{},lumps:(S.lumps||[]).map(function(l){return {code:l.code,lump:l.manual?l.lump:0,lm:!!l.manual,cbo:l.cbo};}),
   cart:S.cart.map(function(i){return {code:i.code,y:i.y,type:i.type,pre:i.pre,win:!!i.win,cmp:i.cmp!==false,pc:i.pc,m:i.mon,lump:i.lump||0,lm:!!i.lumpManual};})});}
-function curSummary(){var items=calcItems();
-  return {items:items,summary:items.map(function(i){return i.code+'('+i.y+'년)';}).join(', '),monthly:items.reduce(function(a,i){return a+i.mon2;},0),prepay:items.reduce(function(a,i){return a+i.P;},0)};}
+function curSummary(){var items=calcItems(),sub=S.buy==='lump'?[]:items,LC=(S.lumps||[]).length&&S.buy!=='sub'?lumpCalcAll():null;
+  var ls=LC?'[일시불] '+LC.items.map(function(i){return i.code;}).join(', ')+' · 결제 '+won(LC.tot)+' · 최종 혜택가 '+won(LC.net):'';
+  return {items:sub,lump:LC,lumpN:LC?LC.items.length:0,summary:sub.map(function(i){return i.code+'('+i.y+'년)';}).join(', ')+(sub.length&&ls?' / ':'')+ls,monthly:sub.reduce(function(a,i){return a+i.mon2;},0),prepay:sub.reduce(function(a,i){return a+i.P;},0)};}
 function openSave(){
   if(!S.cart.length&&!(S.lumps||[]).length){toast('담은 모델이 없어요');return;}
   if(!EMP){openGate();return;}
   var c=curSummary();var card=CARDS.filter(function(x){return x.id===S.card;})[0];
-  $('#saveSum').innerHTML='<b>'+c.items.length+'개 모델</b> · 월 '+won(c.monthly)+(c.prepay?' · 선납 '+won(c.prepay):'')+(S.multi&&S._mc?' · '+S._mc.card.name:card?' · '+card.name:'')+'<br><span style="color:var(--sub)">'+esc(c.summary)+'</span>';
+  $('#saveSum').innerHTML='<b>'+(c.items.length?'구독 '+c.items.length+'개 · 월 '+won(c.monthly):'')+(c.items.length&&c.lumpN?' · ':'')+(c.lumpN?'일시불 '+c.lumpN+'개 · 최종 '+won(c.lump.net):'')+'</b>'+(c.prepay?' · 선납 '+won(c.prepay):'')+(S.multi&&S._mc?' · '+S._mc.card.name:card?' · '+card.name:'')+'<br><span style="color:var(--sub)">'+esc(c.summary)+'</span>';
   var L=S.loaded;
   $('#qName').value=L?L.name:'';$('#qMemo').value=L?L.memo:'';$('#qCall').value=L&&L.call||'';
   $('#qOverWrap').style.display=L?'flex':'none';$('#qOver').checked=true;$('#qErr').textContent='';
@@ -3258,7 +3259,7 @@ function doSave(){
   var name=$('#qName').value.trim(),phone='';
   if(!name){$('#qErr').textContent='고객명을 입력해 주세요.';$('#qName').focus();return;}
   var c=curSummary();var over=S.loaded&&$('#qOver').checked;
-  var st=JSON.parse(curState());st.call=$('#qCall').value||'';
+  var st=JSON.parse(curState());st.call=$('#qCall').value||'';if(c.lump){st.lumpTot=c.lump.tot;st.lumpNet=c.lump.net;}
   var q={emp:EMP,id:over?S.loaded.id:'',name:name,phone:phone,memo:$('#qMemo').value.trim(),summary:c.summary,monthly:c.monthly,prepay:c.prepay,state:JSON.stringify(st)};
   $('#qSave').disabled=true;$('#qSave').textContent='저장 중…';
   Q.save(q,function(r){$('#qSave').disabled=false;$('#qSave').textContent='보관하기';
@@ -3274,7 +3275,7 @@ function loadQuote(q){
     var p=m[3].filter(function(p){return p[0]===c.y&&D.types[p[1]]===c.type;})[0];if(!p){miss.push(c.code);return;}
     if(c.m&&c.m!==p[2])chg.push(c.code+' '+won(c.m)+'→'+won(p[2]));
     S.cart.push({code:m[0],cat:catOf(m),sub:subOf(m),y:p[0],type:D.types[p[1]],mon:p[2],rec:0,win:!!c.win,cmp:c.cmp!==false,pre:c.pre||0,pc:c.pc,lump:c.lump||0,lumpManual:c.lm===undefined?!!c.lump:!!c.lm});if(!CUST)fetchInfo(m[0]);});
-  S.lumps=[];(st.lumps||[]).forEach(function(l){if(!byCode[l.code]&&!lRow(l.code)&&!l.lm){miss.push(l.code);return;}S.lumps.push({code:l.code,lump:l.lump||0,manual:!!l.lm,cbo:l.cbo});if(!CUST)fetchInfo(l.code);});S.lpay=st.lpay&&st.lpay!=='etc'?st.lpay:'samsung';S.lDot=st.lDot!==false;S.lHide=!!st.lHide;S.lov=st.lov||{};S.buy=st.buy||((st.lumps||[]).length?'both':'sub');S.lLite=!!st.lLite;S.lNew=!!st.lNew;
+  S.lumps=[];(st.lumps||[]).forEach(function(l){S.lumps.push({code:l.code,lump:l.lump||0,manual:!!l.lm,cbo:l.cbo});if(!CUST)fetchInfo(l.code);});S.lpay=st.lpay&&st.lpay!=='etc'?st.lpay:'samsung';S.lDot=st.lDot!==false;S.lHide=!!st.lHide;S.lov=st.lov||{};S.buy=st.buy||((st.lumps||[]).length?'both':'sub');S.lLite=!!st.lLite;S.lNew=!!st.lNew;
   S.pkgPrev=st.pkgPrev||0;S.cust=st.cust==='new'?'combo':(st.cust||'single');S._lastN=null;S.card=st.card||'none';S.usage=st.usage||100;S.promo=st.promo!==false;S.win=!!st.win;S.cmpY=null;S.multi=!!st.multi;S.mc=st.mc||[];S.mu=st.mu||{};S.lumpOn=st.lumpOn!==false;
   setOn($('#custType'),S.cust);$('#promoOn').checked=S.promo;
   if(CUST){S.showFeel=!!st.feel;return;}
@@ -3295,7 +3296,7 @@ function boxRender(){
    +'<div class="hint">사번 '+esc(EMP||'-')+' · 보관한 견적 '+BOX.length+'건'+(q?' · 검색 '+list.length+'건':'')+'</div>'
    +(list.length?list.map(function(x){var cur=S.loaded&&S.loaded.id===x.id;
      return '<div class="qi'+(cur?' cur':'')+'"><div class="qi-h"><div><b>'+esc(x.name)+'</b>'+(cur?' <span class="tag">보는 중</span>':'')+'</div><div class="ts">'+esc(x.ts)+'</div></div>'
-      +'<div class="mo">월 '+won(x.monthly)+(x.prepay?' <span style="font-size:12.5px;color:var(--sub);font-weight:600">· 선납 '+won(x.prepay)+'</span>':'')+'</div>'
+      +'<div class="mo">'+(function(M){var a=[];if(M.buy!=='lump'&&(M.subN||!M.lumpN))a.push('월 '+won(x.monthly));if(M.buy!=='sub'&&M.lumpN)a.push('<span style="color:#0f766e">일시불 '+M.lumpN+'개'+(M.lumpNet?' · '+won(M.lumpNet):'')+'</span>');return a.join(' <span style="color:var(--sub)">+</span> ');})(qMeta(x))+(x.prepay?' <span style="font-size:12.5px;color:var(--sub);font-weight:600">· 선납 '+won(x.prepay)+'</span>':'')+'</div>'
       +'<div class="sm">'+esc(x.summary)+(x.memo?'<br>📝 '+esc(x.memo):'')+'</div>'+qBadges(x)
       +'<div class="act"><button class="btn pri" data-load="'+esc(x.id)+'">불러오기</button><button class="btn del" data-delq="'+esc(x.id)+'">삭제</button></div></div>';}).join('')
      :'<div class="empty" style="background:#fff">'+(BOX.length?'검색 결과가 없어요.':'보관한 견적이 없어요.<br>결과 영역의 <b>💾 견적 보관</b>을 눌러 저장해 보세요.')+'</div>');
@@ -3303,7 +3304,7 @@ function boxRender(){
 var BOXF='';
 function qMeta(x){if(x._meta)return x._meta;var st={};try{st=JSON.parse(x.state||'{}');}catch(e){}
   var chg=[],miss=[];(st.cart||[]).forEach(function(c){var m=byCode[c.code];if(!m){miss.push(c.code);return;}var p=m[3].filter(function(p){return p[0]===c.y&&D.types[p[1]]===c.type;})[0];if(!p){miss.push(c.code);return;}if(c.m&&c.m!==p[2])chg.push(c.code+' 정상 월 '+won(c.m)+' → '+won(p[2]));});
-  x._meta={call:st.call||'',chg:chg,miss:miss};return x._meta;}
+  x._meta={call:st.call||'',chg:chg,miss:miss,lumpN:(st.lumps||[]).length,lumpNet:st.lumpNet||0,subN:(st.cart||[]).length,buy:st.buy||'sub'};return x._meta;}
 function mdTxt(d){var p=d.split('-');return (+p[1])+'/'+(+p[2]);}
 function qBadges(x){var M=qMeta(x),t=todayStr(),h='';
   if(M.call)h+='<span class="cb '+(M.call<t?'o':M.call===t?'t':'f')+'">📞 '+(M.call<t?mdTxt(M.call)+' 연락 지남':M.call===t?'오늘 연락':mdTxt(M.call)+' 연락 예정')+'</span>';
