@@ -786,6 +786,10 @@ a.link{color:var(--tp)}
 .cs-na{font-size:12px;font-weight:800;color:#94a3b8;background:#f1f5f9;border-radius:99px;padding:3px 8px;white-space:nowrap}.cs-nt{font-size:13px;color:#94a3b8;font-weight:600}
 .cs-op{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.cs-op label{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#475569}.cs-op select{min-height:0;height:30px;padding:2px 6px;font-size:13px;border-radius:8px;border:1px solid #cbd5e1;max-width:170px}
 .cs-pre{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap}.cs-pre i{font-style:normal;font-size:12.5px;font-weight:800;color:#475569;margin-right:2px}.cs-pre button{padding:4px 9px;font-size:12px}.cs-pre button.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.cs-pkl{margin-top:4px;font-size:12px;color:#475569;font-weight:600;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.cs-pkl b{color:#1d4ed8}.cs-own{font-size:11px;font-weight:800;color:#9a3412;background:#ffedd5;border-radius:99px;padding:1px 7px}.cs-own.a{color:#0f766e;background:#ccfbf1}
+.cs-pkb{border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:800;cursor:pointer}
+.cs-pkp{margin-top:6px;background:#fff;border:2px solid #60a5fa;border-radius:12px;padding:8px;max-width:420px}.cs-pkp input{width:100%;height:34px;min-height:0;border:1px solid #cbd5e1;border-radius:8px;padding:4px 10px;font-size:14px;font-weight:700}
+.cs-pkr{display:flex;flex-direction:column;gap:3px;margin-top:6px;max-height:220px;overflow:auto}.cs-pkr button{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:left;border:0;background:#f8fafc;border-radius:8px;padding:6px 9px;cursor:pointer;font-size:13px}.cs-pkr button:hover{background:#dbeafe}.cs-pkr small{color:#64748b;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-pkr b{color:#0f172a}.cs-pkr i{font-style:normal;color:#1d4ed8;font-weight:800;font-size:12px}
 .cs-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 .cs-c{background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(15,23,42,.07);padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent}.cs-c.on{border-color:#60a5fa}.cs-c.na{opacity:.75}
 .cs-seg{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;border-radius:16px;padding:4px;gap:4px}.cs-seg button{border:0;background:none;border-radius:12px;padding:10px 8px;cursor:pointer;color:#64748b}.cs-seg span{display:block;font-size:12.5px;font-weight:800}.cs-seg b{font-size:20px;font-weight:900;letter-spacing:-.5px}
@@ -2712,10 +2716,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#qView')
 /* ---------- 🔄 구독 비교 (시안): 담은 일시불 모델을 하나씩 구독으로 바꾸면 얼마인지 ---------- */
 /* 구독 금액은 구독 계산기와 같은 함수(calcItems · cardSchedule · pkgCalc)로 계산 · 일시불은 lumpCalcAll 그대로 (빠지는 품목만큼 다품목 혜택도 다시 계산) */
 /* 구독 상품은 모델 코드가 같은 것만 (단가표 별칭 포함) — 비슷한 코드로 추측해서 연결하지 않음 */
-var CSX={on:{},opt:{},ver:'A',cust:null};
+var CSX={on:{},opt:{},ver:'A',cust:null,pick:{},pk:-1,q:''};
 /* 동욱 12/5: TV는 앞 모델명(예: KQ77SH85 · KU85MH80)까지 같으면 같은 모델 — TV만 (다른 품목은 코드가 같은 것만) */
 var CS_TVC={};function csTvCore(c){var m=String(c).toUpperCase().match(/^K[A-Z]*\d+[A-Z]+\d+/);return m?m[0]:'';}
-function csSubM(code){var m=byCode[code]||byCode[lAlias(code)];if(m)return m;var r=lRow(code)||{};if(r.g!=='TV')return null;var k=csTvCore(code);if(!k)return null;
+function csSubM(code){if(CSX.pick[code])return byCode[CSX.pick[code]]||null;var m=byCode[code]||byCode[lAlias(code)];if(m)return m;var r=lRow(code)||{};if(r.g!=='TV')return null;var k=csTvCore(code);if(!k)return null;
   if(!(k in CS_TVC)){var c=MODELS.filter(function(x){return catOf(x)==='TV'&&csTvCore(x[0])===k;}).sort(function(a,b){return (a[0].indexOf('-')>=0)-(b[0].indexOf('-')>=0);});CS_TVC[k]=c[0]||null;}return CS_TVC[k];}
 function csYears(m){var ys=[];m[3].forEach(function(p){if(ys.indexOf(p[0])<0)ys.push(p[0]);});return ys.sort(function(a,b){return b-a;});}
 function csTypes(m,y){return m[3].filter(function(p){return p[0]===y;}).sort(function(a,b){return a[2]-b[2];});}
@@ -2751,6 +2755,15 @@ function csSelHtml(r){var m=r.m,o=r.opt,ys=csYears(m),ts=csTypes(m,o.y),pres=pre
     +'<label>기간<select data-cy="'+r.k+'">'+ys.map(function(y){return '<option value="'+y+'"'+(y===o.y?' selected':'')+'>'+y+'년</option>';}).join('')+'</select></label>'
     +'<label>케어<select data-ct="'+r.k+'">'+ts.map(function(p){return '<option value="'+p[1]+'"'+(p[1]===o.t?' selected':'')+'>'+esc(careLabel(splitType(D.types[p[1]]).care)+(splitType(D.types[p[1]]).cyc?' '+splitType(D.types[p[1]]).cyc:''))+'</option>';}).join('')+'</select></label>'
     +'<span class="cs-pre"><i>선납</i>'+pres.map(function(v){return '<button type="button" data-cp="'+r.k+'" data-v="'+v+'" class="'+(v===o.pre?'on':'')+'">'+(v?v+'%':'없음')+'</button>';}).join('')+'</span></div>';}
+/* 직원이 구독 모델을 직접 고르기 (동욱 12/5): 연결 안 되거나 다른 모델로 비교하고 싶을 때 */
+function csPkRes(q){q=String(q||'').toUpperCase().replace(/\s/g,'');if(q.length<2)return '<div class="cs-nt">모델코드 2글자 이상 입력</div>';
+  var L=MODELS.filter(function(m){return m[0].indexOf(q)>=0;}).slice(0,12);
+  return L.length?L.map(function(m){return '<button type="button" data-cpm="'+esc(m[0])+'"><b>'+esc(m[0])+'</b><small>'+esc(catOf(m))+' · '+esc(subOf(m))+'</small><i>월 '+won(minPrice(m))+'~</i></button>';}).join(''):'<div class="cs-nt">찾는 구독 모델이 없어요</div>';}
+function csPkHtml(r){var code=r.code,pk=CSX.pk===r.k,own=!!CSX.pick[code];
+  var h='<div class="cs-pkl">'+(r.m?'구독 <b>'+esc(r.m[0])+'</b>'+(own?' <span class="cs-own">직접 고름</span>':(r.m[0]!==code?' <span class="cs-own a">같은 모델</span>':''))+' ':'')
+    +'<button type="button" class="cs-pkb" data-cpk="'+r.k+'">'+(r.m?'🔍 바꾸기':'🔍 구독 모델 직접 고르기')+'</button>'+(own?' <button type="button" class="cs-pkb" data-cpx="'+r.k+'">↺ 자동</button>':'')+'</div>';
+  if(pk)h+='<div class="cs-pkp"><input type="search" data-cq="'+r.k+'" value="'+esc(CSX.q)+'" placeholder="구독 모델코드 검색 (예: '+esc(String(code).slice(0,6))+')" autocomplete="off"><div class="cs-pkr">'+csPkRes(CSX.q)+'</div></div>';
+  return h;}
 function csRender(){var C=csCalc(),hide=!!S.lHide,d=new Date();
   var img=function(c){var o=INFO[c]||{};return o.st==='ok'&&o.img?'<img src="'+esc(o.img)+'" alt="">':'<div class="ni">이미지</div>';};
   var nm=function(c){var o=INFO[c]||{};return hide?esc(String(c).slice(0,4))+'******':esc(o.name||c);};
@@ -2769,10 +2782,10 @@ function csRender(){var C=csCalc(),hide=!!S.lHide,d=new Date();
   var body='';
   if(CSX.ver==='A'){
     body='<div class="cs-tw"><table class="cs-t"><thead><tr><th style="width:96px">구독으로</th><th>모델</th><th>일시불<br><small>빠지는 금액</small></th><th>구독 조건</th><th>월 구독료<br><small>할인 후</small></th><th>계약기간 실부담<br><small>선납 · 포인트 반영</small></th><th>차이<br><small>구독 − 일시불</small></th></tr></thead><tbody>'
-      +C.rows.map(function(r){if(!r.m)return '<tr class="na"><td><span class="cs-na">구독 없음</span></td><td><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small></div></div></td><td class="n">'+lp(r.lumpCut)+'</td><td colspan="4" class="cs-nt">같은 모델 코드의 구독 상품이 없어요</td></tr>';
+      +C.rows.map(function(r){if(!r.m)return '<tr class="na"><td><span class="cs-na">구독 없음</span></td><td><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small></div></div></td><td class="n">'+lp(r.lumpCut)+'</td><td colspan="4"><div class="cs-nt">연결된 구독 상품이 없어요</div>'+csPkHtml(r)+'</td></tr>';
         var si=r.si,sub=si.mon2*si.N+si.P-Math.floor(si.T*PT_RATE/100/10)*10-si.recPt-si.winPt,df=sub-r.lumpCut;
         return '<tr class="'+(r.on?'on':'')+'"><td><label class="cs-sw"><input type="checkbox" data-co="'+r.k+'"'+(r.on?' checked':'')+'><i></i></label></td>'
-          +'<td><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+(r.m[0]!==r.code?' → 구독 '+esc(r.m[0]):'')+'</small></div></div></td>'
+          +'<td><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small>'+csPkHtml(r)+'</div></div></td>'
           +'<td class="n">'+lp(r.lumpCut)+'</td><td>'+csSelHtml(r)+'</td>'
           +'<td class="n"><b class="cs-mon">월 '+won(si.mon2)+'</b>'+(si.mon2<si.mon?'<s>'+won(si.mon)+'</s>':'')+(si.P?'<small>선납 '+won(si.P)+'</small>':'')+'</td>'
           +'<td class="n"><b>'+won(sub)+'</b><small>'+si.N+'개월</small></td>'
@@ -2780,14 +2793,14 @@ function csRender(){var C=csCalc(),hide=!!S.lHide,d=new Date();
       +'</tbody></table></div>';
   }else{
     body='<div class="cs-cards">'+C.rows.map(function(r){
-      if(!r.m)return '<div class="cs-c na"><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small></div></div><div class="cs-nt">같은 모델 코드의 구독 상품이 없어요 · 일시불 '+lp(r.lumpCut)+'</div></div>';
+      if(!r.m)return '<div class="cs-c na"><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small></div></div><div class="cs-nt">연결된 구독 상품이 없어요 · 일시불 '+lp(r.lumpCut)+'</div>'+csPkHtml(r)+'</div>';
       var si=r.si,sub=si.mon2*si.N+si.P-Math.floor(si.T*PT_RATE/100/10)*10-si.recPt-si.winPt,df=sub-r.lumpCut;
-      return '<div class="cs-c'+(r.on?' on':'')+'"><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small></div></div>'
+      return '<div class="cs-c'+(r.on?' on':'')+'"><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small>'+csPkHtml(r)+'</div></div>'
         +'<div class="cs-seg"><button type="button" data-cs="'+r.k+'" data-v="0" class="'+(r.on?'':'on')+'"><span>일시불에서 빠지는 금액</span><b>'+lp(r.lumpCut)+'</b></button><button type="button" data-cs="'+r.k+'" data-v="1" class="'+(r.on?'on':'')+'"><span>구독 '+si.y+'년</span><b>월 '+won(si.mon2)+'</b></button></div>'
         +csSelHtml(r)
         +'<div class="cs-say">'+(si.P?'선납 '+won(si.P)+' 내고 ':'오늘 0원, ')+'매달 <b>'+won(si.mon2)+'</b> · '+si.N+'개월 실부담 '+won(sub)+' <em class="'+(df<=0?'g':'r')+'">('+dif(df)+')</em></div></div>';}).join('')+'</div>';
   }
-  h+=hero+body+'<div class="qv-nt">※ 참고용 비교예요. 구독 금액은 구독 계산기와 같은 방식(고객 유형 할인 · 선납할인 · 구독포인트 '+PT_RATE+'% · 판촉 포인트 · 스마트 패키지 · 고른 카드)으로 계산했어요. 일시불 "빠지는 금액"은 그 모델을 일시불에서 빼면 줄어드는 최종 혜택가예요(다품목 · 삼세판 등 같이 줄어드는 혜택 포함). 구독에는 '+'케어 서비스와 무상수리가 포함돼요. 구독 상품은 모델 코드가 같은 것만 연결했어요.</div>';
+  h+=hero+body+'<div class="qv-nt">※ 참고용 비교예요. 구독 금액은 구독 계산기와 같은 방식(고객 유형 할인 · 선납할인 · 구독포인트 '+PT_RATE+'% · 판촉 포인트 · 스마트 패키지 · 고른 카드)으로 계산했어요. 일시불 "빠지는 금액"은 그 모델을 일시불에서 빼면 줄어드는 최종 혜택가예요(다품목 · 삼세판 등 같이 줄어드는 혜택 포함). 구독에는 '+'케어 서비스와 무상수리가 포함돼요. 구독 상품은 모델 코드가 같은 것(TV는 앞 모델명까지 같은 것)만 자동 연결하고, 나머지는 🔍 로 직접 고를 수 있어요.</div>';
   $('#csIn').innerHTML=h;}
 function csOpen(){if(!(S.lumps||[]).length||S.buy==='sub'){toast('일시불로 담은 모델이 없어요');return;}CSX.cust=CSX.cust||S.cust;fuLog('subcmp');$('#csView').classList.add('on');document.body.classList.add('qvon');csRender();
   Promise.all((S.lumps||[]).map(function(it){return fetchInfo(it.code,true);})).then(function(){if($('#csView').classList.contains('on'))csRender();});}
@@ -2795,9 +2808,13 @@ function csClose(){$('#csView').classList.remove('on');document.body.classList.r
 $('#cmpSubBtn').onclick=csOpen;
 $('#csView').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;var d=t.dataset;
   if(t.id==='csX'){csClose();return;}
-  if(d.cv){CSX.ver=d.cv;}else if(d.cc){CSX.cust=d.cc;}else if(d.cs!=null){CSX.on[d.cs]=d.v==='1';}
+  if(d.cpk!=null){var k=+d.cpk;if(CSX.pk===k)CSX.pk=-1;else{CSX.pk=k;var lc=S.lumps[k].code,mm=csSubM(lc);CSX.q=mm?mm[0].slice(0,7):String(lc).slice(0,6);}csRender();var qi=$('#csView [data-cq]');if(qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length);}return;}
+  if(d.cpm){var k2=CSX.pk,lc2=S.lumps[k2].code;CSX.pick[lc2]=d.cpm;CSX.pk=-1;CSX.on[k2]=true;fuLog('subcmp:pick');}
+  else if(d.cpx!=null){delete CSX.pick[S.lumps[+d.cpx].code];CSX.pk=-1;}
+  else if(d.cv){CSX.ver=d.cv;}else if(d.cc){CSX.cust=d.cc;}else if(d.cs!=null){CSX.on[d.cs]=d.v==='1';}
   else if(d.cp!=null){var c=S.lumps[+d.cp].code;csOpt(c).pre=+d.v;CSX.on[d.cp]=true;}else return;csRender();});
-$('#csView').addEventListener('change',function(e){var t=e.target,d=t.dataset;
+$('#csView').addEventListener('input',function(e){var t=e.target;if(t.dataset.cq==null)return;CSX.q=t.value;var b=t.parentNode.querySelector('.cs-pkr');if(b)b.innerHTML=csPkRes(CSX.q);});
+$('#csView').addEventListener('change',function(e){var t=e.target,d=t.dataset;if(d.cq!=null)return;
   if(d.co!=null)CSX.on[d.co]=t.checked;
   else if(d.cy!=null){var c=S.lumps[+d.cy].code,o=csOpt(c),m=csSubM(c);o.y=+t.value;o.t=csTypes(m,o.y)[0][1];CSX.on[d.cy]=true;}
   else if(d.ct!=null){csOpt(S.lumps[+d.ct].code).t=+t.value;CSX.on[d.ct]=true;}else return;csRender();});
