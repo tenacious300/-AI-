@@ -2034,6 +2034,8 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
   var TP=LD.tvPremium||{},prem=0,premTxt='',sbar=0,has=function(c){return L.some(function(i){return i.code===c;});};
   if(!noCB&&lLive(TP)&&(TP.base||[]).some(has)){var ad=Object.keys(TP.addon||{}).filter(has).map(function(c){return [c,TP.addon[c]];}).sort(function(a,b){return b[1]-a[1];})[0];
     if(ad){prem=ad[1];premTxt=ad[0];L.filter(function(i){return i.code===ad[0];})[0].at.prem=prem;var sbOk=!TP.soundbarBase||TP.soundbarBase.some(has);Object.keys(TP.soundbar||{}).forEach(function(c){if(sbOk&&has(c)){sbar+=TP.soundbar[c];L.filter(function(i){return i.code===c;})[0].at.sbar=TP.soundbar[c];}});}}
+  /* 🔊 사운드바 동시구매 (TV 모델 지정 · 프리미엄 패키지와 별개): 사운드바 1대엔 1개만 — 프리미엄 사운드바가 이미 붙었으면 그것만 */
+  if(!noCB&&lLive(TP)&&!sbar)(TP.soundbarPairs||[]).forEach(function(R){if(sbar||!has(R.sb)||!(R.tv||[]).some(has))return;sbar=R.amt;L.filter(function(i){return i.code===R.sb;})[0].at.sbar=R.amt;});
   /* 新 삼.세.판 (행사모델 3품목↑ · 품목당 1건 · 5대 카드) · BESPOKE 패키지 (냉장고 · 김치냉장고 대상 2모델↑ · 대당) */
   var S3=LD.sam3||{},sam3=0,s3n=0,s3txt='';if(lLive(S3)){var byC={},byI={};L.forEach(function(i){var x=lMatch(S3.models,i.code);if(x&&(!byC[x[0]]||byC[x[0]]<x[2])){byC[x[0]]=x[2];byI[x[0]]=i;}});
     s3n=Object.keys(byC).length;s3txt=Object.keys(byC).join(' · ');if(five&&s3n>=(S3.minCat||3)){sam3=Object.keys(byC).reduce(function(a,k){return a+byC[k];},0);Object.keys(byI).forEach(function(k){byI[k].at.s3=byC[k];});}}

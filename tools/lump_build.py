@@ -264,6 +264,7 @@ DB={'label':'2026.12','src':'12월 일시불 판매 단가표 이미지 (2026-12
    'modelList':'(별첨) 삼성_스마트_26.12월_모델리스트 — 아직 못 받음 (그 전에는 단가표의 다품목 ● 모델로 계산)'},
  'tvPremium':{'name':'삼성 TV 프리미엄 패키지 (판촉 예시)','start':'2026-12-04','end':'2026-12-07','rule':'기본 TV(KQ77SH85 · KQ83SH90) + 세컨드 TV 택1 → 고른 TV에 따라 프리미엄 CB (KU50MH70 35만 · KU27LSFM7 30만) · 사운드바 HW-Q800H 같이 사면 동시 61만 (해당 모델만) · 금액은 예시 기준 (동욱 확인 2026-12-04)',
    'base':['KQ77SH85AEXKR','KQ83SH90AEXKR'],'addon':{'KU50MH70AFXKR':350000,'KU27LSFM7AXXKR':300000},'soundbar':{'HW-Q800H/KR':610000},'soundbarBase':['KQ77SH85AEXKR'],
+   'soundbarPairs':[{'tv':['KU65MH80AFXKR','KU75MH80AFXKR','KU85MH80AFXKR'],'sb':'HW-Q800H/KR','amt':410000,'note':'미니 LED MH80 + 사운드바 HW-Q800H 동시구매 41만 (동욱 공지 2026-12-04 · 이 3모델만)'}],
    'secondTV':['KU43MH70AFXKR','KU50MH70AFXKR','KU27LSFM7AXXKR'],'secondTVNote':'삼성은 대형 TV와 세컨드(작은) TV를 다른 품목으로 셈 — 모델표 받기 전까지 이 2개만 세컨드 TV',
    'extraModels':{'KU50MH70AFXKR':{'p':1190000,'lotteAdd':90000},'KU27LSFM7AXXKR':{'p':1490000},'HW-Q800H/KR':{'p':860000}},
    'examples':[
