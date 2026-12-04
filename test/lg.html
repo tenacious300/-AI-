@@ -1184,8 +1184,11 @@ function api(fn,arg,ok,fail){if(!window.API_URL){if(fail)fail();return;}
 
 /* ---------- 데이터 ---------- */
 var REPO=window.LG_DATA,D=null,BY={},GROUPS=[];
+/* 엑셀(활성화 요약)에 없이 공지로만 온 활성화 · 단위 천원 [월중, 주말·추가, 시작, 끝, 종류, 안내, 품목]
+   엑셀에 같은 모델이 있어도 그 기간이 이 공지 시작 전에 끝났으면(지난달 값) 공지로 바꿈 · 새 엑셀에 이 기간 값이 오면 엑셀 우선 · 기간 지난 건 지워도 됨 */
+var ACT_ADD={'DUE6BGH1E.AKOR':[0,200,'2026-12-04','2026-12-07','요금인하','월중 · 주말 활성화 합계 20만','쿠킹 · 식세기']};
 (function(){var o=lsGet('ovr_lg');if(window.API_URL&&o&&o.x&&o.x.m)load(o.x);else load(REPO);})();
-function load(x){D=x;BY={};D.m.forEach(function(m){BY[m[0]]=m;});
+function load(x){D=x;D.act=D.act||{};Object.keys(ACT_ADD).forEach(function(k){var c=D.act[k],n=ACT_ADD[k];if(!c||(c[3]&&c[3]<n[2]))D.act[k]=n;});BY={};D.m.forEach(function(m){BY[m[0]]=m;});
   GROUPS=[];D.m.forEach(function(m){var g=grp(D.cats[m[1]]);if(GROUPS.indexOf(g)<0)GROUPS.push(g);});
   var meta=D.meta||{};
   $('#perTag').textContent='단가 '+String(meta.price||'').replace('전자랜드_','')+(meta.act?' · '+String(meta.act).replace(/^.*?(\d+월\s*[\d,]+주말).*$/,'$1'):'');
