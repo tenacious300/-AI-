@@ -2713,7 +2713,10 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#qView')
 /* 구독 금액은 구독 계산기와 같은 함수(calcItems · cardSchedule · pkgCalc)로 계산 · 일시불은 lumpCalcAll 그대로 (빠지는 품목만큼 다품목 혜택도 다시 계산) */
 /* 구독 상품은 모델 코드가 같은 것만 (단가표 별칭 포함) — 비슷한 코드로 추측해서 연결하지 않음 */
 var CSX={on:{},opt:{},ver:'A',cust:null};
-function csSubM(code){return byCode[code]||byCode[lAlias(code)]||null;}
+/* 동욱 12/5: TV는 앞 모델명(예: KQ77SH85 · KU85MH80)까지 같으면 같은 모델 — TV만 (다른 품목은 코드가 같은 것만) */
+var CS_TVC={};function csTvCore(c){var m=String(c).toUpperCase().match(/^K[A-Z]*\d+[A-Z]+\d+/);return m?m[0]:'';}
+function csSubM(code){var m=byCode[code]||byCode[lAlias(code)];if(m)return m;var r=lRow(code)||{};if(r.g!=='TV')return null;var k=csTvCore(code);if(!k)return null;
+  if(!(k in CS_TVC)){var c=MODELS.filter(function(x){return catOf(x)==='TV'&&csTvCore(x[0])===k;}).sort(function(a,b){return (a[0].indexOf('-')>=0)-(b[0].indexOf('-')>=0);});CS_TVC[k]=c[0]||null;}return CS_TVC[k];}
 function csYears(m){var ys=[];m[3].forEach(function(p){if(ys.indexOf(p[0])<0)ys.push(p[0]);});return ys.sort(function(a,b){return b-a;});}
 function csTypes(m,y){return m[3].filter(function(p){return p[0]===y;}).sort(function(a,b){return a[2]-b[2];});}
 function csOpt(code){var m=csSubM(code);if(!m)return null;var o=CSX.opt[code];
