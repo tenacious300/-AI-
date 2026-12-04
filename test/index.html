@@ -2044,7 +2044,7 @@ function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.
   var BS=LD.bespoke||{},bes=0,bsn=0;if(lLive(BS)){var bm={},bi={};L.forEach(function(i){var x=lMatch(BS.models,i.code);if(x&&!bm[x[1]]){bm[x[1]]=x[2];bi[x[1]]=i;}});bsn=Object.keys(bm).length;if(!noCB&&bsn>=(BS.minModels||2)){bes=Object.keys(bm).reduce(function(a,k){return a+bm[k];},0);Object.keys(bi).forEach(function(k){bi[k].at.bs=bm[k];});}}
   /* 금액 줄: 기준값 자동 · 직접 수정 가능 (S.lov) */
   var cn={samsung:'삼성',lotte:'롯데'}[P]||'';
-  var lines=[['model','모델 캐시백 (월 · 추가 · 동시구매)'+(noCB?' · PAYCO 적용 불가':''),modelCB,1],['pcb','제품 캐시백 (표에 입력한 합계)',pcbSum,1],['sc','🥬 김치냉장고 스마트체인지',scSum,scSum>0],
+  /* 동욱 12/5: '모델 캐시백 (월 · 추가 · 동시구매)' 줄은 없애고, 그 금액은 제품 캐시백 한 줄에 합쳐서 (최종가 그대로) */var lines=[['pcb','제품 캐시백'+(noCB?' · PAYCO 적용 불가':''),pcbSum+modelCB,1],['sc','🥬 김치냉장고 스마트체인지',scSum,scSum>0],
     ['cardTier',cn+'제휴 금액대별'+(cardTxt?' ('+cardTxt+')':''),cardTier,P==='samsung'||P==='lotte'],['lite6','삼성제휴 라이트 할부',lite6,P==='samsung'&&S.lLite],['newCB','삼성카드 신규 발급',newCB,P==='samsung'&&S.lNew],
     ['cardAdd',(LCARDKO[P]||'')+'카드 모델별 추가 CB',cardAdd,!!LCARDKO[P]],['payco','PAYCO 즉시 할인',payco,P==='payco'],
     ['prem','📺 TV 프리미엄 패키지 CB'+(premTxt?' (+'+premTxt+')':''),prem,prem>0],['sbar','🔊 사운드바 동시 CB',sbar,sbar>0],
