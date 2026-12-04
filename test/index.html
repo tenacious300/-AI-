@@ -311,29 +311,29 @@ details.fold[open]>summary::after{content:'접기 ▴'}
 .stk{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:4px}
 .stk.y{background:var(--ok-soft);color:var(--ok)}.stk.n{background:var(--acc-soft);color:var(--acc)}
 #printArea{display:none}
-.pq{font-size:12.5px;color:#111;background:#fff;padding-right:1px}
-.pq h1{font-size:22px;margin:0 0 2px;letter-spacing:-.4px}
-.pq .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}
+.pq{font-size:12px;color:#111;background:#fff;padding-right:1px}
+.pq h1{font-size:19px;margin:0 0 1px;letter-spacing:-.4px}
+.pq .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:5px;margin-bottom:8px}
 .pq .hd small{color:#555}
-.pq .cond{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px;color:#333}
+.pq .cond{display:flex;flex-wrap:wrap;gap:3px 16px;margin-bottom:7px;color:#333}
 .pq table{width:100%;border-collapse:collapse}
-.pq th,.pq td{border:1px solid #cfd6e0;padding:7px 8px;vertical-align:middle}
-.pq th{background:#f1f4f9;font-weight:700;font-size:12px}
+.pq th,.pq td{border:1px solid #cfd6e0;padding:3px 6px;line-height:1.35;vertical-align:middle}
+.pq th{background:#f1f4f9;font-weight:700;font-size:11.5px}
 .pq td.r{text-align:right;white-space:nowrap}
-.pq .pimg{width:84px;height:84px;object-fit:contain;display:block;margin:auto}
-.pq .noimg{width:84px;height:84px;display:grid;place-items:center;background:#f1f4f9;color:#888;font-size:11px;margin:auto}
-.pq .pn{font-weight:700;font-size:13px}
-.pq .tot{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
-.pq .tot div{display:flex;justify-content:space-between;border-bottom:1px dashed #ccd;padding:4px 0}
+.pq .pimg{width:46px;height:46px;object-fit:contain;display:block;margin:auto}
+.pq .noimg{width:46px;height:46px;display:grid;place-items:center;background:#f1f4f9;color:#888;font-size:9.5px;margin:auto}
+.pq .pn{font-weight:700;font-size:12.5px}
+.pq .tot{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.pq .tot div{display:flex;justify-content:space-between;border-bottom:1px dashed #ccd;padding:2px 0}
 .pq .tot .em{font-weight:800;font-size:15px;border-bottom:2px solid #111}
-.pq .tot .em.pay{border:3px solid #eab308;border-bottom:3px solid #eab308;background:#fef9c3;border-radius:6px;padding:9px 12px!important;margin-top:6px;font-size:16px;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pq .nt{margin-top:14px;color:#555;font-size:11px;line-height:1.6}
+.pq .tot .em.pay{border:3px solid #eab308;border-bottom:3px solid #eab308;background:#fef9c3;border-radius:6px;padding:6px 12px!important;margin-top:5px;font-size:15px;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pq .nt{margin-top:8px;color:#555;font-size:10.5px;line-height:1.5}
 .pq .staff{margin-top:3px;font-size:13px;color:#111}.pq .staff small{color:#666;margin-left:4px}
 body.preview>*:not(#printArea){display:none!important}
 body.preview #printArea{display:block;max-width:820px;margin:20px auto;padding:28px;background:#fff;box-shadow:0 2px 16px rgba(0,0,0,.1)}
 body.preview{background:#e5e7eb;padding:0}
 @media print{
-  @page{size:A4;margin:12mm}
+  @page{size:A4;margin:10mm}
   .pbrk{break-before:page;page-break-before:always;height:0}
   body{background:#fff;padding:0}
   body>*:not(#printArea){display:none!important}
@@ -529,7 +529,7 @@ body.preview{background:#e5e7eb;padding:0}
 .pq .lump .calc .fr{font-size:12px}
 .pq .lump .fcol .fh{font-weight:800;color:#e11d48;font-size:12.5px;padding:2px 0 3px;border-bottom:1px solid #fecdd3}.pq .lump .fcol .fh small{font-weight:500;color:#9f1239;font-size:11px}.pq .lump .fcol .fr{border-bottom-color:#fecdd3}.pq .lump .fcol .fb{color:#e11d48;font-size:16px;font-weight:800;border-bottom:0;padding-top:4px}
 .pq.cpt{font-size:11.5px}.pq.cpt h1{font-size:19px}.pq.cpt .hd{padding-bottom:5px;margin-bottom:7px}.pq.cpt .cond{margin-bottom:7px}
-.pq.cpt th,.pq.cpt td{padding:3px 6px}.pq.cpt th{font-size:11px}.pq.cpt .pimg,.pq.cpt .noimg{width:52px;height:52px}.pq.cpt .pn{font-size:12px}
+.pq.cpt th,.pq.cpt td{padding:3px 6px}.pq.cpt th{font-size:11px}.pq.cpt .pimg,.pq.cpt .noimg{width:40px;height:40px}.pq.cpt .pn{font-size:12px}
 .pq.cpt .tot{margin-top:7px;gap:2px 22px}.pq.cpt .tot div{padding:2px 0}.pq.cpt .tot .em{font-size:13.5px}.pq.cpt .tot .em.pay{padding:5px 10px!important;margin-top:3px;font-size:14px}
 .pq.cpt .lump{margin-top:8px;padding:6px 10px}.pq.cpt .lump h3{font-size:13px;margin:0 0 5px}.pq.cpt .lump .why{gap:6px;margin-bottom:5px}.pq.cpt .lump .why>div{padding:3px 8px}.pq.cpt .lump .why b{font-size:13.5px}
 .pq.cpt .lump td,.pq.cpt .lump th{padding:2px 6px}.pq.cpt .feel{margin-top:8px;padding:6px 10px}.pq.cpt .feel h3{font-size:13px;margin:0 0 4px}.pq.cpt .feel .fr{padding:1px 0;font-size:11.5px}.pq.cpt .nt{margin-top:6px;font-size:10px}.pq.cpt h3{margin:10px 0 4px!important}.pq.cpt .lump .calc{margin:4px 0}.pq.cpt .lump .calc .fr{font-size:11.5px;padding:1px 0}.pq.cpt .pbars{margin:5px 0 4px;padding:5px 10px;gap:4px}.pq.cpt .pt{height:9px}
@@ -2474,10 +2474,10 @@ function buildPrint(mode){
   var sumMon=0,sumMon2=0,sumP=0,sumDisc=0;items.forEach(function(i){sumMon+=i.mon;sumMon2+=i.mon2;sumP+=i.P;sumDisc+=i.disc;});
   var f=cs&&cs.months[0]?cs.months[0].b+cs.months[0].p:0,cardTot=cs?cs.baseSum+cs.promoSum:0,extra=cs?cs.extra:0;
   var d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
-  var chName='삼성닷컴';
+
   var rows=items.map(function(i,k){var o=INFO[i.code]||{};
     var img=o.st==='ok'&&o.img?'<img class="pimg" src="'+esc(o.img)+'" alt="">':'<div class="noimg">이미지 없음</div>';
-    return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:96px">'+img+'</td><td><div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+i.code+'<br><span style="color:#555">'+i.y+'년('+i.N+'개월) · '+esc(i.type)+'</span>'+(MC?'<br><span style="display:inline-block;margin-top:3px;padding:1px 6px;border:1px solid #2563eb;border-radius:4px;color:#2563eb;font-size:11px">💳 '+(function(){var p=MC.per.filter(function(x){return x.codes.indexOf(i.code)>=0;})[0];return p?p.name:'카드 미지정';})()+'</span>':'')+'</td>'
+    return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:56px">'+img+'</td><td><div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+i.code+'<br><span style="color:#555">'+i.y+'년('+i.N+'개월) · '+esc(i.type)+'</span>'+(MC?'<br><span style="display:inline-block;margin-top:3px;padding:1px 6px;border:1px solid #2563eb;border-radius:4px;color:#2563eb;font-size:11px">💳 '+(function(){var p=MC.per.filter(function(x){return x.codes.indexOf(i.code)>=0;})[0];return p?p.name:'카드 미지정';})()+'</span>':'')+'</td>'
       +'<td class="r">'+won(i.mon)+'</td><td class="r">'+pct(i.rate)+'<br><span style="color:#555;font-size:11px">'+i.parts.map(function(p){return p[0].replace(' 할인','').replace('구독할인','구독')+' '+pct(p[1]);}).join('<br>')+'</span></td>'
       +'<td class="r">'+(i.P?won(i.P)+'<br><span style="color:#555;font-size:11px">('+i.pre+'%)</span>':'-')+'</td><td class="r"><b>'+won(i.mon2)+'</b></td></tr>';}).join('');
   var T=[['정상 월 구독료 합계',won(sumMon)],['정책 할인 합계','−'+won(sumDisc)],['선납금 합계 (일시불)',sumP?won(sumP):'-'],['할인 후 월 납부액',won(sumMon2)]];
@@ -2495,7 +2495,7 @@ function buildPrint(mode){
     +'<table><tr><th>No</th><th>제품</th><th>모델 · 계약</th><th>정상 월</th><th>할인</th><th>선납금</th><th>월 납부</th></tr>'+rows+'</table>'
     +'<div class="tot">'+T.map(function(x,k){return '<div'+(k===T.length-1?' class="em"':'')+'><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
     +'<div class="em pay"><span>'+(card&&cs.tier?'카드 적용 월 실 납부액 (첫 달)':'월 납부액')+'</span><span>'+won(Math.max(0,sumMon2-f))+'</span></div></div>'
-    +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 구독 가능 여부와 최종 금액은 삼성닷컴 주문 화면에서 확인해 주세요.<br>※ 할인율은 합산 적용, 금액은 공급가 기준 100원 단위 절사 후 부가세 포함. 제품 이미지·명칭 출처: 삼성닷컴.</div></div>';
+    +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 구독 가능 여부와 최종 금액은 매장에서 확인해 주세요.<br>※ 할인율은 합산 적용, 금액은 공급가 기준 100원 단위 절사 후 부가세 포함.</div></div>';
   if(mode==='feel'||mode==='feellump'||mode==='feelall'){
     var totPay=items.reduce(function(a,i){return a+i.mon2*i.N+i.P;},0),fN=Math.max.apply(null,items.map(function(i){return i.N;}));
     var sameN=items.every(function(i){return i.N===fN;}),fT=totPay-cardTot-extra-allP,fM=Math.round(fT/fN/10)*10;
@@ -2536,24 +2536,24 @@ function buildPrint(mode){
       +(LP.diff<=0
         ?'<div class="verdict good">✅ 구독이 일시불보다 <b>'+won(-LP.diff)+'</b> 더 저렴해요 <small>(월 '+won(-LP.diffM)+' 절약 + '+yTxt+' 무상수리연장)</small></div>'
         :'<div class="verdict">💡 월 <b>'+won(LP.diffM)+'</b> 차이로 <b>'+yTxt+' 무상수리연장</b>까지 <small>(총 차액 '+won(LP.diff)+' · 목돈 없이 매달 나눠서)</small></div>')
-      +'<small>※ 구독은 무상수리연장 서비스가 들어있습니다. 단순 금액 비교입니다. 일시불 구매가는 삼성닷컴 기준가(또는 상담 시 입력한 금액)입니다.'+(lSame?'':' 계약기간이 다른 모델은 최장 기간 기준입니다.')+(mode==='feellump'?' 월 체감가는 선납금과 포인트(1P=1원)를 계약 개월 수로 나눠 반영한 참고 금액이며, 실제 매달 결제 금액은 \'카드 적용 월 실 납부액\'입니다.':'')+'</small></div>';
+      +'<small>※ 구독은 무상수리연장 서비스가 들어있습니다. 단순 금액 비교입니다. 일시불 구매가는 기준가(또는 상담 시 입력한 금액)입니다.'+(lSame?'':' 계약기간이 다른 모델은 최장 기간 기준입니다.')+(mode==='feellump'?' 월 체감가는 선납금과 포인트(1P=1원)를 계약 개월 수로 나눠 반영한 참고 금액이며, 실제 매달 결제 금액은 \'카드 적용 월 실 납부액\'입니다.':'')+'</small></div>';
     html=html.replace('<div class="nt">',lh+'<div class="nt">');
   }
   var LCp=lumpCalcAll();if(S.prScope==='sub')LCp={items:[]};
   if(LCp.items.length){
     var hide=!!S.lHide,dotOn=(hide||S.lDot!==false)&&LCp.items.some(function(i){return lDot(i.code);});
     var lpk=LCp.PK,lrows=LCp.items.map(function(i,k){var o=INFO[i.code]||{};var img=o.st==='ok'&&o.img?'<img class="pimg" src="'+esc(o.img)+'" alt="">':'<div class="noimg">이미지 없음</div>';
-      return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:96px">'+img+'</td><td>'+(hide?'<div class="pn">'+esc(String(i.code).slice(0,4))+'******</div><span style="color:#555">'+esc(i.sub&&i.sub!==i.cat?i.cat+' · '+i.sub:i.cat||'')+' · 일시불</span>'
+      return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:56px">'+img+'</td><td>'+(hide?'<div class="pn">'+esc(String(i.code).slice(0,4))+'******</div><span style="color:#555">'+esc(i.sub&&i.sub!==i.cat?i.cat+' · '+i.sub:i.cat||'')+' · 일시불</span>'
         :'<div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+esc(i.code)+'<br><span style="color:#555">'+esc(i.cat)+' · 일시불'+(i.cb&&!LCp.noCB?' · 모델 캐시백 '+won(i.cb):'')+'</span>')+'</td>'+(dotOn?'<td class="r" style="color:#555">'+(lDot(i.code)?won(lDot(i.code)):'-')+'</td>':'')+'<td class="r"><b>'+(hide?'*****':i.lump?won(i.lump):'-')+'</b></td></tr>';}).join('');
     /* 타사 노출 방지: 모델명은 앞 4자리만, 캐시백 내역은 빼고 기준가 · 결제가 · 최종 혜택가만 (동욱 2026-12-04) */
     var LT=[['결제 금액 ('+LCp.items.length+'대)',won(LCp.tot)]];
     if(!hide)LCp.lines.forEach(function(x){if(x.show&&x.v)LT.push([x.label,'−'+won(x.v)]);});
     var lb='<h3 style="margin:18px 0 6px;font-size:15px">🛒 일시불 구매 <small style="font-weight:500;color:#555">(구독 다품목과 따로 계산)</small></h3>'
-      +'<table><tr><th>No</th><th>제품</th><th>모델</th>'+(dotOn?'<th>삼성닷컴 기준가</th>':'')+'<th>'+(hide?'결제가':'판매가')+'</th></tr>'+lrows+'</table>'
+      +'<table><tr><th>No</th><th>제품</th><th>모델</th>'+(dotOn?'<th>기준가</th>':'')+'<th>'+(hide?'결제가':'판매가')+'</th></tr>'+lrows+'</table>'
       +'<div class="tot">'+LT.map(function(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
       +'<div class="em pay"><span>일시불 최종 혜택가</span><span>'+won(LCp.net)+'</span></div></div>';
     var lpage='<div class="pq"><div class="hd"><div><h1>삼성 일시불 견적서</h1><small>'+POL_M+' 운영정책 기준 ('+POL_P+')</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'+lb
-      +'<div class="nt">※ 본 견적은 참고용이며 실제 구매 금액과 다를 수 있습니다. '+(hide?'최종 혜택가는 견적일 판촉 · 결제 조건 기준이며, 지급 시기와 조건은 매장 안내를 따릅니다.':'판매가 · 캐시백은 전자랜드 12월 일시불 판촉 기준이며, 캐시백 지급 시기와 조건은 판촉 안내를 따릅니다.')+''+(dotOn?' 삼성닷컴 기준가는 견적일 조회 금액(참고용)입니다.':'')+'</div></div>';
+      +'<div class="nt">※ 본 견적은 참고용이며 실제 구매 금액과 다를 수 있습니다. '+(hide?'최종 혜택가는 견적일 판촉 · 결제 조건 기준이며, 지급 시기와 조건은 매장 안내를 따릅니다.':'판매가 · 캐시백은 전자랜드 12월 일시불 판촉 기준이며, 캐시백 지급 시기와 조건은 판촉 안내를 따릅니다.')+''+(dotOn?' 기준가는 견적일 조회 금액(참고용)입니다.':'')+'</div></div>';
     /* 일시불 + 구독: 구독 1장 · 일시불 1장 (페이지 나눔) */
     if(items.length&&mode==='feelall'){
       var cr=function(a,b,c){return '<div class="fr'+(c?' '+c:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';};
