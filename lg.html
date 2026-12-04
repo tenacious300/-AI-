@@ -917,7 +917,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
         <div class="chips" id="channel"></div>
       </div>
       <div id="secPkg">
-        <div class="lbl">💍 혼수(웨딩) 패키지 <small style="font-weight:500;color:var(--sub)">전자랜드 단독 · 11/1~11/30</small></div>
+        <div class="lbl">💍 혼수(웨딩) 패키지 <small style="font-weight:500;color:var(--sub)">전자랜드 단독 · 12/1~12/31</small></div>
         <div class="chips" id="pkgPlan"></div>
       </div>
     </div>
@@ -1195,9 +1195,9 @@ function calc(code,r,pre){r._code=code;var extra=topUp(code,r),mon=r[R.fin]-extr
 /* ====== 상태 ====== */
 var S=lsGet('lgState')||{};
 S={cust:S.cust||'single',sbN:S.sbN||'1대',sel:null,cart:S.cart||[],card:S.card||'none',usage:S.usage||70,promo:S.promo!==false,multi:!!S.multi,mc:S.mc||[],mu:S.mu||{},cmpY:null,showTot:false,showFeel:false,lumpOn:false};
-/* 📦 LG 패키지(라이프스타일 패키지 자동 할인 · 💍 혼수(웨딩) 패키지): 12월 정책 미정이라 한국 시간 12/01 0시부터 숨김 (?price=next 로 미리 보기)
-   다시 켜려면 LPK_OFF 를 false 로 */
-var LPK_OFF=new Date(Date.now()+9*36e5).toISOString().slice(0,10)>='2026-12-01'||/[?&]price=next/.test(location.search);
+/* 📦 LG 패키지(라이프스타일 패키지 자동 할인 · 💍 혼수(웨딩) 패키지): 12월 웨딩 정책(12/1~12/31) 받아서 다시 켬
+   다음 달 정책이 늦으면 LPK_OFF 를 true 로 (숨김) */
+var LPK_OFF=false;
 if(LPK_OFF)S.cart.forEach(function(it){if(it.pk){delete it.pk;delete it.pkRate;}delete it.pkName;if(it.preK&&it.preK[0]==='p')it.preK='0';});
 function save(){lsPut('lgState',{cust:S.cust,sbN:S.sbN,cart:S.cart,card:S.card,usage:S.usage,promo:S.promo,multi:S.multi,mc:S.mc,mu:S.mu});}
 function isSb(r){return D.bd[r[R.bd]]==='소상공인';}
@@ -1382,13 +1382,13 @@ function payAt(i,m){return m<=i.N?(m<=i.hm?i.halfP:i.mon2):0;}
 /* ===== 혼수(웨딩) 패키지 시뮬레이션 ===== */
 var PKG=[
  {id:'w99',name:'웨딩 99플랜',rate:3.3,pre:10500000,cb:600000,ref:'선납 1,050만 · 월 9.9만',slots:[['TV',['OLED77C6FL','OLED77C6FS','OLED77C6FW']],['냉장고',['M876GBB232']],['세탁기',['FC2521SX6C.']]]},
- {id:'w77',name:'웨딩 77플랜',rate:3.8,pre:8200000,cb:300000,ref:'선납 820만 · 월 7.7만',slots:[['TV',['OLED77B6XS','OLED77B6XW']],['냉장고',['H876GBB111']],['세탁기',['W2520WHM.AKOR']]]},
- {id:'w66',name:'웨딩 66플랜',rate:3.6,pre:6800000,cb:100000,ref:'선납 680만 · 월 6.6만',slots:[['TV',['OLED65B6XS','OLED65B6XW']],['냉장고',['T876MEE1S1']],['세탁기',['W2520WHM.AKOR']]]},
+ {id:'w77',name:'웨딩 77플랜',rate:3.8,pre:8200000,cb:300000,ref:'선납 820만 · 월 7.7만',slots:[['TV',['OLED77B6XS','OLED77B6XW']],['냉장고',['H876GBB111']],['세탁기',['W2520WHM.AKOR3']]]},
+ {id:'w66',name:'웨딩 66플랜',rate:3.6,pre:6800000,cb:100000,ref:'선납 680만 · 월 6.6만',slots:[['TV',['OLED65B6XS','OLED65B6XW']],['냉장고',['T876MEE1S1']],['세탁기',['W2520WHM.AKOR3']]]},
  {id:'bpR',name:'BEST-PICK + 로봇청소기',rate:3,pre:1,cb:200000,best:1,slots:[['로봇청소기',['B95AWBH','B95AWBTH','N95THO','N95TWU','N95THU']]]},
  {id:'bpK',name:'BEST-PICK + 김치냉장고',rate:3,pre:1,cb:600000,best:1,noSbm:1,slots:[['김치냉장고',['Z386GBB241','Z484GBB152','Z495GBB251']]]}];
-var BP=[['TV',['OLED77C6FL','OLED77C6FS','OLED77C6FW','OLED65C6FS','OLED65C6FW','OLED77B6XS','OLED77B6XW','OLED65B6XS','OLED65B6XW','85QNED82BKS','85QNED82BKW','32LX6BKGA']],
- ['냉장고',['M876GBB232','G646GBB031','G646GBB032','H876GBB111','T876MEE1S1','D646GBB081','D646GBB021']],
- ['세탁기',['FC2521SX6C','FC2521SX6CX','FH25EAX','FH25EAF','FH25EA.','WA2525VMP6R','WA2525GEP6R','W2520WHM']]];
+var BP=[['TV',['OLED77C6FL','OLED77C6FS','OLED77C6FW','OLED65C6FS.AKRG','OLED65C6FW.AKRG','OLED77B6XS','OLED77B6XW','OLED65B6XS','OLED65B6XW','85QNED82BKS','85QNED82BKW','32LX6BKGA']],
+ ['냉장고',['M876GBB232','H876GBB111','T876MEE1S1','D646GBB081','D646GBB021']],
+ ['세탁기',['FC2521SX6C','FC2521SX6CX','FC2521EQ6C','FC2521EQ6CX','FH25EAX','FH25EAF','FH25EA.','WA2525VMP6R','W2520WHM.AKOR3']]];
 var PK={id:'',sel:{},preOn:true};
 function pkCodes(pfx){var o=[];pfx.forEach(function(p){D.m.forEach(function(m){if(m[0].indexOf(p)===0&&o.indexOf(m[0])<0)o.push(m[0]);});});return o;}
 function pkRows(code){var m=BY[code];if(!m)return [];var g={},o=[];m[2].forEach(function(r){if(isSb(r))return;var k=r[R.term]+'|'+r[R.ct]+'|'+r[R.cs]+'|'+r[R.cy];if(!g[k]){g[k]=[];o.push(k);}g[k].push(r);});
@@ -2078,7 +2078,7 @@ function lpPolicy(){var cur={};(window.LP_GOT||[]).forEach(function(g){cur[g.id]
    +all.map(function(P){var n=P[0].slice(3),on=cur[P[0]],fx=/고정형/.test(n);return '<tr style="'+(on?'background:#fdf2f8;font-weight:700':'')+'"><td style="'+th+'">'+P[2].length+'개</td><td style="'+th+';color:#be185d;font-weight:800">'+P[1]+'%</td><td style="'+th+';text-align:left">'+esc(n)+(on?' ✅':'')+(fx?' <small style="color:#7c3aed">💍</small>':'')+'</td>'
      +cols.map(function(c){return '<td style="'+th+'">'+(P[2].indexOf(c)>=0?'<span style="color:#be185d">●</span>':'<span style="color:#d1d5db">-</span>')+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>'
    +'<div style="margin-top:14px;background:#f8fafc;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.7">'
-   +'<b>💍 전자랜드 단독 웨딩 패키지 추가 혜택 (11/1~11/30)</b><br>· 웨딩 99플랜 + 캐시백 60만 · 77플랜 + 30만 · 66플랜 + 10만<br>· 웨딩 BEST-PICK + 로봇청소기(로니 포함) + 20만<br>· 웨딩 BEST-PICK + 김치냉장고(스탠드) + 60만 (스바미2 Max 제외)<br>'
+   +'<b>💍 전자랜드 단독 웨딩 패키지 추가 혜택 (12/1~12/31)</b><br>· 웨딩 99플랜 + 캐시백 60만 · 77플랜 + 30만 · 66플랜 + 10만<br>· 웨딩 BEST-PICK + 로봇청소기(로니 포함) + 20만<br>· 웨딩 BEST-PICK + 김치냉장고(스탠드) + 60만 (스바미2 Max 제외)<br>'
    +'<span style="color:var(--sub)">※ 💍 고정형 플랜은 \'혼수(웨딩) 패키지\' 칸에서 선택 · 할인액 = 정상 구독료 × 할인율 (100원 단위) · ✅ = 지금 견적에 적용 중</span></div>';
   $('#lpBody').innerHTML=h;}
 $('#lpTab').onclick=function(){lpPolicy();drawerOpen('#lpDrawer');};
@@ -2173,7 +2173,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v8.92';
+var VERSION='v8.93';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
