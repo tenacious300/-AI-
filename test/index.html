@@ -2715,6 +2715,8 @@ function buildPrint(mode){
       html=html+'<div class="pbrk"></div>'+lpage.replace('<div class="nt">',ab+'<div class="nt">');
     }else html=items.length?html+'<div class="pbrk"></div>'+lpage:lpage;
   }
+  /* 동욱 12/5: 모든 견적 인쇄 각 장 아래에 설치 시 고객 부담 비용 안내 (작은 글씨) */
+  html=html.replace(/(<div class="nt">[\s\S]*?<\/div>)/g,function(m){return m+instFeeHtml();});
   $('#printArea').innerHTML=html;
   var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
   return Promise.race([Promise.all(imgs.map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r;});})),new Promise(function(r){setTimeout(r,5000);})]);
