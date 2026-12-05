@@ -3746,6 +3746,8 @@ document.getElementById('iaX').onclick=function(){document.getElementById('iaMod
 document.getElementById('iaModal').onclick=function(ev){if(ev.target===this)this.classList.remove('on');};
 window.addEventListener('appinstalled',function(){INST=null;document.getElementById('iaModal').classList.remove('on');toast('앱을 설치했어요. 홈 화면에서 열어 보세요');setTimeout(iaShow,500);});
 iaShow();
+/* 새 화면 시안(ss-new.js)이 계산 엔진을 그대로 쓰도록 읽기 전용으로 열어 둠 — 계산 코드는 그대로 */
+window.SSX={S:S,MODELS:MODELS,byCode:byCode,catOf:catOf,subOf:subOf,uniqYears:uniqYears,maxYears:maxYears,calcItems:calcItems,won:won};
 
 (function(){var ios=/iPhone|iPad/i.test(navigator.userAgent)&&!window.navigator.standalone;if(ios&&!CUST&&!lsGet('instX'))setTimeout(function(){var b=$('#instBar');b.querySelector('span').innerHTML='📲 공유 버튼 → <b>홈 화면에 추가</b>로 앱처럼 쓸 수 있어요';$('#instGo').style.display='none';b.classList.add('on');},4000);})();
 
@@ -3954,6 +3956,6 @@ iaShow();
 (function(){var b=document.getElementById('moreBtn');if(!b)return;b.onclick=function(){var w=b.parentNode,o=w.classList.toggle('open');b.textContent=o?'접기 ▴':'더보기 ▾';try{localStorage.setItem('btnsOpen',o?'1':'');}catch(e){}};
   try{if(localStorage.getItem('btnsOpen')==='1')b.click();}catch(e){}})();
 </script>
-<script src="ux-draft.js?t=3"></script>
+<script src="ss-new.js?t=1"></script>
 </body>
 </html>
