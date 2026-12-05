@@ -7,7 +7,7 @@
   var H=document.documentElement;
   var $=function(s,r){return (r||document).querySelector(s);};
   var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
-  H.classList.add('cx','cx-d');
+  H.classList.add('cx-d');
 
   var CSS=''
   /* ===== D: 구독 계산기 / 다품목 계산기 메뉴 나누기 ===== */
