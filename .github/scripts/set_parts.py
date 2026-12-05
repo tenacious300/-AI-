@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """세트 · 원바디 · 패키지 모델 → 구성 단품 모델 매핑표 → data/set-parts.js, test/data/set-parts.js
    (동욱 2026-12-05: 세트코드를 치면 단품 모델과 삼스패 대상 여부를 바로 보여 주기)
-   대상 코드: 일시불 단가표 · 삼스패 · 삼세판 · BESPOKE 리스트 · 구독 단가표 (test/data 기준)
+   대상 코드: 세탁건조기만 (WH 원바디 · WD 콤보 등) — 일시불 단가표 · 삼스패 · 삼세판 · BESPOKE · 구독 단가표에서
    1) 삼성닷컴 검색으로 상품번호(goodsId)  2) 패키지면 스펙 탭 구성품 목록, 아니면 스펙 '기본정보'의 모델명 (세탁기) · 모델명 (건조기) …
    상품 페이지 '스펙' 탭이 쓰는 주소 (공식 공개 API 아님) · 이번에 못 받은 코드는 기존 값을 그대로 둠"""
 import json, os, re, sys, time, html, datetime, urllib.request, urllib.parse, urllib.error
@@ -37,17 +37,23 @@ def js_obj(path):
     return json.loads(t[t.index('{'):t.rindex('}') + 1])
 
 def codes():
+    """세탁건조기만 (동욱 2026-12-05: 세트코드는 세탁건조기만 보면 됨) — WH(원바디) · WD(콤보) 코드 + 리스트에서 품목이 세탁건조기인 코드"""
     o = set()
+    sd = lambda c, g='': bool(c) and isinstance(c, str) and (re.match(r'^(WH|WD)', c.strip().upper()) or re.search(r'세탁건조|콤보|원바디', g or ''))
     L = js_obj('test/data/lump.js')
-    for x in L.get('items', []): o.add(x.get('m'))
-    for x in (L.get('smartPkg') or {}).get('models', []): o.add(x[2])
+    for x in L.get('items', []):
+        if sd(x.get('m'), (x.get('g') or '') + (x.get('s') or '')): o.add(x.get('m'))
+    for x in (L.get('smartPkg') or {}).get('models', []):
+        if sd(x[2], x[0]): o.add(x[2])
     for k in ('sam3', 'bespoke'):
-        for x in (L.get(k) or {}).get('models', []): o.add(x[1])
+        for x in (L.get(k) or {}).get('models', []):
+            if sd(x[1], x[0]): o.add(x[1])
     for p in ('test/data/price-2612.js', 'data/price.js'):
         try:
-            for m in js_obj(p).get('models', []): o.add(m[0])
+            for m in js_obj(p).get('models', []):
+                if sd(m[0]): o.add(m[0])
         except Exception as e: print('읽기 실패', p, e)
-    return sorted(c.strip().upper() for c in o if c and isinstance(c, str))
+    return sorted(c.strip().upper() for c in o)
 
 def gid_of(code):
     t = post(SEARCH, {'clientCode': 'b2c', 'storeID': 1, 'countryCode': 'sec', 'startIndex': 0, 'requestCount': 30, 'clientName': 'scom',
@@ -101,7 +107,7 @@ def main():
     for p in ('data/set-parts.js', 'test/data/set-parts.js'):
         with open(os.path.join(ROOT, p), 'w', encoding='utf-8') as f: f.write(body)
     print('확인 %d · 세트 %d · 닷컴에 없음 %d · 실패 %d' % (ok, len(m), none, fail))
-    if ok < 50 and not m: sys.exit(1)
+    if ok < 10 and not m: sys.exit(1)
 
 if __name__ == '__main__':
     main()
