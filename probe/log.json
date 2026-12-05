@@ -1,0 +1,56 @@
+[
+ [
+  "WD90F25AHSN1",
+  "spec",
+  200,
+  {
+   "Access-Control-Allow-Origin": "https://tenacious300.github.io",
+   "Access-Control-Expose-Headers": "*"
+  }
+ ],
+ [
+  "WD90F25AHSN1",
+  "cstrt",
+  200,
+  {
+   "Access-Control-Allow-Origin": "https://tenacious300.github.io",
+   "Access-Control-Expose-Headers": "*"
+  }
+ ],
+ [
+  "WH90F2520BBHS",
+  "spec",
+  200,
+  {
+   "Access-Control-Allow-Origin": "https://tenacious300.github.io",
+   "Access-Control-Expose-Headers": "*"
+  }
+ ],
+ [
+  "WH90F2520BBHS",
+  "cstrt",
+  200,
+  {
+   "Access-Control-Allow-Origin": "https://tenacious300.github.io",
+   "Access-Control-Expose-Headers": "*"
+  }
+ ],
+ [
+  "WD90H25AHSN1",
+  "spec",
+  200,
+  {
+   "Access-Control-Allow-Origin": "https://tenacious300.github.io",
+   "Access-Control-Expose-Headers": "*"
+  }
+ ],
+ [
+  "WD90H25AHSN1",
+  "cstrt",
+  200,
+  {
+   "Access-Control-Allow-Origin": "https://tenacious300.github.io",
+   "Access-Control-Expose-Headers": "*"
+  }
+ ]
+]
