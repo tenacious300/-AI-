@@ -3,7 +3,8 @@
    - 일시불 금액은 전부 자료에서만 가져옴:
        · 판매가 · 월/추가/동시구매 C/B · 김치냉장고 스마트체인지 · 제휴카드 추가 C/B · 다품목 ● · 소진 → 일시불 단가표 (data/lump.js, 브랜드 'LG' 줄 · 관리자 '삼성 일시불' 탭 단가표 양식으로 올리면 같이 바뀜)
        · LG 전용 행사 (모델별 · 다품목 품목 수 · 결제 금액대) → data/lg-lump.js (tools/lg_lump_build.py 로 엑셀에서 만듦) · 끝난 행사는 자동으로 빠짐
-   - 전자랜드 제휴카드 금액대별 캐시백 · PAYCO 는 LG 적용 여부를 아직 확인 못 해서 넣지 않음 */
+   - 결제 수단 · 전자랜드 제휴카드 금액대별 캐시백 · 라이트 할부 · 신규 발급 · PAYCO 는 삼성 일시불과 같은 자료 · 같은 규칙 (동욱 2026-12-06 '적용')
+     PAYCO 결제는 캐시백 전부 미지급 · PAYCO 즉시 할인만 (삼성과 같음) */
 (function(){
   var X=window.LGX;if(!X||!document.getElementById('secCond'))return;
   var $=function(s,r){return (r||document).querySelector(s);},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
@@ -17,28 +18,37 @@
   var man=function(n){n=Math.round(n/1000)/10;return (n%1?n.toFixed(1):n)+'만';};
   var norm=function(s){return String(s||'').toUpperCase().replace(/[\s.\-·]/g,'');};
   var CARDN={'삼성':'삼성제휴카드','롯데':'롯데제휴카드','NH':'NH농협카드'};
-  var PAYS=[['etc','일반 결제']];ROWS.forEach(function(r){(r.card||[]).forEach(function(c){if(CARDN[c[0]]&&!PAYS.some(function(p){return p[0]===c[0];}))PAYS.push([c[0],CARDN[c[0]]]);});});
-  (POL.pols||[]).forEach(function(p){if(p.pay&&CARDN[p.pay]&&!PAYS.some(function(q){return q[0]===p.pay;}))PAYS.push([p.pay,CARDN[p.pay]]);});
+  /* 결제 수단: 삼성 일시불과 같은 목록 (그 외 카드 · 현금 없음, 첫 칸 롯데제휴카드가 기본) */
+  var PAYS=[['lotte','롯데제휴카드'],['samsung','삼성제휴카드'],['nh','NH농협카드'],['shw','신한 · 우리카드'],['payco','PAYCO']],KO={samsung:'삼성',lotte:'롯데',nh:'NH'};
 
   /* 상태: lgLump {buy:'sub'|'lump'|'both', lumps:[{code,p?,cb?,sc?,nx?,g?}], pay, add} */
-  var L=X.lsGet('lgLump')||{};L={buy:L.buy||'sub',lumps:L.lumps||[],pay:L.pay||'etc',add:+L.add||0,cat:null,q:''};
-  var save=function(){X.lsPut('lgLump',{buy:L.buy,lumps:L.lumps,pay:L.pay,add:L.add});};
+  var L=X.lsGet('lgLump')||{};L={buy:L.buy||'sub',lumps:L.lumps||[],pay:PAYS.some(function(p){return p[0]===L.pay;})?L.pay:'lotte',lite:!!L.lite,nw:!!L.nw,add:+L.add||0,cat:null,q:''};
+  var save=function(){X.lsPut('lgLump',{buy:L.buy,lumps:L.lumps,pay:L.pay,lite:L.lite,nw:L.nw,add:L.add});};
   var LGL=window.LGL={lumpOnly:function(){return L.buy==='lump';},after:function(){paint();}};
 
   /* ===== 계산 ===== */
   function items(){if(L.buy==='sub')return [];return L.lumps.map(function(l,k){var r=RBY[l.code]||{},
       cbA=(r.mcb||0)+(r.acb||0)+(r.scb||0),p=l.p!=null?l.p:(r.p||0),cb=l.cb!=null?l.cb:cbA,sc=l.sc!=null?l.sc:(r.sc||0),
-      card=(r.card||[]).filter(function(c){return c[0]===L.pay;}).reduce(function(a,c){return a+c[1];},0);
+      card=(r.card||[]).filter(function(c){return c[0]===KO[L.pay];}).reduce(function(a,c){return a+c[1];},0);
     return {k:k,code:l.code,g:r.g||l.g||X.catOf(l.code)||'',s:r.s||'',inDb:!!RBY[l.code],r:r,p:p,pOv:l.p!=null,cb:cb,cbOv:l.cb!=null,sc:sc,scOv:l.sc!=null,card:card,pol:0,nx:!!l.nx};});}
-  function calc(){var I=items(),pay=I.reduce(function(a,i){return a+i.p;},0),lines=[],pols=[];
-    var cb=I.reduce(function(a,i){return a+i.cb;},0),sc=I.reduce(function(a,i){return a+i.sc;},0),card=I.reduce(function(a,i){return a+i.card;},0);
-    (POL.pols||[]).forEach(function(P){if(!live(P))return;var payOk=!P.pay||P.pay===L.pay,inM=function(i){var m=P.models;if(!m)return true;return Array.isArray(m)?m.indexOf(i.code)>=0:m[i.code]!=null;},amt=0,txt='';
+  function calc(){var I=items(),pay=I.reduce(function(a,i){return a+i.p;},0),lines=[],pols=[],P0=L.pay,noCB=P0==='payco';
+    /* 카드 특별캐시백 (자료에 적힌 모델만) */
+    (LD.cardSpecial||[]).forEach(function(Z){if(Z.card!==KO[P0]||!live(Z))return;I.forEach(function(i){var a=(Z.models||{})[i.code];if(a)i.card+=a;});});
+    if(noCB)I.forEach(function(i){i.x0=1;});
+    var cb=noCB?0:I.reduce(function(a,i){return a+i.cb;},0),sc=noCB?0:I.reduce(function(a,i){return a+i.sc;},0),card=noCB?0:I.reduce(function(a,i){return a+i.card;},0);
+    /* 전자랜드 제휴카드 금액대별 · 라이트 할부 · 신규 발급 · PAYCO (삼성 일시불과 같은 자료 · 같은 규칙) */
+    var cardTier=0,cardTxt='',lite6=0,newCB=0,payco=0;
+    if(P0==='samsung'||P0==='lotte'){var CC=(LD.cards||[]).filter(function(c){return c.id===P0;})[0];
+      if(CC&&live(CC)){var tt=(CC.tiers||[]).filter(function(t){return pay>=t[0];});if(P0==='samsung'&&!L.lite)tt=tt.filter(function(t){return t[0]<15000000;});
+        var t=tt[tt.length-1];if(t){cardTier=t[1];cardTxt=man(t[0])+'↑';if(P0==='samsung'&&L.lite&&t[2])lite6=t[2];}if(P0==='samsung'&&L.nw)newCB=CC.newCB||0;}}
+    if(P0==='payco'&&live(LD.payco)){var pt=(LD.payco.tiers||[]).filter(function(t){return pay>=t[0];});if(pt.length)payco=pt[pt.length-1][1];}
+    (POL.pols||[]).forEach(function(P){if(!live(P))return;var payOk=!noCB&&(!P.pay||P.pay===KO[P0]),inM=function(i){var m=P.models;if(!m)return true;return Array.isArray(m)?m.indexOf(i.code)>=0:m[i.code]!=null;},amt=0,txt='';
       if(P.kind==='model'){I.forEach(function(i){var a=(P.models||{})[i.code];if(a&&payOk){amt+=a;i.pol+=a;}});if(!I.some(function(i){return (P.models||{})[i.code];}))return;}
       else if(P.kind==='multi'){var gs={};I.forEach(function(i){if(inM(i)&&i.g)gs[i.g]=1;});var n=Object.keys(gs).length,t=null;(P.tiers||[]).forEach(function(x){if(n>=x[0])t=x;});amt=payOk&&t?t[1]:0;txt=n+'품목'+(t?'':' · '+((P.tiers||[[0]])[0][0])+'품목부터');}
       else if(P.kind==='pay'){var ps=I.filter(inM).reduce(function(a,i){return a+i.p;},0),t2=null;(P.tiers||[]).forEach(function(x){if(ps>=x[0])t2=x;});amt=payOk&&t2?t2[1]:0;txt=t2?man(t2[0])+'↑':'';}
       pols.push({P:P,amt:amt,txt:txt,payOk:payOk});});
-    var polSum=pols.reduce(function(a,x){return a+x.amt;},0),ben=cb+sc+card+polSum+(L.add||0);
-    return {I:I,n:I.length,pay:pay,cb:cb,sc:sc,card:card,pols:pols,polSum:polSum,add:L.add||0,ben:ben,fin:pay-ben,have:I.filter(function(i){return i.p>0;}).length};}
+    var polSum=pols.reduce(function(a,x){return a+x.amt;},0),ben=cb+sc+card+cardTier+lite6+newCB+payco+polSum+(L.add||0);
+    return {I:I,n:I.length,pay:pay,cb:cb,sc:sc,card:card,noCB:noCB,cardTier:cardTier,cardTxt:cardTxt,lite6:lite6,newCB:newCB,payco:payco,pols:pols,polSum:polSum,add:L.add||0,ben:ben,fin:pay-ben,have:I.filter(function(i){return i.p>0;}).length};}
 
   /* ===== 화면 ===== */
   var CSS=''
@@ -146,8 +156,11 @@
     sLL.style.display=!sub&&C.n?'':'none';
     if(sub){big.textContent='';return;}
     /* ① 결제 수단 */
-    $('#llPay').innerHTML=PAYS.map(function(p){return '<button type="button" class="chip sm'+(L.pay===p[0]?' on':'')+'" data-pay="'+p[0]+'">'+esc(p[1])+'</button>';}).join('');
-    $('#llPayNote').innerHTML='카드 추가 캐시백은 일시불 단가표에 그 카드 금액이 적힌 모델만 들어가요. 전자랜드 제휴카드 금액대별 캐시백 · PAYCO는 LG 일시불 적용 여부를 확인한 뒤 넣을게요.';
+    $('#llPay').innerHTML=PAYS.map(function(p){var off=p[0]==='payco'&&!live(LD.payco);return '<button type="button" class="chip sm'+(L.pay===p[0]?' on':'')+'" data-pay="'+p[0]+'"'+(off?' disabled title="행사 기간 아님"':'')+'>'+esc(p[1])+'</button>';}).join('');
+    $('#llPayNote').innerHTML=(L.pay==='samsung'?'<label class="cmpchk"><input type="checkbox" id="llLite" '+(L.lite?'checked':'')+'>라이트 할부 24만↑ 이용 <small>(500만↑ +6만 · 1,500만↑ 구간 필수)</small></label> <label class="cmpchk"><input type="checkbox" id="llNew" '+(L.nw?'checked':'')+'>신규 발급 <small>(6개월 무실적 · +5만)</small></label>'
+      :L.pay==='lotte'?'당월 발급 + 당월 결제 (일시불 · 6/12/24개월 할부) · 발급 시 유치자 사번 꼭 입력 · 상조 결제 금액은 빼고 구간 판단'
+      :L.pay==='payco'&&LD.payco?'<span style="color:#b91c1c">⚠️ <b>PAYCO 결제는 캐시백 적용 불가</b> · 제품 캐시백 · 스마트체인지 · 카드 · 행사 모두 빠지고 PAYCO 즉시 할인만 들어가요 ('+md(LD.payco.start)+'~'+md(LD.payco.end)+')</span>':'')
+      +(L.pay==='samsung'||L.pay==='lotte'||L.pay==='nh'?'<div style="margin-top:4px">카드 모델별 추가 캐시백은 일시불 단가표에 그 카드 금액이 적힌 모델만 들어가요.</div>':'');
     /* ② 모델 담기 */
     var cs=cats();$('#llCats').innerHTML=cs.map(function(g){var n=ROWS.filter(function(r){return r.g===g;}).length;return '<button type="button" class="chip sm'+(L.cat===g&&!L.q?' on':'')+'" data-cat="'+esc(g)+'">'+esc(g)+' <small>'+n+'</small></button>';}).join('');
     var lst=$('#llList'),rows=L.q?search(L.q):L.cat?ROWS.filter(function(r){return r.g===L.cat;}):null;
@@ -156,11 +169,11 @@
     $('#llCnt').textContent=C.n?C.n+'대':'';
     var anySc=C.I.some(function(i){return i.sc;});
     $('#llCart').innerHTML=C.n?'<div class="scroll"><table class="ll-t"><tr><th>모델</th><th class="r">판매가</th><th class="r">제품 캐시백</th>'+(anySc?'<th class="r">🥬 스마트체인지</th>':'')+'<th class="r hm">카드 추가</th>'+(C.polSum?'<th class="r hm">LG 행사</th>':'')+'<th class="r">혜택가</th><th></th></tr>'
-      +C.I.map(function(i){var bn=i.cb+i.sc+i.card+i.pol;return '<tr><td class="m">'+esc(i.code)+'<small>'+esc(i.g||'')+(i.nx?' · 직접 넣음':i.inDb?'':' · 단가표에 없음')+'</small>'+(i.inDb?rowTags(i.r):'')+'</td>'
+      +C.I.map(function(i){var bn=i.x0?0:i.cb+i.sc+i.card+i.pol;return '<tr><td class="m">'+esc(i.code)+'<small>'+esc(i.g||'')+(i.nx?' · 직접 넣음':i.inDb?'':' · 단가표에 없음')+'</small>'+(i.inDb?rowTags(i.r):'')+'</td>'
         +'<td class="r"><input class="ll-in'+(i.pOv&&!i.nx?' ov':'')+'" inputmode="numeric" data-k="'+i.k+'" data-f="p" value="'+(i.p?i.p.toLocaleString():'')+'" placeholder="판매가"></td>'
         +'<td class="r"><input class="ll-in'+(i.cbOv&&!i.nx?' ov':'')+'" inputmode="numeric" data-k="'+i.k+'" data-f="cb" value="'+i.cb.toLocaleString()+'"></td>'
         +(anySc?'<td class="r"><input class="ll-in'+(i.scOv?' ov':'')+'" inputmode="numeric" data-k="'+i.k+'" data-f="sc" value="'+i.sc.toLocaleString()+'"></td>':'')
-        +'<td class="r hm">'+(i.card?'<span class="ll-mi">−'+won(i.card)+'</span>':'-')+'</td>'+(C.polSum?'<td class="r hm">'+(i.pol?'<span class="ll-mi">−'+won(i.pol)+'</span>':'-')+'</td>':'')
+        +'<td class="r hm">'+(i.card&&!i.x0?'<span class="ll-mi">−'+won(i.card)+'</span>':'-')+'</td>'+(C.polSum?'<td class="r hm">'+(i.pol?'<span class="ll-mi">−'+won(i.pol)+'</span>':'-')+'</td>':'')
         +'<td class="r ll-fin">'+won(i.p-bn)+'</td><td><button type="button" class="ll-x" data-del="'+i.k+'" aria-label="빼기">✕</button></td></tr>';}).join('')
       +'<tr class="ll-sumrow"><td>합계 '+C.n+'대</td><td class="r">'+won(C.pay)+'</td><td class="r">'+won(C.cb)+'</td>'+(anySc?'<td class="r">'+won(C.sc)+'</td>':'')+'<td class="r hm">'+(C.card?'−'+won(C.card):'-')+'</td>'+(C.polSum?'<td class="r hm">−'+won(C.I.reduce(function(a,i){return a+i.pol;},0))+'</td>':'')+'<td class="r ll-fin">'+won(C.pay-C.cb-C.sc-C.card-C.I.reduce(function(a,i){return a+i.pol;},0))+'</td><td></td></tr></table></div>'
       :'<div class="ll-note" style="padding:6px 2px">아직 담은 일시불 모델이 없어요. ②에서 <b>담기</b>를 누르세요.</div>';
@@ -169,8 +182,11 @@
     var lp=(POL.pols||[]).filter(live);
     $('#llPols').innerHTML=lp.length?C.pols.map(function(x){var P=x.P;return '<div class="ll-pol">🎁 <b>'+esc(P.name)+'</b> '+(P.start||P.end?'<small>'+md(P.start)+'~'+md(P.end)+'</small> ':'')+(P.pay?'<small>· '+esc(CARDN[P.pay]||P.pay)+' 결제만</small> ':'')+(x.txt?'· '+esc(x.txt)+' ':'')+'→ <b>'+(x.amt?'−'+won(x.amt):'대상 아님')+'</b>'+((P.rules||[]).length?'<div class="ll-note" style="margin-top:4px">'+P.rules.map(esc).join(' · ')+'</div>':'')+'</div>';}).join('')
       :'<div class="ll-pol wait">🎁 LG 다품목 · 일시불 행사는 자료를 받으면 여기에 자동으로 들어가요 (끝난 행사는 자동으로 빠져요). 지금은 일시불 단가표의 모델별 캐시백만 계산해요.</div>';
-    $('#llSum').innerHTML='<div class="ll-lines"><div><span>결제 금액 ('+C.n+'대 판매가 합)</span><b>'+won(C.pay)+'</b></div><div><span>제품 캐시백</span><b class="ll-mi">−'+won(C.cb)+'</b></div>'
-      +(C.sc?'<div><span>🥬 김치냉장고 스마트체인지</span><b class="ll-mi">−'+won(C.sc)+'</b></div>':'')+(C.card?'<div><span>'+esc(CARDN[L.pay]||'')+' 모델별 추가 CB</span><b class="ll-mi">−'+won(C.card)+'</b></div>':'')
+    $('#llSum').innerHTML='<div class="ll-lines"><div><span>결제 금액 ('+C.n+'대 판매가 합)</span><b>'+won(C.pay)+'</b></div><div><span>제품 캐시백'+(C.noCB?' · PAYCO 적용 불가':'')+'</span><b class="ll-mi">−'+won(C.cb)+'</b></div>'
+      +(C.sc?'<div><span>🥬 김치냉장고 스마트체인지</span><b class="ll-mi">−'+won(C.sc)+'</b></div>':'')+(C.card?'<div><span>'+esc(CARDN[KO[L.pay]]||'')+' 모델별 추가 CB</span><b class="ll-mi">−'+won(C.card)+'</b></div>':'')
+      +(L.pay==='samsung'||L.pay==='lotte'?'<div><span>'+esc(KO[L.pay])+'제휴 금액대별'+(C.cardTxt?' ('+C.cardTxt+')':'')+'</span><b class="ll-mi">−'+won(C.cardTier)+'</b></div>':'')
+      +(L.pay==='samsung'&&L.lite?'<div><span>삼성제휴 라이트 할부</span><b class="ll-mi">−'+won(C.lite6)+'</b></div>':'')+(L.pay==='samsung'&&L.nw?'<div><span>삼성카드 신규 발급</span><b class="ll-mi">−'+won(C.newCB)+'</b></div>':'')
+      +(L.pay==='payco'?'<div><span>PAYCO 즉시 할인</span><b class="ll-mi">−'+won(C.payco)+'</b></div>':'')
       +C.pols.filter(function(x){return x.amt;}).map(function(x){return '<div><span>'+esc(x.P.name)+'</span><b class="ll-mi">−'+won(x.amt)+'</b></div>';}).join('')
       +'<div><span>➕ 추가 캐시백 (직접 입력)</span><input class="ll-in'+(L.add?' ov':'')+'" inputmode="numeric" id="llAdd" value="'+(L.add?L.add.toLocaleString():'0')+'"></div></div>'
       +'<div class="ll-big"><div><small>결제 금액</small><b>'+won(C.pay)+'</b></div><div><small>혜택 합</small><b class="ll-mi">−'+won(C.ben)+'</b></div><div class="f"><small>일시불 최종 혜택가</small><b>'+won(C.fin)+'</b></div></div>'
@@ -200,6 +216,7 @@
   $('#llQ',box).addEventListener('keydown',function(e){if(e.key!=='Enter')return;var r=search(this.value)[0];if(r){add(r.m);X.toast(r.m+' 일시불로 담았어요');}});
   box.addEventListener('change',function(e){var t=e.target,v=+String(t.value).replace(/[^0-9]/g,'')||0;
     if(t.id==='llAdd'){L.add=v;save();X.render();return;}
+    if(t.id==='llLite'){L.lite=t.checked;save();X.render();return;}if(t.id==='llNew'){L.nw=t.checked;save();X.render();return;}
     if(t.dataset.f){var l=L.lumps[+t.dataset.k];if(!l)return;var f=t.dataset.f,r=RBY[l.code]||{},def=f==='p'?(r.p||0):f==='cb'?(r.mcb||0)+(r.acb||0)+(r.scb||0):(r.sc||0);
       if(t.value.trim()===''||(!l.nx&&v===def))delete l[f];else l[f]=v;save();X.fuLog('lump:edit');X.render();}});
 
