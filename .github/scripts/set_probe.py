@@ -11,3 +11,4 @@ for c in ['WD90F25AHSN1','WH90F2520BBHS','WD90H25AHSN1']:
         r=urllib.request.urlopen(urllib.request.Request('https://www.samsung.com/sec/aisearch/?searchvalue='+c,headers={**H,'Accept':'text/html'}),timeout=30).read()
         open(f'probe/{c}.page.html','wb').write(r)
     except Exception as e: open(f'probe/{c}.page.err','w').write(repr(e))
+# v2
