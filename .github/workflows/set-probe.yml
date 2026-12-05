@@ -1,0 +1,18 @@
+name: set-probe (임시)
+on:
+  push:
+    branches: [claude/project-thread-6cq3xw]
+    paths: ['.github/scripts/set_probe.js','.github/workflows/set-probe.yml']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node .github/scripts/set_probe.js
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f probe && git commit -qm "probe 결과" && git push -q origin HEAD:${GITHUB_REF_NAME}
