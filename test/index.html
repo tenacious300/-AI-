@@ -3537,8 +3537,15 @@ function specLoad(code,cb){if(SPC.data[code]!==undefined){cb();return;}SPC.data[
 function specLive(code){if(CUST)return Promise.resolve(null);var B='https://www.samsung.com/sec/xhr/goods/',SKIP=/인증|EMC|RF모듈|상품 기본/;
   var parse=function(t){var d=new DOMParser().parseFromString(t,'text/html'),o=[];d.querySelectorAll('dl').forEach(function(dl){var dt=dl.querySelector('dt'),sec=dt?dt.textContent.replace(/\s+/g,' ').trim():'';if(!sec||SKIP.test(sec))return;
     dl.querySelectorAll('li').forEach(function(li){var k=li.querySelector('.spec-title'),v=li.querySelector('.spec-desc');if(k)o.push([sec,k.textContent.replace(/\s+/g,' ').trim(),v?v.textContent.replace(/[\s\u00a0]+/g,' ').trim():'']);});});return o;};
-  return setGid(code).then(function(g){if(!g)return null;
-    return setPost(B+'getGoodsSpecList',{goodsId:g}).then(function(t){var sp=parse(t);if(sp.length)return {code:code,name:(INFO[code]||{}).name||'',spec:sp,live:1};
+  /* 닷컴에 똑같은 코드가 없으면 끝자리만 다른 코드(예: RK70F42F2XJ → RK70F42F2XJET1, 에어컨 …RS → …RT)의 스펙을 보여 주고 표에 그 코드를 적음 */
+  var alt='',CU=String(code).toUpperCase();
+  var gidOf=function(){var o=INFO[code];if(o&&o.gid)return Promise.resolve(o.gid);
+    return setPost(API_URL,{clientCode:'b2c',storeID:1,countryCode:'sec',startIndex:0,requestCount:30,clientName:'scom',projection:'["*"]',keyword:CU,siteCd:'sec',version:'v2',firstSearchYN:'true'}).then(function(t){var rs=(JSON.parse(t)||{}).searchResults||[],g='',best=null,bl=0;
+      rs.forEach(function(a){var m=String(a.modelCode||a.id||'').toUpperCase();if(!m||!a.goodsId)return;if(m===CU){g=a.goodsId;return;}
+        var n=0;while(n<m.length&&n<CU.length&&m[n]===CU[n])n++;if(n>=Math.max(7,Math.min(m.length,CU.length)-2)&&n>bl){bl=n;best=a;}});
+      if(g)return g;if(best){alt=String(best.modelCode||best.id);return best.goodsId;}return '';});};
+  return gidOf().then(function(g){if(!g)return null;
+    return setPost(B+'getGoodsSpecList',{goodsId:g}).then(function(t){var sp=parse(t);if(sp.length)return {code:code,name:(alt?'닷컴 '+alt+' 스펙 (끝자리만 다른 코드) · ':'')+((INFO[code]||{}).name||''),spec:sp,live:1};
       return setPost(B+'goodsSpec',{goodsId:g,goodsTpCd:'20'}).then(function(t2){var m=/data-cstrt-goods-id="(G\d+)"[^>]*data-disp-nm="([^"]*)"/.exec(t2);if(!m)return null;
         return setPost(B+'getGoodsSpecList',{goodsId:m[1],goodsTpCd:'20'}).then(function(t3){var sp3=parse(t3);return sp3.length?{code:code,name:(INFO[code]||{}).name||'',parts:'본체 '+m[2],spec:sp3,live:1}:null;});});});});}
 function specOpen(){fuLog('spec');var c=S.cart.map(function(x){return x.code;}).filter(function(c,i,a){return a.indexOf(c)===i;});
