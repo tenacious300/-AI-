@@ -86,6 +86,7 @@
       var NUMS=[['#secPick',2],['#secCart',3],['#secCard',4]],lumpTop=false;
       var setNum=function(sel,n){var e=$(sel+' .num');if(e&&e.textContent!==String(n))e.textContent=n;};
       var nums=function(){var both=bv0()==='both';NUMS.forEach(function(x){setNum(x[0],x[1]+(lumpTop&&both?1:0));});
+        var ph=$('#secPick h2'),pt=ph&&[].filter.call(ph.childNodes,function(n){return n.nodeType===3&&n.textContent.trim();})[0],pw=lumpTop&&both?'구독 모델':'모델 찾기';if(pt&&pt.textContent!==pw)pt.textContent=pw;
         var ln=$('#lumpNum');if(ln&&lumpTop){var want=both?'2':ln.textContent;if(ln.textContent!==want)ln.textContent=want;}};
       var order=function(top){if(!secL)return;lumpTop=top;
         if(top){if(secL.previousElementSibling!==sec)sec.parentNode.insertBefore(secL,sec.nextSibling);}
