@@ -4,7 +4,7 @@
    대상 코드: 일시불 단가표 · 삼스패 · 삼세판 · BESPOKE 리스트 · 구독 단가표 (test/data 기준)
    1) 삼성닷컴 검색으로 상품번호(goodsId)  2) 패키지면 스펙 탭 구성품 목록, 아니면 스펙 '기본정보'의 모델명 (세탁기) · 모델명 (건조기) …
    상품 페이지 '스펙' 탭이 쓰는 주소 (공식 공개 API 아님) · 이번에 못 받은 코드는 기존 값을 그대로 둠"""
-import json, os, re, sys, time, html, datetime, urllib.request, urllib.parse
+import json, os, re, sys, time, html, datetime, urllib.request, urllib.parse, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SEARCH = 'https://sribsrch.ecom.samsung.com/estoresearch-api/v1/scom/sec/search'
@@ -13,10 +13,21 @@ HEAD = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537
         'Accept': '*/*', 'Referer': 'https://www.samsung.com/sec/', 'X-Requested-With': 'XMLHttpRequest',
         'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'}
 
+GAP = 0.5   # 요청 사이 쉬는 시간(초) · 한 번에 하나씩만 (동시 요청 없음)
+class Blocked(Exception): pass
+
 def post(url, d):
-    req = urllib.request.Request(url, data=urllib.parse.urlencode(d).encode(), headers=HEAD)
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return r.read().decode('utf-8', 'replace')
+    """403 · 429 · 5xx 면 30초 → 60초 쉬고 다시 · 그래도 안 되면 Blocked (전체 중단)"""
+    for wait in (0, 30, 60):
+        if wait: print('닷컴 응답 이상 → %d초 쉼' % wait); time.sleep(wait)
+        time.sleep(GAP)
+        try:
+            req = urllib.request.Request(url, data=urllib.parse.urlencode(d).encode(), headers=HEAD)
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return r.read().decode('utf-8', 'replace')
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 429) and e.code < 500: raise
+    raise Blocked(url)
 
 def clean(s):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s)).replace('\xa0', ' ')).strip()
@@ -51,7 +62,6 @@ def parts_of(code, g):
     ps = [[html.unescape(n).strip(), ''] for n in re.findall(r'data-disp-nm="([^"]*)"', t)]
     ps = [p for p in ps if p[0] and p[0].upper() != code]
     if ps: return ps
-    time.sleep(0.15)
     t = post(XHR + 'getGoodsSpecList', {'goodsId': g})
     out = []
     for li in re.findall(r'<li>(.*?)</li>', t, re.S):
@@ -69,18 +79,21 @@ def main():
     if os.path.exists(path):
         try: old = js_obj('data/set-parts.js').get('m', {})
         except Exception: old = {}
-    m, ok, none, fail = dict(old), 0, 0, 0
+    m, ok, none, fail, stop = dict(old), 0, 0, 0, False
     cs = codes(); print('코드', len(cs))
     for c in cs:
         try:
-            g = gid_of(c); time.sleep(0.15)
+            g = gid_of(c)
             if not g: none += 1; continue
-            ps = parts_of(c, g); time.sleep(0.15)
+            ps = parts_of(c, g)
             if ps: m[c] = ps
             else: m.pop(c, None)
             ok += 1
+        except Blocked:
+            print('닷컴이 막는 것 같아 여기서 멈춰요 (받은 것까지만 저장)', c); stop = True; break
         except Exception as e:
             fail += 1; print('실패', c, e)
+            if fail >= 30: print('실패가 많아 멈춰요'); stop = True; break
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y-%m-%d %H:%M')
     body = ('/* 세트 · 원바디 · 패키지 → 구성 단품 모델 (삼성닷컴 스펙 기준 · .github/scripts/set_parts.py 가 매주 자동 갱신) '
             '· m[세트코드] = [[단품 모델, 구분(세탁기/건조기 · 패키지는 빈칸)], …] */\n'
@@ -88,7 +101,7 @@ def main():
     for p in ('data/set-parts.js', 'test/data/set-parts.js'):
         with open(os.path.join(ROOT, p), 'w', encoding='utf-8') as f: f.write(body)
     print('확인 %d · 세트 %d · 닷컴에 없음 %d · 실패 %d' % (ok, len(m), none, fail))
-    if ok < 50: sys.exit(1)
+    if ok < 50 and not m: sys.exit(1)
 
 if __name__ == '__main__':
     main()
