@@ -1191,6 +1191,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 .sp-add{position:relative;flex:1;min-width:150px}.sp-add input{width:100%;border:1px solid #ddd6fe;border-radius:10px;padding:8px 10px;font-size:13px}.sp-sug{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.12);max-height:240px;overflow:auto}.sp-sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;font-size:13px;cursor:pointer}.sp-sug button:hover{background:#f5f3ff}.sp-sug small{color:#64748b;margin-left:6px}
 .sp-t{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px;table-layout:fixed}.sp-t th,.sp-t td{padding:9px 8px;border-top:1px solid #f1f5f9;vertical-align:top;text-align:left;word-break:keep-all;overflow-wrap:anywhere}.sp-t thead th{background:#f5f3ff;color:#4c1d95;font-weight:900;border-top:0}.sp-t th.k{width:28%;color:#475569;font-weight:700;font-size:12.5px}.sp-t th.k small{display:block;color:#94a3b8;font-weight:500;font-size:11px}
 .sp-t tr.d td{background:#fffbeb;font-weight:800;color:#111827}.sp-t tr.d th.k{background:#fffbeb}.sp-plus{color:#15803d;font-weight:800}.sp-minus{color:#b91c1c;font-weight:800;text-decoration:line-through}.sp-sec{font-size:13px;font-weight:900;margin:14px 0 6px;color:#4c1d95}.sp-nm{display:block;font-size:11.5px;font-weight:500;color:#6b7280;margin-top:2px}
+.sum #sLumpTop .ltop{margin:6px 0 10px}.sum #sLumpTop .sg-sub{margin:12px -2px 0;padding-top:10px;border-top:1px dashed rgba(148,163,184,.5);font-size:13px;font-weight:800;opacity:.9}
 </style>
 <style>/* 모바일: '많이 찾는' 기간 버튼이 넘쳐 화면이 옆으로 밀리던 문제 · 모델코드가 즐겨찾기 버튼에 가리던 문제 */
 @media(max-width:600px){.tb .tbh{flex-wrap:wrap;row-gap:4px}.tb .per{margin-left:auto}
@@ -1422,6 +1423,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 <aside class="sticky" id="secSum">
   <section class="card sum">
     <h2 class="sum-h"><small>SAMSUNG AI SUBSCRIPTION</small>맞춤 구독 견적</h2>
+    <div id="sLumpTop" class="sum-l"></div>
     <div class="shd" id="sHead"></div>
     <div class="cap" id="sCap"></div>
     <div class="big" id="sBig">0원</div>
@@ -2510,15 +2512,17 @@ function render(){
         +(allPts?'<div class="tot"><span>혜택 합계 (1P = 1원)</span><span>'+won(cashBen+allPts)+'</span></div>':'')+'</div>';
     }
   }
-  var LC=renderLump();
+  var LC=renderLump(),LTOP='';
   if(LC&&LC.items.length){var rw=function(l,v,c){return '<div><span>'+l+'</span><span class="'+(c||'')+'">'+v+'</span></div>';};
     h+='<div class="sgrp"><div class="sg-h">🛒 일시불 <small style="opacity:.75;font-weight:500">(구독과 따로 계산)</small></div>'+rw('결제 금액 ('+LC.items.length+'대)',won(LC.tot))
       +(LC.ben-LC.pkgV?rw('캐시백 · 카드 · 할인','−'+won(LC.ben-LC.pkgV),'minus'):'')
       +(LC.pkgV?rw('🎁 일시불 다품목 ('+LC.PK.n+'품목'+(LC.PK.bonus.length?' + 라이트 '+LC.PK.bonus.length:'')+')','−'+won(LC.pkgV),'minus'):'')
       +rw('<b>일시불 최종 혜택가</b>','<b>'+won(LC.net)+'</b>')+(LC.ok?'':'<div class="snote" style="display:block">판매가가 비어 있는 모델이 있어요 ('+LC.have+' / '+LC.items.length+')</div>')+'</div>';
+    /* 일시불 + 구독 견적: 일시불을 맨 위, 구독은 그 밑 (동욱 2026-12-05) — 같은 내용을 위치만 옮김 */
+    if(n&&S.buy==='both'){var lg=h.lastIndexOf('<div class="sgrp"><div class="sg-h">🛒 일시불');LTOP='<div class="sgrp ltop">'+h.slice(lg+'<div class="sgrp">'.length)+'<div class="sg-sub">📱 구독</div>';h=h.slice(0,lg);}
     if(!n){$('#sCap').textContent='일시불 최종 혜택가';$('#sBig').textContent=won(LC.net);$('#sSub').textContent='결제 '+won(LC.tot)+' · 혜택 '+won(LC.ben)+(LC.pkgV?' (다품목 '+won(LC.pkgV)+' 포함)':'');}
   }
-  $('#sList').innerHTML=h;
+  $('#sList').innerHTML=h;$('#sLumpTop').innerHTML=LTOP;
   var lt=$('#lTog');if(lt)lt.onclick=function(){S.lumpOn=!S.lumpOn;if(S.lumpOn)fuLog('lump');render();};
   Array.prototype.forEach.call(document.querySelectorAll('#sList [data-lump]'),function(inp){
     inp.oninput=function(){var v=this.value.replace(/[^0-9]/g,'');this.value=v?(+v).toLocaleString():'';};
