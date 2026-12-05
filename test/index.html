@@ -158,13 +158,14 @@ input:focus,select:focus{outline:3px solid var(--pri-soft);border-color:var(--pr
 @media(max-width:959px){#secLump .lstick{display:none!important}}
 #secLump .lxbox{margin-top:10px;border:1.5px dashed #99f6e4;border-radius:12px;background:#f0fdfa;padding:10px 12px}
 #secLump .lxhd{font-size:13px;font-weight:800;color:#0f766e;margin-bottom:8px}#secLump .lxhd small{font-weight:500;color:#64748b;margin-left:4px}
+#secLump .lxm{position:relative;min-width:0}#secLump .lxm input{width:100%;box-sizing:border-box}#secLump .lxs{position:absolute;left:0;top:100%;z-index:30;min-width:100%;width:max-content;max-width:340px;max-height:260px;overflow:auto;background:#fff;border:1px solid #99f6e4;border-radius:8px;box-shadow:0 6px 18px rgba(15,23,42,.15);margin-top:2px}#secLump .lxs div{padding:6px 10px;cursor:pointer;font-size:13px;display:flex;gap:8px;justify-content:space-between}#secLump .lxs div b{font-weight:700}#secLump .lxs div small{color:#64748b;font-size:11px}#secLump .lxs div.on,#secLump .lxs div:hover{background:#ccfbf1}
 #secLump .lxrow{display:grid;grid-template-columns:minmax(120px,1.4fr) minmax(90px,1fr) minmax(90px,1fr) auto auto 26px;gap:6px;align-items:center;margin-top:6px}
 #secLump .lxrow input{min-height:0;height:36px;padding:4px 10px;font-size:13.5px;border-radius:8px;background:#fff}#secLump .lxrow input[name=p],#secLump .lxrow input[name=c]{text-align:right}
 #secLump .lxq{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;height:36px;overflow:hidden}#secLump .lxq button{width:28px;height:100%;border:0;background:#fff;color:#0f766e;font-weight:800;font-size:15px;cursor:pointer;padding:0}#secLump .lxq input{width:34px;height:100%;border:0;border-radius:0;text-align:center;padding:0;font-weight:800}
 #secLump .lxgo{height:36px;padding:0 14px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
 #secLump .lxx{border:0;background:transparent;color:#94a3b8;font-size:14px;cursor:pointer;padding:0}
 #secLump .lxmore{margin-top:8px;border:0;background:transparent;color:#0f766e;font-weight:800;font-size:13px;cursor:pointer;padding:4px 0}
-@media(max-width:600px){#secLump .lxrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding-bottom:8px;border-bottom:1px dashed #99f6e4}#secLump .lxrow input{min-width:0;width:100%}#secLump .lxrow input[name=m]{grid-column:1/3;grid-row:1}#secLump .lxrow .lxx{grid-column:3;grid-row:1;justify-self:end;width:26px}#secLump .lxrow input[name=p]{grid-column:1;grid-row:2}#secLump .lxrow input[name=c]{grid-column:2;grid-row:2}#secLump .lxq{grid-column:3;grid-row:2}#secLump .lxq input{width:30px}#secLump .lxgo{grid-column:1/4;grid-row:3}}
+@media(max-width:600px){#secLump .lxrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;padding-bottom:8px;border-bottom:1px dashed #99f6e4}#secLump .lxrow input{min-width:0;width:100%}#secLump .lxrow .lxm{grid-column:1/3;grid-row:1}#secLump .lxrow .lxx{grid-column:3;grid-row:1;justify-self:end;width:26px}#secLump .lxrow input[name=p]{grid-column:1;grid-row:2}#secLump .lxrow input[name=c]{grid-column:2;grid-row:2}#secLump .lxq{grid-column:3;grid-row:2}#secLump .lxq input{width:30px}#secLump .lxgo{grid-column:1/4;grid-row:3}}
 #secLump .lcart-h .lclr{min-height:0;height:32px;padding:0 10px;font-size:12px;color:#b91c1c}
 
 /* 일시불 화면 (시안 A 확정 2026-12-04): 블록 테두리 · 결제 수단별 색 */
@@ -2619,7 +2620,7 @@ onChip($('#lPay'),function(v){S.lpay=v;S.lov={};fuLog('lpay:'+v);render();});
 $('#lPayOpt').addEventListener('change',function(e){if(e.target.id==='lLite')S.lLite=e.target.checked;if(e.target.id==='lNew')S.lNew=e.target.checked;render();});
 /* 표에 없는 일시불 모델 직접 넣기: 담은 모델 표 밑 입력 줄 (모델명 · 금액 · 제품캐시 · 수량), '+ 줄 추가'로 여러 줄 */
 function lxRow(){var f=document.createElement('form');f.className='lxrow';f.setAttribute('autocomplete','off');
-  f.innerHTML='<input type="text" name="m" placeholder="모델명" aria-label="모델명"><input type="text" name="p" inputmode="numeric" placeholder="판매가" aria-label="판매가"><input type="text" name="c" inputmode="numeric" placeholder="제품캐시" aria-label="제품캐시"><span class="lxq"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><input type="text" name="q" inputmode="numeric" value="1" aria-label="수량"><button type="button" data-q="1" aria-label="수량 더하기">+</button></span><button type="submit" class="lxgo">담기</button><button type="button" class="lxx" aria-label="줄 지우기">✕</button>';
+  f.innerHTML='<span class="lxm"><input type="text" name="m" placeholder="모델명" aria-label="모델명" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="lxs" hidden></div></span><input type="text" name="p" inputmode="numeric" placeholder="판매가" aria-label="판매가"><input type="text" name="c" inputmode="numeric" placeholder="제품캐시" aria-label="제품캐시"><span class="lxq"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><input type="text" name="q" inputmode="numeric" value="1" aria-label="수량"><button type="button" data-q="1" aria-label="수량 더하기">+</button></span><button type="submit" class="lxgo">담기</button><button type="button" class="lxx" aria-label="줄 지우기">✕</button>';
   $('#lxRows').appendChild(f);return f;}
 function lxSync(){var r=$('#lxRows').children;[].forEach.call(r,function(f){f.querySelector('.lxx').style.visibility=r.length>1?'':'hidden';});}
 lxRow();lxSync();
@@ -2628,6 +2629,22 @@ $('#lxRows').addEventListener('input',function(e){var t=e.target;if(t.name==='p'
 $('#lxRows').addEventListener('click',function(e){var f=e.target.closest('.lxrow');if(!f)return;var b=e.target.closest('[data-q]');
   if(b){var q=f.elements.q,v=Math.max(1,Math.min(99,(+q.value||1)+(+b.dataset.q)));q.value=v;return;}
   if(e.target.closest('.lxx')){f.remove();if(!$('#lxRows').children.length)lxRow();lxSync();}});
+/* 직접 넣기 모델명 자동완성 (동욱 2026-12-05) — 일시불표 · 구독 단가표 · 삼스패 · 삼세판 · BESPOKE 모델코드에서 찾기 (앞이 맞는 것 먼저) */
+var LXI=null;function lxIdx(){if(LXI)return LXI;var o={},add=function(c,t){c=String(c||'').toUpperCase().trim();if(c&&!o[c])o[c]=t||'';};
+  (LD.items||[]).forEach(function(x){add(x.m,x.s||x.g);});MODELS.forEach(function(m){add(m.code||m[0],catOf(m));});
+  ((LD.smartPkg||{}).models||[]).forEach(function(x){add(x[2],x[1]||x[0]);});((LD.sam3||{}).models||[]).forEach(function(x){add(x[1],x[0]);});((LD.bespoke||{}).models||[]).forEach(function(x){add(x[1],x[0]);});
+  LXI=Object.keys(o).sort().map(function(c){return [c,o[c]];});return LXI;}
+function lxSug(inp){var box=inp.parentNode.querySelector('.lxs'),q=inp.value.toUpperCase().replace(/\s+/g,'');if(!q){box.hidden=true;return;}
+  var a=[],b=[];lxIdx().forEach(function(x){var i=x[0].indexOf(q);if(i===0)a.push(x);else if(i>0&&q.length>=2)b.push(x);});var r=a.concat(b).slice(0,30);
+  if(!r.length||(r.length===1&&r[0][0]===q)){box.hidden=true;return;}
+  box.innerHTML=r.map(function(x,i){return '<div data-lxv="'+esc(x[0])+'"'+(i===0?' class="on"':'')+'><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div>';}).join('');box.hidden=false;box.scrollTop=0;}
+function lxPick(inp,v){inp.value=v;inp.parentNode.querySelector('.lxs').hidden=true;var f=inp.form,n=f&&f.elements.p;if(n)n.focus();}
+$('#lxRows').addEventListener('input',function(e){if(e.target.name==='m')lxSug(e.target);});
+$('#lxRows').addEventListener('keydown',function(e){var t=e.target;if(t.name!=='m')return;var box=t.parentNode.querySelector('.lxs');if(box.hidden)return;var it=[].slice.call(box.children),i=it.findIndex(function(d){return d.classList.contains('on');});
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(i>=0)it[i].classList.remove('on');i=(i+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it[i].classList.add('on');it[i].scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'&&i>=0){e.preventDefault();lxPick(t,it[i].dataset.lxv);}else if(e.key==='Escape'){box.hidden=true;}});
+$('#lxRows').addEventListener('mousedown',function(e){var d=e.target.closest('[data-lxv]');if(!d)return;e.preventDefault();lxPick(d.closest('.lxm').querySelector('input'),d.dataset.lxv);});
+$('#lxRows').addEventListener('focusout',function(e){if(e.target.name==='m'){var box=e.target.parentNode.querySelector('.lxs');setTimeout(function(){box.hidden=true;},150);}});
 $('#lxRows').addEventListener('submit',function(e){e.preventDefault();var f=e.target,m=f.elements.m.value.trim().toUpperCase().replace(/\s+/g,''),pv=+(f.elements.p.value.replace(/[^0-9]/g,''))||0,cv0=+(f.elements.c.value.replace(/[^0-9]/g,''))||0,q=Math.max(1,Math.min(99,+f.elements.q.value||1));
   if(m.length<3){toast('모델명을 입력해 주세요');f.elements.m.focus();return;}
   S.lov={};for(var k=0;k<q;k++)S.lumps.push({code:m,lump:pv,manual:pv>0,nx:1,cbo:cv0?{pcb:cv0}:undefined});fuLog('add:lumpx');lumpLogSoon();if(!CUST)fetchInfo(m);
