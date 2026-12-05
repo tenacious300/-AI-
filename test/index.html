@@ -2163,14 +2163,17 @@ function lSearch(q){q=srchNorm(q);if(q.length<2)return [];var o=[],seen={};
 var LSP={};((LD.smartPkg||{}).models||[]).forEach(function(x){LSP[x[2]]=x;});
 /* 삼스패(스마트 패키지) 대상 엑셀의 품목 = 일시불 다품목 품목 수 기준. 에어컨 단가표 코드(…RS)는 엑셀 코드(…N)와 같은 모델 */
 function lAlias(code){code=String(code).toUpperCase();return (LD.alias||{})[code]||code;}
-function lSpOf(code){code=lAlias(code);if(LSP[code])return LSP[code];var k=code.replace(/RS$/,'N');if(LSP[k])return LSP[k];if(/^DW.+T$/.test(code)&&LSP[code.slice(0,-1)])return LSP[code.slice(0,-1)];return null;}
+function lSpOf(code){code=lAlias(code);if(LSP[code])return LSP[code];var k=code.replace(/RS$/,'N');if(LSP[k])return LSP[k];if(/^DW.+T$/.test(code)&&LSP[code.slice(0,-1)])return LSP[code.slice(0,-1)];return lPfx((LD.smartPkg||{}).models,code,2);}
 function lKey(it){if(it.lite||LLITE[it.code])return '+3만';var x=lSpOf(it.code);return x?x[0]:null;}
 function lumpItems(){return (S.buy==='sub'?[]:S.lumps||[]).map(function(l){var r=lRow(l.code)||{},m=byCode[l.code],auto=r.p||(l.nx?0:infoLp(l.code))||0,o=INFO[l.code]||{};
   var cbA=(r.mcb||0)+(r.acb||0)+(r.scb||0)+(r.sc||0),cbt={},cbov={},cb=0;['mcb','acb','scb','sc','pcb'].forEach(function(k){var ov=l.cbo&&l.cbo[k]!=null;cbt[k]=ov?l.cbo[k]:(r[k]||0);cbov[k]=ov;cb+=cbt[k];});
   var spx=lSpOf(l.code)||[];
   return {cbt:cbt,cbov:cbov,at:{card:0,s3:0,bs:0,prem:0,sbar:0},spk:lKey({code:l.code}),cbA:cbA,code:l.code,g:r.g||(m?catOf(m):spx[0]||''),s:r.s||(m?subOf(m):spx[1]||''),cat:r.g||(m?catOf(m):spx[0]||''),sub:r.s||(m?subOf(m):spx[1]||(spx[0]?'':'직접 추가')),lump:l.manual?l.lump:auto,manual:!!l.manual,auto:auto,src:r.p?'12월 판매가':auto?'삼성닷컴 기준가':'',st:o.st,
     row:r,inDb:!!LBY[l.code],cb:cb,mu:!!(lSpOf(l.code)||r.lite),lite:!!(r.lite),card:r.card||[],note:r.note||'',sold:!!r.sold};});}
-function lMatch(list,code){code=String(code).toUpperCase();var al=(LD.alias||{})[code];if(al){var ra=lMatch(list,al);if(ra)return ra;}/* 정확히 같은 코드만 · 예외: 에어컨 N ↔ 단가표 RS 세트코드, 식세기 끝 T (동욱 확인) — 앞자리만 같은 다른 모델(예: RK70F42F2XJ ≠ RK70F42F2X)은 대상 아님 */var o=null;(list||[]).forEach(function(x){if(!o&&x[1]===code)o=x;});if(o)return o;(list||[]).forEach(function(x){if(o)return;var k=x[1];if((/N$/.test(k)&&/RS$/.test(code)&&code.slice(0,-2)===k.slice(0,-1))||(/^DW.+T$/.test(code)&&code.slice(0,-1)===k))o=x;});return o;}
+/* 끝자리만 다른 같은 모델 (동욱 2026-12-05: WD90F25AHS = WD90F25AHSN1) — 정확히 같은 코드가 없을 때만, 한 코드가 다른 코드 + 뒷자리이고 앞 7자 이상 같으면 같은 모델로 봄 · 여러 개면 가장 길게 겹치는 것 */
+var LPFX_NO={RK70F42F2XJ:'RK70F42F2X'};/* 동욱 확인: 다른 모델 */
+function lPfx(list,code,ci){code=String(code).toUpperCase();var o=null,ex=list===(LD.bespoke||{}).models?(LD.bespoke.exclude||[]):[];if(ex.some(function(e){e=String(e).toUpperCase();return e.length>=7&&(code.indexOf(e)===0||e.indexOf(code)===0);}))return null;(list||[]).forEach(function(x){var k=String(x[ci]||'').toUpperCase(),n=Math.min(k.length,code.length);if(n<7||k===code||LPFX_NO[code]===k||LPFX_NO[k]===code)return;if((code.indexOf(k)===0||k.indexOf(code)===0)&&(!o||String(o[ci]).length<k.length))o=x;});return o;}
+function lMatch(list,code){code=String(code).toUpperCase();var al=(LD.alias||{})[code];if(al){var ra=lMatch(list,al);if(ra)return ra;}/* 정확히 같은 코드만 · 예외: 에어컨 N ↔ 단가표 RS 세트코드, 식세기 끝 T (동욱 확인) — 앞자리만 같은 다른 모델(예: RK70F42F2XJ ≠ RK70F42F2X)은 대상 아님 */var o=null;(list||[]).forEach(function(x){if(!o&&x[1]===code)o=x;});if(o)return o;(list||[]).forEach(function(x){if(o)return;var k=x[1];if((/N$/.test(k)&&/RS$/.test(code)&&code.slice(0,-2)===k.slice(0,-1))||(/^DW.+T$/.test(code)&&code.slice(0,-1)===k))o=x;});if(o)return o;return lPfx(list,code,1);}
 function lumpCalcAll(){var L=lumpItems(),pay=L.reduce(function(a,i){return a+(i.lump||0);},0),have=L.filter(function(i){return i.lump>0;}).length,P=S.lpay==='etc'||!S.lpay?'lotte':S.lpay;
   var SP=LD.smartPkg||{},five=P!=='payco',noCB=P==='payco',spOn=lLive(SP);
   /* 일시불 다품목 (스마트 패키지): 대상(다품목 ●) 모델 품목 수 · 같은 품목 1번 · 라이트 모델은 대당 3만 (최대 3대, 2품목↑ 동시구매) */
@@ -3795,7 +3798,7 @@ document.getElementById('iaModal').onclick=function(ev){if(ev.target===this)this
 window.addEventListener('appinstalled',function(){INST=null;document.getElementById('iaModal').classList.remove('on');toast('앱을 설치했어요. 홈 화면에서 열어 보세요');setTimeout(iaShow,500);});
 iaShow();
 /* 새 화면 시안(ss-new.js)이 계산 엔진을 그대로 쓰도록 읽기 전용으로 열어 둠 — 계산 코드는 그대로 */
-window.SSX={S:S,MODELS:MODELS,byCode:byCode,catOf:catOf,subOf:subOf,uniqYears:uniqYears,maxYears:maxYears,calcItems:calcItems,won:won};
+window.SSX={S:S,MODELS:MODELS,byCode:byCode,catOf:catOf,subOf:subOf,uniqYears:uniqYears,maxYears:maxYears,calcItems:calcItems,won:won,lSpOf:lSpOf,lMatch:lMatch};
 
 (function(){var ios=/iPhone|iPad/i.test(navigator.userAgent)&&!window.navigator.standalone;if(ios&&!CUST&&!lsGet('instX'))setTimeout(function(){var b=$('#instBar');b.querySelector('span').innerHTML='📲 공유 버튼 → <b>홈 화면에 추가</b>로 앱처럼 쓸 수 있어요';$('#instGo').style.display='none';b.classList.add('on');},4000);})();
 
