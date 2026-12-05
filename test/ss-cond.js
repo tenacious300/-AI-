@@ -45,6 +45,7 @@
   /* TV 프리미엄 쿠폰 */
   +'.cx-d #tvpWrap{border:1.5px dashed #fb923c!important;border-radius:14px!important;background:#fff8f1!important;padding:12px 14px!important;box-shadow:none!important}'
   +'.cx-d #tvpWrap>.lbl{margin:0 0 8px!important;color:#9a3412;font-size:14px}'
+  +'.cx-d #secLump #tvpWrap{margin:10px 0!important}'
   +'.cx-d .cx-dd{display:inline-block;margin:0 6px;padding:1px 7px;border-radius:6px;background:#ea580c;color:#fff;font-size:11.5px;font-weight:800;vertical-align:1px}'
   +'.cx-d #tvpOpt{margin-top:8px;padding-top:8px;border-top:1px dashed #fed7aa}';
 
@@ -90,7 +91,11 @@
         var ln=$('#lumpNum');if(ln&&lumpTop){var want=both?'2':ln.textContent;if(ln.textContent!==want)ln.textContent=want;}};
       var order=function(top){if(!secL)return;lumpTop=top;
         if(top){if(secL.previousElementSibling!==sec)sec.parentNode.insertBefore(secL,sec.nextSibling);}
-        else if(anchor.nextSibling!==secL)anchor.parentNode.insertBefore(secL,anchor.nextSibling);nums();};
+        else if(anchor.nextSibling!==secL)anchor.parentNode.insertBefore(secL,anchor.nextSibling);
+        /* TV 프리미엄 패키지: 다품목 계산기에서는 일시불 ① 결제 수단 바로 밑 (동욱 2026-12-05) */
+        var tv=$('#tvpWrap'),pay=$('#lbPay');if(tv&&pay){if(!tv._home){tv._home=document.createComment('tvp');tv.parentNode.insertBefore(tv._home,tv);}
+          if(top){if(pay.nextElementSibling!==tv)pay.parentNode.insertBefore(tv,pay.nextSibling);}else if(tv._home.nextSibling!==tv)tv._home.parentNode.insertBefore(tv,tv._home.nextSibling);}
+        nums();};
       if($('#lumpNum'))new MutationObserver(nums).observe($('#lumpNum'),{childList:true,characterData:true,subtree:true});
       var badge=function(){var n=function(s){var m=/\d+/.exec(($(s)||{}).textContent||'');return m?m[0]:'';};$('#cxBdS').textContent=n('#cartCnt');$('#cxBdL').textContent=n('#lumpCnt');};
       var sync=function(){var bv=bv0(),cv=(($('#custType .chip.on')||{}).dataset||{}).v||'single';

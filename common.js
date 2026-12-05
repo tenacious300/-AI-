@@ -176,3 +176,44 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
   var go=function(){if(document.getElementById('xmasCss'))return;var st=document.createElement('style');st.id='xmasCss';st.textContent=css;document.head.appendChild(st);document.documentElement.classList.add('xmas');
     var s=document.createElement('div');s.className='xm-snow';for(var i=0;i<16;i++){var f=document.createElement('i');f.textContent='❄';f.style.left=(Math.random()*100)+'%';f.style.fontSize=(8+Math.random()*10)+'px';f.style.animationDuration=(9+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*15)+'s';s.appendChild(f);}document.body.appendChild(s);};
   if(document.body)go();else document.addEventListener('DOMContentLoaded',go);})();
+
+/* 📱 휴대폰 뒤로가기 = 열린 창만 닫기 (동욱 2026-12-05: [스펙] 창에서 뒤로가기 누르면 계산기가 꺼짐)
+   창(옆 창 · 팝업 · 견적 보기 · 사진 크게)이 열리면 방문 기록을 하나 넣어 두고, 뒤로가기가 오면 맨 위 창만 닫음.
+   ✕ · 바깥 눌러 닫으면 넣어 둔 기록을 다시 빼서 그다음 뒤로가기는 원래대로 동작.
+   옆 창(.drawer)은 오른쪽으로 밀어도 닫힘 (표를 옆으로 넘겨 본 상태면 표가 먼저 움직임) */
+(function(){
+  var NOBACK={blkModal:1};  /* 꼭 봐야 하는 차단 안내는 뒤로가기로 안 닫음 */
+  function q(s){return document.querySelector(s);}
+  function topClose(){  /* 맨 위에 떠 있는 창을 닫는 함수 (없으면 null) */
+    var z=q('.zoom.on');if(z)return function(){z.classList.remove('on');};
+    var ms=[].filter.call(document.querySelectorAll('.modal.on'),function(m){return !NOBACK[m.id];});
+    if(ms.length){var m=ms[ms.length-1];return function(){var x=m.querySelector('[id$="Close"],.mclose,.dclose');if(x&&/닫기|✕|취소/.test(x.textContent+(x.getAttribute('aria-label')||'')))x.click();else m.classList.remove('on');};}
+    var v=q('.qv.on');if(v)return function(){var x=v.querySelector('#qvX');if(x)x.click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));};
+    var bg=q('#careBg.on');if(bg)return function(){bg.click();};
+    return null;}
+  var pushed=false,ign=0,busy=false;
+  function sync(){busy=false;var open=!!topClose();
+    if(open&&!pushed){pushed=true;try{history.pushState({ov:1},'',location.href);}catch(e){pushed=false;}}
+    else if(!open&&pushed){pushed=false;if(history.state&&history.state.ov){ign++;history.back();}}}
+  window.addEventListener('popstate',function(){
+    if(ign){ign--;return;}
+    if(!pushed)return;pushed=false;
+    var c=topClose();if(c)c();
+    setTimeout(sync,0);});  /* 창 위에 창(사진 크게 등)이 남아 있으면 다시 기록 */
+  function start(){
+    new MutationObserver(function(){if(!busy){busy=true;setTimeout(sync,0);}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+    sync();
+    /* 옆 창 오른쪽으로 밀어서 닫기 */
+    var d=null,x0=0,y0=0,dx=0,mode=0,t0=0;
+    document.addEventListener('touchstart',function(e){var el=e.target.closest&&e.target.closest('.drawer.on');d=null;mode=0;dx=0;if(!el||e.touches.length>1)return;
+      for(var n=e.target;n&&n!==el;n=n.parentElement){if(n.scrollLeft>0)return;if(/^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName)||n.type==='range')return;}
+      d=el;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
+    document.addEventListener('touchmove',function(e){if(!d)return;var t=e.touches[0];dx=t.clientX-x0;var dy=t.clientY-y0;
+      if(!mode){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(dx>0&&Math.abs(dx)>Math.abs(dy)*1.3){mode=1;d.style.transition='none';}else{d=null;return;}}
+      d.style.transform='translateX('+Math.max(0,dx)+'px)';},{passive:true});
+    function end(){if(!d||!mode){d=null;return;}var el=d;d=null;var fast=dx>40&&dx/(Date.now()-t0)>0.5;
+      el.style.transition='';el.style.transform='';
+      if(dx>Math.min(110,el.offsetWidth*0.3)||fast){var bg=q('#careBg');if(bg)bg.click();}}
+    document.addEventListener('touchend',end);document.addEventListener('touchcancel',function(){dx=0;end();});}
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();

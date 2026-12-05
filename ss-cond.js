@@ -45,6 +45,7 @@
   /* TV 프리미엄 쿠폰 */
   +'.cx-d #tvpWrap{border:1.5px dashed #fb923c!important;border-radius:14px!important;background:#fff8f1!important;padding:12px 14px!important;box-shadow:none!important}'
   +'.cx-d #tvpWrap>.lbl{margin:0 0 8px!important;color:#9a3412;font-size:14px}'
+  +'.cx-d #secLump #tvpWrap{margin:10px 0!important}'
   +'.cx-d .cx-dd{display:inline-block;margin:0 6px;padding:1px 7px;border-radius:6px;background:#ea580c;color:#fff;font-size:11.5px;font-weight:800;vertical-align:1px}'
   +'.cx-d #tvpOpt{margin-top:8px;padding-top:8px;border-top:1px dashed #fed7aa}';
 
@@ -81,6 +82,21 @@
       s1.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b)cl('#custType .chip[data-v="'+b.dataset.c+'"]');});
       s2.addEventListener('click',function(e){var b=e.target.closest('[data-b]');if(b)cl('#buyType .chip[data-v="'+b.dataset.b+'"]');});
       var arrow=function(){var o=$('button.on',s1);if(!o||!am)return;var r=am.getBoundingClientRect(),c=o.getBoundingClientRect();if(r.width&&c.width)am.style.setProperty('--ax',Math.max(8,c.left+c.width/2-r.left-6)+'px');};
+      /* 다품목 계산기: 일시불을 위로, 구독(모델 찾기 · 담은 모델 · 제휴카드)은 그 밑으로 — 섹션 자리만 옮기고 번호를 맞춤 */
+      var secL=$('#secLump'),anchor=document.createComment('secLump');if(secL)secL.parentNode.insertBefore(anchor,secL);
+      var NUMS=[['#secPick',2],['#secCart',3],['#secCard',4]],lumpTop=false;
+      var setNum=function(sel,n){var e=$(sel+' .num');if(e&&e.textContent!==String(n))e.textContent=n;};
+      var nums=function(){var both=bv0()==='both';NUMS.forEach(function(x){setNum(x[0],x[1]+(lumpTop&&both?1:0));});
+        var ph=$('#secPick h2'),pt=ph&&[].filter.call(ph.childNodes,function(n){return n.nodeType===3&&n.textContent.trim();})[0],pw=lumpTop&&both?'구독 모델':'모델 찾기';if(pt&&pt.textContent!==pw)pt.textContent=pw;
+        var ln=$('#lumpNum');if(ln&&lumpTop){var want=both?'2':ln.textContent;if(ln.textContent!==want)ln.textContent=want;}};
+      var order=function(top){if(!secL)return;lumpTop=top;
+        if(top){if(secL.previousElementSibling!==sec)sec.parentNode.insertBefore(secL,sec.nextSibling);}
+        else if(anchor.nextSibling!==secL)anchor.parentNode.insertBefore(secL,anchor.nextSibling);
+        /* TV 프리미엄 패키지: 다품목 계산기에서는 일시불 ① 결제 수단 바로 밑 (동욱 2026-12-05) */
+        var tv=$('#tvpWrap'),pay=$('#lbPay');if(tv&&pay){if(!tv._home){tv._home=document.createComment('tvp');tv.parentNode.insertBefore(tv._home,tv);}
+          if(top){if(pay.nextElementSibling!==tv)pay.parentNode.insertBefore(tv,pay.nextSibling);}else if(tv._home.nextSibling!==tv)tv._home.parentNode.insertBefore(tv,tv._home.nextSibling);}
+        nums();};
+      if($('#lumpNum'))new MutationObserver(nums).observe($('#lumpNum'),{childList:true,characterData:true,subtree:true});
       var badge=function(){var n=function(s){var m=/\d+/.exec(($(s)||{}).textContent||'');return m?m[0]:'';};$('#cxBdS').textContent=n('#cartCnt');$('#cxBdL').textContent=n('#lumpCnt');};
       var sync=function(){var bv=bv0(),cv=(($('#custType .chip.on')||{}).dataset||{}).v||'single';
         if(bv!=='sub')lastLump=bv;var sub=bv==='sub';H.classList.toggle('cx-sub',sub);H.classList.toggle('cx-lump',!sub);H.classList.toggle('cx-lump1',bv==='lump');
@@ -88,7 +104,7 @@
         $$('button',menu).forEach(function(b){b.classList.toggle('on',(b.dataset.m==='sub')===sub);});
         $$('button',s1).forEach(function(b){b.classList.toggle('on',b.dataset.c===cv);});
         $$('button',s2).forEach(function(b){b.classList.toggle('on',b.dataset.b===bv);});
-        badge();requestAnimationFrame(arrow);};
+        order(!sub);badge();requestAnimationFrame(arrow);};
       var mo=new MutationObserver(sync);mo.observe($('#buyType'),{attributes:true,subtree:true,attributeFilter:['class']});mo.observe($('#custType'),{attributes:true,subtree:true,attributeFilter:['class']});
       ['#cartCnt','#lumpCnt'].forEach(function(s){var e=$(s);if(e)new MutationObserver(badge).observe(e,{childList:true,characterData:true,subtree:true});});
       window.addEventListener('resize',arrow);sync();setTimeout(sync,400);
