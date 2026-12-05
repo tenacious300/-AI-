@@ -3531,7 +3531,16 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-spon
 
 function specBase(){return (window.TEST_MODE?'../':'')+'data/spec/ss/';}
 function specLoad(code,cb){if(SPC.data[code]!==undefined){cb();return;}SPC.data[code]=null;
-  fetch(specBase()+String(code).replace(/[^A-Za-z0-9._-]/g,'_')+'.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.ok?r.json():null;}).then(function(j){SPC.data[code]=j||false;cb();},function(){SPC.data[code]=false;cb();});}
+  var live=function(){specLive(code).then(function(j){SPC.data[code]=j||false;cb();},function(){SPC.data[code]=false;cb();});};
+  fetch(specBase()+String(code).replace(/[^A-Za-z0-9._-]/g,'_')+'.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.ok?r.json():null;}).then(function(j){if(j){SPC.data[code]=j;cb();}else live();},live);}
+/* 저장된 스펙이 없는 모델(일시불 전용 등)은 삼성닷컴 스펙을 바로 읽어 옴 (동욱 2026-12-05) — 세트 확인과 같은 방법 (referrer 없이) */
+function specLive(code){if(CUST)return Promise.resolve(null);var B='https://www.samsung.com/sec/xhr/goods/',SKIP=/인증|EMC|RF모듈|상품 기본/;
+  var parse=function(t){var d=new DOMParser().parseFromString(t,'text/html'),o=[];d.querySelectorAll('dl').forEach(function(dl){var dt=dl.querySelector('dt'),sec=dt?dt.textContent.replace(/\s+/g,' ').trim():'';if(!sec||SKIP.test(sec))return;
+    dl.querySelectorAll('li').forEach(function(li){var k=li.querySelector('.spec-title'),v=li.querySelector('.spec-desc');if(k)o.push([sec,k.textContent.replace(/\s+/g,' ').trim(),v?v.textContent.replace(/[\s\u00a0]+/g,' ').trim():'']);});});return o;};
+  return setGid(code).then(function(g){if(!g)return null;
+    return setPost(B+'getGoodsSpecList',{goodsId:g}).then(function(t){var sp=parse(t);if(sp.length)return {code:code,name:(INFO[code]||{}).name||'',spec:sp,live:1};
+      return setPost(B+'goodsSpec',{goodsId:g,goodsTpCd:'20'}).then(function(t2){var m=/data-cstrt-goods-id="(G\d+)"[^>]*data-disp-nm="([^"]*)"/.exec(t2);if(!m)return null;
+        return setPost(B+'getGoodsSpecList',{goodsId:m[1],goodsTpCd:'20'}).then(function(t3){var sp3=parse(t3);return sp3.length?{code:code,name:(INFO[code]||{}).name||'',parts:'본체 '+m[2],spec:sp3,live:1}:null;});});});});}
 function specOpen(){fuLog('spec');var c=S.cart.map(function(x){return x.code;}).filter(function(c,i,a){return a.indexOf(c)===i;});
   if(!SPC.sel.length||c.length>=2)SPC.sel=c.slice(0,3);drawerOpen('#specDrawer');specRender();markAct('스펙 비교');}
 function specRender(){
