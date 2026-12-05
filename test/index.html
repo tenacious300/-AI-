@@ -330,6 +330,7 @@ details.fold[open]>summary::after{content:'접기 ▴'}
 .pq .tot div{display:flex;justify-content:space-between;border-bottom:1px dashed #ccd;padding:2px 0}
 .pq .tot .em{font-weight:800;font-size:15px;border-bottom:2px solid #111}
 .pq .tot .em.pay{border:3px solid #eab308;border-bottom:3px solid #eab308;background:#fef9c3;border-radius:6px;padding:6px 12px!important;margin-top:5px;font-size:15px;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pq .tot .lsave{grid-column:1/-1;border:0!important;justify-content:flex-end!important;gap:10px;color:#dc2626;font-weight:800;font-size:14px;padding:4px 2px 0!important}.pq tr.lsum td{background:#f6f7f9;border-top:2px solid #999;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pq .nt{margin-top:8px;color:#555;font-size:10.5px;line-height:1.5}
 .pq .staff{margin-top:3px;font-size:13px;color:#111}.pq .staff small{color:#666;margin-left:4px}
 body.preview>*:not(#printArea){display:none!important}
@@ -2662,12 +2663,15 @@ function buildPrint(mode){
       return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:56px">'+img+'</td><td>'+(hide?'<div class="pn">'+esc(String(i.code).slice(0,4))+'******</div><span style="color:#555">'+esc(i.sub&&i.sub!==i.cat?i.cat+' · '+i.sub:i.cat||'')+' · 일시불</span>'
         :'<div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+esc(i.code)+'<br><span style="color:#555">'+esc(i.cat)+' · 일시불'+(i.cb&&!LCp.noCB?' · 모델 캐시백 '+won(i.cb):'')+'</span>')+'</td>'+(dotOn?'<td class="r" style="color:#555">'+(lDot(i.code)?won(lDot(i.code)):'-')+'</td>':'')+'<td class="r"><b>'+(hide?'*****':i.lump?won(i.lump):'-')+'</b></td></tr>';}).join('');
     /* 타사 노출 방지: 모델명은 앞 4자리만, 캐시백 내역은 빼고 기준가 · 결제가 · 최종 혜택가만 (동욱 2026-12-04) */
-    var LT=[['결제 금액 ('+LCp.items.length+'대)',won(LCp.tot)]];
+    /* 동욱 12/5: 기준가 합계도 보여서 최종 혜택가와 비교 (기준가 없는 모델은 판매가로 셈) */
+    var dSum=dotOn?LCp.items.reduce(function(a,i){return a+(lDot(i.code)||i.lump||0);},0):0,dSave=dSum-LCp.net;
+    var LT=(dSum>LCp.tot?[['기준가 합계','<s style="color:#888">'+won(dSum)+'</s>']]:[]).concat([['결제 금액 ('+LCp.items.length+'대)',won(LCp.tot)]]);
     if(!hide)LCp.lines.forEach(function(x){if(x.show&&x.v)LT.push([x.label,'−'+won(x.v)]);});
     var lb='<h3 style="margin:18px 0 6px;font-size:15px">🛒 일시불 구매 <small style="font-weight:500;color:#555">(구독 다품목과 따로 계산)</small></h3>'
-      +'<table data-lt="1"><tr><th>No</th><th>제품</th><th>모델</th>'+(dotOn?'<th>기준가</th>':'')+'<th>'+(hide?'결제가':'판매가')+'</th></tr>'+lrows+'</table>'
+      +'<table data-lt="1"><tr><th>No</th><th>제품</th><th>모델</th>'+(dotOn?'<th>기준가</th>':'')+'<th>'+(hide?'결제가':'판매가')+'</th></tr>'+lrows+(dotOn?'<tr class="lsum"><td colspan="3" class="r"><b>합계</b></td><td class="r" style="color:#555">'+won(dSum)+'</td><td class="r"><b>'+(hide?'*****':won(LCp.tot))+'</b></td></tr>':'')+'</table>'
       +'<div class="tot">'+LT.map(function(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
-      +'<div class="em pay"><span>일시불 최종 혜택가</span><span>'+won(LCp.net)+'</span></div></div>';
+      +'<div class="em pay"><span>일시불 최종 혜택가</span><span>'+won(LCp.net)+'</span></div>'
+      +(dSave>0?'<div class="lsave"><span>기준가 합계 대비</span><span>'+won(dSave)+' 할인 ('+Math.round(dSave/dSum*100)+'%)</span></div>':'')+'</div>';
     var lpage='<div class="pq"><div class="hd"><div><h1>삼성 일시불 견적서</h1><small>'+POL_M+' 운영정책 기준 ('+POL_P+')</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'+lb
       +'<div class="nt">※ 본 견적은 참고용이며 실제 구매 금액과 다를 수 있습니다. '+(hide?'최종 혜택가는 견적일 판촉 · 결제 조건 기준이며, 지급 시기와 조건은 매장 안내를 따릅니다.':'판매가 · 캐시백은 전자랜드 12월 일시불 판촉 기준이며, 캐시백 지급 시기와 조건은 판촉 안내를 따릅니다.')+''+(dotOn?' 기준가는 견적일 조회 금액(참고용)입니다.':'')+'</div></div>';
     /* 일시불 + 구독: 구독 1장 · 일시불 1장 (페이지 나눔) */
