@@ -70,22 +70,24 @@
   +'@media(max-width:620px){.cx-c #secCond .cond>.mbox{grid-template-columns:1fr;gap:8px}.cx-c #custWrap>#autoMsg{grid-column:1}}'
 
   /* ===== D: 구독 계산기 / 다품목 계산기 메뉴 나누기 ===== */
-  /* 화면 맨 위 메뉴 (붙어 다님) */
-  +'.cx-d .cx-menu{position:sticky;top:var(--cxh,0px);z-index:25;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(242,244,246,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:16px;padding:5px;margin:0 0 14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}'
-  +'.cx-d .cx-menu button{border:0;background:transparent;border-radius:12px;padding:11px 10px;font-size:16px;font-weight:800;color:#6b7684;cursor:pointer;line-height:1.25;display:flex;align-items:center;justify-content:center;gap:10px;text-align:left}'
-  +'.cx-d .cx-menu .mi{font-size:24px;line-height:1}.cx-d .cx-menu small{display:block;font-size:12px;font-weight:600;color:#8b95a1;margin-top:2px}'
-  +'.cx-d .cx-menu .bd{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:#d1d6db;color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:2px}.cx-d .cx-menu .bd:empty{display:none}'
-  +'.cx-d .cx-menu button.on{background:#fff;color:#191f28;box-shadow:0 1px 4px rgba(0,0,0,.12)}.cx-d .cx-menu button.on small{color:var(--tp,#3182f6)}.cx-d .cx-menu button.on .bd{background:var(--tp,#3182f6)}'
-  +'.cx-d .cx-menu button[data-m="lump"].on .bd{background:#0f766e}.cx-d .cx-menu button[data-m="lump"].on small{color:#0f766e}'
-  +'@media(max-width:620px){.cx-d .cx-menu{border-radius:14px;margin:0 0 12px}.cx-d .cx-menu button{padding:9px 6px;font-size:15px;gap:7px}.cx-d .cx-menu .mi{font-size:20px}.cx-d .cx-menu small{font-size:11px}}'
+  /* 구독 / 다품목 메뉴 (고객 유형 바로 위) */
+  +'.cx-d #secCond>h2{display:none}.cx-d .cx-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}'
+  +'.cx-d .cx-menu button{--c:#3182f6;--cs:#e8f3ff;--cd:#1b64da;border:2px solid var(--c);background:var(--cs);border-radius:14px;padding:12px 14px;font-size:16.5px;font-weight:800;color:var(--cd);cursor:pointer;line-height:1.25;display:flex;align-items:center;justify-content:center;gap:10px;text-align:left;transition:transform .08s,box-shadow .12s,background .12s;box-shadow:0 2px 0 var(--c)}'
+  +'.cx-d .cx-menu button[data-m="lump"]{--c:#0d9488;--cs:#e6f7f5;--cd:#0f766e}'
+  +'.cx-d .cx-menu button:hover{filter:brightness(.97)}.cx-d .cx-menu button:active{transform:translateY(2px);box-shadow:none}'
+  +'.cx-d .cx-menu .mi{font-size:24px;line-height:1}.cx-d .cx-menu small{display:block;font-size:12px;font-weight:600;color:var(--cd);opacity:.8;margin-top:2px}'
+  +'.cx-d .cx-menu .bd{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--c);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:2px}.cx-d .cx-menu .bd:empty{display:none}'
+  +'.cx-d .cx-menu button.on{background:var(--c);color:#fff;box-shadow:0 6px 16px -4px var(--c)}.cx-d .cx-menu button.on small{color:#fff;opacity:.9}.cx-d .cx-menu button.on .bd{background:#fff;color:var(--c)}'
+  +'.cx-d .cx-menu button.on::after{content:"선택됨";font-size:11px;font-weight:800;background:rgba(255,255,255,.25);border-radius:99px;padding:2px 8px;margin-left:2px}'
+  +'@media(max-width:620px){.cx-d .cx-menu{gap:8px;margin:0 0 12px}.cx-d .cx-menu button{padding:10px 8px;font-size:15px;gap:7px}.cx-d .cx-menu .mi{display:none}.cx-d .cx-menu small{font-size:11px;white-space:nowrap}.cx-d .cx-menu button.on::after{display:none}}'
   /* 섹션 안 */
   +'.cx-d #buyWrapX>.lbl:not(.cx-l){display:none}.cx-d #buyType{display:none}.cx-d #custWrap{display:none!important}'
   +'.cx-d #secCond .cond{display:flex;flex-direction:column;gap:12px}.cx-d #buyWrapX{order:1}.cx-d #tvpWrap{order:3}'
   +'.cx-d #secCond .cond>.mbox{margin:0}.cx-d #buyWrapX{border:0;padding:0;box-shadow:none;background:none}'
   +'.cx-d #buyWrapX>.cx-l{margin:20px 0 8px!important;display:flex;align-items:center;gap:6px}.cx-d.cx-sub #buyWrapX>.cx-l1,.cx-d.cx-lump #buyWrapX>.cx-l2{margin-top:0!important}'
   +'.cx-d .cx-l .tg{font-size:11px;font-weight:800;color:#fff;background:var(--tp,#3182f6);border-radius:5px;padding:1px 6px}'
-  +'.cx-d.cx-sub #tvpWrap{display:none!important}.cx-d.cx-sub .cx-seg2,.cx-d.cx-sub .cx-l2{display:none}'
-  +'.cx-d.cx-lump1 .cx-seg1,.cx-d.cx-lump1 .cx-l1,.cx-d.cx-lump1 #autoMsg{display:none!important}'
+  +'.cx-d.cx-sub #tvpWrap{display:none!important}.cx-d.cx-sub #buyWrapX>.cx-seg2,.cx-d.cx-sub #buyWrapX>.cx-l2{display:none!important}'
+  +'.cx-d.cx-lump1 #buyWrapX>.cx-seg1,.cx-d.cx-lump1 #buyWrapX>.cx-l1,.cx-d.cx-lump1 #autoMsg{display:none!important}'
   /* 선택 카드 */
   +'.cx-d .cx-dseg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cx-d .cx-dseg.two{grid-template-columns:repeat(2,1fr)}'
   +'.cx-d .cx-dseg button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1.5px solid #e5e8eb;background:#fff;border-radius:14px;padding:12px 34px 12px 14px;cursor:pointer;word-break:keep-all;font-size:15.5px;font-weight:800;color:#333d4b;line-height:1.3}'
@@ -135,14 +137,11 @@
       new MutationObserver(upd).observe(per,{childList:true,characterData:true,subtree:true});upd();
     }
     if(V==='d'){
-      var main=sec.parentNode,cl=function(s){var e=$(s);if(e)e.click();},bv0=function(){return (($('#buyType .chip.on')||{}).dataset||{}).v||'sub';};
+      var cl=function(s){var e=$(s);if(e)e.click();},bv0=function(){return (($('#buyType .chip.on')||{}).dataset||{}).v||'sub';};
       var menu=document.createElement('div');menu.className='cx-menu';
       menu.innerHTML='<button data-m="sub"><span class="mi">🗓</span><span>구독 계산기 <span class="bd" id="cxBdS"></span><small>월 구독료 견적</small></span></button>'
         +'<button data-m="lump"><span class="mi">🧾</span><span>다품목 계산기 <span class="bd" id="cxBdL"></span><small>일시불 · 일시불 + 구독</small></span></button>';
-      main.insertBefore(menu,main.firstChild);
-      var hd=$('header.top'),fixH=function(){var c=hd&&getComputedStyle(hd);H.style.setProperty('--cxh',(c&&(c.position==='sticky'||c.position==='fixed')?hd.offsetHeight+6:6)+'px');};fixH();window.addEventListener('resize',fixH);
-      /* 섹션 제목: 탭에 맞게 */
-      var h2=sec.querySelector('h2'),tn=[].filter.call(h2.childNodes,function(n){return n.nodeType===3&&n.textContent.trim();})[0];
+      sec.insertBefore(menu,sec.querySelector('.cond'));
       /* 선택 카드 (설명은 아래 안내 문구에서 가져온 말만) */
       var CN={single:['신규 (단건)','단건 정책'],combo:['신규 결합','2품목 이상 · 다품목 할인 · 스마트 패키지'],exist:['기존 구독','이미 구독 중인 고객 · 추가 구독할인']};
       var l2=document.createElement('div');l2.className='lbl cx-l cx-l2';l2.textContent='구매 방식';
@@ -162,7 +161,6 @@
       var badge=function(){var n=function(s){var m=/\d+/.exec(($(s)||{}).textContent||'');return m?m[0]:'';};$('#cxBdS').textContent=n('#cartCnt');$('#cxBdL').textContent=n('#lumpCnt');};
       var sync=function(){var bv=bv0(),cv=(($('#custType .chip.on')||{}).dataset||{}).v||'single';
         if(bv!=='sub')lastLump=bv;var sub=bv==='sub';H.classList.toggle('cx-sub',sub);H.classList.toggle('cx-lump',!sub);H.classList.toggle('cx-lump1',bv==='lump');
-        if(tn)tn.textContent=sub?'구독 고객 조건':'다품목 구매 조건';
         l1.innerHTML=sub?'고객 유형':'같이 담는 구독 상품의 고객 유형 <span class="tg">구독</span>';
         $$('button',menu).forEach(function(b){b.classList.toggle('on',(b.dataset.m==='sub')===sub);});
         $$('button',s1).forEach(function(b){b.classList.toggle('on',b.dataset.c===cv);});
