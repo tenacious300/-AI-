@@ -1614,8 +1614,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.07',VER_DATE='2026.12.05';
+var VERSION='v9.08',VER_DATE='2026.12.05';
 var CHANGELOG=[
+  ['v9.08','12.5',['관리자 실시간 접속자 카드에 직원이 담은 일시불 모델도 표시 (💵 일시불)']],
   ['v9.07','12.5',['구독 비교: 쉬운 말 비교표(오늘 결제·매달·총 부담) · 고객 상담용 화면 · 비교표 인쇄 / 모든 견적 인쇄에 설치 시 고객 부담 비용(양중비·스카이·사다리차) 안내']],
   ['v9.06','12.5',['구독 비교: 구독 월 체감가 · 일시불 혜택 변화(구독 전환 모델 캐시백 제외, 남은 일시불 다품목 재계산) · 구독 스마트 패키지 변화']],
   ['v9.05','12.5',['일시불 모델 구독 전환 비교 창(🔄 구독 비교: 모델별 기간·케어·선납·제휴카드, 구독 모델 직접 고르기) + 일시불 인쇄 기준가 합계 · 기준가 대비 할인']],
@@ -3117,7 +3118,7 @@ function beat(){
   if(!EMP)return;
   window.__lastBeat=Date.now();
   var evs=EVQ.splice(0,60),fus=FU;FU={};if(firstBeat){fus['dev:'+(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'모바일':'PC')]=1;if(!STAY)fus.open=1;}
-  var idl=idleMin(),info={fu:fus,act:idl>=IDLE_MIN?'idle:'+idl:curAct(),away:!!document.hidden||idl>=IDLE_MIN,ev:evs,emp:EMP,tok:TOK(),sid:SID,did:DID,dev:devName(),cart:S.cart.length,models:S.cart.map(function(i){return i.code;}).join(', '),ver:VERSION,first:firstBeat,msgAck:lsGet('msgAck')||''};
+  var idl=idleMin(),info={fu:fus,act:idl>=IDLE_MIN?'idle:'+idl:curAct(),away:!!document.hidden||idl>=IDLE_MIN,ev:evs,emp:EMP,tok:TOK(),sid:SID,did:DID,dev:devName(),cart:S.cart.length,models:(S.buy==='lump'?[]:S.cart.map(function(i){return i.code;})).concat(S.buy==='sub'?[]:(S.lumps||[]).map(function(l){return '일시불 '+l.code;})).join(', '),ver:VERSION,first:firstBeat,msgAck:lsGet('msgAck')||''};
   firstBeat=false;
   gsr('heartbeat',info,function(r){if(r&&r.pinReq&&EMP&&!TOK()){pinForce();return;}if(!r||r.online===-1){EVQ=evs.concat(EVQ);Object.keys(fus).forEach(function(k){FU[k]=(FU[k]||0)+fus[k];});}if(r&&r.blocked){if(r.reason==='roster'){EMP=null;try{localStorage.removeItem('calcEmp');}catch(e){}showMe();openGate();rosterReject();return;}showBlocked();return;}if(r&&lsGet('calcBlocked')){lsPut('calcBlocked',null);$('#blockedScr').classList.remove('on');}if(r&&r.online>0&&!FB.on){$('#liveN').textContent=r.online;$('#liveBtn').classList.remove('off');}if(r&&r.dv)syncData(r.dv);if(r&&r.me!==undefined)meSave(r.me);if(r&&r.msg)msgShow(r.msg);if(r&&r.nid)ntCheck(r.nid);if(r&&r.mv&&verLt(VERSION,r.mv)){doUpdate();return;}if(r&&r.mva&&r.mva>(lsGet('calcLoginAt')||0))forceRelog();},function(){$('#liveBtn').classList.add('off');});
 }
