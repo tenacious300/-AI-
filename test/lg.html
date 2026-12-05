@@ -122,6 +122,12 @@ a.link{color:var(--pri);font-size:13px;font-weight:700;text-decoration:none;whit
 .item-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;font-size:13px}
 .item-row .k{color:var(--sub);font-weight:700;min-width:62px}
 .item-row select{width:auto;min-height:36px;padding:5px 10px;font-size:14px;border-radius:10px}
+.icard-box{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:10px;padding:10px 12px;border-radius:14px;border:1.5px dashed #fdba74;background:#fff7ed;font-size:13px}
+.icard-box .k{font-weight:800;color:#9a3412;white-space:nowrap}.icard-box select{width:auto;min-height:38px;padding:5px 30px 5px 10px;font-size:14.5px;font-weight:700;border-radius:10px;border:1.5px solid #fdba74;background-color:#fff}
+.icard-box .icard-hint{color:#9a3412;font-weight:600}
+.icard-box.on{border:1.5px solid #14b8a6;background:#f0fdfa}.icard-box.on .k{color:#0f766e}.icard-box.on select{border-color:#5eead4;color:#0f766e}
+.icard-box .icard-v{font-weight:700;color:#0f766e}.icard-box .icard-v b{font-size:17px;color:#ea580c}.icard-box .icard-w{font-weight:700;color:#b45309}.icard-box .icard-n{font-size:12px;font-weight:700;color:#b45309}.icard-box .icard-u{margin-left:auto;font-size:12.5px}
+@media(max-width:520px){.icard-box{gap:6px 8px}.icard-box .icard-v{flex-basis:100%}.icard-box .icard-u{margin-left:0}}
 .cond{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:620px){.cond{grid-template-columns:1fr}}
 .auto{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;color:#334155;line-height:1.6}
@@ -847,6 +853,18 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 .sum .lumpin{padding:6px 0}
 @media(min-width:1024px){.sum .lp-iw input{font-size:13px!important}}
 
+/* 고객 유형: 설명 붙은 선택 카드 + 고른 카드 밑 정책 안내 말풍선 (삼성 고객 조건 D안과 같은 모양 · 2026-12-05) */
+#secCond .cond{display:flex;flex-direction:column}
+#custType.cseg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#custType.cseg .chip{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;white-space:normal;word-break:keep-all;border:1.5px solid #e5e8eb;background:#fff;border-radius:14px;padding:12px 32px 12px 14px;font-size:15.5px;font-weight:800;color:#333d4b;line-height:1.3;min-height:0}
+#custType.cseg .chip small{margin:0;opacity:1;font-size:12px;font-weight:500;color:#6b7684;line-height:1.35}
+#custType.cseg .chip::after{content:"";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;border:1.5px solid #d1d6db;box-sizing:border-box}
+#custType.cseg .chip.on{border-color:var(--tp,#a50034);background:var(--tp-soft,#fbe9ef);color:var(--tp-d,#a50034);box-shadow:0 0 0 3px rgba(214,24,90,.12)}
+#custType.cseg .chip.on small{color:#7a2944}
+#custType.cseg .chip.on::after{border:0;background:var(--tp,#a50034) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M4 8.5l2.5 2.5L12 5.5%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/14px no-repeat}
+#custBox #autoMsg{position:relative;margin-top:12px;background:#fff5f8;border:1px solid #f6c6d6}
+#custBox #autoMsg::before{content:"";position:absolute;top:-7px;left:var(--ax,12%);width:12px;height:12px;background:#fff5f8;border-left:1px solid #f6c6d6;border-top:1px solid #f6c6d6;transform:rotate(45deg)}
+@media(max-width:620px){#custType.cseg{grid-template-columns:repeat(2,1fr);gap:6px}#custType.cseg .chip{padding:10px 26px 10px 10px;font-size:14px}#custType.cseg .chip small{font-size:11px}#custType.cseg .chip::after{top:9px;right:8px;width:15px;height:15px;background-size:11px}}
 /* 메뉴별 테두리 박스 */
 #secCond .cond{gap:12px}
 #secCond .cond>div{border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04)}
@@ -927,16 +945,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <section class="tb" id="bestSec" style="display:none"></section>
   <section class="card" id="secCond">
     <h2><span class="num">1</span>고객 조건</h2>
-    <div class="cond">
-      <div>
-        <div class="lbl">고객 유형</div>
-        <div class="chips" id="custType">
-          <button class="chip" data-v="single">신규 (단건)</button>
-          <button class="chip" data-v="combo">신규 결합</button>
-          <button class="chip" data-v="exist">기존 구독</button>
-          <button class="chip" data-v="sb">소상공인</button>
-        </div>
-      </div>
+    <div id="custBox"><div class="lbl">고객 유형</div>
+    <div class="chips cseg" id="custType">
+      <button class="chip" data-v="single">신규 (단건)<small>결합 할인 없음 · 기본요금</small></button>
+      <button class="chip" data-v="combo">신규 결합<small>2개 제품군 이상 · 결합 할인</small></button>
+      <button class="chip" data-v="exist">기존 구독<small>기존 LG 구독 고객 · 기존 결합 할인</small></button>
+      <button class="chip" data-v="sb">소상공인<small>6년 계약 · 숙박업 제외</small></button>
+    </div>
+    <div class="auto" id="autoMsg"></div></div>
+    <div class="cond" style="margin-top:12px">
       <div id="chWrap" style="display:none">
         <div class="lbl" id="chLbl">소상공인 대수</div>
         <div class="chips" id="channel"></div>
@@ -952,7 +969,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
       <div class="chips" id="hpPlan"></div>
       <div id="hpBody"></div>
     </div>
-    <div class="auto" id="autoMsg"></div>
   </section>
 
 
@@ -1276,7 +1292,10 @@ function renderCond(n){
   else if(S.cust==='combo')msg=n>=2?'<b>신규 결합 · 결합 할인 적용 중</b> · 할인율은 품목·계약기간별 단가표 기준 (예: 냉장고 4~5년 3% · 6년 5%)':'<b>신규 결합</b> · 2개 제품군 이상 같이 구독하면 결합 할인이 적용돼요. 지금 '+n+'개 담음';
   else if(S.cust==='exist')msg='기존 고객은 다른 제품군을 추가 구독하면 <b>기존 결합 할인</b>(주로 6년 계약 3%)이 적용돼요.';
   else msg='<b>소상공인 구독</b> · 6년 계약 · 1대 3%, 2대 이상 12% (숙박업 제외). 소상공인 요금이 없는 모델·기간은 기본요금으로 계산돼요.';
-  $('#autoMsg').innerHTML=msg;}
+  $('#autoMsg').innerHTML=msg;requestAnimationFrame(custArrow);}
+/* 정책 안내 말풍선 꼬리를 고른 고객 유형 카드 밑으로 */
+function custArrow(){var o=$('#custType .chip.on'),am=$('#autoMsg');if(!o||!am)return;var r=am.getBoundingClientRect(),c=o.getBoundingClientRect();if(r.width&&c.width)am.style.setProperty('--ax',Math.max(8,c.left+c.width/2-r.left-6)+'px');}
+window.addEventListener('resize',custArrow);
 $('#custType').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;S.cust=b.dataset.v;render();});
 $('#channel').addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b||!b.dataset.v)return;S.sbN=b.dataset.v;render();});
 
@@ -1650,6 +1669,7 @@ function render(){if(S.card!=='none'&&!CARDS.some(function(c){return c.id===S.ca
       +'<div class="hi"><span>월 납부액</span><b>'+won(it.mon2)+'</b></div></div>'
       +'<div class="item-row"><span class="k">선납</span><select data-pre="'+i+'">'+(function(){var op=function(o){return '<option value="'+o[0]+'" '+(it.preK===o[0]?'selected':'')+'>'+o[1]+(o[2]&&o[0][0]!=='f'?' ('+won(o[2])+')':'')+'</option>';},g=function(l,f){var a=it.po.filter(f);return a.length?'<optgroup label="'+l+'">'+a.map(op).join('')+'</optgroup>':'';};
   return it.po.filter(function(o){return o[0]==='0';}).map(op).join('')+g('정률 (%)',function(o){return /^\d/.test(o[0])&&o[0]!=='0';})+g('정액 (만원)',function(o){return o[0][0]==='f';})+g('패키지 선납',function(o){return o[0][0]==='p';});})()+'</select></div>'
+      +icardBox(it,i,t)
       +'<div class="item-row"><span class="k">구독혜택</span>'
       +(it.hm?'<span class="tag g">🎁 처음 '+it.hm+'개월 반값 '+won(it.halfP)+'</span>':'')+(it.gift?'<span class="tag g">🎁 '+esc(it.gift.note)+'</span>':'')+(!it.hm&&!it.gift?'<span class="tag gr">대상 아님</span>':'')+'</div>'
       +'<div class="item-row"><label class="cmpchk"><input type="checkbox" data-cmp="'+i+'" '+(it.cmp!==false?'checked':'')+'>비교</label><a class="link" style="margin-left:auto" target="_blank" rel="noopener" href="'+lgUrl(it.code)+'">LG전자에서 보기 ↗</a></div>'
@@ -1769,6 +1789,29 @@ function render(){if(S.card!=='none'&&!CARDS.some(function(c){return c.id===S.ca
   cmpRender();
   if(S.sel)renderPicked();
 }
+/* 담은 모델 카드에서 제휴카드 고르기 (삼성과 같은 방식 · 2026-12-05) — 계산은 기존 엔진(S.card · S.usage / 카드 여러 장 S.multi · S.mc · S.mu · pc) 그대로
+   모델마다 같은 카드면 한 장, 다르면 '카드 여러 장 나눠 결제'로 (결합 고객만 — multiOk) · 카드를 새로 고르면 그 카드 최소 전월실적으로 */
+function icardBox(it,i,t){var MU=multiOn(),cv=MU?(it.it.pc||'none'):(S.card||'none'),c=cardById(cv),
+  h='<div class="icard-box'+(c?' on':'')+'"><span class="k">💳 제휴카드</span><select data-icard="'+i+'" class="icard"><option value="none">카드 없음</option>'+CARDS.map(function(x){return '<option value="'+x.id+'" '+(cv===x.id?'selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select>';
+  if(!c)return h+'<span class="icard-hint">카드를 고르면 카드 할인이 바로 계산돼요</span></div>';
+  var per=MU&&t.per?t.per.filter(function(x){return x.id===cv;})[0]:null,u=MU?(per?per.u:(S.mu[cv]||70)):S.usage,tr=tierOf(c,u),pay=MU?(per?per.pay:Infinity):(t.n?t.sumMon2:Infinity),PL=S.promo&&cardPromoLive();
+  var us=c.tiers.map(function(x){return x[0];});if(us.indexOf(u)<0)us.push(u);us.sort(function(a,b){return a-b;});
+  h+='<span class="k">전월실적</span><select data-iuse="'+i+'" data-cid="'+c.id+'" class="iuse">'+us.map(function(x){return '<option value="'+x+'" '+(x===u?'selected':'')+'>'+x+'만원↑</option>';}).join('')+'</select>';
+  h+=tr?'<span class="icard-v">월 최대 <b>−'+won(baseOf(tr,pay)+(PL?tr[2]:0))+'</b> 할인</span>':'<span class="icard-w">'+c.tiers[0][0]+'만원↑부터 할인돼요</span>';
+  return h+(MU&&S.mc.length>1?'<span class="icard-n">카드 여러 장 나눠 결제 중</span>':'')+'<a class="link icard-u" href="#secCard">자세히 ›</a></div>';}
+function itemCard(i,v){var n=S.cart.length,MU=multiOn(),cur=S.cart.map(function(c){return MU?(c.pc||'none'):(S.card||'none');}),prev=cur.slice();
+  /* 아직 카드를 고른 모델이 없으면(처음 고를 때) · 신규 (단건)이면 담은 모델 모두 같은 카드로 */
+  if(multiOk()&&cur.some(function(x){return x!=='none';}))cur[i]=v;else cur=cur.map(function(){return v;});
+  var minU=function(id){var c=cardById(id);return c?c.tiers[0][0]:70;},same=cur.every(function(x){return x===cur[0];});
+  if(n<2||same){var c0=cur[0];if(MU&&c0!=='none'&&S.mu[c0])S.usage=S.mu[c0];if(c0!=='none'&&prev.indexOf(c0)<0)S.usage=minU(c0);S.multi=false;S.mc=[];S.card=c0;S.cart.forEach(function(c){delete c.pc;});if(c0!=='none')CXO.open=c0;
+    if(n>=2&&!multiOk()&&!S._icOne){S._icOne=1;toast('신규 (단건)은 담은 모델 모두 같은 카드로 계산해요');}}
+  else{var mc=[];cur.forEach(function(x){if(x!=='none'&&mc.indexOf(x)<0)mc.push(x);});
+    mc.forEach(function(id){S.mu[id]=prev.indexOf(id)<0?minU(id):(MU?(S.mu[id]||S.usage||70):(S.usage||70));});S.multi=true;S.mc=mc;S.cart.forEach(function(c,j){c.pc=cur[j];});
+    if(!S._icMulti){S._icMulti=1;toast('모델마다 카드가 달라서 \'카드 여러 장 나눠 결제\'로 계산해요');}}
+  if(v!=='none')fuLog('card:lg-'+v);fuLog('icard');}
+$('#cart').addEventListener('change',function(e){var t=e.target;
+  if(t.dataset.icard!=null){itemCard(+t.dataset.icard,t.value);render();return;}
+  if(t.dataset.iuse!=null){if(multiOn())S.mu[t.dataset.cid]=+t.value;else S.usage=+t.value;fuLog('iuse');render();}});
 $('#cart').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;S.cart.splice(+b.dataset.del,1);render();});
 $('#cart').addEventListener('change',function(e){var c=e.target.closest('[data-cmp]');if(c){S.cart[+c.dataset.cmp].cmp=c.checked;render();return;}var s=e.target.closest('[data-pre]');if(!s)return;S.cart[+s.dataset.pre].preK=s.value;render();});
 cxBind(function(v){S.card=S.card===v?'none':v;if(S.card!=='none'){CXO.open=v;fuLog('card:lg-'+v);}render();},function(u){S.usage=u;CXO.auto=1;render();});
