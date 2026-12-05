@@ -800,6 +800,10 @@ a.link{color:var(--tp)}
 .cs-ver button,.cs-bar button{padding:5px 9px;font-size:12px}.cs-bar small{flex-basis:100%;margin:0}.cs-cards{grid-template-columns:1fr;gap:10px}.cs-c{padding:12px;gap:9px}.cs-seg b{font-size:17px}
 .cs-t{font-size:12.5px;min-width:1040px}.cs-t .cs-op{min-width:440px}.cs-seg span{font-size:11.5px}.cs-t td,.cs-t th{padding:7px 6px}.cs-t td.n b{font-size:14px}}
 /* 구독 비교: 계산기 화면 톤에 맞춘 차분한 스타일 (그라데이션 · 그림자 · 굵은 글씨 줄임) */
+#csView .cs-feel{margin-top:8px;padding-top:8px;border-top:1px solid #E5E8EB;font-size:13px;font-weight:600;color:#4E5968}#csView .cs-feel b{display:inline!important;font-size:20px!important;color:#1d4ed8!important;margin-left:6px}#csView .cs-feel small{display:block;font-size:11.5px;color:#8B95A1}
+.cs-chg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-6px 0 16px}.cs-chg>div{background:#fff;border:1px solid #E5E8EB;border-radius:12px;padding:12px 16px}.cs-chg h4{margin:0 0 6px;font-size:14px;font-weight:700;color:#191F28}.cs-chg h4 small{font-weight:500;color:#8B95A1;font-size:12px;margin-left:6px}
+.cs-cr{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#4E5968;padding:3px 0;border-bottom:1px dashed #F2F4F6}.cs-cr s{color:#B0B8C1}.cs-cr b{color:#191F28;font-weight:700}.cs-cr.t{border-bottom:0;border-top:1px solid #E5E8EB;margin-top:3px;padding-top:5px;font-weight:700}
+@media(max-width:760px){.cs-chg{grid-template-columns:1fr}.cs-cr{font-size:12px}}
 #csView{background:#F2F4F6;color:#191F28}#csView b{font-weight:700}
 #csView .qv-top h2{font-size:22px;font-weight:700;letter-spacing:-.3px}#csView .qv-x{border-radius:8px;background:#191F28;padding:8px 16px;font-size:14px;font-weight:600}
 #csView .cs-ver,#csView .cs-bar{font-weight:600;color:#4E5968}#csView .cs-bar>span{color:#191F28}
@@ -2764,14 +2768,14 @@ function csCartItem(code){var m=csSubM(code),o=csOpt(code),p=m[3].filter(functio
   return {code:m[0],cat:catOf(m),sub:subOf(m),y:p[0],type:D.types[p[1]],mon:p[2],rec:0,win:false,cmp:true,pre:o.pre,_cmp:code};}
 function csSub(extra,cust){var sv={cart:S.cart,cust:S.cust,buy:S.buy};
   try{S.cart=(S.buy==='lump'?[]:S.cart.map(function(o){return Object.assign({},o);})).concat(extra);S.cust=cust;S.buy='both';
-    var items=calcItems();if(!items.length)return {T:0,pay:0,mon:0,mon2:0,net:0,P:0,N:0,pts:0,card:0,items:[]};
+    var items=calcItems();if(!items.length)return {T:0,pay:0,mon:0,mon2:0,net:0,P:0,N:0,pts:0,card:0,items:[],pk:{n:0,pts:0,on:false},feel:0,pt3:0};
     /* 제휴카드: 모델마다 (기존 구독 모델은 계산기에서 고른 카드) · 같은 카드끼리는 한 장으로 묶어 월 한도 계산 */
     var G={};items.forEach(function(i){var id=i._cmp?(csOpt(i._cmp).card||'none'):(S.multi?(i.pc||'none'):(S.card||'none'));if(csCardOf(id))(G[id]=G[id]||[]).push(i);});
     var cardTot=0,first=0,names=[];Object.keys(G).forEach(function(id){var c=csCardOf(id),q=cardSchedule(c,G[id],csMu(id),S.promo);cardTot+=q.baseSum+q.promoSum+q.extra;first+=q.months[0]?q.months[0].b+q.months[0].p:0;names.push(c.name);});var card=names.length?{name:names.join(' + ')}:null;
     var sm=function(f){return items.reduce(function(a,i){return a+f(i);},0);};
-    var pts=Math.floor(sm(function(i){return i.T;})*PT_RATE/100/10)*10+sm(function(i){return i.recPt+i.winPt;})+pkgCalc(items).pts;
+    var pk=pkgCalc(items),pt3=Math.floor(sm(function(i){return i.T;})*PT_RATE/100/10)*10,pts=pt3+sm(function(i){return i.recPt+i.winPt;})+pk.pts;
     var pay=sm(function(i){return i.mon2*i.N+i.P;}),mon2=sm(function(i){return i.mon2;});
-    return {T:pay-cardTot-pts,pay:pay,mon:sm(function(i){return i.mon;}),mon2:mon2,net:Math.max(0,mon2-first),P:sm(function(i){return i.P;}),N:Math.max.apply(null,items.map(function(i){return i.N;})),pts:pts,card:cardTot,cardName:card?card.name:'',items:items};}
+    return {T:pay-cardTot-pts,pay:pay,mon:sm(function(i){return i.mon;}),mon2:mon2,net:Math.max(0,mon2-first),P:sm(function(i){return i.P;}),N:Math.max.apply(null,items.map(function(i){return i.N;})),pts:pts,pt3:pt3,pk:pk,card:cardTot,cardName:card?card.name:'',items:items,feel:Math.round((pay-cardTot-pts)/Math.max.apply(null,items.map(function(i){return i.N;}))/10)*10};}
   finally{S.cart=sv.cart;S.cust=sv.cust;S.buy=sv.buy;}}
 function csLump(off){var sv=S.lumps;try{S.lumps=(sv||[]).filter(function(l,k){return !off[k];});return S.lumps.length?lumpCalcAll():{net:0,tot:0,ben:0,items:[]};}finally{S.lumps=sv;}}
 function csCalc(){var L=S.lumps||[],cust=CSX.cust||S.cust,off={},extra=[];
@@ -2814,18 +2818,30 @@ function csRender(){var C=csCalc(),hide=!!S.lHide,d=new Date();
   var hero='<div class="cs-hero">'
     +'<div class="cs-h0"><span>지금 견적 그대로</span><b>'+won(C.tot0)+'</b><small>오늘 결제 '+won(C.today0)+' (캐시백 전)'+(C.base.sub.N?' · 매달 '+won(C.base.sub.net):'')+'</small></div>'
     +'<div class="cs-ar">→</div>'
-    +'<div class="cs-h1'+(C.n?'':' off')+'"><span>'+(C.n?C.n+'개 구독으로 바꾸면':'아래에서 구독으로 바꿀 모델을 고르세요')+'</span><b>'+won(C.tot1)+'</b><small>오늘 결제 <em>'+won(C.today1)+'</em>'+(C.aft.sub.N?' · 매달 <em>'+won(C.aft.sub.net)+'</em>':'')+'</small></div>'
+    +'<div class="cs-h1'+(C.n?'':' off')+'"><span>'+(C.n?C.n+'개 구독으로 바꾸면':'아래에서 구독으로 바꿀 모델을 고르세요')+'</span><b>'+won(C.tot1)+'</b><small>오늘 결제 <em>'+won(C.today1)+'</em>'+(C.aft.sub.N?' · 매달 <em>'+won(C.aft.sub.net)+'</em>':'')+'</small>'
+      +(C.aft.sub.N?'<div class="cs-feel">구독 월 체감가 <b>월 '+won(C.aft.sub.feel)+'</b><small>'+(C.aft.sub.items.every(function(i){return i.N===C.aft.sub.N;})?'':'최장 ')+C.aft.sub.N+'개월 · 선납 · 카드 · 포인트 · 스마트 패키지 반영</small></div>':'')+'</div>'
     +'<div class="cs-hd"><div><span>오늘 내는 돈</span><b class="'+(C.today1<C.today0?'g':'')+'">'+dif(C.today1-C.today0)+'</b></div><div><span>총 부담 차이</span><b class="'+(C.tot1<=C.tot0?'g':'r')+'">'+dif(C.tot1-C.tot0)+'</b></div></div></div>';
+  /* 동욱 12/5: 구독으로 바꾸면 그 모델의 일시불 캐시백은 모두 빠지고, 남은 일시불 다품목 · 삼세판 등은 다시 계산 · 구독은 구독 스마트 패키지만 */
+  if(C.n){var bl={},al={};(C.base.lump.lines||[]).forEach(function(x){if(x.show&&x.v)bl[x.k]=x;});(C.aft.lump.lines||[]).forEach(function(x){if(x.show&&x.v)al[x.k]=x;});
+    var ks=Object.keys(bl).concat(Object.keys(al).filter(function(k){return !bl[k];})),chg=ks.filter(function(k){return (bl[k]?bl[k].v:0)!==(al[k]?al[k].v:0);});
+    var lab=function(x){return esc(String(x.label).replace(/<[^>]+>/g,'').replace(/\s*\(.*$/,''));},bp=C.base.sub.pk||{},ap=C.aft.sub.pk||{};
+    hero+='<div class="cs-chg"><div><h4>일시불 혜택 변화 <small>구독으로 바꾼 모델은 일시불 캐시백 모두 제외</small></h4>'
+      +(chg.length?chg.map(function(k){var a=bl[k],b=al[k];return '<div class="cs-cr"><span>'+lab(a||b)+'</span><span><s>'+(a?'−'+won(a.v):'0원')+'</s> → <b>'+(b?'−'+won(b.v):'0원')+'</b></span></div>';}).join(''):'<div class="cs-cr"><span>바뀌는 혜택 없음</span></div>')
+      +'<div class="cs-cr t"><span>일시불 혜택 합</span><span><s>−'+won(C.base.lump.ben||0)+'</s> → <b>−'+won(C.aft.lump.ben||0)+'</b></span></div></div>'
+      +'<div><h4>구독 다품목 <small>구독은 구독 스마트 패키지만 적용</small></h4>'
+      +'<div class="cs-cr"><span>구독 스마트 패키지 ('+(bp.n||0)+'품목 → '+(ap.n||0)+'품목)</span><span><s>'+(bp.pts||0).toLocaleString()+'P</s> → <b>'+(ap.pts||0).toLocaleString()+'P</b></span></div>'
+      +(ap.on?'':'<div class="cs-cr"><span style="color:#b45309">'+(C.cust==='single'?'신규 (단건)은 스마트 패키지 · 다품목 할인이 없어요. 위에서 \'신규 결합\'을 고르면 적용돼요.':'스마트 패키지 기간이 아니에요')+'</span></div>')
+      +'<div class="cs-cr"><span>구독포인트 '+PT_RATE+'% · 제휴카드</span><span>'+(C.aft.sub.pt3||0).toLocaleString()+'P · '+(C.aft.sub.card?'−'+won(C.aft.sub.card):'없음')+'</span></div></div></div>';}
   var body='';
   {
-    body='<div class="cs-tw"><table class="cs-t"><thead><tr><th style="width:96px">구독으로</th><th>모델</th><th>일시불<br><small>빠지는 금액</small></th><th>구독 조건</th><th>월 구독료<br><small>할인 후</small></th><th>계약기간 실부담<br><small>선납 · 포인트 반영</small></th><th>차이<br><small>구독 − 일시불</small></th></tr></thead><tbody>'
+    body='<div class="cs-tw"><table class="cs-t"><thead><tr><th style="width:96px">구독으로</th><th>모델</th><th>일시불<br><small>빠지는 금액</small></th><th>구독 조건</th><th>월 구독료<br><small>할인 후</small></th><th>계약기간 실부담<br><small>선납 · 포인트 · 카드 반영</small></th><th>차이<br><small>구독 − 일시불</small></th></tr></thead><tbody>'
       +C.rows.map(function(r){if(!r.m)return '<tr class="na"><td><span class="cs-na">구독 없음</span></td><td><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small></div></div></td><td class="n">'+lp(r.lumpCut)+'</td><td colspan="4"><div class="cs-nt">연결된 구독 상품이 없어요</div>'+csPkHtml(r)+'</td></tr>';
         var si=r.si,rc=csCardOf(r.opt.card),rq=rc?cardSchedule(rc,[si],csMu(rc.id),S.promo):null,cf=rq&&rq.months[0]?rq.months[0].b+rq.months[0].p:0,ct=rq?rq.baseSum+rq.promoSum+rq.extra:0,sub=si.mon2*si.N+si.P-Math.floor(si.T*PT_RATE/100/10)*10-si.recPt-si.winPt-ct,df=sub-r.lumpCut;
         return '<tr class="'+(r.on?'on':'')+'"><td><label class="cs-sw"><input type="checkbox" data-co="'+r.k+'"'+(r.on?' checked':'')+'><i></i></label></td>'
           +'<td><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small>'+csPkHtml(r)+'</div></div></td>'
           +'<td class="n">'+lp(r.lumpCut)+'</td><td>'+csSelHtml(r)+'</td>'
           +'<td class="n"><b class="cs-mon">월 '+won(si.mon2)+'</b>'+(si.mon2<si.mon?'<s>'+won(si.mon)+'</s>':'')+(si.P?'<small>선납 '+won(si.P)+'</small>':'')+(cf?'<small class="cs-cd">카드 −'+won(cf)+' → 월 '+won(Math.max(0,si.mon2-cf))+'</small>':'')+'</td>'
-          +'<td class="n"><b>'+won(sub)+'</b><small>'+si.N+'개월</small></td>'
+          +'<td class="n"><b>'+won(sub)+'</b><small>'+si.N+'개월 · 월 체감 '+won(Math.round(sub/si.N/10)*10)+'</small></td>'
           +'<td class="n"><b class="'+(df<=0?'g':'r')+'">'+dif(df)+'</b><small>월 '+won(Math.round(Math.abs(df)/si.N/10)*10)+(df>0?' 더':' 덜')+'</small></td></tr>';}).join('')
       +'</tbody></table></div>';
   }
