@@ -1,19 +1,18 @@
-/* 삼성 계산기 화면 개편 시안 (테스트 전용)
+/* 삼성 계산기 새 화면 (A안: 한 화면 작업대)
    - 계산 · 정책 코드는 건드리지 않고, 이미 있는 화면 조각(같은 id)을 옮기고 모양만 바꿈
-   - 주소 뒤 ?ui=a (한 화면 작업대) · ?ui=b (단계별 탭) · ?ui=0 (지금 화면)
+   - 기본은 새 화면, 주소 뒤 ?ui=0 이면 예전 화면 (테스트에서 비교용)
    - 고른 시안은 이 기기에 기억 (localStorage uxDraft) */
 (function(){
   var $=function(s,r){return (r||document).querySelector(s);};
   var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
   var mk=function(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;};
   var qs=new URLSearchParams(location.search).get('ui');
-  try{if(qs==='0')localStorage.removeItem('uxDraft');else if(qs==='a'||qs==='b')localStorage.setItem('uxDraft',qs);}catch(e){}
-  var mode=null;try{mode=localStorage.getItem('uxDraft');}catch(e){}
-  if(mode!=='a'&&mode!=='b')mode=null;
+  try{if(qs==='0'||qs==='a')localStorage.setItem('uxDraft',qs);}catch(e){}
+  var mode='a';try{if(localStorage.getItem('uxDraft')==='0')mode=null;}catch(e){}
 
   /* 시안 바꾸기 (테스트 화면에만) */
   if(window.TEST_MODE){
-    var sw=mk('div','ux-sw','<span>화면 시안</span>'+[['0','지금'],['a','A 한 화면'],['b','B 단계별']].map(function(x){
+    var sw=mk('div','ux-sw','<span>화면 시안</span>'+[['a','새 화면'],['0','예전 화면']].map(function(x){
       return '<a href="?ui='+x[0]+'" class="'+((mode||'0')===x[0]?'on':'')+'">'+x[1]+'</a>';}).join(''));
     var tbar=document.querySelector('.testbar');if(tbar)tbar.parentNode.insertBefore(sw,tbar.nextSibling);else document.body.insertBefore(sw,document.body.firstChild);
   }
@@ -46,7 +45,7 @@
   var tvp=$('#tvpWrap'),tvc=mk('section','card ux-tvp');if(tvp){tvc.appendChild(tvp);
     var syncT=function(){tvc.style.display=tvp.style.display==='none'?'none':'';};new MutationObserver(syncT).observe(tvp,{attributes:true,attributeFilter:['style']});syncT();}
 
-  if(mode==='a')layoutA();else layoutB();
+  layoutA();
   /* 위 고정 머리 높이만큼 아래 고정 줄 내리기 */
   var top=$('.top'),fix=function(){var h=top?top.getBoundingClientRect().height:56;H.style.setProperty('--uxTop',Math.round(h)+'px');};fix();window.addEventListener('resize',fix);
   syncL();
@@ -68,55 +67,12 @@
     var ah=mk('div','ua-h','견적');aside.insertBefore(ah,aside.firstChild);
   }
 
-  /* ===== B안: 단계별 탭 (조건 → 모델 → 카드 → 견적, 한 번에 한 단계) ===== */
-  function layoutB(){
-    var S=[{t:'고객 조건',m:'조건'},{t:'모델 담기',m:'모델'},{t:'제휴카드',m:'카드'},{t:'견적',m:'견적'}];
-    var nav=mk('nav','ub-nav','<div class="ub-in">'+S.map(function(s,i){return '<button type="button" data-st="'+(i+1)+'"><i>'+(i+1)+'</i><span><b data-m="'+s.m+'"><em>'+s.t+'</em></b><small></small></span></button>';}).join('')
-      +'<div class="ub-tool"><button type="button" class="ub-tb">도구 ▾</button><div class="ub-menu"></div></div></div>');
-    wrap.parentNode.insertBefore(nav,wrap);
-    var menu=$('.ub-menu',nav);tabs.forEach(function(b){menu.appendChild(b);});
-    var tb=$('.ub-tb',nav);tb.onclick=function(e){e.stopPropagation();nav.classList.toggle('mopen');};
-    document.addEventListener('click',function(e){if(!e.target.closest('.ub-tb'))nav.classList.remove('mopen');});
-    var cart=$('#secCart');main.insertBefore(note,cart);
-    var best=$('#bestSec');if(best&&cart)main.insertBefore(best,note);
-    var lump=$('#secLump');if(lump)main.insertBefore(lpick,lump);main.insertBefore(tvc,$('#secPick').nextSibling);
-    /* 단계별로 보일 칸 */
-    var put=function(st,ids){ids.forEach(function(id){var e=typeof id==='string'?document.getElementById(id)||$(id):id;if(e)e.setAttribute('data-us',st);});};
-    put('1',['secCond']);put('2',['bestSec','secPick',tvc,note,'secCart',lpick,'secLump']);put('3',['secCard']);put('4',[$('.wrap .card.pol')]);
-    var pol=$('.wrap .card.pol');
-    /* 아래 이전 · 다음 */
-    var foot=mk('div','ub-foot');main.appendChild(foot);
-    var cur=2;
-    var off3=function(){var c=$('#secCard');return !c||c.style.display==='none';};
-    var go=function(n,scroll){if(n===3&&off3())n=cur<3?4:2;cur=n;H.setAttribute('data-step',n);
-      $$('button[data-st]',nav).forEach(function(b){var k=+b.dataset.st;b.classList.toggle('on',k===n);b.classList.toggle('done',k<n);});
-      var nx=n<4?(n+1===3&&off3()?4:n+1):0,pv=n>1?(n-1===3&&off3()?2:n-1):0;
-      foot.innerHTML=(pv?'<button type="button" class="ub-pv" data-go="'+pv+'">← '+S[pv-1].t+'</button>':'<span></span>')+(nx?'<button type="button" class="ub-nx" data-go="'+nx+'">다음: '+S[nx-1].t+' →</button>':'');
-      if(scroll!==false)window.scrollTo({top:0,behavior:'smooth'});sub();};
-    foot.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(+b.dataset.go);});
-    nav.addEventListener('click',function(e){var b=e.target.closest('button[data-st]');if(b)go(+b.dataset.st);});
-    /* 모바일 아래 '결과 보기' → 견적 단계 */
-    var bb=$('#barBtn');if(bb){bb.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();go(4);},true);}
-    /* 단계 버튼 아래 작은 글씨: 지금 고른 내용 */
-    var tx=function(s){var e=$(s);return e?e.textContent.replace(/\s+/g,' ').trim():'';};
-    var vis=function(s){var e=$(s);return e&&e.style.display!=='none';};
-    function sub(){var sm=$$('button[data-st] small',nav);if(!sm.length)return;
-      var buy=tx('#buyType .on'),cu=vis('#custWrap')?tx('#custType .on'):'';sm[0].textContent=[buy,cu].filter(Boolean).join(' · ');
-      var n1=$$('#cart .item').length,n2=$$('#lumpList .lit, #lumpList tbody tr[data-li], #lumpList [data-lx]').length,lc=tx('#lumpCnt');
-      var p=[];if(vis('#secCart'))p.push('구독 '+n1);if(vis('#secLump'))p.push('일시불 '+(lc.replace(/[^0-9]/g,'')||n2||0));sm[1].textContent=p.join(' · ');
-      var c3=$('button[data-st="3"]',nav);c3.classList.toggle('off',off3());sm[2].textContent=off3()?'구독 모델 없음':(tx('#cardSel .on')||'선택 안 함').replace(/^적용\s*/,'');
-      sm[3].textContent=tx('#sBig');}
-    setInterval(sub,700);
-    go(2,false);
-    if(pol)pol.setAttribute('data-us','4');
-  }
-
   function CSS(){return [
   /* 시안 바꾸기 */
   '.ux-sw{position:fixed;left:12px;bottom:12px;z-index:300;display:flex;align-items:center;gap:2px;background:#111827;color:#cbd5e1;border-radius:10px;padding:4px;font-size:12px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18)}',
   '.ux-sw span{padding:0 8px 0 6px}.ux-sw a{color:#e5e7eb;text-decoration:none;padding:6px 10px;border-radius:7px}.ux-sw a.on{background:#fff;color:#111827}',
   '@media(max-width:959px){.ux-sw{position:static;border-radius:0;justify-content:center;box-shadow:none;font-size:12px}.ux-sw a{padding:5px 10px}}',
-  '@media print{.ux-sw,.ua-bar,.ub-nav,.ub-foot,.ux-lpick{display:none!important}}',
+  '@media print{.ux-sw,.ua-bar,.ux-lpick,.ux-tvp{display:none!important}}',
   /* 공통 */
   'html.ux .side-tabs{display:none!important}',
   'html.ux .wrap .card h2 .num{display:none}',
@@ -161,6 +117,8 @@
   '  html.ux-a #secSum{top:64px;max-height:calc(100vh - 76px);overflow-y:auto;scrollbar-width:thin}',
   '  html.ux-a .wrap>aside .sum{padding:18px}',
   '}',
+  '@media(min-width:1280px) and (max-width:1499px){html.ux-a .wrap{grid-template-columns:360px minmax(0,1fr) 340px}}',
+  '@media(min-width:1700px){html.ux-a #cart{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}html.ux-a #cart>*{margin:0!important}html.ux-a #cart>.empty{grid-column:1/-1}}',
   '@media(min-width:960px) and (max-width:1279px){html.ux-a .ua-find{grid-column:1}html.ux-a .wrap>main{grid-column:1}html.ux-a .wrap>aside{grid-column:2;grid-row:1 / span 2}}',
   '@media(max-width:959px){',
   '  .ua-in{padding:8px 12px;gap:8px}',
@@ -172,52 +130,5 @@
   '  .ua-h{margin:4px 4px 8px}',
   '}',
 
-  /* ===== B안 ===== */
-  '.ub-nav{position:sticky;top:var(--uxTop,56px);z-index:40;background:#fff;border-bottom:1px solid var(--line)}',
-  '.ub-in{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;align-items:stretch}',
-  '@media(min-width:1500px){.ub-in{max-width:1480px}}',
-  '.ub-nav button[data-st]{flex:1;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;min-width:0;font:inherit;color:#334155}',
-  '.ub-nav button[data-st] i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;background:#eef1f5;color:#475569}',
-  '.ub-nav button[data-st] span{display:flex;flex-direction:column;min-width:0}',
-  '.ub-nav button[data-st] b{font-size:14px;line-height:1.2}.ub-nav button[data-st] b em{font-style:normal}',
-  '.ub-nav button[data-st] small{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}',
-  '.ub-nav button[data-st].done i{background:#1f2937;color:#fff}',
-  '.ub-nav button[data-st].on{border-color:#1d4ed8;background:#f5f8ff;box-shadow:inset 0 -3px 0 #1d4ed8}',
-  '.ub-nav button[data-st].on i{background:#1d4ed8;color:#fff}',
-  '.ub-nav button[data-st].off{opacity:.5}',
-  '.ub-nav button[data-st="4"] small{color:#0f172a;font-weight:800;font-size:13px}',
-  '.ub-tool{position:relative;flex:none;display:flex}',
-  '.ub-tb{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 14px;font:inherit;font-weight:700;font-size:13.5px;color:#334155;cursor:pointer}',
-  '.ub-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 10px 30px rgba(15,23,42,.12);flex-direction:column;gap:4px;min-width:180px;z-index:60}',
-  '.ub-nav.mopen .ub-menu{display:flex}',
-  '.ub-menu .care-tab{border:0!important;text-align:left;font-size:14px!important;padding:9px 12px!important}',
-  '.ub-menu .care-tab:hover{background:#f1f5f9!important}',
-  'html.ux-b [data-us]{display:none!important}',
-  'html.ux-b[data-step="1"] [data-us="1"],html.ux-b[data-step="2"] [data-us="2"],html.ux-b[data-step="3"] [data-us="3"],html.ux-b[data-step="4"] [data-us="4"]{display:block!important}',
-  'html.ux-b [data-us][style*="display: none"],html.ux-b [data-us][style*="display:none"]{display:none!important}',
-  'html.ux-b .card{border-radius:12px}',
-  '.ub-foot{display:flex;justify-content:space-between;gap:10px;margin:6px 0 20px}',
-  '.ub-foot button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 18px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;color:#334155}',
-  '.ub-foot .ub-nx{background:#1d4ed8;border-color:#1d4ed8;color:#fff;margin-left:auto}',
-  'html.ux-b[data-step="1"] #secCond .cond{grid-template-columns:1fr}',
-  'html.ux-b[data-step="1"] #secCond .chip{padding:12px 18px;font-size:15px}',
-  /* 견적 단계: PC는 견적을 가운데 크게 */
-  '@media(min-width:960px){',
-  '  html.ux-b[data-step="4"] .wrap{grid-template-columns:minmax(0,1fr) 460px}',
-  '  html.ux-b[data-step="4"] .wrap>main{order:2}',
-  '  html.ux-b[data-step="4"] .wrap>aside{order:1}',
-  '  html.ux-b #secSum{top:136px}',
-  '}',
-  '@media(max-width:959px){',
-    '  .ub-in{padding:6px 8px;gap:4px}',
-  '  .ub-nav button[data-st]{padding:7px 6px;gap:5px;flex:1 1 0;justify-content:center}',
-  '  .ub-nav button[data-st] b em{display:none}.ub-nav button[data-st] b::after{content:attr(data-m)}',
-  '  .ub-nav button[data-st] i{width:20px;height:20px;font-size:11px}',
-  '  .ub-nav button[data-st] b{font-size:12.5px}.ub-nav button[data-st] small{font-size:10.5px;max-width:84px}',
-  '  .ub-nav button[data-st] small{display:none}',
-  '  .ub-tb{padding:0 10px;font-size:12.5px}',
-  '  html.ux-b:not([data-step="4"]) .wrap>aside{display:none}',
-  '  html.ux-b[data-step="4"] .wrap>aside{order:-1}',
-  '}'
   ].join('\n');}
 })();
