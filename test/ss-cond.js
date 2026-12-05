@@ -81,6 +81,16 @@
       s1.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b)cl('#custType .chip[data-v="'+b.dataset.c+'"]');});
       s2.addEventListener('click',function(e){var b=e.target.closest('[data-b]');if(b)cl('#buyType .chip[data-v="'+b.dataset.b+'"]');});
       var arrow=function(){var o=$('button.on',s1);if(!o||!am)return;var r=am.getBoundingClientRect(),c=o.getBoundingClientRect();if(r.width&&c.width)am.style.setProperty('--ax',Math.max(8,c.left+c.width/2-r.left-6)+'px');};
+      /* 다품목 계산기: 일시불을 위로, 구독(모델 찾기 · 담은 모델 · 제휴카드)은 그 밑으로 — 섹션 자리만 옮기고 번호를 맞춤 */
+      var secL=$('#secLump'),anchor=document.createComment('secLump');if(secL)secL.parentNode.insertBefore(anchor,secL);
+      var NUMS=[['#secPick',2],['#secCart',3],['#secCard',4]],lumpTop=false;
+      var setNum=function(sel,n){var e=$(sel+' .num');if(e&&e.textContent!==String(n))e.textContent=n;};
+      var nums=function(){var both=bv0()==='both';NUMS.forEach(function(x){setNum(x[0],x[1]+(lumpTop&&both?1:0));});
+        var ln=$('#lumpNum');if(ln&&lumpTop){var want=both?'2':ln.textContent;if(ln.textContent!==want)ln.textContent=want;}};
+      var order=function(top){if(!secL)return;lumpTop=top;
+        if(top){if(secL.previousElementSibling!==sec)sec.parentNode.insertBefore(secL,sec.nextSibling);}
+        else if(anchor.nextSibling!==secL)anchor.parentNode.insertBefore(secL,anchor.nextSibling);nums();};
+      if($('#lumpNum'))new MutationObserver(nums).observe($('#lumpNum'),{childList:true,characterData:true,subtree:true});
       var badge=function(){var n=function(s){var m=/\d+/.exec(($(s)||{}).textContent||'');return m?m[0]:'';};$('#cxBdS').textContent=n('#cartCnt');$('#cxBdL').textContent=n('#lumpCnt');};
       var sync=function(){var bv=bv0(),cv=(($('#custType .chip.on')||{}).dataset||{}).v||'single';
         if(bv!=='sub')lastLump=bv;var sub=bv==='sub';H.classList.toggle('cx-sub',sub);H.classList.toggle('cx-lump',!sub);H.classList.toggle('cx-lump1',bv==='lump');
@@ -88,7 +98,7 @@
         $$('button',menu).forEach(function(b){b.classList.toggle('on',(b.dataset.m==='sub')===sub);});
         $$('button',s1).forEach(function(b){b.classList.toggle('on',b.dataset.c===cv);});
         $$('button',s2).forEach(function(b){b.classList.toggle('on',b.dataset.b===bv);});
-        badge();requestAnimationFrame(arrow);};
+        order(!sub);badge();requestAnimationFrame(arrow);};
       var mo=new MutationObserver(sync);mo.observe($('#buyType'),{attributes:true,subtree:true,attributeFilter:['class']});mo.observe($('#custType'),{attributes:true,subtree:true,attributeFilter:['class']});
       ['#cartCnt','#lumpCnt'].forEach(function(s){var e=$(s);if(e)new MutationObserver(badge).observe(e,{childList:true,characterData:true,subtree:true});});
       window.addEventListener('resize',arrow);sync();setTimeout(sync,400);
