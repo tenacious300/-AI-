@@ -1598,7 +1598,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 var kst=new Date(Date.now()+9*36e5).toISOString().slice(0,10),nx=kst>='2026-12-01'||/[?&]price=next/.test(location.search);
 window.POL12=nx;
 window.PRICE_BASE_LABEL=nx?'기본 단가표 (12월 정책 · 12/01 적용)':'기본 단가표 (11월, 11/05 모델 추가)';
-document.write('<script src="data/lump.js?d='+day+'"><\/script><script src="data/ss-rank.js?d='+day+'"><\/script><script src="data/'+(nx?'price-2612.js':'price.js')+'?d='+day+'"><\/script><script src="data/promo.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
+document.write('<script src="data/lump.js?d='+day+'"><\/script><script src="data/ss-rank.js?d='+day+'"><\/script><script src="data/set-parts.js?d='+day+'"><\/script><script src="data/'+(nx?'price-2612.js':'price.js')+'?d='+day+'"><\/script><script src="data/promo.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
 </script>
 <script>
 (function(){
@@ -2242,7 +2242,7 @@ var SETP=(function(){var d=new Date().toISOString().slice(0,10),c={d:d,m:{}};try
 function setPost(url,d){return fetch(url,{method:'POST',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8'},body:Object.keys(d).map(function(k){return k+'='+encodeURIComponent(d[k]);}).join('&')}).then(function(r){if(!r.ok)throw 0;return r.text();});}
 function setGid(code){var o=INFO[code];if(o&&o.gid)return Promise.resolve(o.gid);var CU=String(code).toUpperCase();
   return setPost(API_URL,{clientCode:'b2c',storeID:1,countryCode:'sec',startIndex:0,requestCount:30,clientName:'scom',projection:'["*"]',keyword:code,siteCd:'sec',version:'v2',firstSearchYN:'true'}).then(function(t){var rs=(JSON.parse(t)||{}).searchResults||[],g='';rs.forEach(function(a){if(!g&&(String(a.modelCode||'').toUpperCase()===CU||String(a.id||'').toUpperCase()===CU))g=a.goodsId||'';});return g;});}
-function setParts(code){if(SETP.m[code])return SETP.m[code];if(SETL[code])return {st:'loading'};SETL[code]=1;
+function setParts(code){var CU=String(code).toUpperCase(),tb=(LD.setParts||{})[CU]||((window.SET_PARTS||{}).m||{})[CU];if(tb)return {st:'ok',src:(LD.setParts||{})[CU]?'관리자':'표',parts:tb.map(function(p){return {m:p[0],k:p[1]||''};})};if(SETP.m[code])return SETP.m[code];if(SETL[code])return {st:'loading'};SETL[code]=1;
   var B='https://www.samsung.com/sec/xhr/goods/',done=function(v){delete SETL[code];if(v.st==='ok'){SETP.m[code]=v;try{localStorage.setItem('ssSetP',JSON.stringify(SETP));}catch(e){}}else SETP.m[code]=v;render();};
   var to=setTimeout(function(){if(SETL[code])done({st:'fail'});},12000);
   setGid(code).then(function(g){if(!g)return {st:'none'};
