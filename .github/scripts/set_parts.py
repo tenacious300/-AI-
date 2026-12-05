@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """세트 · 원바디 · 패키지 모델 → 구성 단품 모델 매핑표 → data/set-parts.js, test/data/set-parts.js
    (동욱 2026-12-05: 세트코드를 치면 단품 모델과 삼스패 대상 여부를 바로 보여 주기)
-   대상 코드: 세탁건조기만 (WH 원바디 · WD 콤보 등) — 일시불 단가표 · 삼스패 · 삼세판 · BESPOKE · 구독 단가표에서
+   대상 코드: 세탁건조기 · 에어컨만 (WH 원바디 · WD 콤보 · AF 에어컨 등) — 일시불 단가표 · 삼스패 · 삼세판 · BESPOKE · 구독 단가표에서
    1) 삼성닷컴 검색으로 상품번호(goodsId)  2) 패키지면 스펙 탭 구성품 목록, 아니면 스펙 '기본정보'의 모델명 (세탁기) · 모델명 (건조기) …
    상품 페이지 '스펙' 탭이 쓰는 주소 (공식 공개 API 아님) · 이번에 못 받은 코드는 기존 값을 그대로 둠"""
 import json, os, re, sys, time, html, datetime, urllib.request, urllib.parse, urllib.error
@@ -37,9 +37,9 @@ def js_obj(path):
     return json.loads(t[t.index('{'):t.rindex('}') + 1])
 
 def codes():
-    """세탁건조기만 (동욱 2026-12-05: 세트코드는 세탁건조기만 보면 됨) — WH(원바디) · WD(콤보) 코드 + 리스트에서 품목이 세탁건조기인 코드"""
+    """세탁건조기 · 에어컨만 (동욱 2026-12-05) — WH(원바디) · WD(콤보) · AF(에어컨) 코드 + 리스트에서 품목이 세탁건조기 · 에어컨인 코드"""
     o = set()
-    sd = lambda c, g='': bool(c) and isinstance(c, str) and (re.match(r'^(WH|WD)', c.strip().upper()) or re.search(r'세탁건조|콤보|원바디', g or ''))
+    sd = lambda c, g='': bool(c) and isinstance(c, str) and (re.match(r'^(WH|WD|AF)', c.strip().upper()) or re.search(r'세탁건조|콤보|원바디|에어컨', g or ''))
     L = js_obj('test/data/lump.js')
     for x in L.get('items', []):
         if sd(x.get('m'), (x.get('g') or '') + (x.get('s') or '')): o.add(x.get('m'))
