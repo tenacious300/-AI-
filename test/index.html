@@ -1194,6 +1194,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 .sum #sLumpTop .ltop{margin:6px 0 10px}.sum #sLumpTop .sg-sub{margin:12px -2px 0;padding-top:10px;border-top:1px dashed rgba(148,163,184,.5);font-size:13px;font-weight:800;opacity:.9}
 /* ③ 담은 모델 · ④ 혜택 합계 박스 강조 (동욱 2026-12-05) */
 #secLump #lbSum,#secLump #lbCart{border:2.5px solid #0f766e;box-shadow:0 0 0 4px rgba(15,118,110,.12),0 6px 18px rgba(15,118,110,.14);background:#fbfffe}#secLump #lbSum>.lbh,#secLump #lbCart>.lbh{color:#0f766e;font-weight:900}
+.spb{display:inline-block;margin-left:6px;padding:1px 7px;border:1.5px solid #2563eb;border-radius:6px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:800;line-height:16px;cursor:pointer;vertical-align:1px}.spb:hover{background:#2563eb;color:#fff}
 </style>
 <style>/* 모바일: '많이 찾는' 기간 버튼이 넘쳐 화면이 옆으로 밀리던 문제 · 모델코드가 즐겨찾기 버튼에 가리던 문제 */
 @media(max-width:600px){.tb .tbh{flex-wrap:wrap;row-gap:4px}.tb .per{margin-left:auto}
@@ -2264,7 +2265,8 @@ function setHtml(code){if(CUST||!setCand(code))return '';var v=setParts(code);
   if(v.st==='loading')return '<span class="setp">닷컴 구성 모델 확인 중…</span>';
   if(v.st==='fail')return '<span class="setp">닷컴 구성 모델 확인 못 함 · 세트면 닷컴 스펙에서 직접 확인해 주세요</span>';
   if(v.st!=='ok'||!v.parts||!v.parts.length)return '';
-  return '<span class="setp">닷컴 구성 · '+v.parts.map(function(p){var x=lSpOf(p.m);return '<b>'+esc(p.m)+'</b>'+(p.k&&p.k.length<=6?' ('+esc(p.k)+')':'')+' '+(x?'<b class="ok">✅ 삼스패 '+esc(x[0])+'</b>':'<b class="no">❌ 삼스패 대상 아님</b>');}).join(' · ')+'</span>';}
+  var ps=v.parts.filter(function(p){return !/-/.test(p.m);});/* 리모컨 · 배관 등 부속(코드에 '-')은 빼고 본체만 */if(!ps.length)return '';
+  return '<span class="setp">닷컴 구성 · '+ps.map(function(p){var x=lSpOf(p.m);return '<b>'+esc(p.m)+'</b>'+(p.k&&p.k.length<=6?' ('+esc(p.k)+')':'')+' '+(x?'<b class="ok">✅ 삼스패 '+esc(x[0])+'</b>':'<b class="no">❌ 삼스패 대상 아님</b>');}).join(' · ')+'</span>';}
 function lCatOf(x){if(x.lite)return '라이트 (3만)';if(x.g==='TV'){var sp=lSpOf(x.m);if(sp&&sp[0]==='2nd TV')return '2nd TV';}return x.g==='소형가전'?x.s:x.g;}
 function lCatItems(){var o={};(LD.items||[]).filter(function(x){return x.b==='삼성';}).concat(Object.keys(LEXTRA).map(lRow),Object.keys(LLITE).map(lRow)).forEach(function(x){if(!x)return;var c=lCatOf(x);(o[c]=o[c]||[]).push(x);});return o;}
 function renderLumpCats(){var el=$('#lCats');if(!el)return;var C=lCatItems(),cs=LCAT_ORDER.filter(function(c){return C[c];}).concat(Object.keys(C).filter(function(c){return LCAT_ORDER.indexOf(c)<0;}));
@@ -2317,7 +2319,7 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();rend
   $('#lumpList').innerHTML='<div class="ltw"><table class="ltbl"><thead><tr><th class="l">모델</th><th>기준가</th><th>판매가</th>'+COLS.map(function(c){return '<th>'+esc(c[1])+'</th>';}).join('')+(hasX?'<th>추가 혜택</th>':'')+'<th>혜택 계</th><th>혜택가</th><th></th></tr></thead><tbody>'
     +L.map(function(it,i){var b=LC.noCB?0:it.cb-it.cbt.sc+it.at.card+it.at.s3+it.at.bs+it.at.prem+it.at.sbar;tot.p+=it.lump||0;tot.b+=b;
       var src=it.manual?(it.auto?'<a href="#" data-lpr="'+i+'" title="'+esc(it.src)+'으로 되돌리기">↺</a>':''):'';
-      return '<tr title="'+esc(it.note)+'"><td class="l" data-h=""><b>'+esc(it.code)+'</b>'+(it.sold?' <i class="so">소진</i>':'')+'<small>'+esc(it.sub||it.cat)+(it.spk&&it.spk!=='+3만'?' · 다품목 '+esc(it.spk):'')+(it.lite?' · 라이트':'')+(!it.auto&&!it.manual?' · <em>판매가 입력</em>':'')+'</small>'+(function(r){var o=[['mcb','월'],['acb','추가'],['scb','동시구매'],['sc','스마트체인지']].filter(function(k){return r[k[0]];}).map(function(k){return k[1]+' '+(r[k[0]]/10000)+'만';});return o.length?'<span class="pol">💰 캐시백 정책 '+o.join(' · ')+'</span>':'';})(it.row||{})+setHtml(it.code)+'</td>'
+      return '<tr title="'+esc(it.note)+'"><td class="l" data-h=""><b>'+esc(it.code)+'</b>'+spBtn(it.code)+(it.sold?' <i class="so">소진</i>':'')+'<small>'+esc(it.sub||it.cat)+(it.spk&&it.spk!=='+3만'?' · 다품목 '+esc(it.spk):'')+(it.lite?' · 라이트':'')+(!it.auto&&!it.manual?' · <em>판매가 입력</em>':'')+'</small>'+(function(r){var o=[['mcb','월'],['acb','추가'],['scb','동시구매'],['sc','스마트체인지']].filter(function(k){return r[k[0]];}).map(function(k){return k[1]+' '+(r[k[0]]/10000)+'만';});return o.length?'<span class="pol">💰 캐시백 정책 '+o.join(' · ')+'</span>':'';})(it.row||{})+setHtml(it.code)+'</td>'
         +(function(){var dv=lDot(it.code),dm=!!(S.ldp||{})[it.code],da=lDotAuto(it.code);return '<td data-h="기준가" class="ldp'+(dv?'':' need')+'">'+('<input class="lin'+(dm?' ov':'')+'" type="text" inputmode="numeric" data-ldp="'+esc(it.code)+'" value="'+(dv?dv.toLocaleString():'')+'" placeholder="직접 입력" aria-label="'+esc(it.code)+' 기준가">'+(dm&&da?'<a href="#" data-ldpr="'+esc(it.code)+'" title="닷컴 기준가로 되돌리기">↺</a>':''))+'</td>';})()
         +'<td data-h="판매가">'+inp('data-lpi="'+i+'"',it.lump,it.manual,it.code+' 판매가')+src+'</td>'
         +COLS.map(function(c){var v=cv(it,c[0]);return '<td data-h="'+esc(c[1])+'"'+(LC.noCB?' class="nocb"':'')+'>'+(c[2]?inp('data-lcbo="'+i+':'+c[0]+'"',v,it.cbov[c[0]],it.code+' '+c[1])+(it.cbov[c[0]]?'<a href="#" data-lcbor="'+i+':'+c[0]+'" title="기준값으로">↺</a>':''):(v?'<span class="cv">'+won(v)+'</span>':'<span class="z">-</span>'))+'</td>';}).join('')
@@ -2352,7 +2354,7 @@ function render(){
     var tags=it.parts.map(function(p){return '<span class="tag '+(p[0]==='선납할인'?'o':'')+'">'+p[0]+' '+pct(p[1])+'</span>';}).join('');
     var mx=maxYears(it.cat),pm=it.pm;
     return '<div class="item">'
-      +'<div class="item-h"><div class="item-top">'+infoThumb(it.code)+'<div><b>'+it.code+'</b>'+infoName(it.code)+'<div class="meta">'+esc(it.cat)+' · '+esc(it.sub)+'<br>'+it.y+'년 · '+esc(it.type)+'</div></div></div><button class="x" data-del="'+i+'" aria-label="삭제">✕</button></div>'
+      +'<div class="item-h"><div class="item-top">'+infoThumb(it.code)+'<div><b>'+it.code+'</b>'+spBtn(it.code)+infoName(it.code)+'<div class="meta">'+esc(it.cat)+' · '+esc(it.sub)+'<br>'+it.y+'년 · '+esc(it.type)+'</div></div></div><button class="x" data-del="'+i+'" aria-label="삭제">✕</button></div>'
       +'<div class="tags">'+tags+'<span class="tag gr">총 '+pct(it.rate)+'</span></div>'
       +'<div class="item-g"><div><span>정상 월</span><b>'+won(it.mon)+'</b></div>'
       +'<div><span>'+(it.pre?'선납금':'할인 후 월')+'</span><b>'+(it.pre?won(it.P):won(it.mon1))+'</b></div>'
@@ -2527,6 +2529,8 @@ function render(){
     if(!n){$('#sCap').textContent='일시불 최종 혜택가';$('#sBig').textContent=won(LC.net);$('#sSub').textContent='결제 '+won(LC.tot)+' · 혜택 '+won(LC.ben)+(LC.pkgV?' (다품목 '+won(LC.pkgV)+' 포함)':'');}
   }
   $('#sList').innerHTML=h;$('#sLumpTop').innerHTML=LTOP;
+  /* 일시불이 들어가면 '맞춤 견적', 구독만이면 '맞춤 구독 견적' (동욱 2026-12-05) */
+  (function(){var t=$('.card.sum .sum-h'),tn=t&&[].filter.call(t.childNodes,function(x){return x.nodeType===3&&x.textContent.trim();})[0],w=(LC&&LC.items.length)?'맞춤 견적':'맞춤 구독 견적';if(tn&&tn.textContent!==w)tn.textContent=w;})();
   var lt=$('#lTog');if(lt)lt.onclick=function(){S.lumpOn=!S.lumpOn;if(S.lumpOn)fuLog('lump');render();};
   Array.prototype.forEach.call(document.querySelectorAll('#sList [data-lump]'),function(inp){
     inp.oninput=function(){var v=this.value.replace(/[^0-9]/g,'');this.value=v?(+v).toLocaleString():'';};
@@ -3521,6 +3525,10 @@ function aiAdd(code){var m=byCode[code];if(!m)return;var c=catOf(m),Y=maxYears(c
 /* 📋 스펙 비교 (삼성닷컴 상품 스펙 · data/spec/ss/<모델>.json · 깃허브가 매주 갱신)
    모델 2~3개를 고르면 다른 항목만 위로 올려 노랗게 강조 · 코스 목록처럼 긴 항목은 추가 / 빠진 것만 표시 · 같은 항목은 접어 둠 */
 var SPC={sel:[],data:{},q:''};
+/* [스펙] 버튼 (동욱 2026-12-05): 모델명 옆 → 스펙 비교 창을 그 모델로 열기 (닷컴 스펙이 없는 모델은 창에서 '없음'으로 보임) */
+function spBtn(code){return CUST?'':' <button type="button" class="spb" data-spone="'+esc(code)+'">스펙</button>';}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-spone]');if(!b)return;e.preventDefault();e.stopPropagation();fuLog('spec:one');SPC.sel=[b.dataset.spone];SPC.q='';drawerOpen('#specDrawer');specRender();markAct('스펙 비교');},true);
+
 function specBase(){return (window.TEST_MODE?'../':'')+'data/spec/ss/';}
 function specLoad(code,cb){if(SPC.data[code]!==undefined){cb();return;}SPC.data[code]=null;
   fetch(specBase()+String(code).replace(/[^A-Za-z0-9._-]/g,'_')+'.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.ok?r.json():null;}).then(function(j){SPC.data[code]=j||false;cb();},function(){SPC.data[code]=false;cb();});}
@@ -3537,7 +3545,7 @@ function specRender(){
       Array.prototype.forEach.call(g.querySelectorAll('[data-spa]'),function(b){b.onclick=function(){SPC.sel.push(b.dataset.spa);SPC.q='';specRender();};});};
     if(SPC.q)q.oninput();}
   var B=$('#specBody');
-  if(SPC.sel.length<2){B.innerHTML='<div class="empty" style="margin:16px">비교할 모델을 2~3개 골라 주세요.<br><small>담은 모델이 2개 이상이면 자동으로 들어와요.</small></div>';return;}
+  if(SPC.sel.length<1){B.innerHTML='<div class="empty" style="margin:16px">비교할 모델을 2~3개 골라 주세요.<br><small>담은 모델이 2개 이상이면 자동으로 들어와요.</small></div>';return;}
   var wait=SPC.sel.filter(function(c){return SPC.data[c]===undefined||SPC.data[c]===null;});
   if(wait.length){B.innerHTML='<div class="empty" style="margin:16px">삼성닷컴 스펙을 불러오는 중…</div>';wait.forEach(function(c){if(SPC.data[c]===undefined)specLoad(c,function(){if($('#specDrawer').classList.contains('on'))specRender();});});return;}
   var D=SPC.sel.map(function(c){return SPC.data[c];}),keys=[],seen={};
@@ -3554,6 +3562,9 @@ function specRender(){
     return '<td>'+E(v||'-')+'</td>';};
   var row=function(x,cls){return '<tr class="'+cls+'"><th class="k">'+E(x.k[1])+'<small>'+E(x.k[0])+'</small></th>'+SPC.sel.map(function(c,i){return cell(x,i);}).join('')+'</tr>';};
   var miss=SPC.sel.filter(function(c,i){return !D[i];});
+  /* 한 모델만 ([스펙] 버튼): 비교 없이 전체 스펙 표 · 위에서 모델을 더 넣으면 비교 */
+  if(SPC.sel.length===1){B.innerHTML=miss.length?'<div class="warn" style="margin:8px 0">'+E(miss[0])+' : 삼성닷컴 스펙을 찾지 못했어요 (삼성닷컴에 없는 모델이거나 아직 갱신 전 · 일시불 전용 모델은 스펙 자료가 없을 수 있어요)</div>'
+    :'<div class="sp-sec">📋 '+E(SPC.sel[0])+' 스펙 '+keys.length+'개 <small style="font-weight:500;color:#64748b">· 위에서 모델을 더 넣으면 비교돼요</small></div><table class="sp-t">'+head+'<tbody>'+same.concat(diff).map(function(x){return row(x,'');}).join('')+'</tbody></table>';return;}
   B.innerHTML=(miss.length?'<div class="warn" style="margin-bottom:8px">'+E(miss.join(', '))+' : 삼성닷컴 스펙을 찾지 못했어요 (삼성닷컴에 없는 모델이거나 아직 갱신 전)</div>':'')
     +'<div class="sp-sec">🔍 다른 항목 '+diff.length+'개</div>'+(diff.length?'<table class="sp-t">'+head+'<tbody>'+diff.map(function(x){return row(x,'d');}).join('')+'</tbody></table>':'<div class="empty">스펙이 모두 같아요</div>')
     +(same.length?'<details style="margin-top:12px"><summary class="sp-sec" style="cursor:pointer">✅ 같은 항목 '+same.length+'개 보기</summary><table class="sp-t" style="margin-top:6px">'+head+'<tbody>'+same.map(function(x){return row(x,'');}).join('')+'</tbody></table></details>':'')
