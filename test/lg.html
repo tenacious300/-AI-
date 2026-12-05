@@ -1167,7 +1167,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 
 <script>
 (function(){var d=new Date(),day=''+d.getFullYear()+(d.getMonth()+1)+d.getDate();var vq=/[?&]v=(\d+)/.exec(location.search);if(vq)day=day+'v'+vq[1];/* 새 버전 업데이트로 다시 열면 데이터 파일도 새로 받기 */
-document.write('<script src="data/lg-rank.js?d='+day+'"><\/script><script src="data/lg.js?d='+day+'"><\/script><script src="data/lg-img.js?d='+day+'"><\/script><script src="lg-parse.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
+document.write('<script src="data/lg-rank.js?d='+day+'"><\/script><script src="data/lg.js?d='+day+'"><\/script><script src="data/lg-img.js?d='+day+'"><\/script><script src="lg-parse.js?d='+day+'"><\/script><script src="data/lump.js?d='+day+'"><\/script><script src="data/lg-lump.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
 </script>
 <script>
 (function(){
@@ -1429,7 +1429,7 @@ function lpPop(got){var m=document.getElementById('lpModal');if(!m){m=document.c
    +got.map(function(g){return '<div style="border:1.5px solid #c7d2fe;background:#eef2ff;border-radius:14px;padding:12px 14px;margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">🏠 '+esc(g.n)+' · '+g.cnt+'품목</b><b style="color:#4338ca;font-size:20px">'+g.r+'%</b></div>'
      +'<div style="font-size:12px;color:#64748b;margin-top:4px">'+g.keys.map(function(k){return HPKN[k];}).join(' + ')+'</div><div style="font-size:11.5px;color:#94a3b8;margin-top:2px">'+g.codes.map(esc).join(' · ')+'</div></div>';}).join('')
    +'<div style="font-size:11.5px;color:#64748b;margin:6px 0 12px">※ 정상 구독료 × 할인율 (100원 단위) · 계약기간 · 서비스 · 주기 · 선납 무관</div><button class="btn pri" data-lpx="1" style="width:100%">확인</button></div>';m.style.display='flex';}
-function calcItems(){var out=[];window.LP_GOT=lpAssign();S.cart=S.cart.filter(function(it){var m=BY[it.code];if(!m)return false;
+function calcItems(){var out=[];window.LP_GOT=lpAssign();if(window.LGL&&LGL.lumpOnly())return out;/* 다품목 계산기 '일시불만': 구독 모델은 계산에서 뺌 (담은 구독 모델은 그대로 둠 · 삼성과 같음) */S.cart=S.cart.filter(function(it){var m=BY[it.code];if(!m)return false;
     var r=(it.pk?pkRows(it.code):candRows(m)).filter(function(r){return r[R.term]===it.term&&r[R.ct]===it.ct&&r[R.cs]===it.cs&&r[R.cy]===it.cy;})[0];if(!r)return false;
     var po=preOptsOf(r);if(it.preK&&it.preK[0]==='p'){var pa=+it.preK.slice(1);po=po.concat([[it.preK,'패키지 '+(pa/10000)+'만원',pa]]);}var o=po.filter(function(x){return x[0]===it.preK;})[0]||po[0],c=calc(it.code,r.slice(),o[2]);var lpR=it.pkRate||(it._lp?it._lp.r:0);if(it._lp&&!it.pkRate){it.pkName=it._lp.n;}if(lpR){var pd=Math.round(r[R.base]*lpR/100/100)*100;c.monP-=pd;c.halfP=Math.max(0,c.halfP-pd);c.preCut+=pd;c.total=c.pre+(c.hm?c.halfP*c.hm+c.monP*(c.term-c.hm):c.monP*c.term);c.pkd=pd;}var a=actInfo(it.code),bdn=D.bd[r[R.bd]],parts=[];
     if(isSb(r))parts.push(['소상공인 '+D.sb[r[R.sb]]+' '+r[R.rate]+'%','']);else if(bdn!=='결합없음')parts.push([bdn+' '+r[R.rate]+'%','']);else if(S.cust!=='single')parts.push(['기본요금','gr']);
@@ -1788,6 +1788,7 @@ function render(){if(S.card!=='none'&&!CARDS.some(function(c){return c.id===S.ca
   var cn=items.filter(function(i){return i.cmp!==false;}).length,bd=$('#cmpBd');bd.textContent=cn;bd.style.display=cn>=2?'':'none';
   cmpRender();
   if(S.sel)renderPicked();
+  if(window.LGL)LGL.after();
 }
 /* 담은 모델 카드에서 제휴카드 고르기 (삼성과 같은 방식 · 2026-12-05) — 계산은 기존 엔진(S.card · S.usage / 카드 여러 장 S.multi · S.mc · S.mu · pc) 그대로
    모델마다 같은 카드면 한 장, 다르면 '카드 여러 장 나눠 결제'로 (결합 고객만 — multiOk) · 카드를 새로 고르면 그 카드 최소 전월실적으로 */
@@ -2219,9 +2220,12 @@ function renderAll(){renderCats();renderList();renderRecent();render();}
 /* ---------- 관리자: 삼성 계산기의 관리자 모드(LG 단가표 탭)로 이동 ---------- */
 $('#admLink').onclick=function(e){e.preventDefault();location.href='./?admin=lg';};
 function refresh(){if(S.sel&&!BY[S.sel.code]){S.sel=null;$('#picked').style.display='none';}renderAll();}
+/* 다품목 계산기(lg-lump.js)가 쓰는 연결 (읽기 · 다시 그리기만) */
+window.LGX={S:function(){return S;},render:render,won:won,esc:esc,toast:toast,fuLog:fuLog,has:function(code){return !!BY[code];},catOf:function(code){var m=BY[code];return m?D.cats[m[1]]:'';},lsGet:lsGet,lsPut:lsPut};
 renderAll();syncData();startBeat();
 })();
 </script>
+<script>document.write('<script src="lg-lump.js?t='+Date.now()+'"><\/script>');</script>
 <script>
 /* ===== 인쇄 기록: 견적서를 인쇄하면 사번 · 모델 · 계약 · 월 납부액을 서버에 한 줄 기록 ===== */
 (function(){
