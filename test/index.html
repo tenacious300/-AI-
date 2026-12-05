@@ -1595,8 +1595,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.05',VER_DATE='2026.12.05';
+var VERSION='v9.06',VER_DATE='2026.12.05';
 var CHANGELOG=[
+  ['v9.06','12.5',['구독 비교: 구독 월 체감가 · 일시불 혜택 변화(구독 전환 모델 캐시백 제외, 남은 일시불 다품목 재계산) · 구독 스마트 패키지 변화']],
   ['v9.05','12.5',['일시불 모델 구독 전환 비교 창(🔄 구독 비교: 모델별 기간·케어·선납·제휴카드, 구독 모델 직접 고르기) + 일시불 인쇄 기준가 합계 · 기준가 대비 할인']],
   ['v9.04','12.5',['견적 보기 화면 안의 타사 노출 방지 버튼 제거(버튼 옆 켜고끄기만)']],
   ['v9.03','12.5',['모바일 견적 보기(휴대폰 화면 맞춤) + 타사 노출 방지 버튼']],
