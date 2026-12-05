@@ -75,6 +75,14 @@
   }
 
   /* wbs: [{name, wb}] → { parts: {smart, sam3, bespoke, price, cardSpecial}, found: ['…'], warn: [] } */
+  /* 세트 구성 (동욱 2026-12-05): 세트코드 | 세탁기 | 건조기 | … — 세트코드 칸 + 오른쪽 칸마다 단품 모델 (칸 제목이 구분) */
+  function setParts(aoa) {
+    var hi = hdrRow(aoa, function (r) { return r.some(function (v) { return /^세트\s*(코드|모델)/.test(v); }); }); var h = aoa[hi].map(tx), sc = col(h, /^세트\s*(코드|모델)/), o = {};
+    aoa.slice(hi + 1).forEach(function (r) { r = r || []; var c = up(r[sc]).replace(/\s+/g, ''); if (!c) return; var ps = [];
+      h.forEach(function (t, j) { if (j === sc || !t || /비고|메모/.test(t)) return; up(r[j]).split(/[\s,\/+]+/).forEach(function (m) { if (m && m !== c) ps.push([m, t.replace(/^(단품|구성)\s*\d*\s*/, '')]); }); });
+      if (ps.length) o[c] = ps; });
+    return o;
+  }
   function read(XLSX, wbs) {
     var parts = {}, found = [], warn = [];
     wbs.forEach(function (f) {
@@ -84,7 +92,8 @@
         var heads = aoa.slice(0, 40).map(function (r) { return (r || []).map(tx); });
         var has = function (test) { return heads.some(test); };
         try {
-          if (flat.indexOf('스마트패키지 품목 수 혜택 대상모델') >= 0) { parts.smart = smart(aoa); found.push(f.name + ' › ' + n + ' = 삼스패 대상모델 ' + parts.smart.models.length + '개'); }
+          if (has(function (r) { return r.some(function (v) { return /^세트\s*(코드|모델)/.test(v); }); })) { parts.setParts = setParts(aoa); found.push(f.name + ' › ' + n + ' = 세트 구성 ' + Object.keys(parts.setParts).length + '개'); }
+          else if (flat.indexOf('스마트패키지 품목 수 혜택 대상모델') >= 0) { parts.smart = smart(aoa); found.push(f.name + ' › ' + n + ' = 삼스패 대상모델 ' + parts.smart.models.length + '개'); }
           else if (flat.indexOf('삼.세.판') >= 0 && flat.indexOf('모델별') >= 0) { parts.sam3 = sam3(aoa); found.push(f.name + ' › ' + n + ' = 삼세판 ' + parts.sam3.length + '개'); }
           else if (has(function (r) { return r.some(function (v) { return /^\d+월 대상모델$/.test(v); }); })) { var b = bespoke(aoa); if (b) { parts.bespoke = b; found.push(f.name + ' › ' + n + ' = BESPOKE ' + b.models.length + '개 (제외 ' + b.exclude.length + ')'); } }
           else if (has(function (r) { return r.indexOf('카드') >= 0 && r.some(function (v) { return /^모델명?$/.test(v); }) && r.some(function (v) { return /캐시백|금액/.test(v); }); })) { parts.cardSpecial = cardSpecial(aoa); found.push(f.name + ' › ' + n + ' = 카드 특별캐시백 ' + parts.cardSpecial.map(function (x) { return x.card + ' ' + Object.keys(x.models).length + '개 (' + (x.start || '?') + '~' + (x.end || '?') + ')'; }).join(', ')); }
@@ -106,6 +115,7 @@
       diff.push('단가표: 신규 ' + nw + ' · 금액 바뀜 ' + ch + ' · 빠짐 ' + Object.keys(old).filter(function (m) { return !parts.price.items.some(function (x) { return x.m === m; }); }).length);
       D.items = parts.price.items; }
     if (parts.cardSpecial) { var keep = (D.cardSpecial || []).filter(function (x) { return !parts.cardSpecial.some(function (y) { return y.card === x.card; }); }); D.cardSpecial = keep.concat(parts.cardSpecial); }
+    if (parts.setParts) { var n0 = Object.keys(D.setParts || {}).length; D.setParts = parts.setParts; diff.push('세트 구성: ' + n0 + ' → ' + Object.keys(parts.setParts).length + '개'); }
     D.upload = Object.assign({}, D.upload || {}, meta || {});
     return { data: D, diff: diff };
   }
@@ -115,9 +125,14 @@
     var rows = [H].concat((D.items || []).map(function (x) { return [x.g, x.s, x.b || '삼성', x.m, x.p, x.mcb || '', x.acb || '', x.scb || '', x.sc || '', x.mu ? '●' : '', x.la ? '●' : '', x.sp || '', x.sold ? '●' : '', x.hot ? '●' : '', (x.card || []).map(function (c) { return c[0] + ' ' + c[1]; }).join(', '), x.note || '']; }));
     var C = [['카드', '모델명', '추가 캐시백', '시작', '종료', '조건']];
     (D.cardSpecial || []).forEach(function (X) { Object.keys(X.models || {}).forEach(function (m, k) { C.push([X.card, m, X.models[m], X.start, X.end, k === 0 ? (X.rules || []).join(' · ') : '']); }); });
+    var SP = Object.assign({}, ((typeof window !== 'undefined' && window.SET_PARTS) || {}).m || {}, D.setParts || {}), mx = 0;
+    Object.keys(SP).forEach(function (k) { mx = Math.max(mx, SP[k].length); });
+    var T = [['세트코드'].concat(Array.apply(null, Array(Math.max(mx, 2))).map(function (_, i) { return '구성' + (i + 1); })).concat(['비고'])];
+    Object.keys(SP).sort().forEach(function (k) { var r = [k]; SP[k].forEach(function (p) { r.push(p[0]); }); while (r.length < T[0].length - 1) r.push(''); r.push(SP[k].map(function (p) { return p[1]; }).filter(Boolean).join(' / ')); T.push(r); });
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), '일시불 단가표');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(C), '카드 특별캐시백');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(T), '세트 구성');
     return wb;
   }
   root.LumpParse = { read: read, merge: merge, template: template };
