@@ -1192,6 +1192,26 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 /* ③ 담은 모델 · ④ 혜택 합계 박스 강조 (동욱 2026-12-05) */
 #secLump #lbSum,#secLump #lbCart{border:2.5px solid #0f766e;box-shadow:0 0 0 4px rgba(15,118,110,.12),0 6px 18px rgba(15,118,110,.14);background:#fbfffe}#secLump #lbSum>.lbh,#secLump #lbCart>.lbh{color:#0f766e;font-weight:900}
 .spb{display:inline-block;margin-left:6px;padding:1px 7px;border:1.5px solid #2563eb;border-radius:6px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:800;line-height:16px;cursor:pointer;vertical-align:1px}.spb:hover{background:#2563eb;color:#fff}
+/* 📱 일시불 모바일 정리 (동욱 2026-12-05) — 화면 배치만 · 금액 그대로 */
+@media(max-width:600px){
+#secLump .ltbl td.l{display:block;padding-right:28px}#secLump .ltbl td.l>b{font-size:14.5px}#secLump .ltbl td.l small{max-width:none;margin-top:2px}
+#secLump .ltbl td.l .pol,#secLump .ltbl td.l .setp{max-width:none}
+#secLump .ltbl tbody tr{padding:10px 10px 9px;gap:4px 8px}
+#secLump .ltbl td.xcs{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px;padding:4px 0 2px;border-top:1px dashed #e2e8f0!important}
+#secLump .ltbl td.xcs::before{margin-right:4px}
+#secLump .ltbl td.bt{grid-column:1/2;justify-content:flex-end;padding-top:4px;border-top:1px dashed #e2e8f0!important}
+#secLump .ltbl td.fp{grid-column:2/4;flex-direction:row;align-items:baseline;justify-content:flex-end;gap:8px;padding-top:4px;border-top:1px dashed #e2e8f0!important;font-size:17px;font-weight:900}
+#secLump .ltbl td.fp::before{font-size:11.5px}
+#secLump .ltbl tfoot td.l{padding-bottom:2px}
+#secLump .lrow{grid-template-columns:minmax(0,1fr) auto auto!important}#secLump .lrow .lr-m{font-size:12.5px;letter-spacing:-.3px;overflow-wrap:anywhere;min-width:0}#secLump .lrow .lr-n button{width:24px}#secLump .lrow .lr-p{font-size:12.5px}#secLump .lrow{gap:4px!important;padding:6px 6px!important}
+#secLump .lxrow{grid-template-columns:minmax(100px,1fr) minmax(0,1fr) auto;position:relative;padding-right:0}
+#secLump .lxrow input[name=g]{grid-column:1;grid-row:1;padding:4px 8px;font-size:13px}#secLump .lxrow .lxm{grid-column:2/4;grid-row:1;padding-right:30px}#secLump .lxrow input[name=p],#secLump .lxrow input[name=c]{padding:4px 8px}
+#secLump .lxrow .lxx{position:absolute;top:5px;right:0;width:26px;height:26px}
+#secLump .lsum .lgrid2>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:3px 0}
+#secLump .lsum .lgrid2>div>span{font-size:12.5px;line-height:1.3}
+#secLump .lov input{width:88px}
+#tvpWrap .chips{gap:6px}
+}
 </style>
 <style>/* 모바일: '많이 찾는' 기간 버튼이 넘쳐 화면이 옆으로 밀리던 문제 · 모델코드가 즐겨찾기 버튼에 가리던 문제 */
 @media(max-width:600px){.tb .tbh{flex-wrap:wrap;row-gap:4px}.tb .per{margin-left:auto}
@@ -1638,8 +1658,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.12',VER_DATE='2026.12.05';
+var VERSION='v9.13',VER_DATE='2026.12.06';
 var CHANGELOG=[
+  ['v9.13','12.6',['📱 일시불 모바일 화면 정리: 담은 모델 카드 · 모델 목록 수량 버튼 · 직접 넣기 줄 · 혜택 합계 줄 맞춤']],
   ['v9.12','12.5',['🃏 담은 모델 카드에서 바로 제휴카드 · 전월실적 고르기 (월 최대 할인 표시)','🛒 다품목 계산기: 일시불이 위, 구독은 밑 · \'구독 모델\' 제목 · 일시불 목록 \'담기\' 버튼 · TV 프리미엄 패키지는 결제 수단 밑','✏️ 표에 없는 모델 직접 넣기: 담은 모델 표 밑 입력 줄 (품목-자동 · 모델명 자동완성 · 판매가 · 제품캐시 · 수량 · 줄 추가), 기준가는 닷컴 기준가','🎁 스마트 패키지 · 삼세판 · BESPOKE: 끝자리만 다른 코드도 같은 모델 (예: WD90F25AHSN1 = WD90F25AHS)','🧺 세트코드(세탁건조기 · 에어컨)는 구성 모델과 삼스패 대상 여부 표시 (매주 자동 갱신 매핑표)','🧾 견적서: 일시불이 들어가면 일시불이 위 · 제목 \'맞춤 견적\' · 담은 모델 · 혜택 합계 박스 강조 · 모델명 옆 [스펙] 버튼']],
   ['v9.11','12.5',['🛠 v9.10에서 화면이 위아래로 스크롤되지 않던 문제 고침']],
   ['v9.10','12.5',['🧭 삼성 고객 조건: 맨 위에서 \'구독 계산기 / 다품목 계산기\'를 먼저 고르기 (구독은 고객 유형 카드 3개, 다품목은 일시불만 · 일시불 + 구독)','💬 고른 고객 유형 밑에 정책 안내 말풍선 · 📺 TV 프리미엄 패키지 마감 D-day 표시 (계산 · 정책 금액은 그대로)']],
@@ -4084,6 +4105,6 @@ iaShow();
 (function(){var b=document.getElementById('moreBtn');if(!b)return;b.onclick=function(){var w=b.parentNode,o=w.classList.toggle('open');b.textContent=o?'접기 ▴':'더보기 ▾';try{localStorage.setItem('btnsOpen',o?'1':'');}catch(e){}};
   try{if(localStorage.getItem('btnsOpen')==='1')b.click();}catch(e){}})();
 </script>
-<script src="ss-cond.js?v=9.12"></script>
+<script src="ss-cond.js?v=9.13"></script>
 </body>
 </html>
