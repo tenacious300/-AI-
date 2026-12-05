@@ -332,6 +332,7 @@ details.fold[open]>summary::after{content:'접기 ▴'}
 .pq .tot .em.pay{border:3px solid #eab308;border-bottom:3px solid #eab308;background:#fef9c3;border-radius:6px;padding:6px 12px!important;margin-top:5px;font-size:15px;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pq .tot .lsave{grid-column:1/-1;border:0!important;justify-content:flex-end!important;gap:10px;color:#dc2626;font-weight:800;font-size:14px;padding:4px 2px 0!important}.pq tr.lsum td{background:#f6f7f9;border-top:2px solid #999;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pq .nt{margin-top:8px;color:#555;font-size:10.5px;line-height:1.5}
+.pq .ifee{margin-top:6px;padding:5px 8px;border:1px solid #d5dae3;border-radius:4px;color:#444;font-size:8.5px;line-height:1.5}.pq .ifee span{color:#777}
 .pq .staff{margin-top:3px;font-size:13px;color:#111}.pq .staff small{color:#666;margin-left:4px}
 body.preview>*:not(#printArea){display:none!important}
 body.preview #printArea{display:block;max-width:820px;margin:20px auto;padding:28px;background:#fff;box-shadow:0 2px 16px rgba(0,0,0,.1)}
@@ -2894,6 +2895,11 @@ function csRender(){var C=csCalc(),X=csSum(C),hide=!!S.lHide,d=new Date();
     +'</tbody></table></div>';
   h+='<div class="qv-nt">※ 참고용 비교예요. 구독 금액은 구독 계산기와 같은 방식(고객 유형 할인 · 선납할인 · 구독포인트 '+PT_RATE+'% · 스마트 패키지 · 모델마다 고른 제휴카드)으로 계산했어요. 구독으로 바꾼 모델은 일시불 캐시백이 모두 빠지고, 남은 일시불의 다품목 · 삼세판 등 혜택은 다시 계산해서 위 합계에 넣었어요. 구독 상품은 모델 코드가 같은 것(TV는 앞 모델명까지 같은 것)만 자동 연결하고, 나머지는 「구독 모델 선택」으로 직접 고를 수 있어요.</div>';
   $('#csIn').innerHTML=h;}
+/* 동욱 12/5 공지 이미지 그대로: 설치 시 고객 부담 비용 (양중비 · 스카이 · 사다리차 · 기타 장비) — 페이지 안 넘어가게 작은 글씨 */
+function instFeeHtml(){return '<div class="ifee"><b>[설치 시 고객 부담 비용 안내]</b> <span>(원, VAT 포함 · 설치기사와 고객 간 직접 결제)</span><br>'
+  +'· <b>양중비</b>(중량물 취급 시 특수장비 사용이 불가해 수작업 운반하는 경우, 제품 무게별 대당 · 이전설치/폐가전/신제품 동일): 50kg 이하 미부과 / 50kg 초과~100kg 이하 69,000원 / 100kg 초과 120,000원 · 무게 기준: 신제품은 포장 상태, 이전/재설치/폐가전은 제품<br>'
+  +'· <b>스카이</b>(층수 무관, 사용 시간): 1시간 이내 150,000 / 2시간 이내 190,000 / 3시간 이내 240,000 / 4시간 이내 290,000 / 4시간 초과 실비 · 사용시간은 시작(안전 표지판/라바콘 설치)~종료(회수), 작업 전 대기/주차 시간과 기타 작업 시간 제외<br>'
+  +'· <b>사다리차</b>(사용시간 무관, 작업 층수): 1~6층 55,000 / 7~12층 66,000 / 13~18층 77,000 / 19층 이상(고층사다리) 150,000 · <b>기타 장비</b>(크레인 · 지게차 · 리프트): 실비</div>';}
 /* 고객에게 줄 비교표 인쇄 (견적 인쇄와 같은 양식) */
 function csPrint(){var C=csCalc(),X=csSum(C),B=X.b,A=X.a,hide=!!S.lHide,d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
   var lp=function(v){return hide?'*****':won(v);};
@@ -2913,7 +2919,7 @@ function csPrint(){var C=csCalc(),X=csSum(C),B=X.b,A=X.a,hide=!!S.lHide,d=new Da
     +tr('실제 총 부담',won(B.net),won(A.net),dl(B.net,A.net),1)
     +(A.N?tr('구독 월 체감가',B.N?'월 '+won(B.feel):'-','월 '+won(A.feel),''):'')+'</table>'
     +'<h3 style="margin:16px 0 6px;font-size:15px">모델별 구매 방식</h3><table><tr><th>No</th><th>제품</th><th>모델</th><th>구매 방식</th><th>일시불 판매가</th><th>구독하면</th></tr>'+rows+'</table>'
-    +'<div class="nt">※ 본 비교는 참고용이며 실제 금액과 다를 수 있습니다. 구독에는 무상수리(선택 시 케어 서비스)가 포함됩니다. 구독으로 바꾼 모델은 일시불 캐시백이 적용되지 않으며, 남은 일시불의 다품목 혜택은 다시 계산했습니다. 포인트는 1P=1원으로 환산한 참고 금액이며, 카드 할인은 전월 실적 조건에 따릅니다. 최종 금액은 매장에서 확인해 주세요.</div></div>';
+    +'<div class="nt">※ 본 비교는 참고용이며 실제 금액과 다를 수 있습니다. 구독에는 무상수리(선택 시 케어 서비스)가 포함됩니다. 구독으로 바꾼 모델은 일시불 캐시백이 적용되지 않으며, 남은 일시불의 다품목 혜택은 다시 계산했습니다. 포인트는 1P=1원으로 환산한 참고 금액이며, 카드 할인은 전월 실적 조건에 따릅니다. 최종 금액은 매장에서 확인해 주세요.</div>'+instFeeHtml()+'</div>';
   $('#printArea').innerHTML=html;fuLog('subcmp:print');
   var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
   Promise.all(imgs.map(function(i){return i.complete?0:new Promise(function(ok){i.onload=i.onerror=ok;setTimeout(ok,2500);});})).then(function(){setTimeout(function(){window.print();},150);});}
