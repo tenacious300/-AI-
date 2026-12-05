@@ -1333,7 +1333,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     <div class="lb lb-cart" id="lbCart">
       <div class="lcart-h"><div class="lbh" style="margin:0"><span class="st">③</span><span id="lCartLbl">담은 모델</span></div><button class="btn line sm lclr" id="lClr" type="button" style="display:none">전체 비우기</button></div>
       <div id="lumpList"></div>
-      <div class="lxbox" id="lxBox"><div class="lxhd">✏️ 표에 없는 모델 직접 넣기 <small>모델명 · 기준가 · 수량을 넣고 담기 → 판매가는 표에서 직접 입력 (제품캐시는 있을 때만)</small></div><div id="lxRows"></div><button type="button" class="lxmore" id="lxMore">+ 줄 추가</button></div>
+      <div class="lxbox" id="lxBox"><div class="lxhd">✏️ 표에 없는 모델 직접 넣기 <small>모델명 · 판매가 · 수량을 넣고 담기 (제품캐시는 있을 때만)</small></div><div id="lxRows"></div><button type="button" class="lxmore" id="lxMore">+ 줄 추가</button></div>
     </div>
     <div class="lb lb-sum" id="lbSum">
       <div class="lbh"><span class="st">④</span>혜택 합계 <span class="sub">칸을 눌러 금액을 고칠 수 있어요</span></div>
@@ -2595,7 +2595,7 @@ onChip($('#lPay'),function(v){S.lpay=v;S.lov={};fuLog('lpay:'+v);render();});
 $('#lPayOpt').addEventListener('change',function(e){if(e.target.id==='lLite')S.lLite=e.target.checked;if(e.target.id==='lNew')S.lNew=e.target.checked;render();});
 /* 표에 없는 일시불 모델 직접 넣기: 담은 모델 표 밑 입력 줄 (모델명 · 금액 · 제품캐시 · 수량), '+ 줄 추가'로 여러 줄 */
 function lxRow(){var f=document.createElement('form');f.className='lxrow';f.setAttribute('autocomplete','off');
-  f.innerHTML='<input type="text" name="m" placeholder="모델명" aria-label="모델명"><input type="text" name="p" inputmode="numeric" placeholder="기준가" aria-label="기준가"><input type="text" name="c" inputmode="numeric" placeholder="제품캐시" aria-label="제품캐시"><span class="lxq"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><input type="text" name="q" inputmode="numeric" value="1" aria-label="수량"><button type="button" data-q="1" aria-label="수량 더하기">+</button></span><button type="submit" class="lxgo">담기</button><button type="button" class="lxx" aria-label="줄 지우기">✕</button>';
+  f.innerHTML='<input type="text" name="m" placeholder="모델명" aria-label="모델명"><input type="text" name="p" inputmode="numeric" placeholder="판매가" aria-label="판매가"><input type="text" name="c" inputmode="numeric" placeholder="제품캐시" aria-label="제품캐시"><span class="lxq"><button type="button" data-q="-1" aria-label="수량 빼기">−</button><input type="text" name="q" inputmode="numeric" value="1" aria-label="수량"><button type="button" data-q="1" aria-label="수량 더하기">+</button></span><button type="submit" class="lxgo">담기</button><button type="button" class="lxx" aria-label="줄 지우기">✕</button>';
   $('#lxRows').appendChild(f);return f;}
 function lxSync(){var r=$('#lxRows').children;[].forEach.call(r,function(f){f.querySelector('.lxx').style.visibility=r.length>1?'':'hidden';});}
 lxRow();lxSync();
@@ -2606,10 +2606,10 @@ $('#lxRows').addEventListener('click',function(e){var f=e.target.closest('.lxrow
   if(e.target.closest('.lxx')){f.remove();if(!$('#lxRows').children.length)lxRow();lxSync();}});
 $('#lxRows').addEventListener('submit',function(e){e.preventDefault();var f=e.target,m=f.elements.m.value.trim().toUpperCase().replace(/\s+/g,''),pv=+(f.elements.p.value.replace(/[^0-9]/g,''))||0,cv0=+(f.elements.c.value.replace(/[^0-9]/g,''))||0,q=Math.max(1,Math.min(99,+f.elements.q.value||1));
   if(m.length<3){toast('모델명을 입력해 주세요');f.elements.m.focus();return;}
-  S.lov={};if(pv){S.ldp=S.ldp||{};S.ldp[m]=pv;}for(var k=0;k<q;k++)S.lumps.push({code:m,lump:0,manual:false,nx:1,cbo:cv0?{pcb:cv0}:undefined});fuLog('add:lumpx');lumpLogSoon();if(!CUST)fetchInfo(m);
+  S.lov={};for(var k=0;k<q;k++)S.lumps.push({code:m,lump:pv,manual:pv>0,nx:1,cbo:cv0?{pcb:cv0}:undefined});fuLog('add:lumpx');lumpLogSoon();if(!CUST)fetchInfo(m);
   f.elements.m.value='';f.elements.p.value='';f.elements.c.value='';f.elements.q.value='1';
   if($('#lxRows').children.length>1){f.remove();lxSync();}
-  toast(m+(q>1?' '+q+'대':'')+' 담았어요 · 판매가를 표에 입력해 주세요');render();});
+  toast(m+(q>1?' '+q+'대':'')+' 담았어요'+(pv?'':' · 판매가를 표에 입력해 주세요'));render();});
 $('#lumpList').addEventListener('click',function(e){if(e.target.closest('[data-ldel]'))S.lov={};var dr=e.target.closest('[data-ldpr]');if(dr){e.preventDefault();delete (S.ldp||{})[dr.dataset.ldpr];render();return;}var a2=e.target.closest('[data-ladd2]');if(a2){e.preventDefault();lumpAdd(a2.dataset.ladd2);return;}var d=e.target.closest('[data-ldel]');if(d){S.lumps.splice(+d.dataset.ldel,1);render();return;}
   var rc=e.target.closest('[data-lcbor]');if(rc){e.preventDefault();var pr=rc.dataset.lcbor.split(':'),lr=S.lumps[+pr[0]];if(lr&&lr.cbo){delete lr.cbo[pr[1]];render();}return;}var r=e.target.closest('[data-lpr]');if(r){e.preventDefault();var l=S.lumps[+r.dataset.lpr];if(l){l.manual=false;l.lump=0;render();}}});
 $('#lumpList').addEventListener('input',function(e){var t=e.target;if(t.dataset.lpi==null&&t.dataset.lcbo==null&&t.dataset.ldp==null)return;var v=t.value.replace(/[^0-9]/g,'');t.value=v?(+v).toLocaleString():'';});
