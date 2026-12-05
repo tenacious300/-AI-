@@ -1591,8 +1591,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.04',VER_DATE='2026.12.05';
+var VERSION='v9.05',VER_DATE='2026.12.05';
 var CHANGELOG=[
+  ['v9.05','12.5',['일시불 모델 구독 전환 비교 창(🔄 구독 비교: 모델별 기간·케어·선납·제휴카드, 구독 모델 직접 고르기) + 일시불 인쇄 기준가 합계 · 기준가 대비 할인']],
   ['v9.04','12.5',['견적 보기 화면 안의 타사 노출 방지 버튼 제거(버튼 옆 켜고끄기만)']],
   ['v9.03','12.5',['모바일 견적 보기(휴대폰 화면 맞춤) + 타사 노출 방지 버튼']],
   ['v9.02','12.5',['PC 견적 보기(고객 상담용 큰 화면) + 옆에 타사 노출 방지 켜고끄기']],
@@ -2747,7 +2748,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#qView')
 /* ---------- 🔄 구독 비교 (시안): 담은 일시불 모델을 하나씩 구독으로 바꾸면 얼마인지 ---------- */
 /* 구독 금액은 구독 계산기와 같은 함수(calcItems · cardSchedule · pkgCalc)로 계산 · 일시불은 lumpCalcAll 그대로 (빠지는 품목만큼 다품목 혜택도 다시 계산) */
 /* 구독 상품은 모델 코드가 같은 것만 (단가표 별칭 포함) — 비슷한 코드로 추측해서 연결하지 않음 */
-var CSX={on:{},opt:{},ver:'A',cust:null,pick:{},pk:-1,q:'',mu:{}};
+var CSX={on:{},opt:{},cust:null,pick:{},pk:-1,q:'',mu:{}};
 function csMu(id){return CSX.mu[id]||(S.multi&&S.mu&&S.mu[id])||S.usage||100;}
 function csCardOf(id){return id&&id!=='none'?CARDS.filter(function(c){return c.id===id;})[0]||null:null;}
 /* 동욱 12/5: TV는 앞 모델명(예: KQ77SH85 · KU85MH80)까지 같으면 같은 모델 — TV만 (다른 품목은 코드가 같은 것만) */
@@ -2806,7 +2807,7 @@ function csRender(){var C=csCalc(),hide=!!S.lHide,d=new Date();
   var lp=function(v){return hide?'*****':won(v);};
   var dif=function(v){return (v>0?'+':v<0?'−':'')+won(Math.abs(v));};
   var h='<div class="qv-top"><h2>구독 전환 비교</h2><span class="dt">'+d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'</span><span class="sp"></span>'
-    +'<span class="cs-ver">시안 <button type="button" data-cv="A" class="'+(CSX.ver==='A'?'on':'')+'">A 비교표</button><button type="button" data-cv="B" class="'+(CSX.ver==='B'?'on':'')+'">B 카드</button></span>'
+    
     +'<button class="qv-x" id="csX" type="button">닫기</button></div>';
   h+='<div class="cs-bar"><span>구독 고객 유형</span>'+['single','combo','exist'].map(function(c){return '<button type="button" data-cc="'+c+'" class="'+(C.cust===c?'on':'')+'">'+CUST_NM[c]+'</button>';}).join('')
     +'<small>'+(C.aft.sub.cardName?'제휴카드 반영: '+esc(C.aft.sub.cardName):'제휴카드는 모델마다 고를 수 있어요')+'</small></div>';
@@ -2816,7 +2817,7 @@ function csRender(){var C=csCalc(),hide=!!S.lHide,d=new Date();
     +'<div class="cs-h1'+(C.n?'':' off')+'"><span>'+(C.n?C.n+'개 구독으로 바꾸면':'아래에서 구독으로 바꿀 모델을 고르세요')+'</span><b>'+won(C.tot1)+'</b><small>오늘 결제 <em>'+won(C.today1)+'</em>'+(C.aft.sub.N?' · 매달 <em>'+won(C.aft.sub.net)+'</em>':'')+'</small></div>'
     +'<div class="cs-hd"><div><span>오늘 내는 돈</span><b class="'+(C.today1<C.today0?'g':'')+'">'+dif(C.today1-C.today0)+'</b></div><div><span>총 부담 차이</span><b class="'+(C.tot1<=C.tot0?'g':'r')+'">'+dif(C.tot1-C.tot0)+'</b></div></div></div>';
   var body='';
-  if(CSX.ver==='A'){
+  {
     body='<div class="cs-tw"><table class="cs-t"><thead><tr><th style="width:96px">구독으로</th><th>모델</th><th>일시불<br><small>빠지는 금액</small></th><th>구독 조건</th><th>월 구독료<br><small>할인 후</small></th><th>계약기간 실부담<br><small>선납 · 포인트 반영</small></th><th>차이<br><small>구독 − 일시불</small></th></tr></thead><tbody>'
       +C.rows.map(function(r){if(!r.m)return '<tr class="na"><td><span class="cs-na">구독 없음</span></td><td><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small></div></div></td><td class="n">'+lp(r.lumpCut)+'</td><td colspan="4"><div class="cs-nt">연결된 구독 상품이 없어요</div>'+csPkHtml(r)+'</td></tr>';
         var si=r.si,rc=csCardOf(r.opt.card),rq=rc?cardSchedule(rc,[si],csMu(rc.id),S.promo):null,cf=rq&&rq.months[0]?rq.months[0].b+rq.months[0].p:0,ct=rq?rq.baseSum+rq.promoSum+rq.extra:0,sub=si.mon2*si.N+si.P-Math.floor(si.T*PT_RATE/100/10)*10-si.recPt-si.winPt-ct,df=sub-r.lumpCut;
@@ -2827,14 +2828,6 @@ function csRender(){var C=csCalc(),hide=!!S.lHide,d=new Date();
           +'<td class="n"><b>'+won(sub)+'</b><small>'+si.N+'개월</small></td>'
           +'<td class="n"><b class="'+(df<=0?'g':'r')+'">'+dif(df)+'</b><small>월 '+won(Math.round(Math.abs(df)/si.N/10)*10)+(df>0?' 더':' 덜')+'</small></td></tr>';}).join('')
       +'</tbody></table></div>';
-  }else{
-    body='<div class="cs-cards">'+C.rows.map(function(r){
-      if(!r.m)return '<div class="cs-c na"><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small></div></div><div class="cs-nt">연결된 구독 상품이 없어요 · 일시불 '+lp(r.lumpCut)+'</div>'+csPkHtml(r)+'</div>';
-      var si=r.si,rc=csCardOf(r.opt.card),rq=rc?cardSchedule(rc,[si],csMu(rc.id),S.promo):null,cf=rq&&rq.months[0]?rq.months[0].b+rq.months[0].p:0,ct=rq?rq.baseSum+rq.promoSum+rq.extra:0,sub=si.mon2*si.N+si.P-Math.floor(si.T*PT_RATE/100/10)*10-si.recPt-si.winPt-ct,df=sub-r.lumpCut;
-      return '<div class="cs-c'+(r.on?' on':'')+'"><div class="cs-nm">'+img(r.code)+'<div><b>'+nm(r.code)+'</b><small>'+(hide?esc(r.li.cat||''):esc(r.code))+'</small>'+csPkHtml(r)+'</div></div>'
-        +'<div class="cs-seg"><button type="button" data-cs="'+r.k+'" data-v="0" class="'+(r.on?'':'on')+'"><span>일시불에서 빠지는 금액</span><b>'+lp(r.lumpCut)+'</b></button><button type="button" data-cs="'+r.k+'" data-v="1" class="'+(r.on?'on':'')+'"><span>구독 '+si.y+'년</span><b>월 '+won(si.mon2)+'</b></button></div>'
-        +csSelHtml(r)
-        +'<div class="cs-say">'+(si.P?'선납 '+won(si.P)+' 내고 ':'오늘 0원, ')+'매달 <b>'+won(si.mon2)+'</b>'+(cf?' ('+esc(rc.name)+' 할인 후 <b>'+won(Math.max(0,si.mon2-cf))+'</b>)':'')+' · '+si.N+'개월 실부담 '+won(sub)+' <em class="'+(df<=0?'g':'r')+'">('+dif(df)+')</em></div></div>';}).join('')+'</div>';
   }
   h+=hero+body+'<div class="qv-nt">※ 참고용 비교예요. 구독 금액은 구독 계산기와 같은 방식(고객 유형 할인 · 선납할인 · 구독포인트 '+PT_RATE+'% · 판촉 포인트 · 스마트 패키지 · 모델마다 고른 제휴카드 — 같은 카드끼리는 한 장으로 묶어 월 한도 계산)으로 계산했어요. 일시불 "빠지는 금액"은 그 모델을 일시불에서 빼면 줄어드는 최종 혜택가예요(다품목 · 삼세판 등 같이 줄어드는 혜택 포함). 구독에는 '+'케어 서비스와 무상수리가 포함돼요. 구독 상품은 모델 코드가 같은 것(TV는 앞 모델명까지 같은 것)만 자동 연결하고, 나머지는 「구독 모델 선택」으로 직접 고를 수 있어요.</div>';
   $('#csIn').innerHTML=h;}
@@ -2847,7 +2840,7 @@ $('#csView').addEventListener('click',function(e){var t=e.target.closest('button
   if(d.cpk!=null){var k=+d.cpk;if(CSX.pk===k)CSX.pk=-1;else{CSX.pk=k;var lc=S.lumps[k].code,mm=csSubM(lc);CSX.q=mm?mm[0].slice(0,7):String(lc).slice(0,6);}csRender();var qi=$('#csView [data-cq]');if(qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length);}return;}
   if(d.cpm){var k2=CSX.pk,lc2=S.lumps[k2].code;CSX.pick[lc2]=d.cpm;CSX.pk=-1;CSX.on[k2]=true;fuLog('subcmp:pick');}
   else if(d.cpx!=null){delete CSX.pick[S.lumps[+d.cpx].code];CSX.pk=-1;}
-  else if(d.cv){CSX.ver=d.cv;}else if(d.cc){CSX.cust=d.cc;}else if(d.cs!=null){CSX.on[d.cs]=d.v==='1';}
+  else if(d.cc){CSX.cust=d.cc;}else if(d.cs!=null){CSX.on[d.cs]=d.v==='1';}
   else if(d.cp!=null){var c=S.lumps[+d.cp].code;csOpt(c).pre=+d.v;CSX.on[d.cp]=true;}else return;csRender();});
 $('#csView').addEventListener('input',function(e){var t=e.target;if(t.dataset.cq==null)return;CSX.q=t.value;var b=t.parentNode.querySelector('.cs-pkr');if(b)b.innerHTML=csPkRes(CSX.q);});
 $('#csView').addEventListener('change',function(e){var t=e.target,d=t.dataset;if(d.cq!=null)return;
