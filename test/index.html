@@ -2239,7 +2239,7 @@ var LCAT_ORDER=['TV','2nd TV','벽걸이 자재','냉장고','김치냉장고','
 /* 세트코드 → 삼성닷컴 구성 모델 → 삼스패 대상 확인 (동욱 2026-12-05) · 표시만, 계산은 그대로
    패키지(콤보+수납함 등): 닷컴 스펙 탭 구성품 목록 / 원바디 등: 스펙 '기본정보'의 모델명 (세탁기) · 모델명 (건조기) */
 var SETP=(function(){var d=new Date().toISOString().slice(0,10),c={d:d,m:{}};try{var j=JSON.parse(localStorage.getItem('ssSetP')||'null');if(j&&j.d===d&&j.m)c=j;}catch(e){}return c;})(),SETL={};
-function setPost(url,d){return fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8'},body:Object.keys(d).map(function(k){return k+'='+encodeURIComponent(d[k]);}).join('&')}).then(function(r){if(!r.ok)throw 0;return r.text();});}
+function setPost(url,d){return fetch(url,{method:'POST',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8'},body:Object.keys(d).map(function(k){return k+'='+encodeURIComponent(d[k]);}).join('&')}).then(function(r){if(!r.ok)throw 0;return r.text();});}
 function setGid(code){var o=INFO[code];if(o&&o.gid)return Promise.resolve(o.gid);var CU=String(code).toUpperCase();
   return setPost(API_URL,{clientCode:'b2c',storeID:1,countryCode:'sec',startIndex:0,requestCount:30,clientName:'scom',projection:'["*"]',keyword:code,siteCd:'sec',version:'v2',firstSearchYN:'true'}).then(function(t){var rs=(JSON.parse(t)||{}).searchResults||[],g='';rs.forEach(function(a){if(!g&&(String(a.modelCode||'').toUpperCase()===CU||String(a.id||'').toUpperCase()===CU))g=a.goodsId||'';});return g;});}
 function setParts(code){if(SETP.m[code])return SETP.m[code];if(SETL[code])return {st:'loading'};SETL[code]=1;
