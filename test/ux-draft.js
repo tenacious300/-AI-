@@ -65,6 +65,40 @@
     var cart=$('#secCart');main.insertBefore(note,cart||main.firstChild);
     var wh=mk('div','ua-h','담은 모델 · 혜택 <small>고친 내용은 오른쪽 견적에 바로 반영돼요</small>');main.insertBefore(wh,main.firstChild);
     var ah=mk('div','ua-h','견적');aside.insertBefore(ah,aside.firstChild);
+    cardQuick(cart);
+  }
+
+  /* 구독 제휴카드 빠른 선택: 담은 모델 바로 아래에서 전월실적 · 카드를 고름
+     (아래 제휴카드 칸의 버튼을 대신 눌러 주기만 해서 계산 · 추천 규칙은 그대로) */
+  function cardQuick(after){
+    var sc=$('#secCard');if(!sc||!after)return;
+    var box=mk('section','card ux-cq');box.style.display='none';after.parentNode.insertBefore(box,after.nextSibling);
+    var T=function(e){return e?e.textContent.replace(/\s+/g,' ').trim():'';};
+    var tm=null,draw=function(){
+      var n=$$('#cart .item').length;
+      if(sc.style.display==='none'||!n){box.style.display='none';return;}
+      box.style.display='';
+      var multi=$('#multiOn')&&$('#multiOn').checked;
+      var us=$$('#usage button').map(function(b){return '<button type="button" class="chip sm'+(b.classList.contains('on')?' on':'')+'" data-qu="'+b.dataset.v+'">'+T(b)+'</button>';}).join('');
+      var rows=$$('#cardInfo .cx[data-cx]').map(function(c){
+        var id=c.dataset.cx,nm=T($('.cx-n',c)).replace(/^BEST\s*/,''),best=!!$('.cx-best',c),sel=c.classList.contains('sel');
+        var r=$('.cx-r',c),v=r?T($('b',r)):'',sm=r?$$('small',r).map(T):[];
+        var no=v==='할인 없음',tot=no?(sm[sm.length-1]||''):(sm.filter(function(x){return /계약기간/.test(x);})[0]||'');
+        return '<button type="button" class="cq-r'+(sel?' sel':'')+'" data-qc="'+id+'"><span class="cq-n">'+(best?'<i>BEST</i>':'')+nm+'</span>'
+          +'<span class="cq-v'+(no?' no':'')+'">'+(no?'할인 없음':'월 '+v)+'</span><span class="cq-t">'+tot+'</span><span class="cq-a">'+(sel?'✓ 적용 중':'적용')+'</span></button>';}).join('');
+      box.innerHTML='<div class="cq-h"><b>구독 제휴카드</b><span>담은 모델 기준 · 혜택 큰 순</span><a href="#secCard" class="cq-more">카드 자세히 ↓</a></div>'
+        +'<div class="cq-u"><span class="cq-l">전월실적</span><div class="chips">'+us+'</div></div>'
+        +(multi?'<div class="cq-multi">카드 여러 장 나눠 결제 중이에요. 아래 제휴카드 칸에서 모델별로 골라 주세요.</div>':'<div class="cq-list">'+rows+'</div>');
+    };
+    var soon=function(){clearTimeout(tm);tm=setTimeout(draw,60);};
+    new MutationObserver(soon).observe(sc,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+    new MutationObserver(soon).observe($('#cart'),{childList:true});
+    box.addEventListener('click',function(e){
+      var u=e.target.closest('[data-qu]');if(u){var b=$('#usage [data-v="'+u.dataset.qu+'"]');if(b)b.click();return;}
+      var c=e.target.closest('[data-qc]');if(c){var a=$('#secCard [data-cxs="'+c.dataset.qc+'"]');if(a)a.click();return;}
+      var m=e.target.closest('.cq-more');if(m){e.preventDefault();sc.scrollIntoView({behavior:'smooth',block:'start'});}
+    });
+    draw();
   }
 
   function CSS(){return [
@@ -100,6 +134,24 @@
   'html.ux-a #secPick>h2{display:none}',
   '.ua-h{font-size:13px;font-weight:800;color:#334155;margin:2px 4px 8px;display:flex;align-items:baseline;gap:8px}.ua-h small{font-weight:500;color:var(--sub);font-size:12px}',
   'html.ux-a .wrap{max-width:1640px}',
+  /* 제휴카드 빠른 선택 */
+  '.ux-cq{padding:14px 16px}',
+  '.ux-cq .cq-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.ux-cq .cq-h b{font-size:16px}.ux-cq .cq-h span{font-size:12px;color:var(--sub)}',
+  '.ux-cq .cq-more{margin-left:auto;font-size:12.5px;color:var(--sub);text-decoration:none;font-weight:700;white-space:nowrap}',
+  '.ux-cq .cq-u{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ux-cq .cq-l{font-size:12px;color:var(--sub);font-weight:700;white-space:nowrap}',
+  '.ux-cq .cq-u .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}.ux-cq .cq-u .chip{flex:none;padding:5px 10px;font-size:13px;min-height:32px}',
+  '.ux-cq .cq-list{display:grid;grid-template-columns:1fr;gap:6px}',
+  '@media(min-width:1500px){.ux-cq .cq-list{grid-template-columns:1fr 1fr}}',
+  '.ux-cq .cq-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit;color:var(--ink)}',
+  '.ux-cq .cq-r:hover{border-color:#94a3b8}',
+  '.ux-cq .cq-r.sel{border-color:#047857;background:#f0fdf6;box-shadow:inset 3px 0 0 #047857}',
+  '.ux-cq .cq-n{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ux-cq .cq-n i{font-style:normal;font-size:10px;font-weight:900;background:#facc15;color:#422006;border-radius:4px;padding:1px 5px;margin-right:5px;vertical-align:1px}',
+  '.ux-cq .cq-v{font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap}.ux-cq .cq-v.no{color:var(--sub);font-weight:600;font-size:12.5px}',
+  '.ux-cq .cq-t{grid-column:1/3;grid-row:2;font-size:11.5px;color:var(--sub)}',
+  '.ux-cq .cq-a{grid-column:3;grid-row:1/3;font-size:12.5px;font-weight:800;color:#fff;background:#1d4ed8;border-radius:8px;padding:6px 10px;white-space:nowrap}',
+  '.ux-cq .cq-r.sel .cq-a{background:none;color:#047857;padding:6px 0}',
+  '.ux-cq .cq-multi{font-size:13px;color:var(--sub)}',
+  '@media(max-width:600px){.ux-cq{padding:12px}.ux-cq .cq-h span{display:none}}',
   'html.ux-a .card{border-radius:12px}',
   'html.ux-a #secCart .item{border-radius:10px}',
   '@media(min-width:1280px){',
