@@ -19,7 +19,7 @@ concurrency:
 jobs:
   info:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: 조회 방법 확인
@@ -28,3 +28,17 @@ jobs:
       - name: 대상 모델 찾기 (저장 안 함)
         if: ${{ inputs.probe == '2' }}
         run: LIM=60 python3 .github/scripts/lg_info.py --dry
+      - name: 대상 모델 정보 받기 · 저장
+        if: ${{ inputs.probe == '0' }}
+        run: python3 .github/scripts/lg_info.py
+      - name: 바뀐 게 있으면 커밋
+        if: ${{ inputs.probe == '0' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain test/data/lg-info.js)" ]; then echo "변경 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test/data/lg-info.js
+          git commit -q -m "LG닷컴 행사 대상 모델 정보 갱신 (테스트)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && break; sleep 5; done
