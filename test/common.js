@@ -217,3 +217,32 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
     document.addEventListener('touchend',end);document.addEventListener('touchcancel',function(){dx=0;end();});}
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
+
+/* ===== 통합 다품목 견적(multi.html) 들어가는 버튼 — 삼성 · LG · 쿠쿠 화면 위쪽 (test 전용 시안 · 2026-12-06) =====
+   - 위쪽 계산기 전환(삼성 | LG | 쿠쿠) 옆에 '통합' 버튼 + 본문 맨 위에 눈에 띄는 파란 안내 줄
+   - 통합 화면 안에서 열린 계산기(?embed=1)에서는 안 보임 · html/body 에는 클래스를 붙이지 않음 */
+(function(){
+  if(!window.TEST_MODE||/[?&]embed=1(&|$)/.test(location.search))return;
+  var go=function(){location.href='multi.html';};
+  function start(){
+    var css=document.createElement('style');css.textContent=
+      '.mxe-bn{display:flex;align-items:center;gap:14px;background:#3182f6;color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 14px;cursor:pointer;text-decoration:none;box-shadow:0 4px 14px rgba(49,130,246,.28)}'
+      +'.mxe-bn:hover{background:#1b64da}'
+      +'.mxe-bn .lg3{display:flex;flex:none;gap:4px}.mxe-bn .lg3 i{font-style:normal;font-size:12px;font-weight:800;background:#fff;border-radius:6px;padding:3px 6px;line-height:1.2}'
+      +'.mxe-bn .lg3 i:nth-child(1){color:#1428a0}.mxe-bn .lg3 i:nth-child(2){color:#a50034}.mxe-bn .lg3 i:nth-child(3){color:#c2410c}'
+      +'.mxe-bn .tx{flex:1;min-width:0}.mxe-bn b{display:block;font-size:17px;font-weight:800;line-height:1.3}.mxe-bn small{display:block;font-size:13px;opacity:.9;margin-top:2px}'
+      +'.mxe-bn .go{flex:none;background:#fff;color:#1b64da;font-weight:800;font-size:14px;border-radius:10px;padding:9px 14px;white-space:nowrap}'
+      +'.mxe-bn .nw{display:inline-block;background:#ffd400;color:#3d2c00;font-size:11px;font-weight:800;border-radius:5px;padding:1px 5px;margin-right:6px;vertical-align:2px}'
+      +'#brandSw .mxe-p{background:#ffd400!important;color:#3d2c00!important;margin-left:4px}'
+      +'@media(max-width:640px){.mxe-bn{padding:12px 12px;gap:10px}.mxe-bn .lg3{display:none}.mxe-bn b{font-size:15.5px}.mxe-bn small{font-size:12px}.mxe-bn .go{padding:8px 11px;font-size:13px}#brandSw .mxe-p{display:none}}';
+    document.head.appendChild(css);
+    var sw=document.getElementById('brandSw');
+    if(sw&&!sw.querySelector('.mxe-p')){var p=document.createElement('button');p.type='button';p.className='mxe-p';p.textContent='통합';p.title='삼성 · LG · 쿠쿠 통합 견적';
+      p.addEventListener('click',function(e){e.stopPropagation();go();},true);sw.appendChild(p);}
+    var main=document.querySelector('.wrap main');
+    if(main&&!document.querySelector('.mxe-bn')){var a=document.createElement('a');a.className='mxe-bn';a.href='multi.html';
+      a.innerHTML='<span class="lg3"><i>삼성</i><i>LG</i><i>쿠쿠</i></span><span class="tx"><b><span class="nw">NEW</span>삼성 · LG · 쿠쿠 통합 견적</b><small>여러 브랜드를 한 견적으로 · 일시불과 구독 비교까지 한 번에</small></span><span class="go">열기</span>';
+      main.insertBefore(a,main.firstChild);}
+  }
+  if(document.readyState!=='loading')start();else document.addEventListener('DOMContentLoaded',start);
+})();
