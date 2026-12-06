@@ -219,30 +219,38 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
 })();
 
 /* ===== 통합 다품목 견적(multi.html) 들어가는 버튼 — 삼성 · LG · 쿠쿠 화면 (test 전용 시안 · 2026-12-06) =====
-   - PC: 위쪽 'AI 구독 계산기' 제목 자리를 없애고 큰 네모 버튼 '삼성 · LG · 쿠쿠 통합 계산기' (동욱 12/6)
-   - 휴대폰(600px 이하): 제목이 원래 숨겨져 있어서 본문 맨 위에 파란 안내 줄
+   - PC: 위쪽 'AI 구독 계산기' 제목을 없애고 [삼성] [LG] [쿠쿠] [통합 계산기] 4개를 같은 크기 큰 네모로 (동욱 12/6)
+     · 삼성/LG/쿠쿠 는 원래 #brandSw 버튼 그대로(이동 기능 그대로) 모양만 바꿈 · 통합 계산기는 multi.html 링크
+   - 휴대폰(600px 이하): 위쪽은 원래대로, 본문 맨 위에 '통합 계산기' 네모 버튼
    - 통합 화면 안에서 열린 계산기(?embed=1)에서는 안 보임 · html/body 에는 클래스를 붙이지 않음 */
 (function(){
   if(!window.TEST_MODE||/[?&]embed=1(&|$)/.test(location.search))return;
   function start(){
+    var Q='.top .top-in #brandSw';
     var css=document.createElement('style');css.textContent=
-      '.top .top-in .mxe-hb{display:flex;align-items:center;gap:12px;flex:0 1 auto;margin-right:auto;min-width:0;background:#fff;color:#191f28;border-radius:14px;padding:9px 10px 9px 14px;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.18);border:2px solid #ffd400}'
-      +'.top .top-in .mxe-hb:hover{box-shadow:0 4px 16px rgba(0,0,0,.25)}'
-      +'.mxe-hb .lg3,.mxe-bn .lg3{display:flex;flex:none;gap:4px}.mxe-hb .lg3 i,.mxe-bn .lg3 i{font-style:normal;font-size:12px;font-weight:800;border-radius:6px;padding:3px 6px;line-height:1.2;color:#fff}'
-      +'.mxe-hb .lg3 i:nth-child(1),.mxe-bn .lg3 i:nth-child(1){background:#1428a0}.mxe-hb .lg3 i:nth-child(2),.mxe-bn .lg3 i:nth-child(2){background:#a50034}.mxe-hb .lg3 i:nth-child(3),.mxe-bn .lg3 i:nth-child(3){background:#c2410c}'
-      +'.mxe-hb .tx{min-width:0}.mxe-hb b{display:block;font-size:18px;font-weight:800;line-height:1.2;white-space:nowrap}.mxe-hb small{display:block;font-size:12px;color:#6b7684;white-space:nowrap}'
-      +'.mxe-hb .go,.mxe-bn .go{flex:none;background:#3182f6;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:10px 14px;white-space:nowrap}'
+      '.lg3{display:flex;flex:none;gap:4px}.lg3 i{font-style:normal;font-size:11px;font-weight:800;border-radius:5px;padding:2px 5px;line-height:1.2;color:#fff}'
+      +'.lg3 i:nth-child(1){background:#1428a0}.lg3 i:nth-child(2){background:#a50034}.lg3 i:nth-child(3){background:#c2410c}'
+      +'#brandSw .mxe-4{display:none}'
+      +'@media(min-width:601px){'
+      +'.top .top-in h1{display:none}'
+      +Q+'{display:flex;flex:0 1 auto;margin-right:auto;background:transparent;box-shadow:none;border-radius:0;padding:0;gap:10px}'
+      +Q+' button,'+Q+' .mxe-4{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:118px;min-height:58px;padding:8px 10px;border-radius:12px;border:2px solid #fff;background:#fff;font-size:18px;font-weight:800;line-height:1.15;white-space:nowrap;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;transition:transform .12s,box-shadow .12s}'
+      +Q+' button:hover,'+Q+' .mxe-4:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.25)}'
+      +Q+' button[data-b="ss"]{color:#1428a0}'+Q+' button[data-b="lg"]{color:#a50034}'+Q+' button[data-b="ck"]{color:#c8102e}'
+      +Q+' button.on{cursor:default;color:#fff;transform:none}'
+      +Q+' button.on[data-b="ss"]{background:#1428a0;border-color:#fff}'+Q+' button.on[data-b="lg"]{background:#a50034;border-color:#fff}'+Q+' button.on[data-b="ck"]{background:#c8102e;border-color:#fff}'
+      +Q+' .mxe-4{width:150px;color:#191f28;border-color:#ffd400;font-size:17px}'
+      +'}'
+      +'@media(min-width:601px) and (max-width:1000px){'+Q+' button,'+Q+' .mxe-4{width:66px;min-height:50px;font-size:15px;padding:6px 4px}'+Q+' .mxe-4{width:100px;font-size:13px}'+Q+'{gap:5px}}'
       +'.mxe-bn{display:none;align-items:center;gap:10px;background:#fff;color:#191f28;border:2px solid #3182f6;border-radius:14px;padding:12px;margin:0 0 14px;text-decoration:none}'
       +'.mxe-bn .tx{flex:1;min-width:0}.mxe-bn b{display:block;font-size:16px;font-weight:800}.mxe-bn small{display:block;font-size:12px;color:#6b7684}'
-      +'@media(min-width:601px){.top .top-in h1{display:none}}'
-      +'@media(max-width:1100px){.mxe-hb small{display:none}.mxe-hb b{font-size:16px}}'
-      +'@media(max-width:860px){.mxe-hb .lg3{display:none}}'
-      +'@media(max-width:600px){.top .top-in .mxe-hb{display:none}.mxe-bn{display:flex}}';
+      +'.mxe-bn .go{flex:none;background:#3182f6;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:10px 14px;white-space:nowrap}'
+      +'@media(max-width:600px){.mxe-bn{display:flex}}';
     document.head.appendChild(css);
-    var h1=document.querySelector('.top .top-in h1');
-    if(h1&&!document.querySelector('.mxe-hb')){var a=document.createElement('a');a.className='mxe-hb';a.href='multi.html';a.title='삼성 · LG · 쿠쿠 통합 계산기';
-      a.innerHTML='<span class="lg3"><i>삼성</i><i>LG</i><i>쿠쿠</i></span><span class="tx"><b>삼성 · LG · 쿠쿠 통합 계산기</b><small>여러 브랜드 한 견적 · 일시불과 구독 비교</small></span><span class="go">열기</span>';
-      h1.parentNode.insertBefore(a,h1.nextSibling);}
+    var sw=document.getElementById('brandSw');
+    if(sw&&!sw.querySelector('.mxe-4')){var a=document.createElement('a');a.className='mxe-4';a.href='multi.html';a.title='삼성 · LG · 쿠쿠 통합 계산기';
+      a.innerHTML='<span class="lg3"><i>삼성</i><i>LG</i><i>쿠쿠</i></span><span>통합 계산기</span>';
+      sw.appendChild(a);}
     var main=document.querySelector('.wrap main');
     if(main&&!document.querySelector('.mxe-bn')){var m=document.createElement('a');m.className='mxe-bn';m.href='multi.html';
       m.innerHTML='<span class="lg3"><i>삼성</i><i>LG</i><i>쿠쿠</i></span><span class="tx"><b>통합 계산기</b><small>일시불과 구독 비교까지 한 번에</small></span><span class="go">열기</span>';
