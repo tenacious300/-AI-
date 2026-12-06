@@ -207,6 +207,7 @@ button{cursor:pointer}
   .mx-side{position:static;transform:none;visibility:visible}
   .mx-body input{border:0;padding:0}
 }
+.mx-qd{margin-top:12px;border-radius:16px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -329,13 +330,20 @@ function paint(){var h='',n=0;
         +(Su.perks||[]).map(function(p){return '<div><span>'+esc(plain(p[0]))+'</span><b class="mi">'+(p[2]==='P'?'+'+man(p[1])+'P':'−'+won(p[1]))+'</b></div>';}).join('')
         +'<div class="tt"><span>구독 첫 달 내는 금액</span><b>'+won(Su.net)+'</b></div></div>';}
     h+='<div class="mx-cond">'+(Su?selHtml(b.id,'cust',c.cust,'고객 유형')+'<span>제휴카드 <b style="color:#333d4b">'+esc(cl)+'</b></span>':'')+(L&&c.pay?selHtml(b.id,'pay',c.pay,'일시불 결제'):'')+(c.multi?'<span class="warn">카드 여러 장 나눠 결제 중</span>':'')
-      +'<button class="mx-link" type="button" data-det="'+b.id+'" style="margin-left:auto">'+b.nm+' 계산기에서 자세히</button></div>';
+      +'<button class="mx-link" type="button" data-qd="'+b.id+'" style="margin-left:auto">'+(QD[b.id]?'견적 자세히 보기 접기 ▴':'견적 자세히 보기 ▾')+'</button></div>'
+      +(QD[b.id]?'<div class="mx-qd" data-qdb="'+b.id+'"></div>':'');
     if(Su&&s.note)h+='<div class="mx-note">'+esc(plain(s.note.replace(/신규 결합으로 바꾸기/g,'')))+'</div>';
     h+='</div></section>';});
   $('#mxCnt').textContent=n?n+'대':'';
   $('#mxCart').innerHTML=h||'<div class="mx-card mx-none"><b>아직 담은 모델이 없어요</b>위에서 모델을 찾아 담아 주세요. 삼성 · LG는 일시불로 담기고, 구독으로 바꾸면 일시불과 비교해서 보여 드려요.</div>';
-  receipt();}
+  qdFill();receipt();}
+/* 견적 자세히 보기: 브랜드 계산기의 '맞춤 견적' 칸을 이 화면 안에 그대로 펼쳐 보여 줌 (다른 화면으로 안 넘어감 · 동욱 12/6) */
+var QD={};
+function qdFill(){$$('#mxCart .mx-qd').forEach(function(el){var b=el.dataset.qdb,m=F[b]&&F[b].mb,d=null;try{d=m&&m.detail&&m.detail();}catch(e){console.error(e);}
+  var r=el.shadowRoot||el.attachShadow({mode:'open'});
+  r.innerHTML=d?'<style>'+d.css+'</style>'+d.html:'<div style="padding:12px;color:#8b95a1;font-size:13px">견적을 불러오는 중이에요</div>';});}
 $('#mxCart').addEventListener('click',function(e){var t,a;
+  if((t=e.target.closest('[data-qd]'))){var qb=t.dataset.qd;QD[qb]=!QD[qb];paint();if(QD[qb])setTimeout(function(){var q=$('#mxCart .mx-qd[data-qdb="'+qb+'"]');if(q)q.scrollIntoView({block:'nearest',behavior:'smooth'});},30);return;}
   if((t=e.target.closest('[data-del]'))){a=t.dataset.del.split('|');act(a[0],function(m){m.del(idv(a[1]));});return;}
   if((t=e.target.closest('[data-tl]'))){if(t.classList.contains('on'))return;a=t.dataset.tl.split('|');act(a[0],function(m){m.toLump(+a[1]);});return;}
   if((t=e.target.closest('[data-ts]'))){if(t.classList.contains('on'))return;a=t.dataset.ts.split('|');var b=a[0],id=+a[1],it=findItem(b,'lump',id);if(!it)return;

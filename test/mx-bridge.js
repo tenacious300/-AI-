@@ -168,5 +168,27 @@ var MB=(function(){
   }
   return api;
 })();
+/* 견적 자세히 보기: 이 계산기의 '맞춤 견적' 칸을 그대로 (자세히보기 펼친 상태로) 통합 화면에 보여 줌 — 읽기만 (동욱 12/6) */
+(function(){
+  try{S.showTot=true;}catch(e){}
+  var CX=null;
+  function sel(t){return t.split(',').map(function(p){return p.replace(/:root\b/g,':host').replace(/(^|[\s>+~(])html(?=[\s.#:\[>+~,)]|$)/g,'$1.mx-h').replace(/(^|[\s>+~(])body(?=[\s.#:\[>+~,)]|$)/g,'$1.mx-b');}).join(',');}
+  function walk(R){var o=[];for(var i=0;i<R.length;i++){var r=R[i];try{
+    if(r.type===1)o.push(sel(r.selectorText)+'{'+r.style.cssText+'}');
+    else if(r.type===4)o.push('@media '+r.media.mediaText+'{'+walk(r.cssRules)+'}');
+    else if(r.type===12)o.push('@supports '+r.conditionText+'{'+walk(r.cssRules)+'}');
+    else if(r.type===7)o.push(r.cssText);}catch(e){}}return o.join('\n');}
+  function css(){if(CX)return CX;var o=[];Array.prototype.forEach.call(document.styleSheets,function(sh){try{o.push(walk(sh.cssRules));}catch(e){}});
+    o.push('#secSum{display:block!important;position:static!important;width:auto!important;max-width:none!important;margin:0!important;top:auto!important}#secSum .sum{max-height:none!important;overflow:visible!important;margin:0!important}'
+      +'#secSum .btns,#secSum .propt,#secSum #prOpt,#secSum #sTog,#secSum #fTog,#secSum #lTog{display:none!important}#secSum button,#secSum a,#secSum input,#secSum select,#secSum label{pointer-events:none}'
+      +'.mx-b{padding:0!important;min-height:0!important;background:transparent!important}');
+    return CX=o.join('\n');}
+  var DROP='.btns,.propt,#prOpt,#sTog,#fTog,#lTog,script';
+  MB.detail=function(){try{if(!S.showTot){S.showTot=true;MB.snap();}}catch(e){}
+    var sec=document.getElementById('secSum');if(!sec)return null;var c=sec.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll(DROP),function(e){e.parentNode.removeChild(e);});
+    var A=function(e){return String(e.className||'').replace(/"/g,'');};
+    return {css:css(),html:'<div class="mx-h '+A(document.documentElement)+'"><div class="mx-b '+A(document.body)+'"><aside id="secSum" class="'+A(sec)+'">'+c.innerHTML+'</aside></div></div>'};};
+})();
 window.MB=MB;
 try{if(parent&&parent!==window&&parent.MXready)parent.MXready(MBR);}catch(e){}
