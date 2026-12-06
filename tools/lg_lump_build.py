@@ -10,6 +10,7 @@
               다품목  → 모델명(대상 모델, 캐시백 비움) 줄 + 기준(품목 수) · 캐시백 줄 — 대상 모델의 서로 다른 품목 수로 구간
               결제금액대 → 기준(결제 금액, 원) · 캐시백 줄 (+ 모델명을 적으면 그 모델 결제액만 합산)
   결제수단  : 비우면 모든 결제 · '삼성' '롯데' 'NH' 를 적으면 그 제휴카드 결제만
+  (LG 원본 엑셀도 바로 읽어요: 'LGE N월 다품목 캐시백 운영안' · '구독 Festival 모델LIST')
   시작일 · 종료일 : 행사 기간 (지나면 화면에서 자동으로 빠짐) — 행사의 첫 줄에만 적어도 돼요
   비고      : 조건 문구 (화면에 그대로 보여줌)
 금액은 원 단위. 손으로 금액을 코드에 넣지 않아요 (CLAUDE.md '엑셀 기준').
@@ -54,6 +55,154 @@ def read(path):
                    'start': ymd(g('start')), 'end': ymd(g('end')), 'm': tx(g('m')).upper(), 'at': num(g('at')), 'amt': num(g('amt')), 'note': tx(g('note')), 'src': '%s/%s' % (os.path.basename(path), ws.title)}
             last = row; out.append(row)
     return out
+
+
+# ── LG가 보내는 원본 엑셀 그대로 읽기 (2026-12 양식) ─────────────────────────
+MODEL_RX = re.compile(r'^[0-9A-Z][0-9A-Z\-]+\.[A-Z0-9]+$')
+def per(text, year=None):
+    """'26/12/1(화)~ 26/12/31(목)' · '‘26/12/1 ~ 12/31' → ('2026-12-01','2026-12-31')"""
+    t = re.sub(r'\([^)]*\)', '', text).replace('‘', '').replace("'", '').replace('’', '')
+    m = re.search(r'(\d{2,4})\s*[/.]\s*(\d{1,2})\s*[/.]\s*(\d{1,2})\s*~\s*(?:(\d{2,4})\s*[/.]\s*)?(\d{1,2})\s*[/.]\s*(\d{1,2})', t)
+    if not m: return '', ''
+    y1 = int(m.group(1)); y1 = y1 + 2000 if y1 < 100 else y1
+    y2 = int(m.group(4)) if m.group(4) else y1; y2 = y2 + 2000 if y2 < 100 else y2
+    return '%d-%02d-%02d' % (y1, int(m.group(2)), int(m.group(3))), '%d-%02d-%02d' % (y2, int(m.group(5)), int(m.group(6)))
+def man(v):
+    m = re.search(r'([\d.]+)\s*만', tx(v)); return int(round(float(m.group(1)) * 10000)) if m else (num(v) * 10000 if isinstance(v, (int, float)) and v < 1000 else num(v))
+def code(v): return tx(v).upper().replace('/LD', '').strip()
+
+def read_lg_multi(wb, src):
+    """LGE 다품목 캐시백 운영안: '다품목 캐시백 List' (대형, 품목 = 칸 묶음 제목) · '소형가전 List' (품목당 3만) · 운영안 문구 'N품목↑M만/대'"""
+    isList = lambda ws: any('다품목 캐시백 List' in tx(c) for r in ws.iter_rows(max_row=5, values_only=True) for c in r) and any([tx(c) for c in r][:4] == ['', '구분', '모델', '금액'] or [tx(c) for c in r][1:4] == ['구분', '모델', '금액'] for r in ws.iter_rows(max_row=8, values_only=True))
+    lst = next((ws for ws in wb.worksheets if isList(ws)), None)
+    if not lst: return None
+    rows = [list(r) for r in lst.iter_rows(values_only=True)]
+    def grab(hi, end):
+        h = {j: re.sub(r'\s+', ' ', tx(c)) for j, c in enumerate(rows[hi]) if tx(c)}; out = {}; amt = set()
+        for r in rows[hi + 2:end]:
+            for j, g in h.items():
+                m = code(r[j + 1]) if j + 1 < len(r) else ''
+                if MODEL_RX.match(m): out[m] = g; amt.add(man(r[j + 2]) if j + 2 < len(r) else 0)
+        return out, amt
+    si = next((i for i, r in enumerate(rows) if any('소형가전 List' in tx(c) for c in r)), len(rows))
+    big, ab = grab(next(i for i, r in enumerate(rows) if any('다품목 캐시백 List' in tx(c) for c in r)) + 1, si)
+    small, asm = grab(si + 1, len(rows)) if si < len(rows) else ({}, set())
+    if len(asm) > 1: raise SystemExit('소형가전 금액이 여러 개예요: %s' % asm)
+    tiers, start, end, rules = [], '', '', []
+    for ws in wb.worksheets:
+        for r in ws.iter_rows(values_only=True):
+            for c in r:
+                t = tx(c)
+                if '적용 기간' in t and not start: start, end = per(t)
+                if re.search(r"월 운영안\s*:", t) and not tiers:
+                    tiers = [[int(a), man(b + '만')] for a, b in re.findall(r'(\d+)\s*품목\s*↑\s*([\d.]+)\s*만', t)]
+                if t.startswith('※') and ('동일 품목' in t or '구독건' in t): rules.append(t.lstrip('※ ').strip())
+    if not tiers: raise SystemExit("다품목 운영안에서 'N월 운영안 : 2품목↑5만/대 …' 문구를 못 찾았어요")
+    return {'name': 'LGE 다품목 캐시백', 'kind': 'lgmulti', 'pay': '', 'start': start, 'end': end, 'big': big, 'small': small,
+            'bigBase': sorted(ab), 'smallAmt': sorted(asm)[0] if asm else 0, 'tiers': tiers, 'rules': rules, 'src': src}
+
+def read_lg_fest(wb, src):
+    """LG 구독 Festival: '요약' 시트 (기간 · 구독 품목 수 → 대당 캐시백) + 모델리스트 시트 (품목군 · 모델명/LD)"""
+    sm = next((ws for ws in wb.worksheets if any('구독 Festival' in tx(c) for r in ws.iter_rows(max_row=3, values_only=True) for c in r)), None)
+    if not sm: return None
+    rows = [list(r) for r in sm.iter_rows(values_only=True)]; start = end = ''; tiers = []; rules = []
+    for i, r in enumerate(rows):
+        for c in r:
+            t = tx(c)
+            if t.startswith('기간') and not start: start, end = per(t)
+            if re.match(r'^\d\)\s*조건', t) or (re.match(r'^②', t) and '필수' in t): rules.append(re.sub(r'\s+', ' ', t))
+        if any(tx(c) == '구독 품목 수' for c in r):
+            nxt = rows[i + 1]; js = [j for j, c in enumerate(r) if re.search(r'(\d+)\s*품목', tx(c))]
+            for j in js:
+                n = int(re.search(r'(\d+)', tx(r[j])).group(1)); a = man(nxt[j]) if '만' in tx(nxt[j]) else 0
+                if a: tiers.append([n, a])
+    models = {}
+    for ws in wb.worksheets:
+        if ws is sm: continue
+        for r in ws.iter_rows(values_only=True):
+            for j, c in enumerate(r):
+                m = code(c)
+                if j and MODEL_RX.match(m) and isinstance(r[j - 1], str) and tx(r[j - 1]) not in ('모델명',): models[m] = tx(r[j - 1])
+    if not tiers or not models: raise SystemExit('구독 Festival 엑셀에서 구간 · 모델을 못 찾았어요')
+    return {'name': 'LG 구독 Festival', 'kind': 'subfest', 'pay': '', 'start': start, 'end': end, 'models': models, 'tiers': tiers, 'needLump': 1, 'rules': rules, 'src': src}
+
+def universe():
+    """알려진 LG 모델 코드 (일시불 단가표 LG 줄 · 구독 단가표) — '/' 로 줄여 쓴 코드를 풀 때 실제 있는 코드만 남기려고 씀"""
+    u = set()
+    for f in ('lump.js', 'lg.js'):
+        t = open(os.path.join(ROOT, 'test', 'data', f), encoding='utf-8').read()
+        u |= set(re.findall(r'"([0-9A-Z][0-9A-Z\-]+\.[A-Z0-9]+)"', t))
+    return u
+def expand(raw, U):
+    """'FQ18GV5EA(K)2(M).AKOR' · 'WA2525GEP6R/YMP6R.AKOR' · 'FX24WN.AKOR(2)' · 'W2520WHM.AKOR(2,3)' · '(K)FX25EF-5GS.AKOR' → 실제 코드들"""
+    t = re.sub(r'\s+', '', tx(raw).upper()); amt = None; only = ''
+    m = re.search(r'\(([\d.]+)만\)', t)
+    if m: amt = int(round(float(m.group(1)) * 10000)); t = t.replace(m.group(0), '')
+    m = re.search(r'\((구독ONLY|구독전용)\)', t)
+    if m: only = 'sub'; t = t.replace(m.group(0), '')
+    outs = ['']; parts = re.split(r'(\([^)]*\))', t)
+    for pi, part in enumerate(parts):
+        if part.startswith('('):
+            opts = part[1:-1].split(',')
+            mid = '.' in ''.join(parts[:pi]) and pi + 1 < len(parts) and parts[pi + 1]   # 'A(C)KOR' = AKOR 또는 CKOR (점 뒤 가운데 괄호 = 앞 글자 대신)
+            outs = [x for o in outs for x in ([o] + [o[:-1] + y for y in opts] if mid else [o] + [o + y for y in opts])]
+        else: outs = [o + part for o in outs]
+    res = []
+    for o in outs:
+        if '/' in o:
+            head, _, suf = o.partition('.'); a, b = head.split('/', 1); suf = '.' + suf if suf else ''
+            cand = {a + suf}
+            for k in range(0, len(b) + 1):
+                cand.add(a[:max(0, len(a) - k)] + b + suf); cand.add(a + b[k:] + suf)
+            res += [c for c in cand if c in U] or [a + suf]
+        else: res.append(o)
+    return sorted(set(res)), amt, only
+
+def read_lg_landonly(wb, src):
+    """랜드온리 판촉 (주차별): [LG대상모델] 대형가전 · 소형가전 블록 — 품목 칸 · 캐시백 줄 · 대상모델 줄, 코드 옆 (3만) 은 그 모델 금액"""
+    ws = next((w for w in wb.worksheets if any('랜드온리판촉' in tx(c) for r in w.iter_rows(max_row=4, values_only=True) for c in r)), None)
+    if not ws: return None
+    rows = [list(r) for r in ws.iter_rows(values_only=True)]; U = universe()
+    start = end = ''; rules = []; title = ''
+    for r in rows[:14]:
+        c = [tx(x) for x in r]
+        if any('랜드온리판촉' in x for x in c): title = next(x for x in c if '랜드온리판촉' in x).lstrip('□')
+        if '행사기간' in c: start, end = per(' '.join(c))
+        if '품목조건' in c or (c[2:3] == [''] and c[3:4] and c[3].startswith('*동일')): rules += [x for x in c[3:] if x]
+        if '대상카드' in c: rules.append('대상카드: ' + ' '.join(x for x in c[3:] if x))
+    li = next(i for i, r in enumerate(rows) if any('[LG대상모델]' in tx(c) for c in r))
+    models, raw = {}, []
+    i = li + 1
+    while i < len(rows):
+        c = [tx(x) for x in rows[i]]
+        if c[2:3] in (['대형가전'], ['소형가전']):
+            big = c[2] == '대형가전'
+            for x in c[10:]:
+                if x: rules.append(x)
+            hdr = [tx(x) for x in rows[i + 1]]; amtr = [tx(x) for x in rows[i + 2]]
+            for x in [tx(x) for x in rows[i + 1]][10:] + [tx(x) for x in rows[i + 2]][10:]:
+                if x: rules.append(x)
+            k = i + 3
+            while k < len(rows) and any(tx(x) for x in rows[k][3:9]):
+                for x in [tx(y) for y in rows[k]][10:]:
+                    if x: rules.append(x)
+                for j in range(3, 10):
+                    v = tx(rows[k][j]) if j < len(rows[k]) else ''
+                    if not v or not hdr[j]: continue
+                    codes, a, only = expand(v, U); a = a or man(amtr[j])
+                    raw.append([v, codes, hdr[j], a])
+                    for cd in codes: models[cd] = [hdr[j], a, 1 if big else 0] + ([only] if only else [])
+                k += 1
+            i = k
+        else: i += 1
+    rules = [re.sub(r'^\d\.', '', x).strip() for x in dict.fromkeys(rules) if x and x != '※주의']
+    return {'name': 'LG 랜드온리 판촉' + (' (' + re.sub(r".*_'?(\d+\.)?", '', title) + ')' if '주차' in title else ''), 'kind': 'landonly', 'pay': '', 'tiers': [], 'pays': ['samsung', 'lotte', 'shw', 'nh'],
+            'start': start, 'end': end, 'models': models, 'minCat': 2, 'needBig': 1, 'rules': rules, 'raw': raw, 'src': src}
+
+def read_lg(path):
+    import openpyxl
+    wb = openpyxl.load_workbook(path, data_only=True); src = os.path.basename(path)
+    return [x for x in (read_lg_multi(wb, src), read_lg_fest(wb, src), read_lg_landonly(wb, src)) if x]
 
 def build(rows):
     pols, errs = {}, []
@@ -106,20 +255,31 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['--template']: template(a[1]); print('양식 →', a[1]); sys.exit(0)
     if not a: print(__doc__); sys.exit(1)
-    rows = []
-    for p in a: rows += read(p)
+    rows, lgp = [], []
+    for p in a:
+        got = read_lg(p)
+        if got: lgp += got; continue
+        rows += read(p)
     pols, errs = build(rows)
+    for P in lgp:
+        if not P['start'] or not P['end']: errs.append('%s: 기간을 못 읽었어요' % P['name'])
+    pols = lgp + pols
     for e in errs: print('  ❌', e)
     if errs: print('고칠 곳이 있어서 저장하지 않았어요'); sys.exit(1)
     lump = open(os.path.join(ROOT, 'test', 'data', 'lump.js'), encoding='utf-8').read()
     lgm = set(re.findall(r'"b":"LG","m":"([^"]+)"', lump.replace(' ', '')))
     for P in pols:
         ms = P.get('models') or []; ms = list(ms.keys()) if isinstance(ms, dict) else ms
+        if P['kind'] == 'lgmulti': ms = list(P['big']) + list(P['small'])
         miss = [m for m in ms if m not in lgm]
         print('  ✅ %s · %s%s · %s~%s · 모델 %d%s' % (P['name'], P['kind'], ' · ' + P['pay'] + ' 결제만' if P['pay'] else '', P['start'], P['end'], len(ms), ' · 구간 ' + ', '.join('%s→%s' % (t[0], t[1]) for t in P['tiers']) if P['tiers'] else ''))
-        if miss: print('     ⚠ 일시불 단가표에 없는 모델 (직접 넣기로 담으면 적용돼요):', ', '.join(miss[:10]) + (' …' if len(miss) > 10 else ''))
+        if miss and P['kind'] not in ('lgmulti', 'subfest'): print('     ⚠ 일시불 단가표에 없는 모델 (직접 넣기로 담으면 적용돼요):', ', '.join(miss[:10]) + (' …' if len(miss) > 10 else ''))
+        if P['kind'] == 'lgmulti': print('     대형 %d모델 · 소형 %d모델 · 일시불 단가표 LG 모델 중 대상 %d개 · 구간 %s · 소형 %s' % (len(P['big']), len(P['small']), len([m for m in ms if m in lgm]), P['tiers'], P['smallAmt']))
+        if P['kind'] == 'subfest': print('     구독 모델 %d개 · 구간 %s' % (len(P['models']), P['tiers']))
+        if P['kind'] == 'landonly':
+            for v, cs, g, a in P.pop('raw'): print('     %-28s → %-60s %s %s' % (v, ', '.join(cs), g, a))
     head = open(OUT, encoding='utf-8').read().split('window.LG_LUMP_POL=')[0] if os.path.exists(OUT) else ''
-    src = ' · '.join(sorted(set(r['src'] for r in rows)))
+    src = ' · '.join(sorted(set([r['src'] for r in rows] + [P.pop('src') for P in lgp])))
     data = {'label': datetime.date.today().strftime('%Y.%m'), 'src': src, 'pols': pols}
     open(OUT, 'w', encoding='utf-8').write(head + 'window.LG_LUMP_POL=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('저장 →', OUT, '(행사 %d개)' % len(pols))

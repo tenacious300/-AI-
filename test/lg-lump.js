@@ -46,9 +46,49 @@
       if(P.kind==='model'){I.forEach(function(i){var a=(P.models||{})[i.code];if(a&&payOk){amt+=a;i.pol+=a;}});if(!I.some(function(i){return (P.models||{})[i.code];}))return;}
       else if(P.kind==='multi'){var gs={};I.forEach(function(i){if(inM(i)&&i.g)gs[i.g]=1;});var n=Object.keys(gs).length,t=null;(P.tiers||[]).forEach(function(x){if(n>=x[0])t=x;});amt=payOk&&t?t[1]:0;txt=n+'품목'+(t?'':' · '+((P.tiers||[[0]])[0][0])+'품목부터');}
       else if(P.kind==='pay'){var ps=I.filter(inM).reduce(function(a,i){return a+i.p;},0),t2=null;(P.tiers||[]).forEach(function(x){if(ps>=x[0])t2=x;});amt=payOk&&t2?t2[1]:0;txt=t2?man(t2[0])+'↑':'';}
+      else if(P.kind==='lgmulti'){var R=lgMulti(P,I,payOk);amt=R.amt;txt=R.txt;pols.push({P:P,amt:amt,txt:txt,payOk:payOk,html:R.html});return;}
+      else if(P.kind==='landonly'){var Q=landOnly(P,I,payOk&&(P.pays||[]).indexOf(P0)>=0);amt=Q.amt;txt=Q.txt;pols.push({P:P,amt:amt,txt:txt,payOk:payOk,html:Q.html});return;}
+      else if(P.kind==='subfest'){var F=subFest(P,I,payOk);if(!F)return;amt=F.amt;txt=F.txt;pols.push({P:P,amt:amt,txt:txt,payOk:payOk,html:F.html});return;}
       pols.push({P:P,amt:amt,txt:txt,payOk:payOk});});
-    var polSum=pols.reduce(function(a,x){return a+x.amt;},0),ben=cb+sc+card+cardTier+lite6+newCB+payco+polSum+(L.add||0);
-    return {I:I,n:I.length,pay:pay,cb:cb,sc:sc,card:card,noCB:noCB,cardTier:cardTier,cardTxt:cardTxt,lite6:lite6,newCB:newCB,payco:payco,pols:pols,polSum:polSum,add:L.add||0,ben:ben,fin:pay-ben,have:I.filter(function(i){return i.p>0;}).length};}
+    /* 구독 Festival 은 구독 쪽 캐시백 → 일시불 최종가에 넣지 않고 따로 보여 줌 */var fpols=pols.filter(function(x){return x.P.kind==='subfest';}),fest=fpols.reduce(function(a,x){return a+x.amt;},0);pols=pols.filter(function(x){return x.P.kind!=='subfest';});var polSum=pols.reduce(function(a,x){return a+x.amt;},0),ben=cb+sc+card+cardTier+lite6+newCB+payco+polSum+(L.add||0);
+    return {I:I,n:I.length,pay:pay,cb:cb,sc:sc,card:card,noCB:noCB,cardTier:cardTier,cardTxt:cardTxt,lite6:lite6,newCB:newCB,payco:payco,pols:pols,fpols:fpols,fest:fest,polSum:polSum,add:L.add||0,ben:ben,fin:pay-ben,have:I.filter(function(i){return i.p>0;}).length};}
+
+
+  /* LGE 다품목 캐시백 (LG 운영안 엑셀 그대로): 대형 리스트 품목 수 구간 × 대당(품목당) 금액 + 소형가전 품목당 금액
+     - 같은 품목 2대 이상 = 1품목 (추가 대수 미지급) · 기본 1품목 + 소형가전이면 기본 1품목도 첫 구간 금액 (운영안 '※ 기본 다품목 1모델 구매 고객도 소형가전 추가시 8만')
+     - 구독 모델도 품목 수에 들어감 (일시불 + 구독일 때) · 단, 일시불 대상 모델 1대 이상 필수
+     - 리스트에 정확히 같은 코드만 대상 */
+  function subCodes(){if(L.buy!=='both')return [];return (S().cart||[]).filter(function(c){return X.has(c.code);}).map(function(c){return c.code;});}
+  function tierAt(T,n){var t=null;(T||[]).forEach(function(x){if(n>=x[0])t=x;});return t;}
+  function lgMulti(P,I,payOk){var big=P.big||{},sm=P.small||{},G={},order=[];
+    var put=function(code,from,i){var k=big[code]?'b:'+big[code]:sm[code]?'s:'+sm[code]:null;if(!k)return;if(!G[k]){G[k]={k:k,big:k[0]==='b',g:k.slice(2),from:from,code:code,i:i,dup:0};order.push(k);}else{G[k].dup++;if(G[k].from==='sub'&&from==='lump'){G[k].from='lump';G[k].code=code;G[k].i=i;}}};
+    I.forEach(function(i){put(i.code,'lump',i);});subCodes().forEach(function(c){put(c,'sub',null);});
+    var gs=order.map(function(k){return G[k];}),bN=gs.filter(function(g){return g.big;}).length,sN=gs.length-bN,hasLump=gs.some(function(g){return g.from==='lump';});
+    var T=P.tiers||[],t1=T[0]||[2,0],t=tierAt(T,Math.max(bN,t1[0])),ok=payOk&&hasLump&&(bN+sN)>=2,rate=t?t[1]:0,amt=ok?bN*rate+sN*(P.smallAmt||0):0;
+    if(ok)gs.forEach(function(g){if(g.i)g.i.pol+=g.big?rate:(P.smallAmt||0);});
+    var nx=T.filter(function(x){return x[0]>bN;})[0],why=!payOk?'PAYCO 결제는 캐시백 적용 불가':!gs.length?'대상 모델을 담으면 계산돼요':!hasLump?'일시불 대상 모델 1대 이상 필요 (구독만으로는 미적용)':(bN+sN)<2?'2품목부터':'';
+    var html='<div class="ll-mt"><div class="ll-steps">'+T.map(function(x){return '<span class="'+(ok&&t&&x[0]===t[0]?'on':'')+'"><b>'+x[0]+'품목↑</b>'+man(x[1])+'/품목</span>';}).join('')+(P.smallAmt?'<span class="sm"><b>소형가전</b>'+man(P.smallAmt)+'/품목</span>':'')+'</div>'
+      +'<div class="ll-note">'+(gs.length?'대형 <b>'+bN+'품목</b>'+(sN?' · 소형 <b>'+sN+'품목</b>':'')+': '+gs.map(function(g){return '<span class="tg2 '+(g.big?'mu':'sc')+'">'+esc(g.g)+(g.from==='sub'?' (구독)':'')+(g.dup?' ×'+(g.dup+1)+'대=1품목':'')+'</span>';}).join(' '):'')
+      +(why?'<div style="color:#b45309;font-weight:700;margin-top:4px">'+why+'</div>':'')+(ok&&nx?'<div style="margin-top:4px">👉 대형 '+(nx[0]-bN)+'품목 더 담으면 품목당 '+man(nx[1])+'</div>':'')+'</div></div>';
+    return {amt:amt,txt:'대형 '+bN+'품목'+(sN?' · 소형 '+sN+'품목':''),html:html};}
+
+  /* LG 랜드온리 판촉 (주차별 엑셀 그대로): 행사 모델 2품목↑ (대형가전 1품목 포함 필수) · 구독 포함 · 같은 품목 2대 = 1품목 · 품목마다 그 모델 금액 · 5대 카드 결제만
+     모델 칸에 (구독ONLY) 라고 적힌 모델은 구독으로 담았을 때만 */
+  function landOnly(P,I,payOk){var M=P.models||{},G={},order=[],mOf=function(c,sub){var x=M[c];if(!x&&sub){var b=String(c).split('.')[0];x=M[b]&&M[b][3]==='sub'?M[b]:null;}if(x&&x[3]==='sub'&&!sub)return null;return x;};
+    var put=function(c,from,i){var x=mOf(c,from==='sub');if(!x)return;var k=x[0];if(!G[k]){G[k]={g:k,amt:x[1],big:!!x[2],from:from,i:i,dup:0};order.push(k);}else{G[k].dup++;if(x[1]>G[k].amt){G[k].amt=x[1];G[k].i=i;G[k].from=from;}}};
+    I.forEach(function(i){put(i.code,'lump',i);});subCodes().forEach(function(c){put(c,'sub',null);});
+    var gs=order.map(function(k){return G[k];}),n=gs.length,hasBig=gs.some(function(g){return g.big;}),ok=payOk&&n>=(P.minCat||2)&&(!P.needBig||hasBig),amt=ok?gs.reduce(function(a,g){return a+g.amt;},0):0;
+    if(ok)gs.forEach(function(g){if(g.i)g.i.pol+=g.amt;});
+    var why=!payOk?'5대 카드(삼성 · 롯데 · 신한 · NH농협 · 우리) 결제만':!n?'행사 모델을 담으면 계산돼요':n<(P.minCat||2)?(P.minCat||2)+'품목부터':!hasBig?'대형가전 1품목 이상 필요':'';
+    var html='<div class="ll-note">'+(n?n+'품목: '+gs.map(function(g){return '<span class="tg2 '+(g.big?'mu':'sc')+'">'+esc(g.g)+' '+man(g.amt)+(g.from==='sub'?' (구독)':'')+(g.dup?' ×'+(g.dup+1)+'대=1품목':'')+'</span>';}).join(' '):'')+(why?'<div style="color:#b45309;font-weight:700;margin-top:4px">'+why+'</div>':'')+'</div>';
+    return {amt:amt,txt:n+'품목',html:html};}
+  /* LG 구독 Festival: 구독 대상 모델 품목 수 구간 × 대당 금액 · LG 일시불 1개 이상 필수 · 일시불 + 구독일 때만 */
+  function subFest(P,I,payOk){if(L.buy!=='both')return null;var M=P.models||{},cs=subCodes().filter(function(c){return M[c];});
+    var gs={};cs.forEach(function(c){gs[M[c]]=1;});var n=Object.keys(gs).length,t=tierAt(P.tiers,n),hasL=I.length>0,ok=payOk&&hasL&&!!t,amt=ok?t[1]*cs.length:0;
+    var why=!payOk?'PAYCO 결제는 캐시백 적용 불가':!cs.length?'Festival 대상 구독 모델을 담으면 계산돼요':!hasL?'LG 일시불 1대 이상 필요':!t?(P.tiers[0][0])+'품목부터':'';
+    var html='<div class="ll-mt"><div class="ll-steps">'+(P.tiers||[]).map(function(x){return '<span class="'+(ok&&x[0]===t[0]?'on':'')+'"><b>구독 '+x[0]+'품목↑</b>'+man(x[1])+'/대</span>';}).join('')+'</div>'
+      +'<div class="ll-note">'+(cs.length?'구독 대상 <b>'+cs.length+'대 · '+n+'품목</b>: '+Object.keys(gs).map(function(g){return '<span class="tg2 mu">'+esc(g)+'</span>';}).join(' '):'')+(why?'<div style="color:#b45309;font-weight:700;margin-top:4px">'+why+'</div>':'')+'</div></div>';
+    return {amt:amt,txt:'구독 '+cs.length+'대 · '+n+'품목',html:html};}
 
   /* ===== 화면 ===== */
   var CSS=''
@@ -90,7 +130,7 @@
   +'#secLL .ll-xr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}#secLL .ll-xr input{min-height:36px;border:1px solid #d1d6db;border-radius:9px;padding:0 9px;font-size:13px;background:#fff}#secLL .ll-xr input[data-x="m"]{flex:1;min-width:140px}#secLL .ll-xr input[data-x="g"]{width:96px}#secLL .ll-xr input[data-x="p"],#secLL .ll-xr input[data-x="cb"]{width:110px;text-align:right}'
   +'#secLL .ll-more{border:0;background:none;color:#0f766e;font-weight:800;cursor:pointer;padding:4px 0;font-size:13px}'
   +'#secLL .ll-pol{border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px}#secLL .ll-pol b{color:#3730a3}#secLL .ll-pol.wait{border-style:dashed;background:#f8fafc;border-color:#cbd5e1;color:var(--sub)}'
-  +'#secLL .ll-lines{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.5px}#secLL .ll-lines div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #e5e8eb}#secLL .ll-lines b{white-space:nowrap}'
+  +'#secLL .ll-steps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}#secLL .ll-steps span{border:1px solid #c7d2fe;background:#fff;border-radius:10px;padding:4px 9px;font-size:12px;text-align:center;color:#3730a3}#secLL .ll-steps span b{display:block;font-size:12.5px}#secLL .ll-steps span.on{background:#4338ca;color:#fff;border-color:#4338ca}#secLL .ll-steps span.on b{color:#fff}#secLL .ll-steps span.sm{border-style:dashed}'+'#secLL .ll-lines{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13.5px}#secLL .ll-lines div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #e5e8eb}#secLL .ll-lines b{white-space:nowrap}'
   +'#secLL .ll-big{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:12px}#secLL .ll-big div{border:1.5px solid #e5e8eb;border-radius:14px;padding:10px;text-align:center}#secLL .ll-big small{display:block;font-size:12px;color:var(--sub);font-weight:700}#secLL .ll-big b{font-size:20px}'
   +'#secLL .ll-big .f{background:#0f766e;border-color:#0f766e;color:#fff}#secLL .ll-big .f small{color:#ccfbf1}#secLL .ll-big .f b{font-size:23px}'
   +'@media(max-width:620px){#secLL h2 small{display:none}#secLL .ll-list .hf{display:none}#secLL .ll-list .ll-t .m{min-width:0}#secLL .ll-t .m{min-width:120px;font-size:12.5px}#secLL .lb{padding:12px 10px}#secLL .ll-lines{grid-template-columns:1fr}#secLL .ll-big{grid-template-columns:1fr 1fr}#secLL .ll-big .f{grid-column:1/-1}#secLL .ll-t .hm{display:none}#secLL .ll-in{width:88px}}'
@@ -180,7 +220,7 @@
     if(!$('#llXRows').children.length)$('#llXRows').innerHTML=xrHtml();
     /* ④ 혜택 합계 */
     var lp=(POL.pols||[]).filter(live);
-    $('#llPols').innerHTML=lp.length?C.pols.map(function(x){var P=x.P;return '<div class="ll-pol">🎁 <b>'+esc(P.name)+'</b> '+(P.start||P.end?'<small>'+md(P.start)+'~'+md(P.end)+'</small> ':'')+(P.pay?'<small>· '+esc(CARDN[P.pay]||P.pay)+' 결제만</small> ':'')+(x.txt?'· '+esc(x.txt)+' ':'')+'→ <b>'+(x.amt?'−'+won(x.amt):'대상 아님')+'</b>'+((P.rules||[]).length?'<div class="ll-note" style="margin-top:4px">'+P.rules.map(esc).join(' · ')+'</div>':'')+'</div>';}).join('')
+    $('#llPols').innerHTML=lp.length?C.pols.concat(C.fpols).map(function(x){var P=x.P;return '<div class="ll-pol">🎁 <b>'+esc(P.name)+'</b> '+(P.start||P.end?'<small>'+md(P.start)+'~'+md(P.end)+'</small> ':'')+(P.pay?'<small>· '+esc(CARDN[P.pay]||P.pay)+' 결제만</small> ':'')+(x.txt?'· '+esc(x.txt)+' ':'')+'→ <b>'+(x.amt?'−'+won(x.amt):'대상 아님')+'</b>'+(x.html||'')+((P.rules||[]).length?'<div class="ll-note" style="margin-top:4px">'+P.rules.map(esc).join(' · ')+'</div>':'')+'</div>';}).join('')
       :'<div class="ll-pol wait">🎁 LG 다품목 · 일시불 행사는 자료를 받으면 여기에 자동으로 들어가요 (끝난 행사는 자동으로 빠져요). 지금은 일시불 단가표의 모델별 캐시백만 계산해요.</div>';
     $('#llSum').innerHTML='<div class="ll-lines"><div><span>결제 금액 ('+C.n+'대 판매가 합)</span><b>'+won(C.pay)+'</b></div><div><span>제품 캐시백'+(C.noCB?' · PAYCO 적용 불가':'')+'</span><b class="ll-mi">−'+won(C.cb)+'</b></div>'
       +(C.sc?'<div><span>🥬 김치냉장고 스마트체인지</span><b class="ll-mi">−'+won(C.sc)+'</b></div>':'')+(C.card?'<div><span>'+esc(CARDN[KO[L.pay]]||'')+' 모델별 추가 CB</span><b class="ll-mi">−'+won(C.card)+'</b></div>':'')
@@ -189,10 +229,11 @@
       +(L.pay==='payco'?'<div><span>PAYCO 즉시 할인</span><b class="ll-mi">−'+won(C.payco)+'</b></div>':'')
       +C.pols.filter(function(x){return x.amt;}).map(function(x){return '<div><span>'+esc(x.P.name)+'</span><b class="ll-mi">−'+won(x.amt)+'</b></div>';}).join('')
       +'<div><span>➕ 추가 캐시백 (직접 입력)</span><input class="ll-in'+(L.add?' ov':'')+'" inputmode="numeric" id="llAdd" value="'+(L.add?L.add.toLocaleString():'0')+'"></div></div>'
+      +(C.fest?'<div class="ll-pol" style="margin-top:10px">🎉 <b>LG 구독 Festival 캐시백 −'+won(C.fest)+'</b> <small>구독 쪽 혜택이라 일시불 최종가에는 넣지 않았어요 (\'27년 2월 말 일괄 지급)</small></div>':'')
       +'<div class="ll-big"><div><small>결제 금액</small><b>'+won(C.pay)+'</b></div><div><small>혜택 합</small><b class="ll-mi">−'+won(C.ben)+'</b></div><div class="f"><small>일시불 최종 혜택가</small><b>'+won(C.fin)+'</b></div></div>'
       +'<div class="ll-note">판매가 · 캐시백은 '+esc(LD.label||'')+' 일시불 단가표 기준으로 자동으로 들어가고, 칸을 눌러 직접 고칠 수 있어요 (고친 칸은 노란색). 일시불은 구독과 따로 계산해요.</div>';
     /* 요약 (오른쪽 견적) */
-    sLL.innerHTML='<div class="h"><span>🛒 일시불 '+C.n+'대</span><small>(구독과 따로 계산)</small></div><div class="r"><span>결제 금액</span><b>'+won(C.pay)+'</b></div><div class="r"><span>캐시백 · 카드 · 행사</span><b class="mi">−'+won(C.ben)+'</b></div><div class="r f"><span>일시불 최종 혜택가</span><b>'+won(C.fin)+'</b></div>';
+    sLL.innerHTML='<div class="h"><span>🛒 일시불 '+C.n+'대</span><small>(구독과 따로 계산)</small></div><div class="r"><span>결제 금액</span><b>'+won(C.pay)+'</b></div><div class="r"><span>캐시백 · 카드 · 행사</span><b class="mi">−'+won(C.ben)+'</b></div><div class="r f"><span>일시불 최종 혜택가</span><b>'+won(C.fin)+'</b></div>'+(C.fest?'<div class="r" style="margin-top:4px"><span>🎉 구독 Festival 캐시백</span><b class="mi">−'+won(C.fest)+'</b></div>':'');
     big.textContent=won(C.fin);
     if(only){$('#barCap').textContent=C.n?'일시불 '+C.n+'대 · 최종 혜택가':'일시불 모델을 담아주세요';$('#barVal').textContent=won(C.fin);}
   }
