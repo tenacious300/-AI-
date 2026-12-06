@@ -58,7 +58,9 @@ var MB=(function(){
           mon:F.mon,mon2:F.mon2,first:F.mon2,net:F.net,pre:F.pre,feelM:F.M,feelT:F.T,feelN:F.N,card:F.card,pts:F.pts,
           perks:[PK.on&&PK.pts?[PKG.name+' ('+PK.n+'품목)',PK.pts,'P']:null,F.pts?['포인트 · 구독료지원 합',F.pts,'P']:null].filter(Boolean)};}
       if(S.buy!=='sub'&&S.lumps.length){var LC=lumpCalcAll();
-        lump={n:LC.items.length,items:LC.items.map(function(x,i){return {id:S.lumps[i].mxid,code:x.code,cat:x.g,name:x.s,p:x.lump||0,src:x.src,cb:x.cb,need:!x.lump,canSub:!!byCode[x.code]};}),
+        lump={n:LC.items.length,items:LC.items.map(function(x,i){return {id:S.lumps[i].mxid,code:x.code,cat:x.g,name:x.s,p:x.lump||0,src:x.src,cb:x.cb,need:!x.lump,canSub:!!byCode[x.code],
+          ben:LC.noCB?0:x.cb-x.cbt.sc+x.at.card+x.at.s3+x.at.bs+x.at.prem+x.at.sbar,
+          det:LC.noCB?[]:[['제품 캐시백',x.cbt.pcb],['월 C/B',x.cbt.mcb],['추가 C/B',x.cbt.acb],['동시구매 C/B',x.cbt.scb],[(LCARDKO[LC.pay]||'')+'카드 모델별 추가',x.at.card],['新 삼.세.판',x.at.s3],['BESPOKE 패키지',x.at.bs],['TV 프리미엄 패키지',x.at.prem],['사운드바 동시구매',x.at.sbar]].filter(function(v){return v[1];})};}),
           pay:LC.tot,ben:LC.ben,net:LC.net,lines:LC.lines.filter(function(x){return x.show&&x.v;}).map(function(x){return [x.label,x.v];})};}
       return {sub:sub,lump:lump,all:W,cond:api.cond(),note:$('#autoMsg')?$('#autoMsg').innerText:''};};
   }
@@ -117,7 +119,9 @@ var MB=(function(){
       if(L.buy!=='sub'&&L.lumps.length){var C=A.calc();
         var lines=[['제품 캐시백'+(C.noCB?' (PAYCO 적용 불가)':''),C.cb],['김치냉장고 스마트체인지',C.sc],[(CN[KO[L.pay]]||'')+' 모델별 추가 캐시백',C.card],[(KO[L.pay]||'')+'제휴 금액대별'+(C.cardTxt?' ('+C.cardTxt+')':''),C.cardTier],['삼성제휴 라이트 할부',C.lite6],['삼성카드 신규 발급',C.newCB],['PAYCO 즉시 할인',C.payco]]
           .concat(C.pols.map(function(x){return [x.P.name+(x.txt?' · '+x.txt:''),x.amt];}),[['추가 캐시백 (직접 입력)',C.add]]).filter(function(x){return x[1];});
-        lump={n:C.n,items:C.I.map(function(x,i){return {id:L.lumps[i].mxid,code:x.code,cat:x.g,name:x.s,p:x.p,src:x.pOv?'직접 입력':x.inDb?'12월 판매가':'',cb:x.cb,need:!x.p,canSub:!!BY[x.code]};}),pay:C.pay,ben:C.ben,net:C.fin,lines:lines,
+        lump={n:C.n,items:C.I.map(function(x,i){return {id:L.lumps[i].mxid,code:x.code,cat:x.g,name:x.s,p:x.p,src:x.pOv?'직접 입력':x.inDb?'12월 판매가':'',cb:x.cb,need:!x.p,canSub:!!BY[x.code],
+          ben:C.noCB?0:(x.cb||0)+(x.sc||0)+(x.card||0)+(x.pol||0),
+          det:C.noCB?[]:[['제품 캐시백',x.cb],['김치냉장고 스마트체인지',x.sc],[(KO[L.pay]||'')+'카드 모델별 추가',x.card],['모델별 행사 (다품목 · 혼수 · 동시구매 등)',x.pol]].filter(function(v){return v[1];})};}),pay:C.pay,ben:C.ben,net:C.fin,lines:lines,
           fest:C.fest?['LG 구독 Festival 캐시백 (구독 쪽 · \'27년 2월 말 지급)',C.fest]:null};}
       return {sub:sub,lump:lump,all:W,cond:api.cond(),note:$('#autoMsg')?$('#autoMsg').innerText:''};};
   }
