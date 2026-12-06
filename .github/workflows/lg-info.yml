@@ -25,3 +25,6 @@ jobs:
       - name: 조회 방법 확인
         if: ${{ inputs.probe == '1' }}
         run: python3 .github/scripts/lg_probe.py
+      - name: 대상 모델 찾기 (저장 안 함)
+        if: ${{ inputs.probe == '2' }}
+        run: python3 .github/scripts/lg_info.py --dry
