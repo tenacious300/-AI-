@@ -230,6 +230,16 @@
       return '<tr><td class="m">'+(r.hot?'⚡':'')+esc(r.m)+'<small>'+esc(r.g)+(r.s&&r.s!==r.g?' · '+esc(r.s):'')+'</small>'+(r.note?'<small title="'+esc(r.note)+'">'+esc(r.note.length>40?r.note.slice(0,40)+'…':r.note)+'</small>':'')+'</td><td class="hm">'+rowTags(r)+'</td><td class="r">'+won(r.p)+'</td><td class="r ll-fin hf">'+won(r.p-b)+'</td><td class="r">'
         +(n?'<span class="ll-stp"><button type="button" data-rm="'+esc(r.m)+'">−</button><b>'+n+'</b><button type="button" data-add="'+esc(r.m)+'">+</button></span>':'<button type="button" class="ll-add" data-add="'+esc(r.m)+'">담기</button>')+'</td></tr>';}).join('')+'</table>';}
   function search(q){q=norm(q);if(q.length<2)return [];return ROWS.filter(function(r){return (norm(r.m)+'|'+norm(r.g+r.s)).indexOf(q)>=0;});}
+  /* 일시불 단가표에 없는 LG 행사 대상 모델 (행사 자료에 적힌 코드 그대로) · 이름 · 사진 · 닷컴가는 LG닷컴(data/lg-info.js) 참고 · 판매가는 직접 */
+  var INF=(window.LG_INFO||{}).m||{},EXT=null;
+  function extCodes(){if(EXT)return EXT;var o={},put=function(c){if(c&&c.indexOf('.')>0&&!RBY[c])o[c]=1;};
+    (POL.pols||[]).forEach(function(P){if(P.kind==='lgmulti'){Object.keys(P.big||{}).forEach(put);Object.keys(P.small||{}).forEach(put);}else if(P.kind==='landonly'){Object.keys(P.models||{}).forEach(function(c){if((P.models[c]||[])[3]!=='sub')put(c);});}
+      else if(P.kind==='hon'){Object.keys(P.models||{}).forEach(put);}else if(P.kind==='tvsbm'){Object.keys(P.tv||{}).forEach(put);(P.sbm||[]).forEach(put);}else if(P.kind==='combo'&&P.match==='exact'){(P.groups||[]).forEach(function(G){if(G[3]!=='sub')G[1].forEach(put);});}});
+    return EXT=Object.keys(o).sort();}
+  function searchX(q){q=norm(q);if(q.length<2)return [];return extCodes().filter(function(c){var f=INF[c]||[];return (norm(c)+'|'+norm(catAny(c))+'|'+norm(f[1]||'')).indexOf(q)>=0;}).slice(0,40);}
+  function dotP(c){var f=INF[c];return f?(f[4]||f[3]||0):0;}
+  function listX(cs){if(!cs.length)return '';return '<div class="ll-note" style="margin:10px 2px 4px"><b>단가표에 없는 LG 행사 대상 모델</b> · 담고 판매가를 직접 넣어 주세요 (닷컴가는 LG닷컴 참고)</div><table class="ll-t"><tr><th>모델</th><th class="r">닷컴가 (참고)</th><th></th></tr>'
+    +cs.map(function(c){var f=INF[c]||[],n=L.lumps.filter(function(l){return l.code===c;}).length;return '<tr><td class="m">'+(f[0]?'<img src="https://static.lge.co.kr'+esc(f[0])+'" alt="" style="width:34px;height:34px;object-fit:contain;vertical-align:middle;margin-right:6px">':'')+esc(c)+'<small>'+esc(catAny(c))+(f[1]?' · '+esc(f[1]):'')+'</small></td><td class="r">'+(dotP(c)?won(dotP(c)):'-')+'</td><td class="r">'+(n?'<b>'+n+'대</b> ':'')+'<button type="button" class="ll-add" data-addx="'+esc(c)+'">담기</button></td></tr>';}).join('')+'</table>';}
 
   function paint(){var b=L.buy,sub=b==='sub',only=b==='lump',C=calc();
     $$('button',menu).forEach(function(x){x.classList.toggle('on',(x.dataset.m==='sub')===sub);});
@@ -255,12 +265,12 @@
     /* ② 모델 담기 */
     var cs=cats();$('#llCats').innerHTML=cs.map(function(g){var n=ROWS.filter(function(r){return r.g===g;}).length;return '<button type="button" class="chip sm'+(L.cat===g&&!L.q?' on':'')+'" data-cat="'+esc(g)+'">'+esc(g)+' <small>'+n+'</small></button>';}).join('');
     var lst=$('#llList'),rows=L.q?search(L.q):L.cat?ROWS.filter(function(r){return r.g===L.cat;}):null;
-    if(rows){lst.style.display='';var sc=lst.scrollTop;lst.innerHTML=listHtml(rows);lst.scrollTop=sc;}else{lst.style.display='none';lst.innerHTML='';}
+    if(rows){lst.style.display='';var sc=lst.scrollTop,xs=L.q?searchX(L.q):[];lst.innerHTML=(rows.length||!xs.length?listHtml(rows):'')+listX(xs);lst.scrollTop=sc;}else{lst.style.display='none';lst.innerHTML='';}
     /* ③ 담은 모델 */
     $('#llCnt').textContent=C.n?C.n+'대':'';
     var anySc=C.I.some(function(i){return i.sc;});
     $('#llCart').innerHTML=C.n?'<div class="scroll"><table class="ll-t"><tr><th>모델</th><th class="r">판매가</th><th class="r">제품 캐시백</th>'+(anySc?'<th class="r">🥬 스마트체인지</th>':'')+'<th class="r hm">카드 추가</th>'+(C.polSum?'<th class="r hm">LG 행사</th>':'')+'<th class="r">혜택가</th><th></th></tr>'
-      +C.I.map(function(i){var bn=i.x0?0:i.cb+i.sc+i.card+i.pol;return '<tr><td class="m">'+esc(i.code)+'<small>'+esc(i.g||'')+(i.nx?' · 직접 넣음':i.inDb?'':' · 단가표에 없음')+'</small>'+(i.inDb?rowTags(i.r):'')+'</td>'
+      +C.I.map(function(i){var bn=i.x0?0:i.cb+i.sc+i.card+i.pol;return '<tr><td class="m">'+esc(i.code)+'<small>'+esc(i.g||'')+(i.nx?' · 직접 넣음':i.inDb?'':' · 단가표에 없음')+(!i.inDb&&dotP(i.code)?' · 닷컴가 '+won(dotP(i.code)):'')+'</small>'+(i.inDb?rowTags(i.r):'')+'</td>'
         +'<td class="r"><input class="ll-in'+(i.pOv&&!i.nx?' ov':'')+'" inputmode="numeric" data-k="'+i.k+'" data-f="p" value="'+(i.p?i.p.toLocaleString():'')+'" placeholder="판매가"></td>'
         +'<td class="r"><input class="ll-in'+(i.cbOv&&!i.nx?' ov':'')+'" inputmode="numeric" data-k="'+i.k+'" data-f="cb" value="'+i.cb.toLocaleString()+'"></td>'
         +(anySc?'<td class="r"><input class="ll-in'+(i.scOv?' ov':'')+'" inputmode="numeric" data-k="'+i.k+'" data-f="sc" value="'+i.sc.toLocaleString()+'"></td>':'')
@@ -296,6 +306,7 @@
     if(d.hon!=null){L.hon=d.hon;save();X.fuLog('lhon:'+d.hon);X.render();return;}
     if(d.pay){L.pay=d.pay;save();X.fuLog('lpay:'+d.pay);X.render();return;}
     if(d.cat!=null){L.cat=L.cat===d.cat&&!L.q?null:d.cat;L.q='';$('#llQ').value='';paint();return;}
+    if(d.addx){add(d.addx,{nx:1,g:catAny(d.addx)});X.toast(d.addx+' 담았어요 · 판매가를 넣어 주세요');return;}
     if(d.add){add(d.add);X.toast(d.add+' 일시불로 담았어요');return;}
     if(d.rm){rm(d.rm);return;}
     if(d.del!=null){L.lumps.splice(+d.del,1);save();X.render();return;}
