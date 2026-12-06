@@ -264,6 +264,13 @@ if __name__ == '__main__':
     for P in lgp:
         if not P['start'] or not P['end']: errs.append('%s: 기간을 못 읽었어요' % P['name'])
     pols = lgp + pols
+    # 세트코드 (담당자 확인 목록 tools/lg_set_alias.json): 다품목 리스트에 세트코드가 없으면 구성 모델과 같은 품목으로
+    AL = {k: v for k, v in json.load(open(os.path.join(ROOT, 'tools', 'lg_set_alias.json'), encoding='utf-8')).items() if not k.startswith('_')}
+    for P in pols:
+        if P['kind'] != 'lgmulti': continue
+        for st, cm in AL.items():
+            for k in ('big', 'small'):
+                if st not in P[k] and cm in P[k]: P[k][st] = P[k][cm]; print('     세트코드 %s → %s (%s)' % (st, cm, P[k][cm]))
     for e in errs: print('  ❌', e)
     if errs: print('고칠 곳이 있어서 저장하지 않았어요'); sys.exit(1)
     lump = open(os.path.join(ROOT, 'test', 'data', 'lump.js'), encoding='utf-8').read()
