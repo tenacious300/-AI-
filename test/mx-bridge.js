@@ -130,6 +130,12 @@ var MB=(function(){
   if(MBR==='ck'){
     var lp1=lsPut;lsPut=function(k,v){if(k==='ckState')return;return lp1(k,v);};
     S.cart=[];S.lumps=[];
+    /* 일시불 판매가 (동욱 12/6: 쿠쿠도 금액 넣고 계산): 쿠쿠 계산기는 일시불 품목을 이름(문자열)으로만 가져서, 판매가 · 번호는 옆 목록에 따로 둠
+       S.lumps[i] ↔ MXL[i]={mxid,p,man} (다품목 캐시백 일시불 대상 모델) · MXE=[{code,p,man,mxid}] (대상 아닌 쿠쿠 모델: 판매가만, 캐시백 없음) */
+    var MXL=[],MXE=[];
+    var syncL=function(){while(MXL.length<S.lumps.length)MXL.push({mxid:uid(),p:0,man:false});MXL.length=S.lumps.length;};
+    var hp=function(code){var f=infoOf(code);return f&&f.lump||0;};
+    var findL=function(id){syncL();for(var i=0;i<MXL.length;i++)if(MXL[i].mxid===id)return {k:'L',i:i};for(var j=0;j<MXE.length;j++)if(MXE[j].mxid===id)return {k:'X',i:j};return null;};
     var setMode=function(){S.mode=S.cart.length||!S.lumps.length?'sub':'lump';};
     var go=function(){setMode();render();};
     var lab=function(r){return termTxt(r[R.term])+' · '+D.cares[r[R.care]];};
@@ -143,20 +149,25 @@ var MB=(function(){
     var rowOf=function(code,k){var m=BY[code];return m?m[2].filter(function(r){return r[R.term]+'|'+r[R.care]===k;})[0]:null;};
     api.addSub=function(code,k){var p=rowOf(code,k);if(!p)return 0;fuLog('add');var it={code:code,term:p[R.term],care:p[R.care],mxid:uid()};S.cart.push(it);go();return it.mxid;};
     api.setOpt=function(id,k){var it=S.cart[at(S.cart,id)],p=it&&rowOf(it.code,k);if(!p)return;it.term=p[R.term];it.care=p[R.care];go();};
-    api.setPre=function(){};api.toSub=function(){return false;};api.toLump=function(){return false;};
-    /* 쿠쿠 일시불 품목은 이름 목록(문자열)이라 번호 대신 'L'+순서로 */
-    api.addLump=function(name){if(!lumpOfName(name))return 0;S.lumps.push(name);go();return 'L'+(S.lumps.length-1);};
-    api.setLumpP=function(id,v){var i=at(S.cart,id);if(i>=0){S.cart[i].lump=+v||0;S.cart[i].lumpManual=!!+v;}go();};
-    api.del=function(id){if(typeof id==='string'&&id[0]==='L')S.lumps.splice(+id.slice(1),1);else{var i=at(S.cart,id);if(i>=0)S.cart.splice(i,1);}go();};
-    api.clear=function(){S.cart=[];S.lumps=[];go();};
+    api.setPre=function(){};
+    var pushLump=function(code,p,man,id){id=id||uid();if(lumpOfName(code)){syncL();S.lumps.push(code);MXL.push({mxid:id,p:+p||0,man:!!man});return id;}
+      MXE.push({code:code,p:+p||hp(code),man:!!man||!BY[code],mxid:id,nx:BY[code]?0:1});return id;};/* 목록에 없는 모델도 판매가만으로 (동욱 12/6) · 캐시백 없음 */
+    api.addLump=function(code){var id=pushLump(code,0,false);go();return id;};
+    api.toLump=function(id){var i=at(S.cart,id);if(i<0)return false;var c=S.cart[i];if(!lumpOfName(c.code)&&!BY[c.code])return false;S.cart.splice(i,1);pushLump(c.code,c.lump||hp(c.code),!!c.lumpManual,id);go();return true;};
+    api.toSub=function(id,k){var f=findL(id);if(!f)return false;var code=f.k==='L'?S.lumps[f.i]:MXE[f.i].code,m=f.k==='L'?MXL[f.i]:MXE[f.i],p=rowOf(code,k);if(!p)return false;
+      if(f.k==='L'){S.lumps.splice(f.i,1);MXL.splice(f.i,1);}else MXE.splice(f.i,1);
+      S.cart.push({code:code,term:p[R.term],care:p[R.care],mxid:id,lump:m.man?m.p:0,lumpManual:!!m.man});go();return true;};
+    api.setLumpP=function(id,v){v=+v||0;var f=findL(id);if(f){var m=f.k==='L'?MXL[f.i]:MXE[f.i];m.p=v;m.man=!!v;if(!v&&f.k==='X')m.p=hp(m.code);}else{var i=at(S.cart,id);if(i>=0){S.cart[i].lump=v;S.cart[i].lumpManual=!!v;}}go();};
+    api.del=function(id){var f=findL(id);if(f){if(f.k==='L'){S.lumps.splice(f.i,1);MXL.splice(f.i,1);}else MXE.splice(f.i,1);}else{var i=at(S.cart,id);if(i>=0)S.cart.splice(i,1);}go();};
+    api.clear=function(){S.cart=[];S.lumps=[];MXL=[];MXE=[];go();};
     var cardTiers=function(){var o={};CARDS.forEach(function(c){o[c.id]=c.tiers.map(function(t){return [t[0],t[1]+(S.promo?t[2]||0:0)];});});return o;};
     api.cond=function(){return {
       cust:{v:S.cust,o:[['auto','2대 이상 패키지 적용'],['off','적용 안 함 (단건)']]},pay:null,
       card:{v:S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
       usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})}};};
     api.set=function(k,v){if(k==='cust')S.cust=v;else if(k==='card')S.card=v;else if(k==='usage')S.usage=+v;go();};
-    api.dump=function(){return {cart:S.cart,lumps:S.lumps,cust:S.cust,card:S.card,usage:S.usage,dbl:S.dbl};};
-    api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart;if(Array.isArray(d.lumps))S.lumps=d.lumps;['cust','card','usage','dbl'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});fix(S.cart);go();};
+    api.dump=function(){syncL();return {cart:S.cart,lumps:S.lumps,mxl:MXL,mxe:MXE,cust:S.cust,card:S.card,usage:S.usage,dbl:S.dbl};};
+    api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart;if(Array.isArray(d.lumps))S.lumps=d.lumps;MXL=Array.isArray(d.mxl)?d.mxl:[];MXE=Array.isArray(d.mxe)?d.mxe:[];syncL();['cust','card','usage','dbl'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});fix(S.cart);go();};
     api.snap=function(){go();var items=calcItems(),t=totals(items),MC=t.MC,sub=null,lump=null,all=null;
       if(items.length){
         sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],f=infoOf(it.code)||{};return {id:c.mxid,code:it.code,cat:it.cat,name:f.name||'',img:f.img||'',label:termTxt(it.N)+' · '+it.type,k:c.term+'|'+c.care,
@@ -165,9 +176,15 @@ var MB=(function(){
           perks:[t.cb-MC.lumpTot-MC.setTot?['다품목 캐시백 (구독)',t.cb-MC.lumpTot-MC.setTot,'원']:null].filter(Boolean)};
         /* 쿠쿠는 일시불 계산기가 없어서 쿠쿠 계산기 '일시불 구매와 비교'와 같은 기준: 홈페이지 일시불가(또는 직접 입력) 합 */
         var pay=items.reduce(function(a,i){return a+(i.lump||0);},0);all={pay:pay,ben:0,net:pay,miss:items.filter(function(i){return !i.lump;}).length,per:{}};}
-      if(S.lumps.length){var LI=S.lumps.map(function(n,i){var x=lumpOfName(n)||[];var k=(MC.keep||[]).filter(function(e){return e.kind==='일시불'&&e.name===n;})[0];return {id:'L'+i,code:n,cat:x[0]||'',name:'다품목 캐시백 일시불 품목',p:0,cb:k?k.pay:0,ck:1};});
-        lump={n:LI.length,items:LI,pay:0,ben:MC.lumpTot+MC.setTot,net:0,ck:1,lines:[['다품목 캐시백 (일시불 품목)',MC.lumpTot]].concat((MC.sets||[]).map(function(s){return [s.name,s.tot];})).filter(function(x){return x[1];}),
-          msg:MC.ok?(MC.nCat+'품목'+(MC.dbl?' · 더블 기간 2배':'')):(!MC.hasLump?'일시불 품목 1개 이상 필요':MC.nCat<2?'2품목부터 (지금 '+MC.nCat+'품목)':S.cust==='off'?'단건 계산 중 · 다품목 캐시백 없음':'')};}
+      syncL();
+      if(S.lumps.length||MXE.length){var LI=S.lumps.map(function(n,i){var x=lumpOfName(n)||[],k=(MC.keep||[]).filter(function(e){return e.kind==='일시불'&&e.name===n;})[0],m=MXL[i],c=k?k.pay:0;
+            return {id:m.mxid,code:n,cat:x[0]||'',name:'다품목 캐시백 대상',p:m.p||0,src:m.p?'직접 입력':'',cb:c,ben:c,det:c?[['다품목 캐시백 (일시불)',c]]:[],need:!m.p,canSub:!!BY[n]};})
+          .concat(MXE.map(function(e){var M=BY[e.code];return {id:e.mxid,code:e.code,cat:M?D.cats[M[1]]:'직접 입력',name:M?'다품목 캐시백 대상 아님':'목록에 없는 모델 · 캐시백 없음',img:(infoOf(e.code)||{}).img||'',p:e.p||0,src:e.man?'직접 입력':e.p?'쿠쿠 홈페이지 일시불가':'',cb:0,ben:0,det:[],need:!e.p,canSub:!!M};}));
+        var lpay=LI.reduce(function(a,i){return a+i.p;},0),lben=S.lumps.length?MC.lumpTot+MC.setTot:0;
+        lump={n:LI.length,items:LI,pay:lpay,ben:lben,net:lpay-lben,lines:(S.lumps.length?[['다품목 캐시백 (일시불 품목)',MC.lumpTot]].concat((MC.sets||[]).map(function(s){return [s.name,s.tot];})):[]).filter(function(x){return x[1];}),
+          msg:!S.lumps.length?'다품목 캐시백 일시불 대상 모델이 없어요':MC.ok?(MC.nCat+'품목'+(MC.dbl?' · 더블 기간 2배':'')):(!MC.hasLump?'일시불 품목 1개 이상 필요':MC.nCat<2?'2품목부터 (지금 '+MC.nCat+'품목)':S.cust==='off'?'단건 계산 중 · 다품목 캐시백 없음':'')};
+        /* '모두 일시불로 구매' 비교: 구독 모델 일시불가 합 + 일시불로 담은 모델 최종가 (쿠쿠 계산기 비교와 같은 기준 · 구독을 일시불로 옮겼을 때 캐시백 변화는 안 넣음) */
+        if(all){all.pay+=lpay;all.net+=lump.net;all.ben+=lben;}}
       return {sub:sub,lump:lump,all:all,cond:api.cond(),note:$('#autoMsg')?$('#autoMsg').innerText:''};};
   }
   return api;
