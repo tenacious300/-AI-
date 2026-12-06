@@ -108,6 +108,10 @@
       var mo=new MutationObserver(sync);mo.observe($('#buyType'),{attributes:true,subtree:true,attributeFilter:['class']});mo.observe($('#custType'),{attributes:true,subtree:true,attributeFilter:['class']});
       ['#cartCnt','#lumpCnt'].forEach(function(s){var e=$(s);if(e)new MutationObserver(badge).observe(e,{childList:true,characterData:true,subtree:true});});
       window.addEventListener('resize',arrow);sync();setTimeout(sync,400);
+      /* 다품목 계산기 숨김 (동욱 2026-12-06: 위쪽 '통합 계산기'로 대신) — 지우지 않고 메뉴만 숨기고 구독 계산기로 고정.
+         통합 화면 안(?embed=1)에서는 계산 엔진으로 써야 하니 그대로 둠 */
+      if(!/[?&]embed=1(&|$)/.test(location.search)){menu.style.display='none';
+        var toSub=function(){if(bv0()!=='sub')cl('#buyType .chip[data-v="sub"]');};toSub();setTimeout(toSub,400);setTimeout(toSub,1500);}
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
