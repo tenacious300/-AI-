@@ -327,5 +327,7 @@
 
   /* 초기화 버튼: 일시불도 같이 비움 */
   var rb=$('#resetBtn');if(rb)rb.addEventListener('click',function(){L.lumps=[];L.add=0;save();paint();});
+  /* 통합 다품목 계산기(multi.html)가 같은 계산을 쓰도록 열어 둠 — 읽기 · 담기만 (계산은 그대로) */
+  LGL.api={L:function(){return L;},calc:calc,search:search,searchX:searchX,dotP:dotP,inf:function(c){return INF[c]||null;},rows:ROWS,row:function(c){return RBY[c]||null;},pays:PAYS,save:save,catAny:catAny};
   X.render();
 })();
