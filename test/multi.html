@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script>window.TEST_MODE=true;</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>통합 다품목 계산기 · 삼성 · LG · 쿠쿠</title>
+<meta name="theme-color" content="#0b1220">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<!-- 통합 다품목 계산기 (test 전용 시안 · 2026-12-06)
+     삼성(index.html) · LG(lg.html) · 쿠쿠(cuckoo.html) 계산기를 화면 뒤에서 그대로 열어 두고(iframe, ?embed=1),
+     그 안의 계산 코드(mx-bridge.js)로 담기 · 계산만 시킴 → 금액은 각 계산기와 똑같음. 여기서는 숫자를 더하기만 함. -->
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#0f172a;--sub:#64748b;--mute:#94a3b8;--line:#e5e9f0;--soft:#f1f5f9;
+  --ss:#1428a0;--ss-s:#eef1fc;--lg:#a50034;--lg-s:#fceef3;--ck:#d9480f;--ck-s:#fff2ea;--ok:#047857;--ok-s:#e6f6ef;--hot:#e11d48;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.mx-test{background:#facc15;color:#422006;text-align:center;font-size:12.5px;font-weight:800;padding:5px 10px}
+/* 상단 */
+.mx-top{position:sticky;top:0;z-index:30;background:rgba(11,18,32,.96);backdrop-filter:blur(10px);color:#fff}
+.mx-top .in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 20px}
+.mx-logo{display:flex;align-items:center;gap:10px;min-width:0}
+.mx-logo .mk{width:34px;height:34px;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;flex:none}
+.mx-logo .mk i:nth-child(1){background:var(--ss)}.mx-logo .mk i:nth-child(2){background:var(--lg)}.mx-logo .mk i:nth-child(3){background:var(--ck)}.mx-logo .mk i:nth-child(4){background:#fff}
+.mx-logo b{font-size:17px;font-weight:800;white-space:nowrap}
+.mx-logo small{display:block;font-size:12px;color:#94a3b8;font-weight:500;white-space:nowrap}
+.mx-st{display:flex;gap:6px;margin-left:auto}
+.mx-st span{font-size:12px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.08);color:#cbd5e1;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.mx-st span::before{content:"";width:7px;height:7px;border-radius:50%;background:#64748b}
+.mx-st span.ok::before{background:#34d399}.mx-st span.ld::before{background:#fbbf24;animation:mxp 1s infinite}
+@keyframes mxp{50%{opacity:.3}}
+.mx-tb{border:1px solid rgba(255,255,255,.18);background:transparent;color:#e2e8f0;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.mx-tb:hover{background:rgba(255,255,255,.08)}
+/* 본문 */
+.mx-wrap{max-width:1280px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;align-items:start}
+.mx-card{background:var(--card);border-radius:var(--r);box-shadow:0 1px 2px rgba(15,23,42,.04),0 6px 24px rgba(15,23,42,.05);border:1px solid #eef1f6}
+.mx-h{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:17px;font-weight:800}
+.mx-h .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--ink);color:#fff;font-size:13px}
+.mx-h small{font-weight:500;color:var(--sub);font-size:13px}
+/* ① 찾기 */
+.mx-find{padding:20px}
+.mx-q{position:relative}
+.mx-q input{width:100%;border:2px solid var(--line);background:#fff;border-radius:14px;padding:15px 44px 15px 48px;font-size:17px;font-weight:600;outline:none;transition:border-color .15s,box-shadow .15s}
+.mx-q input:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(15,23,42,.08)}
+.mx-q::before{content:"";position:absolute;left:17px;top:50%;width:18px;height:18px;margin-top:-9px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E")}
+.mx-q .x{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:var(--soft);width:28px;height:28px;border-radius:50%;color:var(--sub);font-weight:800;display:none}
+.mx-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.mx-pill{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13.5px;font-weight:700;color:#334155}
+.mx-pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.mx-pill[data-b="ss"].on{background:var(--ss);border-color:var(--ss)}.mx-pill[data-b="lg"].on{background:var(--lg);border-color:var(--lg)}.mx-pill[data-b="ck"].on{background:var(--ck);border-color:var(--ck)}
+.mx-cats{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}
+.mx-cats::-webkit-scrollbar{display:none}
+.mx-cat{flex:none;border:0;background:var(--soft);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;color:#334155}
+.mx-cat:hover{background:#e2e8f0}
+.mx-res{margin-top:14px}
+.mx-res:empty{display:none}
+.mx-rh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--sub);margin:14px 2px 6px}
+.mx-rh:first-child{margin-top:0}
+.mx-row{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:14px;border:1px solid transparent}
+.mx-row:hover{background:#f8fafc;border-color:var(--line)}
+.mx-row.open{background:#f8fafc;border-color:#cbd5e1}
+.mx-th{width:46px;height:46px;border-radius:12px;flex:none;background:#f1f5f9 center/contain no-repeat;display:grid;place-items:center;font-size:21px;overflow:hidden}
+.mx-th img{width:100%;height:100%;object-fit:contain;background:#fff}
+.mx-mi{min-width:0;flex:1}
+.mx-mi b{display:block;font-size:15px;font-weight:800;word-break:break-all}
+.mx-mi span{display:block;font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mx-pr{text-align:right;font-size:12.5px;color:var(--sub);white-space:nowrap}
+.mx-pr b{display:block;font-size:14.5px;color:var(--ink)}
+.mx-add{display:flex;gap:6px;flex:none}
+.mx-btn{border:0;border-radius:10px;padding:9px 13px;font-size:13.5px;font-weight:800;white-space:nowrap;background:var(--ink);color:#fff}
+.mx-btn.ln{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #cbd5e1}
+.mx-btn:disabled{opacity:.35;cursor:default}
+.mx-opt{margin:2px 0 8px 58px;padding:12px;border-radius:14px;background:#fff;border:1px dashed #cbd5e1}
+.mx-opt .t{font-size:12.5px;font-weight:700;color:var(--sub);margin-bottom:8px}
+.mx-opts{display:flex;flex-wrap:wrap;gap:6px}
+.mx-o{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 11px;text-align:left;font-size:13px;font-weight:600;line-height:1.3}
+.mx-o b{display:block;font-size:14px}
+.mx-o.best{border-color:#94a3b8}
+.mx-o:hover{border-color:var(--ink);background:#f8fafc}
+.mx-more{border:0;background:none;color:var(--sub);font-weight:700;font-size:13px;padding:6px 10px}
+.mx-empty{padding:16px;text-align:center;color:var(--sub);font-size:14px}
+/* 브랜드 색 */
+.b-ss{--b:var(--ss);--bs:var(--ss-s)}.b-lg{--b:var(--lg);--bs:var(--lg-s)}.b-ck{--b:var(--ck);--bs:var(--ck-s)}
+.mx-bd{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:2px 7px;border-radius:7px;font-size:11.5px;font-weight:800;background:var(--b);color:#fff;letter-spacing:0}
+/* ② 담은 모델 */
+.mx-cartw{margin-top:20px}
+.mx-cart-h{display:flex;align-items:center;gap:10px;margin:0 4px 12px}
+.mx-cart-h .mx-h{margin:0}
+.mx-brand{margin-bottom:16px;overflow:hidden}
+.mx-bh{display:flex;align-items:center;gap:10px;padding:14px 18px;background:linear-gradient(90deg,var(--bs),#fff);border-bottom:1px solid #eef1f6;flex-wrap:wrap}
+.mx-bh .nm{font-size:18px;font-weight:900;color:var(--b)}
+.mx-bh .cnt{font-size:13px;color:var(--sub);font-weight:600}
+.mx-bh .sum{margin-left:auto;text-align:right;font-size:12px;color:var(--sub)}
+.mx-bh .sum b{display:block;font-size:17px;color:var(--ink)}
+.mx-seg{display:flex;gap:4px;flex-wrap:wrap;padding:12px 18px 0}
+.mx-seg .k{font-size:12.5px;font-weight:700;color:var(--sub);margin-right:4px;align-self:center}
+.mx-seg button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;color:#334155}
+.mx-seg button.on{border-color:var(--b);background:var(--bs);color:var(--b)}
+.mx-note{margin:8px 18px 0;font-size:12.5px;color:var(--sub);background:#f8fafc;border-radius:10px;padding:8px 10px;white-space:pre-line}
+.mx-sec{padding:10px 18px 4px}
+.mx-sec>.lb{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--sub);margin:6px 0 4px}
+.mx-sec>.lb i{font-style:normal;padding:2px 7px;border-radius:6px;background:var(--soft);color:#334155}
+.mx-it{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid #f1f4f8;align-items:start}
+.mx-it:first-of-type{border-top:0}
+.mx-it .mx-mi span{white-space:normal}
+.mx-ctl{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mx-ctl select,.mx-ctl input{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600;background:#fff;max-width:100%}
+.mx-ctl input{width:130px;text-align:right}
+.mx-ctl input.need{border-color:#f59e0b;background:#fffbeb}
+.mx-tag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--ok-s);color:var(--ok)}
+.mx-tag.w{background:#fef3c7;color:#92400e}
+.mx-v{text-align:right;white-space:nowrap}
+.mx-v small{display:block;font-size:11.5px;color:var(--mute);text-decoration:line-through}
+.mx-v b{font-size:17px;font-weight:900}
+.mx-v em{display:block;font-style:normal;font-size:11.5px;color:var(--sub)}
+.mx-del{border:0;background:var(--soft);color:var(--sub);width:28px;height:28px;border-radius:9px;font-weight:800;margin-left:auto}
+.mx-del:hover{background:#fee2e2;color:#b91c1c}
+.mx-ben{margin:4px 18px 0;padding:10px 12px;background:#f8fafc;border-radius:12px;font-size:13px}
+.mx-ben div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}
+.mx-ben .mi{color:var(--hot);font-weight:800;white-space:nowrap}
+.mx-ben .tt{border-top:1px solid #e2e8f0;margin-top:4px;padding-top:6px;font-weight:800}
+.mx-bf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px 16px}
+.mx-bf label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--sub)}
+.mx-bf select{border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13px;font-weight:600;background:#fff}
+.mx-bf .mx-det{margin-left:auto;border:0;background:none;color:var(--b);font-weight:800;font-size:13px;padding:6px 0}
+.mx-none{padding:34px 20px;text-align:center;color:var(--sub)}
+.mx-none b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.mx-none .lg3{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+/* 오른쪽 견적 */
+.mx-side{position:sticky;top:78px}
+.mx-rc{background:#0b1220;color:#e2e8f0;border-radius:22px;padding:20px;box-shadow:0 18px 40px rgba(2,6,23,.25)}
+.mx-rc h3{margin:0 0 14px;font-size:14px;color:#94a3b8;font-weight:700;display:flex;justify-content:space-between}
+.mx-big{padding-bottom:14px;border-bottom:1px dashed rgba(148,163,184,.3)}
+.mx-big .c{font-size:13px;color:#94a3b8;font-weight:600}
+.mx-big .v{font-size:34px;font-weight:900;color:#fff;letter-spacing:-.02em;line-height:1.15;margin-top:2px}
+.mx-big .s{font-size:12.5px;color:#94a3b8;margin-top:2px}
+.mx-rg{padding:12px 0;border-bottom:1px dashed rgba(148,163,184,.3)}
+.mx-rg:last-of-type{border-bottom:0}
+.mx-rg .t{font-size:12.5px;color:#94a3b8;font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between}
+.mx-rr{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}
+.mx-rr .mx-bd{min-width:34px}
+.mx-rr span:not(.mx-bd){flex:1;color:#cbd5e1;min-width:0}
+.mx-rr b{color:#fff;white-space:nowrap}
+.mx-rr b.mi{color:#fda4af}
+.mx-rr.tot{margin-top:4px;padding-top:8px;border-top:1px solid rgba(148,163,184,.25);font-weight:800}
+.mx-rr.tot span:not(.mx-bd){color:#fff}
+.mx-rr.tot b{font-size:18px}
+.mx-pay{margin-top:14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#1e293b,#111827);border:1px solid rgba(148,163,184,.2)}
+.mx-pay .c{font-size:12.5px;color:#94a3b8;font-weight:700}
+.mx-pay .v{font-size:24px;font-weight:900;color:#fff}
+.mx-pay .s{font-size:12px;color:#94a3b8}
+.mx-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.mx-acts button{border:0;border-radius:12px;padding:12px;font-weight:800;font-size:14px;background:#fff;color:#0b1220}
+.mx-acts button.gh{background:rgba(255,255,255,.08);color:#e2e8f0}
+.mx-tip{margin-top:12px;font-size:12px;color:#64748b;line-height:1.5}
+.mx-rc .emp{font-size:13.5px;color:#94a3b8;padding:10px 0}
+/* 원래 계산기 창 (iframe) */
+#mxFrames iframe{position:fixed;left:-20000px;top:0;width:1280px;height:900px;border:0;visibility:hidden}
+#mxFrames.show iframe.on{left:0;top:52px;width:100vw;height:calc(100vh - 52px);height:calc(100dvh - 52px);visibility:visible;z-index:61;background:#fff}
+.mx-dbar{display:none;position:fixed;left:0;right:0;top:0;height:52px;z-index:62;background:#0b1220;color:#fff;align-items:center;gap:10px;padding:0 14px}
+.mx-dbar.on{display:flex}
+.mx-dbar b{font-size:15px}
+.mx-dbar small{color:#94a3b8;font-size:12px}
+.mx-dbar button{margin-left:auto;border:0;border-radius:10px;background:#fff;color:#0b1220;font-weight:800;padding:8px 14px}
+/* 모바일 아래 바 */
+.mx-bar{display:none}
+.mx-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#0b1220;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:80;max-width:90vw}
+.mx-toast.on{opacity:1;transform:translate(-50%,0)}
+.mx-gate{position:fixed;inset:0;z-index:70;background:rgba(11,18,32,.6);display:none;place-items:center;padding:20px}
+.mx-gate.on{display:grid}
+.mx-gate div{background:#fff;border-radius:20px;padding:24px;max-width:360px;text-align:center}
+.mx-gate b{display:block;font-size:18px;margin-bottom:6px}
+.mx-gate p{color:var(--sub);font-size:14px;margin:0 0 16px}
+@media (max-width:1023px){
+  .mx-wrap{grid-template-columns:minmax(0,1fr);padding:12px 12px 110px;gap:12px}
+  .mx-top .in{padding:10px 12px}
+  .mx-logo small{display:none}
+  .mx-st{gap:4px}.mx-st span{padding:0;width:9px;height:9px;font-size:0;background:none}.mx-st span::before{width:9px;height:9px}
+  .mx-logo b{font-size:16px}
+  .mx-find{padding:14px}
+  .mx-q input{font-size:16px;padding:13px 40px 13px 44px}
+  .mx-row{flex-wrap:wrap;padding:10px 6px}
+  .mx-row .mx-pr{margin-left:auto}
+  .mx-row .mx-add{width:100%;padding-left:58px}
+  .mx-row .mx-add .mx-btn{flex:1;padding:8px 10px}
+  .mx-row .mx-mi{flex:1 1 0}
+  .mx-opt{margin-left:0}
+  .mx-bh,.mx-sec,.mx-bf{padding-left:14px;padding-right:14px}
+  .mx-seg{padding:10px 14px 0}.mx-note,.mx-ben{margin-left:14px;margin-right:14px}
+  .mx-it{grid-template-columns:40px minmax(0,1fr) auto}
+  .mx-th{width:40px;height:40px;font-size:18px}
+  .mx-side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;transform:translateY(110%);transition:transform .25s;max-height:86vh;overflow:auto;padding:0}
+  .mx-side{visibility:hidden}.mx-side.on{transform:none;visibility:visible}
+  .mx-rc h3 span+span{display:none}
+  .mx-side .mx-rc{border-radius:22px 22px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .mx-scrim{position:fixed;inset:0;background:rgba(2,6,23,.45);z-index:49;display:none}
+  .mx-scrim.on{display:block}
+  .mx-bar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;background:#0b1220;color:#fff;border-radius:18px;padding:10px 10px 10px 16px;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(2,6,23,.35)}
+  .mx-bar div{flex:1;min-width:0}
+  .mx-bar small{display:block;font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mx-bar b{font-size:18px;font-weight:900}
+  .mx-bar button{border:0;border-radius:12px;background:#fff;color:#0b1220;font-weight:800;padding:11px 14px;white-space:nowrap}
+  .mx-hd-pc{display:none}
+  .mx-toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media (min-width:1024px){.mx-rc .mx-close{display:none}}
+.mx-rc .mx-close{float:right;border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:5px 10px;font-weight:800}
+/* 인쇄: 담은 모델 + 견적만 */
+@media print{
+  body{background:#fff}
+  .mx-test,.mx-top,.mx-find,.mx-bar,.mx-acts,.mx-bf,.mx-del,.mx-seg,.mx-note,#mxFrames,.mx-dbar,.mx-tip,.mx-close{display:none!important}
+  .mx-wrap{display:block;padding:0}
+  .mx-card{box-shadow:none;border:1px solid #ddd}
+  .mx-side{position:static;transform:none}
+  .mx-rc{background:#fff;color:#000;box-shadow:none;border:1.5px solid #000}
+  .mx-rc *{color:#000!important}
+  .mx-ctl select,.mx-ctl input{border:0;appearance:none;-webkit-appearance:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="mx-test">🧪 테스트 버전 · 통합 다품목 계산기 시안 (실제 직원 화면에는 아직 없음)</div>
+<header class="mx-top"><div class="in">
+  <div class="mx-logo"><span class="mk"><i></i><i></i><i></i><i></i></span><div><b>통합 다품목 계산기</b><small>삼성 · LG · 쿠쿠를 한 견적으로</small></div></div>
+  <div class="mx-st" id="mxSt"><span class="ld" data-b="ss">삼성<em> 준비 중</em></span><span class="ld" data-b="lg">LG<em> 준비 중</em></span><span class="ld" data-b="ck">쿠쿠<em> 준비 중</em></span></div>
+  <button class="mx-tb" id="mxReset" type="button">초기화</button>
+</div></header>
+
+<main class="mx-wrap">
+  <div>
+    <section class="mx-card mx-find">
+      <h2 class="mx-h"><span class="n">1</span>모델 찾기 <small>삼성 · LG · 쿠쿠 한 번에</small></h2>
+      <div class="mx-q"><input id="mxQ" type="search" autocomplete="off" placeholder="모델명이나 품목 (냉장고 · WF21 · 정수기)" aria-label="모델 찾기"><button class="x" id="mxQx" type="button" aria-label="지우기">✕</button></div>
+      <div class="mx-pills" id="mxBf"><button class="mx-pill on" data-b="">전체</button><button class="mx-pill" data-b="ss">삼성</button><button class="mx-pill" data-b="lg">LG</button><button class="mx-pill" data-b="ck">쿠쿠</button></div>
+      <div class="mx-cats" id="mxCats"></div>
+      <div class="mx-res" id="mxRes"></div>
+    </section>
+    <section class="mx-cartw">
+      <div class="mx-cart-h"><h2 class="mx-h"><span class="n">2</span>담은 모델 <small id="mxCnt"></small></h2></div>
+      <div id="mxCart"></div>
+    </section>
+  </div>
+  <aside class="mx-side" id="mxSide"><div class="mx-rc" id="mxRc"></div></aside>
+</main>
+<div class="mx-scrim" id="mxScrim"></div>
+<div class="mx-bar" id="mxBar"><div><small id="mxBarS">모델을 담아 주세요</small><b id="mxBarV">0원</b></div><button type="button" id="mxBarB">견적 보기</button></div>
+<div class="mx-dbar" id="mxDbar"><div><b id="mxDt"></b><br><small>여기서 바꾼 것도 통합 견적에 그대로 들어가요</small></div><button type="button" id="mxDx">통합 화면으로 ✕</button></div>
+<div id="mxFrames"></div>
+<div class="mx-gate" id="mxGate"><div><b>사번으로 먼저 입장해 주세요</b><p>계산기에 한 번 입장하면 통합 계산기도 바로 쓸 수 있어요.</p><button class="mx-btn" id="mxGo" type="button">입장하기</button></div></div>
+<div class="mx-toast" id="mxToast"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
+var won=function(n){return Math.round(n||0).toLocaleString('ko-KR')+'원';};
+var man=function(n){return Math.round(n||0).toLocaleString('ko-KR');};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var toast=function(m){var t=$('#mxToast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on');},1800);};
+var lsGet=function(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},lsPut=function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+
+var BR=[{id:'ss',nm:'삼성',full:'삼성 AI 구독',src:'index.html?brand=ss&embed=1'},{id:'lg',nm:'LG',full:'LG 가전구독',src:'lg.html?embed=1'},{id:'ck',nm:'쿠쿠',full:'쿠쿠 렌탈 · 구독',src:'cuckoo.html?embed=1'}];
+var BN={};BR.forEach(function(b){BN[b.id]=b;});
+var F={},SN={},ST=lsGet('mxState')||{},UI={bf:'',q:'',open:null,lim:{}};
+var CATS=['냉장고','김치냉장고','세탁기','건조기','TV','에어컨','정수기','식기세척기','청소기','공기청정기','전기레인지','비데','안마의자','에어드레서','제습기'];
+var EMO=[[/김치/,'🥬'],[/냉장|냉동|컨버터블/,'🧊'],[/세탁|워시/,'🫧'],[/건조|스타일러|에어드레서|슈케어/,'👕'],[/TV|티비|스탠바이|모니터|시네빔/i,'📺'],[/에어컨/,'❄️'],[/정수|얼음/,'💧'],[/청소|로봇/,'🧹'],[/식기|식세/,'🍽️'],[/공기|청정|제습|가습/,'🌬️'],[/레인지|인덕션|오븐|밥솥|쿡/,'🔥'],[/비데/,'🚽'],[/안마|마사지/,'💺'],[/갤럭시|노트북|PC|북/,'💻'],[/사운드|오디오/,'🔊'],[/와인/,'🍷']];
+var emo=function(c){for(var i=0;i<EMO.length;i++)if(EMO[i][0].test(c||''))return EMO[i][1];return '📦';};
+var thumb=function(x){return '<div class="mx-th">'+(x.img?'<img loading="lazy" alt="" src="'+esc(x.img)+'" onerror="this.parentNode.textContent=\''+emo(x.cat)+'\'">':emo(x.cat))+'</div>';};
+
+/* ===== 원래 계산기 3개를 화면 뒤에서 열기 ===== */
+var hasEmp=function(){try{return !!localStorage.getItem('calcEmp');}catch(e){return false;}};
+function boot(){var w=$('#mxFrames');BR.forEach(function(b){var f=document.createElement('iframe');f.title=b.full+' 계산기';f.dataset.b=b.id;f.src=b.src;f.setAttribute('tabindex','-1');
+  f.addEventListener('load',function(){/* 창 안에서 다른 주소로 가 버리면 원래대로 */try{if(!/[?&]embed=1/.test(f.contentWindow.location.search)){F[b.id].mb=null;f.src=b.src;}}catch(e){}});
+  w.appendChild(f);F[b.id]={f:f,mb:null};});}
+window.MXready=function(b){var x=F[b];if(!x)return;x.mb=x.f.contentWindow.MB;try{x.mb.load(ST[b]);}catch(e){console.error(e);}
+  var s=$('#mxSt [data-b="'+b+'"]');s.className='ok';s.innerHTML=BN[b].nm+'<em> 연결됨</em>';snap(b);paint();if(UI.q)find();};
+function snap(b){var m=F[b]&&F[b].mb;if(!m)return;try{SN[b]=m.snap();ST[b]=JSON.parse(JSON.stringify(m.dump()));lsPut('mxState',ST);}catch(e){console.error(e);}}
+function act(b,fn){var m=F[b]&&F[b].mb;if(!m){toast(BN[b].nm+' 계산기를 불러오는 중이에요');return;}try{fn(m);}catch(e){console.error(e);toast('처리하지 못했어요');}snap(b);paint();}
+
+/* ===== ① 찾기 ===== */
+$('#mxCats').innerHTML=CATS.map(function(c){return '<button class="mx-cat" type="button" data-c="'+esc(c)+'">'+emo(c)+' '+esc(c)+'</button>';}).join('');
+$('#mxCats').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b)return;$('#mxQ').value=b.dataset.c;UI.q=b.dataset.c;UI.open=null;UI.lim={};find();});
+$('#mxBf').addEventListener('click',function(e){var b=e.target.closest('[data-b]');if(!b)return;UI.bf=b.dataset.b;$$('#mxBf .mx-pill').forEach(function(x){x.classList.toggle('on',x===b);});find();});
+var qT;$('#mxQ').addEventListener('input',function(){clearTimeout(qT);qT=setTimeout(function(){UI.q=$('#mxQ').value.trim();UI.open=null;UI.lim={};find();},120);});
+$('#mxQ').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var f=$('#mxRes [data-sub]:not([disabled])')||$('#mxRes [data-lump]');if(f)f.click();}});
+$('#mxQx').onclick=function(){$('#mxQ').value='';UI.q='';UI.open=null;find();$('#mxQ').focus();};
+var HITS={};
+function find(){var q=UI.q,el=$('#mxRes');$('#mxQx').style.display=q?'block':'none';
+  if(q.replace(/\s/g,'').length<2){el.innerHTML='';return;}
+  var h='',tot=0;BR.forEach(function(b){if(UI.bf&&UI.bf!==b.id)return;var m=F[b.id].mb;
+    if(!m){h+='<div class="mx-rh b-'+b.id+'"><span class="mx-bd">'+b.nm+'</span> 불러오는 중…</div>';return;}
+    var r=[];try{r=m.search(q)||[];}catch(e){console.error(e);}HITS[b.id]=r;tot+=r.length;if(!r.length)return;
+    var lim=UI.lim[b.id]||(UI.bf?40:6);
+    h+='<div class="mx-rh b-'+b.id+'"><span class="mx-bd">'+b.nm+'</span>'+r.length+'개</div>'
+      +r.slice(0,lim).map(function(x,i){var key=b.id+':'+i,op=UI.open===key;
+        return '<div class="mx-row b-'+b.id+(op?' open':'')+'">'+thumb(x)+'<div class="mx-mi"><b>'+esc(x.code)+'</b><span>'+esc(x.cat)+(x.sub?' · '+esc(x.sub):'')+(x.ckLump?' · 캐시백 '+won(x.ckLump):'')+(x.lite?' · 라이트 모델':'')+(x.dot?' · 닷컴가 '+won(x.dot)+' (참고)':'')+'</span></div>'
+          +'<div class="mx-pr">'+(x.mon?'구독 월<b>'+won(x.mon)+'~</b>':'')+(x.lp&&b.id!=='ck'?(x.mon?'':'일시불')+'<b'+(x.mon?' style="font-size:12.5px;color:#64748b;font-weight:600"':'')+'>'+(x.mon?'일시불 ':'')+won(x.lp)+'</b>':'')+'</div>'
+          +'<div class="mx-add"><button class="mx-btn" type="button" data-sub="'+key+'"'+(x.canSub?'':' disabled')+'>구독</button><button class="mx-btn ln" type="button" data-lump="'+key+'"'+(x.canLump?'':' disabled')+'>'+(b.id==='ck'?'일시불 품목':'일시불')+'</button></div></div>'
+          +(op?optHtml(b.id,x):'');}).join('')
+      +(r.length>lim?'<button class="mx-more" type="button" data-more="'+b.id+'">'+b.nm+' '+(r.length-lim)+'개 더 보기 ▾</button>':'');});
+  el.innerHTML=tot||h.indexOf('불러오는')>=0?h:'<div class="mx-empty">맞는 모델이 없어요 · 모델코드 앞부분이나 품목 이름으로 찾아 보세요</div>';}
+function optHtml(b,x){var o=[];try{o=F[b].mb.opts(x.code);}catch(e){}
+  return '<div class="mx-opt"><div class="t">계약 기간 · 케어를 고르면 바로 담겨요 <span style="font-weight:500">(긴 계약이 앞에 · 월 요금은 할인 전 기준)</span></div><div class="mx-opts">'
+    +o.map(function(p){return '<button class="mx-o'+(p.best?' best':'')+'" type="button" data-pick="'+esc(b)+'|'+esc(x.code)+'|'+esc(p.k)+'"><b>'+esc(p.label)+'</b>월 '+won(p.mon)+'</button>';}).join('')+'</div></div>';}
+$('#mxRes').addEventListener('click',function(e){var t;
+  if((t=e.target.closest('[data-more]'))){var b=t.dataset.more;UI.lim[b]=(UI.lim[b]||(UI.bf?40:6))+30;find();return;}
+  if((t=e.target.closest('[data-sub]'))){var k=t.dataset.sub;UI.open=UI.open===k?null:k;find();return;}
+  if((t=e.target.closest('[data-lump]'))){var p=t.dataset.lump.split(':'),x=(HITS[p[0]]||[])[+p[1]];if(!x)return;
+    act(p[0],function(m){m.addLump(x.code);});toast(BN[p[0]].nm+' '+x.code+' 일시불로 담았어요');flash(p[0],'lump');return;}
+  if((t=e.target.closest('[data-pick]'))){var a=t.dataset.pick.split('|'),b2=a.shift(),code=a.shift(),key=a.join('|');
+    act(b2,function(m){m.addSub(code,key);});UI.open=null;find();toast(BN[b2].nm+' '+code+' 구독으로 담았어요');flash(b2,'sub');}});
+function flash(b,kind){setTimeout(function(){var el=$$('#mxCart .b-'+b+' [data-kind="'+kind+'"]').pop();if(!el)return;el.style.transition='background .6s';el.style.background='#fef9c3';setTimeout(function(){el.style.background='';},900);},30);}
+
+/* ===== ② 담은 모델 ===== */
+function segHtml(b,key,c,label){if(!c||!c.o)return '';return '<div class="mx-seg"><span class="k">'+label+'</span>'+c.o.map(function(o){return '<button type="button" class'+(String(o[0])===String(c.v)?'="on"':'=""')+' data-set="'+b+'|'+key+'|'+esc(o[0])+'">'+esc(o[1])+'</button>';}).join('')+'</div>';}
+function selHtml(b,key,c,label){if(!c||!c.o)return '';return '<label>'+label+' <select data-set-s="'+b+'|'+key+'">'+c.o.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(c.v)?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select></label>';}
+function paint(){var h='',n=0;
+  BR.forEach(function(b){var s=SN[b.id];if(!s||(!s.sub&&!s.lump))return;var S=s.sub,L=s.lump,c=s.cond||{};n+=(S?S.n:0)+(L?L.n:0);
+    h+='<section class="mx-card mx-brand b-'+b.id+'"><div class="mx-bh"><span class="nm">'+b.nm+'</span><span class="cnt">'+[S?'구독 '+S.n+'대':'',L?(b.id==='ck'?'일시불 품목 ':'일시불 ')+L.n+'대':''].filter(Boolean).join(' · ')+'</span>'
+      +'<div class="sum">'+(S?'구독 매달 (첫 달)<b>'+won(S.net)+'</b>':'')+(L&&!L.ck?'일시불 최종가<b>'+won(L.net)+'</b>':'')+'</div></div>';
+    if(S)h+=segHtml(b.id,'cust',c.cust,'고객 유형');
+    if(S&&s.note)h+='<div class="mx-note">'+esc(s.note.replace(/신규 결합으로 바꾸기/g,'').trim())+'</div>';
+    if(S){h+='<div class="mx-sec" data-kind="sub"><div class="lb"><i>구독</i>'+S.n+'대 · 월 납부액은 할인 후 (카드 전)</div>'
+      +S.items.map(function(it){var opts=[];try{opts=F[b.id].mb.opts(it.code);}catch(e){}
+        return '<div class="mx-it">'+thumb(it)+'<div class="mx-mi"><b>'+esc(it.code)+'</b><span>'+esc(it.cat)+(it.name?' · '+esc(it.name):'')+'</span></div>'
+          +'<div class="mx-v">'+(it.mon>it.mon2?'<small>월 '+won(it.mon)+'</small>':'')+'<b>월 '+won(it.mon2)+'</b>'+(it.P?'<em>선납금 '+won(it.P)+'</em>':'')+'</div>'
+          +'<div class="mx-ctl"><select data-opt="'+b.id+'|'+it.i+'" aria-label="계약 · 케어">'+opts.map(function(o){return '<option value="'+esc(o.k)+'"'+(o.k===it.k?' selected':'')+'>'+esc(o.label)+'</option>';}).join('')+(opts.some(function(o){return o.k===it.k;})?'':'<option selected>'+esc(it.label)+'</option>')+'</select>'
+          +(it.pres&&it.pres.length>1?'<select data-pre="'+b.id+'|'+it.i+'" aria-label="선납">'+it.pres.map(function(p){return '<option value="'+esc(p[0])+'"'+(String(p[0])===String(it.pre)?' selected':'')+'>'+esc(p[1])+'</option>';}).join('')+'</select>':'')
+          +(it.tags||[]).map(function(t){return '<span class="mx-tag">'+esc(t)+'</span>';}).join('')
+          +'<button class="mx-del" type="button" data-del="'+b.id+'|sub|'+it.i+'" aria-label="빼기">✕</button></div></div>';}).join('')+'</div>';
+      if(S.perks&&S.perks.length)h+='<div class="mx-ben">'+S.perks.map(function(p){return '<div><span>'+esc(p[0])+'</span><b class="mi">'+(p[2]==='P'?'+'+man(p[1])+'P':'−'+won(p[1]))+'</b></div>';}).join('')+'</div>';}
+    if(L){h+='<div class="mx-sec" data-kind="lump"><div class="lb"><i>'+(L.ck?'일시불 품목':'일시불')+'</i>'+(L.ck?'다품목 캐시백 계산용 · '+esc(L.msg||''):L.n+'대 · 판매가는 칸을 눌러 고칠 수 있어요')+'</div>'
+      +L.items.map(function(it){return '<div class="mx-it">'+thumb(it)+'<div class="mx-mi"><b>'+esc(it.code)+'</b><span>'+esc(it.cat)+(it.name?' · '+esc(it.name):'')+'</span></div>'
+          +'<div class="mx-v">'+(L.ck?(it.cb?'<b style="color:var(--hot)">−'+won(it.cb)+'</b><em>캐시백</em>':'<em>캐시백 대상</em>'):'<b>'+(it.p?won(it.p):'—')+'</b><em>'+esc(it.src||(it.p?'직접 입력':'판매가 입력 필요'))+'</em>')+'</div>'
+          +'<div class="mx-ctl">'+(L.ck?'':'<input inputmode="numeric" class="'+(it.need?'need':'')+'" data-lp="'+b.id+'|'+it.i+'" value="'+(it.p?man(it.p):'')+'" placeholder="판매가 입력" aria-label="판매가">'+(it.need?'<span class="mx-tag w">판매가를 넣어야 계산돼요</span>':''))
+          +'<button class="mx-del" type="button" data-del="'+b.id+'|lump|'+it.i+'" aria-label="빼기">✕</button></div></div>';}).join('')+'</div>';
+      if(!L.ck){h+='<div class="mx-ben"><div><span>결제 금액 ('+L.n+'대)</span><b>'+won(L.pay)+'</b></div>'+L.lines.map(function(x){return '<div><span>'+esc(x[0])+'</span><b class="mi">−'+won(x[1])+'</b></div>';}).join('')
+        +(L.fest?'<div><span>'+esc(L.fest[0])+'</span><b class="mi">−'+won(L.fest[1])+'</b></div>':'')
+        +'<div class="tt"><span>일시불 최종 혜택가</span><b>'+won(L.net)+'</b></div></div>';}
+      else if(L.lines.length)h+='<div class="mx-ben">'+L.lines.map(function(x){return '<div><span>'+esc(x[0])+'</span><b class="mi">−'+won(x[1])+'</b></div>';}).join('')+'</div>';}
+    h+='<div class="mx-bf">'+(S?selHtml(b.id,'card',c.card,'💳 제휴카드')+(c.card&&c.card.v!=='none'?selHtml(b.id,'usage',c.usage,'전월실적'):''):'')+(L&&c.pay?selHtml(b.id,'pay',c.pay,'일시불 결제'):'')
+      +(c.multi?'<span class="mx-tag w">카드 여러 장 나눠 결제 중</span>':'')
+      +'<button class="mx-det" type="button" data-det="'+b.id+'">'+b.nm+' 계산기에서 자세히 ›</button></div></section>';});
+  $('#mxCnt').textContent=n?n+'대':'';
+  $('#mxCart').innerHTML=h||'<div class="mx-card mx-none"><div class="lg3"><span class="mx-bd b-ss">삼성</span><span class="mx-bd b-lg">LG</span><span class="mx-bd b-ck">쿠쿠</span></div><b>위에서 모델을 찾아 담아 주세요</b>구독 · 일시불을 브랜드 상관없이 함께 담으면<br>브랜드마다 다품목 할인 · 캐시백이 계산기와 똑같이 들어가요.</div>';
+  receipt();}
+$('#mxCart').addEventListener('click',function(e){var t;
+  if((t=e.target.closest('[data-del]'))){var a=t.dataset.del.split('|');act(a[0],function(m){m.del(a[1],+a[2]);});return;}
+  if((t=e.target.closest('[data-set]'))){var a2=t.dataset.set.split('|');act(a2[0],function(m){m.set(a2[1],a2.slice(2).join('|'));});return;}
+  if((t=e.target.closest('[data-det]'))){detail(t.dataset.det);}});
+$('#mxCart').addEventListener('change',function(e){var t=e.target,a;
+  if(t.dataset.opt){a=t.dataset.opt.split('|');act(a[0],function(m){m.setOpt(+a[1],t.value);});}
+  else if(t.dataset.pre){a=t.dataset.pre.split('|');act(a[0],function(m){m.setPre(+a[1],t.value);});}
+  else if(t.dataset.setS){a=t.dataset.setS.split('|');act(a[0],function(m){m.set(a[1],t.value);});}
+  else if(t.dataset.lp){a=t.dataset.lp.split('|');var v=+String(t.value).replace(/[^0-9]/g,'')||0;act(a[0],function(m){m.setLumpP(+a[1],v);});}});
+$('#mxCart').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset.lp)e.target.blur();});
+
+/* ===== 오른쪽 견적 (각 계산기 결과를 더하기만) ===== */
+function receipt(){var subs=[],lumps=[],ckcb=0;BR.forEach(function(b){var s=SN[b.id];if(!s)return;if(s.sub)subs.push([b,s.sub]);if(s.lump&&!s.lump.ck)lumps.push([b,s.lump]);if(s.lump&&s.lump.ck)ckcb+=s.lump.ben||0;});
+  var net=subs.reduce(function(a,x){return a+x[1].net;},0),mon2=subs.reduce(function(a,x){return a+x[1].mon2;},0),pre=subs.reduce(function(a,x){return a+(x[1].pre||0);},0);var first=subs.reduce(function(a,x){return a+(x[1].first!=null?x[1].first:x[1].mon2);},0);
+  var lnet=lumps.reduce(function(a,x){return a+x[1].net;},0),lpay=lumps.reduce(function(a,x){return a+x[1].pay;},0),lben=lumps.reduce(function(a,x){return a+x[1].ben;},0);
+  var feelT=subs.reduce(function(a,x){return a+x[1].feelT;},0),need=lumps.some(function(x){return x[1].items.some(function(i){return i.need;});});
+  var bd=function(b){return '<span class="mx-bd b-'+b.id+'">'+b.nm+'</span>';},h='<button class="mx-close" type="button" id="mxRcX">닫기</button><h3><span>📄 통합 견적</span><span>'+new Date().toLocaleDateString('ko-KR')+'</span></h3>';
+  if(!subs.length&&!lumps.length&&!ckcb){h+='<div class="emp">모델을 담으면 브랜드별 금액과 합계가 여기에 바로 나와요.</div>';}
+  else{
+    if(subs.length)h+='<div class="mx-big"><div class="c">매달 내는 구독료 (첫 달 · 카드 할인 후)</div><div class="v">'+won(net)+'</div><div class="s">할인 후 월 '+won(mon2)+(first<mon2?' · 첫 달 반값 등 −'+won(mon2-first):'')+(first>net?' · 카드 −'+won(first-net):'')+(pre?' · 선납금 '+won(pre)+' 별도':'')+'</div></div>'
+      +'<div class="mx-rg"><div class="t"><span>구독 브랜드별 (첫 달)</span><span>체감 월</span></div>'+subs.map(function(x){var S=x[1];return '<div class="mx-rr">'+bd(x[0])+'<span>'+S.n+'대'+(S.card?' · '+esc(S.card):'')+' · 체감 월 '+won(S.feelM)+'</span><b>'+won(S.net)+'</b></div>';}).join('')+'</div>';
+    if(lumps.length)h+='<div class="mx-rg"><div class="t"><span>일시불 (결제 − 혜택)</span><span>최종 혜택가</span></div>'+lumps.map(function(x){var L=x[1];return '<div class="mx-rr">'+bd(x[0])+'<span>'+L.n+'대 · '+won(L.pay)+' − '+won(L.ben)+'</span><b>'+won(L.net)+'</b></div>';}).join('')
+      +(lumps.length>1?'<div class="mx-rr tot"><span>일시불 합계</span><b>'+won(lnet)+'</b></div>':'')+(need?'<div class="mx-tip" style="color:#fbbf24;margin-top:6px">⚠ 판매가가 비어 있는 일시불 모델이 있어요</div>':'')+'</div>';
+    var perks=[];subs.forEach(function(x){(x[1].perks||[]).forEach(function(p){perks.push([x[0],p]);});});if(ckcb)perks.push([BN.ck,['💰 다품목 캐시백 (일시불 품목)',ckcb,'원']]);
+    if(perks.length)h+='<div class="mx-rg"><div class="t"><span>받는 혜택 (구독 쪽)</span></div>'+perks.map(function(x){return '<div class="mx-rr">'+bd(x[0])+'<span>'+esc(x[1][0])+'</span><b class="mi">'+(x[1][2]==='P'?'+'+man(x[1][1])+'P':'−'+won(x[1][1]))+'</b></div>';}).join('')+'</div>';
+    var all=feelT+lnet-ckcb;
+    h+='<div class="mx-pay"><div class="c">고객 총 부담 (구독 계약기간 전체 + 일시불)</div><div class="v">'+won(all)+'</div><div class="s">구독 실부담 '+won(feelT)+' (카드 · 포인트 · 캐시백 반영) + 일시불 최종가 '+won(lnet)+(ckcb?' − 쿠쿠 일시불 캐시백 '+won(ckcb):'')+'</div></div>';}
+  h+='<div class="mx-acts"><button type="button" id="mxCopy">📋 견적 복사</button><button type="button" class="gh" id="mxPrint">🖨 인쇄</button></div>'
+    +'<div class="mx-tip">금액은 삼성 · LG · 쿠쿠 계산기가 계산한 값을 그대로 가져와 더한 거예요. 다품목 할인 · 캐시백은 브랜드마다 따로 들어가요 (브랜드끼리 합쳐서 세지 않음). 제휴카드 여러 장 · 사은품 등 자세한 건 각 브랜드의 \'계산기에서 자세히\'에서 바꿀 수 있어요.</div>';
+  $('#mxRc').innerHTML=h;
+  $('#mxBarS').textContent=subs.length||lumps.length?[subs.length?'구독 첫 달 '+won(net):'',lumps.length?'일시불 '+won(lnet):''].filter(Boolean).join(' · '):'모델을 담아 주세요';
+  $('#mxBarV').textContent=subs.length?'월 '+won(net):won(lnet);
+  $('#mxCopy').onclick=copy;$('#mxPrint').onclick=function(){window.print();};var x=$('#mxRcX');if(x)x.onclick=sheet.bind(null,false);}
+function copy(){var L=['[통합 견적] '+new Date().toLocaleDateString('ko-KR')];
+  BR.forEach(function(b){var s=SN[b.id];if(!s||(!s.sub&&!s.lump))return;L.push('','■ '+b.full);
+    if(s.sub){s.sub.items.forEach(function(i){L.push('- '+i.code+' '+i.label+' 월 '+won(i.mon2)+(i.P?' (선납 '+won(i.P)+')':''));});L.push('  구독 첫 달 '+won(s.sub.net)+(s.sub.card?' ('+s.sub.card+')':'')+' · 체감 월 '+won(s.sub.feelM));}
+    if(s.lump&&!s.lump.ck){s.lump.items.forEach(function(i){L.push('- [일시불] '+i.code+' '+won(i.p));});L.push('  일시불 결제 '+won(s.lump.pay)+' − 혜택 '+won(s.lump.ben)+' = '+won(s.lump.net));}
+    if(s.lump&&s.lump.ck){L.push('- [일시불 품목] '+s.lump.items.map(function(i){return i.code;}).join(', ')+(s.lump.ben?' → 다품목 캐시백 '+won(s.lump.ben):''));}});
+  var t=L.join('\n');var ok=function(){toast('견적을 복사했어요');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){fb(t);ok();});else{fb(t);ok();}
+  function fb(s){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();}}
+
+/* 모바일: 아래 바 → 견적 시트 */
+function sheet(on){$('#mxSide').classList.toggle('on',on);$('#mxScrim').classList.toggle('on',on);}
+$('#mxBarB').onclick=function(){sheet(true);};$('#mxScrim').onclick=function(){sheet(false);};
+
+/* 원래 계산기에서 자세히 (같은 계산기 창을 앞으로 꺼내 보여 줌) */
+var DET=null;
+function detail(b){var x=F[b];if(!x)return;DET=b;$$('#mxFrames iframe').forEach(function(f){f.classList.toggle('on',f===x.f);});$('#mxFrames').classList.add('show');$('#mxDbar').classList.add('on');$('#mxDt').textContent=BN[b].full+' 계산기';document.documentElement.style.overflow='hidden';try{x.f.contentWindow.scrollTo(0,0);}catch(e){}}
+function undetail(){if(!DET)return;var b=DET;DET=null;$('#mxFrames').classList.remove('show');$('#mxDbar').classList.remove('on');document.documentElement.style.overflow='';snap(b);paint();}
+$('#mxDx').onclick=undetail;
+window.addEventListener('keydown',function(e){if(e.key==='Escape'){if(DET)undetail();else sheet(false);}});
+
+$('#mxReset').onclick=function(){if(!confirmReset())return;BR.forEach(function(b){if(F[b.id].mb){act(b.id,function(m){m.clear();});}});ST={};lsPut('mxState',ST);UI.open=null;paint();toast('담은 모델을 모두 비웠어요');};
+var rsT=0;function confirmReset(){var b=$('#mxReset');if(Date.now()-rsT<2500){b.textContent='초기화';return true;}rsT=Date.now();b.textContent='한 번 더 누르면 비워요';setTimeout(function(){b.textContent='초기화';},2500);return false;}
+
+/* 사번 입장 전이면 삼성 계산기 입장 화면을 그대로 보여 줌 */
+if(!hasEmp()){$('#mxGate').classList.add('on');$('#mxGo').onclick=function(){location.href='index.html?brand=ss';};}
+else boot();
+paint();
+})();
+</script>
+</body>
+</html>
