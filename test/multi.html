@@ -202,12 +202,24 @@ button{cursor:pointer}
 }
 @media print{
   body{background:#fff}
-  .mx-test,.mx-top,.mx-find,.mx-ent,#mxCmpTop,.mx-bar,.mx-acts,#mxFrames,.mx-dbar,.mx-x,.mx-tg,.mx-link,.mx-cond,.mx-close,.mx-dlg{display:none!important}
+  .mx-test,.mx-top,.mx-find,.mx-ent,.mx-cnd,.mx-h4,#mxCmpTop,.mx-bar,.mx-acts,#mxFrames,.mx-dbar,.mx-x,.mx-tg,.mx-link,.mx-cond,.mx-close,.mx-dlg{display:none!important}
   .mx-wrap{display:block;padding:0}
   .mx-side{position:static;transform:none;visibility:visible}
   .mx-body input{border:0;padding:0}
 }
 .mx-qd{margin-top:12px;border-radius:16px;overflow:hidden}
+/* 순서: ① 조건 → ② 모델 넣기 → ③ 담은 모델 → ④ 비교 (동욱 12/6) */
+.mx-h .no,.mx-ent h2 .no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:99px;background:#e8f3ff;color:#1b64da;font-style:normal;font-size:13px;font-weight:800;margin-right:2px;flex:none}
+.mx-ent h2 .no{background:#ccfbf1;color:#0f766e;margin-right:6px;vertical-align:1px}
+.mx-cnd{padding:16px 18px 10px;margin-bottom:14px}
+.mx-cr{display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr));gap:10px;align-items:end;padding:10px 0;border-top:1px solid var(--soft)}.mx-cr:first-child{border-top:0;padding-top:2px}
+.mx-cr>.bd{align-self:center;justify-self:start}
+.mx-cr label{display:flex;flex-direction:column;gap:4px;min-width:0}.mx-cr label span{font-size:12px;color:var(--sub);font-weight:600}
+.mx-cr select{width:100%;min-width:0;border:1px solid #d1d6db;border-radius:8px;padding:8px 6px;font-size:13.5px;font-weight:600;background:#fff}
+.mx-cr label.na em{font-style:normal;font-size:12.5px;color:#9aa4ae;padding:9px 0}
+.mx-cr .warn{grid-column:2/-1;font-size:12.5px;color:#b45309}.mx-cr .ld{grid-column:2/-1;font-size:13px;color:var(--mute)}
+.mx-cartw{margin-top:0}
+@media(max-width:760px){.mx-cr{grid-template-columns:1fr 1fr}.mx-cr>.bd{grid-column:1/-1}.mx-cr label.na{display:none}}
 /* 삼성 · LG · 쿠쿠 계산기와 같은 위쪽 줄: [삼성] [LG] [쿠쿠] [통합 계산기] 네모 4개 (동욱 12/6: 같은 페이지 느낌) */
 .mx-ac span:not(.bd){flex:1}.mx-ac span.bd{flex:none}
 .mx-top{background:#0f1d45;color:#fff;border-bottom:0}
@@ -305,16 +317,18 @@ button{cursor:pointer}
       <div class="mx-res" id="mxRes"></div>
     </section>
     <section class="mx-cartw">
-      <div id="mxCmpTop"></div>
-      <h2 class="mx-h" style="margin-left:2px">담은 모델 <small id="mxCnt"></small></h2>
-      <div id="mxCart"></div>
+      <section class="mx-card mx-cnd"><h2 class="mx-h"><em class="no">1</em>고객 조건 · 결제 수단 · 제휴카드 <small>먼저 고르면 담는 모델에 혜택이 바로 계산돼요</small></h2><div id="mxCnd"></div></section>
       <section class="mx-ent" id="mxEnt">
-        <h2>모델 넣기 <small>모델명을 넣으면 브랜드 · 품목 · 판매가가 자동으로 들어가요 · 한 줄에 한 모델</small></h2>
+        <h2><em class="no">2</em>모델 넣기 <small>모델명을 넣으면 브랜드 · 품목 · 판매가가 자동으로 들어가요 · 한 줄에 한 모델</small></h2>
         <div class="mx-eh"><span>모델명</span><span>브랜드 · 품목</span><span>판매가</span><span>수량</span><span>일시불 / 구독</span><span></span></div>
         <div id="mxEr"></div>
         <button class="mx-eadd" type="button" id="mxEadd">+ 줄 추가</button>
         <div class="mx-ehint">목록에 없는 모델은 브랜드를 고르고 판매가를 넣으면 일시불로 담겨요. 쿠쿠는 구독 모델 · 다품목 캐시백 일시불 품목만 담을 수 있어요.</div>
       </section>
+      <h2 class="mx-h" style="margin-left:2px"><em class="no">3</em>담은 모델 <small id="mxCnt"></small></h2>
+      <div id="mxCart"></div>
+      <h2 class="mx-h mx-h4" id="mxCmpH" style="margin:20px 0 12px 2px"><em class="no">4</em>일시불 vs 구독 비교</h2>
+      <div id="mxCmpTop"></div>
     </section>
   </div>
   <aside class="mx-side" id="mxSide"><div class="mx-card mx-rc" id="mxRc"></div></aside>
@@ -455,7 +469,19 @@ function itemSub(b,it,c){var tot=it.mon2*it.N+(it.P||0),d=it.lp?tot-it.lp:0;
     +'<div class="m">월 '+won(it.mon2)+(it.mon>it.mon2?'<small>'+won(it.mon)+'</small>':'')+'</div>'
     +'<div class="c">'+(it.P?'선납금 '+won(it.P)+' + ':'')+'월 '+won(it.mon2)+' × '+it.N+'개월 = <b>'+won(tot)+'</b>'+(it.lp?' · 일시불 '+won(it.lp)+' 대비 <span class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'−')+won(Math.abs(d))+'</span>':'')+' <span style="color:#8b95a1">(카드 · 포인트 전)</span></div></div>'
     +'<button class="mx-link" type="button" data-edit="'+b+'|'+it.id+'">기간 · 선납 · 카드 변경</button>';}
-function paint(){var h='',n=0;
+/* ① 고객 조건 · 결제 수단 · 제휴카드 (브랜드마다 한 줄 · 고르면 그 계산기에 바로 넣음) */
+function cPaint(){var h='';BR.forEach(function(b){var s=SN[b.id],c=s&&s.cond;
+  if(!c){h+='<div class="mx-cr">'+bd(b.id)+'<span class="ld">불러오는 중</span></div>';return;}
+  var cd=c.card,tiers=(cd.tiers||{})[cd.v]||[],sel=function(k,o,v,lb){return '<label><span>'+lb+'</span><select data-cs="'+b.id+'|'+k+'">'+o.map(function(x){return '<option value="'+esc(x[0])+'"'+(String(x[0])===String(v)?' selected':'')+'>'+esc(x[1])+'</option>';}).join('')+'</select></label>';};
+  var uo=cd.v!=='none'&&tiers.length?tiers.map(function(t){return [t[0],t[0]+'만원 이상 (월 −'+man(t[1])+')'];}):c.usage.o,uv=c.usage.v;
+  if(cd.v!=='none'&&tiers.length){var on=null;tiers.forEach(function(t){if(+uv>=t[0])on=t[0];});uv=on==null?tiers[0][0]:on;}
+  h+='<div class="mx-cr">'+bd(b.id)+sel('cust',c.cust.o,c.cust.v,'고객 유형')+(c.pay?sel('pay',c.pay.o,c.pay.v,'일시불 결제 수단'):'<label class="na"><span>일시불 결제 수단</span><em>쿠쿠는 구독 · 캐시백만</em></label>')
+    +sel('card',cd.o,cd.v,'구독 제휴카드')+(cd.v!=='none'?sel('usage',uo,uv,'전월 카드 실적'):'<label class="na"><span>전월 카드 실적</span><em>카드를 고르면 나와요</em></label>')+(c.multi?'<span class="warn">카드 여러 장 나눠 결제 중</span>':'')+'</div>';});
+  $('#mxCnd').innerHTML=h;}
+$('#mxCnd').addEventListener('change',function(e){var t=e.target;if(!t.dataset.cs)return;var a=t.dataset.cs.split('|'),b=a[0],k=a[1];
+  act(b,function(m){m.set(k,t.value);if(k==='card'){var tr=((SN[b].cond.card.tiers||{})[t.value]||[])[0];if(tr&&+SN[b].cond.usage.v<tr[0])m.set('usage',tr[0]);}});
+  toast(BN[b].nm+' '+t.options[t.selectedIndex].text.replace(/\s*\(.*$/,'')+'(으)로 바꿨어요');});
+function paint(){cPaint();var h='',n=0;
   BR.forEach(function(b){var s=SN[b.id];if(!s||(!s.sub&&!s.lump))return;var Su=s.sub,L=s.lump,c=s.cond||{},ck=b.id==='ck';n+=(Su?Su.n:0)+(L?L.n:0);
     var rows=[];if(L)L.items.forEach(function(it){rows.push({k:'lump',it:it});});if(Su)Su.items.forEach(function(it){rows.push({k:'sub',it:it});});
     if(!ck)rows.sort(function(a,b2){return a.it.id-b2.it.id;});
@@ -472,11 +498,11 @@ function paint(){var h='',n=0;
     if(L&&!L.ck)h+='<div class="mx-sumh">'+b.nm+' 일시불 혜택 합계</div><div class="mx-lines ben"><div><span>결제 금액 ('+L.n+'대 판매가 합)</span><b>'+won(L.pay)+'</b></div>'+L.lines.map(function(x){return '<div><span>'+esc(plain(x[0]))+'</span><b class="mi">−'+won(x[1])+'</b></div>';}).join('')+'</div>'
       +'<div class="mx-box3"><div>결제 금액<b>'+won(L.pay)+'</b></div><div class="mi">혜택 합<b>−'+won(L.ben)+'</b></div><div class="fn">일시불 최종 혜택가<b>'+won(L.net)+'</b></div></div>'+(L.fest?'<div class="mx-note">'+esc(plain(L.fest[0]))+' −'+won(L.fest[1])+' (일시불 최종가에는 안 넣음)</div>':'');
     if(L&&L.ck)h+='<div class="mx-lines">'+(L.lines.length?L.lines.map(function(x){return '<div><span>'+esc(plain(x[0]))+'</span><b class="mi">−'+won(x[1])+'</b></div>';}).join(''):'<div><span>다품목 캐시백</span><span>'+esc(L.msg||'')+'</span></div>')+'</div>';
-    if(Su){var cd=c.card||{},cl=cd.v&&cd.v!=='none'?vlabel(cd)+' · 전월 '+vlabel(c.usage):'카드 없음';
+    if(Su){var cd=c.card||{},tr0=(cd.tiers||{})[cd.v]||[],uu=null;tr0.forEach(function(t){if(+c.usage.v>=t[0])uu=t[0];});var cl=cd.v&&cd.v!=='none'?vlabel(cd)+' · 전월 '+(uu==null?vlabel(c.usage):uu+'만원 이상'):'카드 없음';
       h+='<div class="mx-lines"><div><span>구독 월 납부액 합 (할인 후)</span><b>'+won(Su.mon2)+'</b></div>'+(Su.first<Su.mon2?'<div><span>첫 달 반값 등</span><b class="mi">−'+won(Su.mon2-Su.first)+'</b></div>':'')+(Su.first>Su.net?'<div><span>제휴카드 할인 (첫 달 · '+esc(Su.card)+')</span><b class="mi">−'+won(Su.first-Su.net)+'</b></div>':'')
         +(Su.perks||[]).map(function(p){return '<div><span>'+esc(plain(p[0]))+'</span><b class="mi">'+(p[2]==='P'?'+'+man(p[1])+'P':'−'+won(p[1]))+'</b></div>';}).join('')
         +'<div class="tt"><span>구독 첫 달 내는 금액</span><b>'+won(Su.net)+'</b></div></div>';}
-    h+='<div class="mx-cond">'+(Su?selHtml(b.id,'cust',c.cust,'고객 유형')+'<span>제휴카드 <b style="color:#333d4b">'+esc(cl)+'</b></span>':'')+(L&&c.pay?selHtml(b.id,'pay',c.pay,'일시불 결제'):'')+(c.multi?'<span class="warn">카드 여러 장 나눠 결제 중</span>':'')
+    h+='<div class="mx-cond">'+(Su?'<span>고객 유형 <b style="color:#333d4b">'+esc(vlabel(c.cust))+'</b> · 제휴카드 <b style="color:#333d4b">'+esc(cl)+'</b></span>':'')+(L&&c.pay?'<span>일시불 결제 <b style="color:#333d4b">'+esc(vlabel(c.pay))+'</b></span>':'')+(c.multi?'<span class="warn">카드 여러 장 나눠 결제 중</span>':'')
       +'<button class="mx-link" type="button" data-qd="'+b.id+'" style="margin-left:auto">'+(QD[b.id]?'견적 자세히 보기 접기 ▴':'견적 자세히 보기 ▾')+'</button></div>'
       +(QD[b.id]?'<div class="mx-qd" data-qdb="'+b.id+'"></div>':'');
     if(Su&&s.note)h+='<div class="mx-note">'+esc(plain(s.note.replace(/신규 결합으로 바꾸기/g,'')))+'</div>';
@@ -560,6 +586,7 @@ function receipt(){var subs=[],lumps=[],ckcb=0,A=0,B=0,cmpOn=false,miss=0,CM='';
   h+='<div class="mx-acts"><button class="mx-btn ln" type="button" id="mxCopy">견적 복사</button><button class="mx-btn ln" type="button" id="mxPrint">인쇄</button></div>';
   $('#mxRc').innerHTML=h;
   /* 담은 모델 바로 위에도 같은 비교를 크게 (동욱 12/6: 비교가 어디 있는지 안 보임) */
+  var c4=$('#mxCmpH');if(c4)c4.style.display=(cmpOn||lumps.length)?'':'none';
   var top=$('#mxCmpTop');if(top){top.innerHTML=cmpOn?CM:(lumps.length?'<div class="mx-cmp0"><b>구독이 일시불보다 얼마나 저렴한지 비교해 보세요</b>담은 모델의 <em>구독</em> 버튼을 누르면 일시불과 비교한 금액이 여기에 바로 나와요.</div>':'');}
   PR={A:A,B:B,cmpOn:cmpOn,miss:miss,net:net,pre:pre,lnet:lnet,CM:cmpOn?CM:''};
   $('#mxBarS').textContent=subs.length||lumps.length?[subs.length?'구독 월 '+won(net):'',lumps.length?'일시불 '+won(lnet):''].filter(Boolean).join(' · '):'모델을 담아 주세요';
