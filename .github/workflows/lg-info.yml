@@ -1,0 +1,27 @@
+name: LG닷컴 모델 정보 (다품목 계산기)
+
+# LG 행사 대상 모델의 이름 · 사진 · 품목 · 닷컴 가격을 LG닷컴에서 받아 data/lg-info.js 로 저장 (판매가는 전자랜드 단가표만 씀)
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: '조회 방법 확인만 (1이면 저장 안 함)'
+        default: '0'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: lg-info
+  cancel-in-progress: false
+
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: 조회 방법 확인
+        if: ${{ inputs.probe == '1' }}
+        run: python3 .github/scripts/lg_probe.py
