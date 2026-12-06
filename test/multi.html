@@ -219,6 +219,12 @@ button{cursor:pointer}
 .mx-cr label.na em{font-style:normal;font-size:12.5px;color:#9aa4ae;padding:9px 0}
 .mx-cr .warn{grid-column:2/-1;font-size:12.5px;color:#b45309}.mx-cr .ld{grid-column:2/-1;font-size:13px;color:var(--mute)}
 .mx-cartw{margin-top:0}
+.mx-vw{margin-left:auto;display:inline-flex;background:#e9edf2;border-radius:99px;padding:3px;gap:2px;align-self:center}
+.mx-vw button{border:0;background:transparent;border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:700;color:#6b7684}
+.mx-vw button.on{background:#fff;color:#191f28;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mx-brand.b-all{--b:#191f28}
+.mx-mi b .bd{font-size:11px;vertical-align:2px;margin-right:2px}
+.mx-lines div span .bd{font-size:11px;margin-right:2px}
 @media(max-width:760px){.mx-cr{grid-template-columns:1fr 1fr}.mx-cr>.bd{grid-column:1/-1}.mx-cr label.na{display:none}}
 /* 삼성 · LG · 쿠쿠 계산기와 같은 위쪽 줄: [삼성] [LG] [쿠쿠] [통합 계산기] 네모 4개 (동욱 12/6: 같은 페이지 느낌) */
 .mx-ac span:not(.bd){flex:1}.mx-ac span.bd{flex:none}
@@ -328,7 +334,7 @@ button{cursor:pointer}
     </section>
     <section class="mx-cartw">
       <section class="mx-card mx-cnd"><h2 class="mx-h"><em class="no">1</em>고객 조건 · 결제 수단 · 제휴카드 <small>먼저 고르면 담는 모델에 혜택이 바로 계산돼요</small></h2><div id="mxCnd"></div></section>
-      <h2 class="mx-h" style="margin-left:2px"><em class="no">2</em>담은 모델 <small id="mxCnt"></small></h2>
+      <h2 class="mx-h" style="margin-left:2px"><em class="no">2</em>담은 모델 <small id="mxCnt"></small><span class="mx-vw" id="mxVw" role="group" aria-label="보기 방식"><button type="button" data-vw="brand">브랜드별</button><button type="button" data-vw="all">합쳐 보기</button></span></h2>
       <div id="mxCart"></div>
       <section class="mx-ent" id="mxEnt">
         <h2><em class="no">3</em>모델 넣기 <small>모델명 몇 글자 → 목록에서 고르기 → 담기 · 브랜드 · 품목 · 판매가는 자동</small></h2>
@@ -491,20 +497,21 @@ function cPaint(){var h='';BR.forEach(function(b){var s=SN[b.id],c=s&&s.cond;
 $('#mxCnd').addEventListener('change',function(e){var t=e.target;if(!t.dataset.cs)return;var a=t.dataset.cs.split('|'),b=a[0],k=a[1];
   act(b,function(m){m.set(k,t.value);if(k==='card'){var tr=((SN[b].cond.card.tiers||{})[t.value]||[])[0];if(tr&&+SN[b].cond.usage.v<tr[0])m.set('usage',tr[0]);}});
   toast(BN[b].nm+' '+t.options[t.selectedIndex].text.replace(/\s*\(.*$/,'')+'(으)로 바꿨어요');});
-function paint(){cPaint();var h='',n=0;
+var VW=lsGet('mxView')==='all'?'all':'brand',PARTS=[];
+function paint(){cPaint();var h='',n=0;PARTS=[];
   BR.forEach(function(b){var s=SN[b.id];if(!s||(!s.sub&&!s.lump))return;var Su=s.sub,L=s.lump,c=s.cond||{},ck=b.id==='ck';n+=(Su?Su.n:0)+(L?L.n:0);
     var rows=[];if(L)L.items.forEach(function(it){rows.push({k:'lump',it:it});});if(Su)Su.items.forEach(function(it){rows.push({k:'sub',it:it});});
-    if(!ck)rows.sort(function(a,b2){return a.it.id-b2.it.id;});
-    h+='<section class="mx-card mx-brand b-'+b.id+'"><div class="mx-bh"><span class="nm">'+b.nm+'</span><span class="cnt">'+[Su?'구독 '+Su.n+'대':'',L?(ck?'일시불 품목 ':'일시불 ')+L.n+'대':''].filter(Boolean).join(' · ')+'</span></div>';
+    if(!ck)rows.sort(function(a,b2){return a.it.id-b2.it.id;});var P0=h.length,R0,R1;
+    h+='<section class="mx-card mx-brand b-'+b.id+'"><div class="mx-bh"><span class="nm">'+b.nm+'</span><span class="cnt">'+[Su?'구독 '+Su.n+'대':'',L?(ck?'일시불 품목 ':'일시불 ')+L.n+'대':''].filter(Boolean).join(' · ')+'</span></div>';R0=h.length;
     rows.forEach(function(r){var it=r.it,sub=r.k==='sub';
-      h+='<div class="mx-it" data-id="'+it.id+'"><div class="mx-it-t">'+thumb(it)+'<div class="mx-mi"><b>'+esc(it.code)+'</b><span>'+esc(it.cat)+(it.name?' · '+esc(it.name):'')+'</span></div>'
+      h+='<div class="mx-it" data-id="'+it.id+'"><div class="mx-it-t">'+thumb(it)+'<div class="mx-mi"><b>'+(VW==='all'?bd(b.id)+' ':'')+esc(it.code)+'</b><span>'+esc(it.cat)+(it.name?' · '+esc(it.name):'')+'</span></div>'
         +(ck?'':'<div class="mx-tg"><button type="button" class="'+(sub?'':'on')+'" data-tl="'+b.id+'|'+it.id+'">일시불</button><button type="button" class="'+(sub?'on':'')+'" data-ts="'+b.id+'|'+it.id+'"'+(sub||it.canSub?'':' disabled title="구독 상품이 없는 모델이에요"')+'>구독</button></div>')
         +'<button class="mx-x" type="button" data-del="'+b.id+'|'+it.id+'">빼기</button></div><div class="mx-body">';
       if(sub)h+=itemSub(b.id,it,c);
       else if(ck)h+='<span>'+(it.cb?'다품목 캐시백 <b style="color:var(--up)">−'+won(it.cb)+'</b>':'다품목 캐시백 계산용 품목')+'</span>';
       else h+='<span class="lp">판매가 <input inputmode="numeric" class="'+(it.need?'need':'')+'" data-lp="'+b.id+'|'+it.id+'" value="'+(it.p?man(it.p):'')+'" placeholder="입력" aria-label="판매가">원</span><span class="src">'+esc(it.src||(it.p?'직접 입력':''))+'</span>'+(it.need?'<span class="warn">판매가를 넣어야 계산돼요</span>':'')+(it.p?'<span class="cbx">제품 캐시백 <b>'+(it.cb?'−'+won(it.cb):'0원')+'</b></span><span class="fin">혜택가<b>'+won(it.p-(it.cb||0))+'</b></span>':'');
       h+='</div></div>';});
-    h+='<div class="mx-bf">';
+    R1=h.length;h+='<div class="mx-bf">';
     if(L&&!L.ck)h+='<div class="mx-sumh">'+b.nm+' 일시불 혜택 합계</div><div class="mx-lines ben"><div><span>결제 금액 ('+L.n+'대 판매가 합)</span><b>'+won(L.pay)+'</b></div>'+L.lines.map(function(x){return '<div><span>'+esc(plain(x[0]))+'</span><b class="mi">−'+won(x[1])+'</b></div>';}).join('')+'</div>'
       +'<div class="mx-box3"><div>결제 금액<b>'+won(L.pay)+'</b></div><div class="mi">혜택 합<b>−'+won(L.ben)+'</b></div><div class="fn">일시불 최종 혜택가<b>'+won(L.net)+'</b></div></div>'+(L.fest?'<div class="mx-note">'+esc(plain(L.fest[0]))+' −'+won(L.fest[1])+' (일시불 최종가에는 안 넣음)</div>':'');
     if(L&&L.ck)h+='<div class="mx-lines">'+(L.lines.length?L.lines.map(function(x){return '<div><span>'+esc(plain(x[0]))+'</span><b class="mi">−'+won(x[1])+'</b></div>';}).join(''):'<div><span>다품목 캐시백</span><span>'+esc(L.msg||'')+'</span></div>')+'</div>';
@@ -516,10 +523,27 @@ function paint(){cPaint();var h='',n=0;
       +'<button class="mx-link" type="button" data-qd="'+b.id+'" style="margin-left:auto">'+(QD[b.id]?'견적 자세히 보기 접기 ▴':'견적 자세히 보기 ▾')+'</button></div>'
       +(QD[b.id]?'<div class="mx-qd" data-qdb="'+b.id+'"></div>':'');
     if(Su&&s.note)h+='<div class="mx-note">'+esc(plain(s.note.replace(/신규 결합으로 바꾸기/g,'').replace(/(아래|위)?\s*[①-⑩]\s*/g,'')))+'</div>';
-    h+='</div></section>';});
+    h+='</div></section>';PARTS.push({b:b,s:s,rows:h.slice(R0,R1),cnt:[Su?'구독 '+Su.n:'',L?'일시불 '+L.n:''].filter(Boolean).join(' · ')});});
+  if(VW==='all'&&PARTS.length)h=allView();
   $('#mxCnt').textContent=n?n+'대':'';
+  $$('.mx-vw button').forEach(function(x){x.classList.toggle('on',x.dataset.vw===VW);});
   $('#mxCart').innerHTML=h||'<div class="mx-card mx-none"><b>아직 담은 모델이 없어요</b>아래 ③ 모델 넣기에 모델명을 넣어 담아 주세요. 삼성 · LG는 일시불로 담기고, 구독으로 바꾸면 일시불과 비교해서 보여 드려요.</div>';
   qdFill();receipt();}
+/* 합쳐 보기: 삼성 · LG · 쿠쿠 모델을 한 목록에, 혜택은 브랜드 표시를 붙여 한 칸에 (각 계산기 결과를 더하기만 · 동욱 12/6) */
+function allView(){var h='<section class="mx-card mx-brand b-all"><div class="mx-bh"><span class="nm">전체</span><span class="cnt">'+PARTS.map(function(p){return p.b.nm+' '+p.cnt;}).join(' / ')+'</span></div>'+PARTS.map(function(p){return p.rows;}).join('')+'<div class="mx-bf">';
+  var line=function(b,t,v,cls){return '<div><span>'+bd(b)+' '+esc(t)+'</span><b'+(cls?' class="'+cls+'"':'')+'>'+v+'</b></div>';},T={pay:0,ben:0,net:0,ln:0,mon:0,first:0,net2:0,sn:0},LL='',SL='',notes='';
+  PARTS.forEach(function(p){var b=p.b.id,L=p.s.lump,Su=p.s.sub;
+    if(L&&!L.ck){T.ln++;T.pay+=L.pay;T.ben+=L.ben;T.net+=L.net;LL+=line(b,'결제 금액 ('+L.n+'대 판매가 합)',won(L.pay))+L.lines.map(function(x){return line(b,plain(x[0]),'−'+won(x[1]),'mi');}).join('');}
+    if(L&&L.ck)LL+=L.lines.length?L.lines.map(function(x){return line(b,plain(x[0]),'−'+won(x[1]),'mi');}).join(''):line(b,'다품목 캐시백',esc(L.msg||''),'');
+    if(Su){T.sn++;T.mon+=Su.mon2;T.net2+=Su.net;SL+=line(b,'구독 월 납부액 (할인 후)',won(Su.mon2))+(Su.first<Su.mon2?line(b,'첫 달 반값 등','−'+won(Su.mon2-Su.first),'mi'):'')+(Su.first>Su.net?line(b,'제휴카드 할인 (첫 달 · '+Su.card+')','−'+won(Su.first-Su.net),'mi'):'')
+      +(Su.perks||[]).map(function(x){return line(b,plain(x[0]),x[2]==='P'?'+'+man(x[1])+'P':'−'+won(x[1]),'mi');}).join('');
+      if(p.s.note)notes+='<div class="mx-note">'+bd(b)+' '+esc(plain(p.s.note.replace(/신규 결합으로 바꾸기/g,'').replace(/(아래|위)?\s*[①-⑩]\s*/g,'')))+'</div>';}});
+  if(LL)h+='<div class="mx-sumh">일시불 혜택 합계 (브랜드별로 계산한 금액)</div><div class="mx-lines ben">'+LL+'</div>'+(T.ln?'<div class="mx-box3"><div>결제 금액<b>'+won(T.pay)+'</b></div><div class="mi">혜택 합<b>−'+won(T.ben)+'</b></div><div class="fn">일시불 최종 혜택가<b>'+won(T.net)+'</b></div></div>':'');
+  if(SL)h+='<div class="mx-sumh">구독 (브랜드별로 계산한 금액)</div><div class="mx-lines">'+SL+'<div class="tt"><span>구독 첫 달 내는 금액 합</span><b>'+won(T.net2)+'</b></div></div>';
+  h+='<div class="mx-cond"><span>각 계산기 견적</span>'+PARTS.map(function(p){return '<button class="mx-link" type="button" data-qd="'+p.b.id+'">'+p.b.nm+' 견적 자세히 보기 '+(QD[p.b.id]?'▴':'▾')+'</button>';}).join('')+'</div>'
+    +PARTS.filter(function(p){return QD[p.b.id];}).map(function(p){return '<div class="mx-qd" data-qdb="'+p.b.id+'"></div>';}).join('')+notes;
+  return h+'</div></section>';}
+$('#mxVw').addEventListener('click',function(e){var t=e.target.closest('[data-vw]');if(!t||t.dataset.vw===VW)return;VW=t.dataset.vw;lsPut('mxView',VW);paint();});
 /* 견적 자세히 보기: 브랜드 계산기의 '맞춤 견적' 칸을 이 화면 안에 그대로 펼쳐 보여 줌 (다른 화면으로 안 넘어감 · 동욱 12/6) */
 var QD={};
 function qdFill(){$$('#mxCart .mx-qd').forEach(function(el){var b=el.dataset.qdb,m=F[b]&&F[b].mb,d=null;try{d=m&&m.detail&&m.detail();}catch(e){console.error(e);}
