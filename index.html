@@ -347,6 +347,8 @@ details.fold[open]>summary::after{content:'접기 ▴'}
 .pq .tot .em.pay{border:3px solid #eab308;border-bottom:3px solid #eab308;background:#fef9c3;border-radius:6px;padding:6px 12px!important;margin-top:5px;font-size:15px;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pq .tot .lsave{grid-column:1/-1;border:0!important;justify-content:flex-end!important;gap:10px;color:#dc2626;font-weight:800;font-size:14px;padding:4px 2px 0!important}.pq tr.lsum td{background:#f6f7f9;border-top:2px solid #999;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pq .nt{margin-top:8px;color:#555;font-size:10.5px;line-height:1.5}
+.cx-qr{display:flex;gap:12px;align-items:center;margin-top:10px;padding:10px;border:1px dashed #cbd5e1;border-radius:10px;background:#fff}.cx-qr img{flex:none;border:1px solid #e5e8eb;border-radius:6px;background:#fff}.cx-qr b{display:block;font-size:13.5px}.cx-qr small{color:var(--sub);font-size:12px}
+.pq .qrp{margin-top:12px;border:1.5px solid #cfd6e0;border-radius:8px;padding:8px 12px;break-inside:avoid}.pq .qrp h3{margin:0 0 6px;font-size:13px}.pq .qpw{display:flex;flex-wrap:wrap;gap:10px 18px}.pq .qpi{display:flex;gap:10px;align-items:center}.pq .qpi img{width:92px;height:92px}.pq .qpi b{display:block;font-size:13px}.pq .qpi span{font-size:12px;color:#333}
 .ni-btn{border:1px solid #2563eb;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .ni-btn:hover{background:#dbeafe}
 .ni-box{max-width:760px}.ni-box h3 small{font-size:12px;color:var(--sub);font-weight:600}
@@ -1681,8 +1683,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.19',VER_DATE='2026.12.07';
+var VERSION='v9.20',VER_DATE='2026.12.07';
 var CHANGELOG=[
+  ['v9.20','12.7',['삼성 제휴카드 신청 QR 6종 (삼성 · 롯데 · KB국민 · 우리 · 하나 · 광주은행): 카드 상세 · 견적 인쇄 \'제휴카드 신청\'']],
   ['v9.19','12.7',['🧊 코웨이 사용 기록 (접속 · 기능 · 모델 조회 · 견적 인쇄) — 관리자 통계 · 일일 리포트에 코웨이 칸']],
   ['v9.18','12.7',['🧊 코웨이: 렌탈료 선납 할인 (1년 6% · 2년 8% · 3년 10%, 선납 기간에도 제휴카드 할인) · 룰루비데 프라임(BA20-D) 타사보상']],
   ['v9.17','12.7',['쿠쿠 모델명으로 바로 넣기 · 담은 모델에 구독+일시불 · 일시불 모델 사진 · 견적 인쇄 일시불 견적 · 쿠쿠/LG 카드 신청 QR · ARS 이미지 기준']],
@@ -1967,6 +1970,9 @@ var CARDS=[
 ];
 var USAGES=[30,50,70,80,100,120,150,200,250,350,500];
 var SSCARD_IMG=window.TEST_MODE?'../sscard/':'sscard/',SSCARD_X={samsung:{img:'samsung',full:'삼성카드 삼성 AI 구독'},kb:{img:'kb',full:'KB국민 삼성 AI 구독'},lotte:{img:'lotte',full:'롯데 DiGi LOCA 삼성 AI 구독'},woori:{img:'woori',full:'우리카드 삼성전자'},hana:{img:'hana',full:'하나카드',color:'#0f766e'},kj:{img:'kj',full:'광주은행 BC',color:'#1d4ed8'}};
+/* 삼성 제휴카드 신청 QR (동욱 12/7 카드별 QR 이미지를 읽어 sscard/qr-<id>.png로 다시 만듦 · 삼성 2mzmU · 롯데 2mzmF · KB 2mztg · 우리 2mznS · 하나 2mzuB · 광주 2mzva (m.site.naver.com)) */
+var SS_QR={samsung:1,lotte:1,kb:1,woori:1,hana:1,kj:1};
+function ssQr(id,sz){return SS_QR[id]?'<img src="'+SSCARD_IMG+'qr-'+id+'.png" alt="카드 신청 QR" width="'+sz+'" height="'+sz+'">':'';}
 /* ---------- 제휴카드 혜택 블록형 UX : 내 견적 기준 카드별 할인을 계산해 혜택 큰 순으로 나열 ---------- */
 var CXO={open:'',init:0};
 function cxFace(src,label,color,w){w=w||80;var h=Math.round(w*0.72);
@@ -2001,7 +2007,7 @@ function cxHtml(o){
     if(op){s+='<div class="cx-b"><table class="cx-t"><tr><th>전월 실적</th><th>기본</th><th>추가 <small>(프로모션)</small></th><th>합계 / 월</th></tr>'
         +c.tiers.map(function(t){return '<tr class="'+(tr&&tr[0]===t[0]?'on':'')+'"><td>'+t[0]+'만원 이상</td><td>'+won(t[1])+'</td><td>'+(t[2]?(o.promo?'+'+won(t[2]):won(t[2])+' <small>미적용</small>'):'-')+'</td><td>'+won(t[1]+(o.promo?t[2]:0))+'</td></tr>';}).join('')+'</table>'
         +(o.n&&tr?'<div class="cx-q"><div><small>카드 적용 월 실 납부</small><b>'+won(Math.max(0,(x.r.months&&x.r.months[0]?x.r.months[0].pay:o.sumMon2)-x.f))+'</b></div><div><small>계약기간 카드 할인 합계</small><b style="color:var(--pri)">'+won(x.r.baseSum+x.r.promoSum)+'</b></div><div><small>추가 캐시백</small><b>'+(x.r.extra?won(x.r.extra):'-')+'</b></div></div>':'')
-        +(I.note?'<div class="note" style="margin-top:8px">'+I.note+'</div>':'')+'</div>';}
+        +(I.note?'<div class="note" style="margin-top:8px">'+I.note+'</div>':'')+(I.qr?'<div class="cx-qr">'+I.qr+'<div><b>카드 신청 QR</b><small>휴대폰 카메라로 찍으면 신청 화면이 열려요</small></div></div>':'')+'</div>';}
     return s+'</div>';}).join('');
   return h+'<div class="note" style="margin-top:10px">💡 순서는 지금 담은 모델 · 계약기간 · 전월 이용금액 기준 카드 할인 합계(추가 캐시백 포함)가 큰 순이에요. 카드사 정책은 바뀔 수 있어요.</div>';}
 function cxBind(onPick,onUsage){$('#secCard').addEventListener('click',function(e){var s=e.target.closest('[data-cxs]');if(s){e.preventDefault();onPick(s.dataset.cxs);return;}
@@ -2482,7 +2488,7 @@ function render(){
   if(!S.multi){
     var CXcfg={cards:CARDS,items:items,n:n,u:S.usage,promo:!!S.promo,sel:S.card,sumMon2:sumMon2,usages:USAGES,sched:function(c,u){return cardSchedule(c,items,u==null?S.usage:u,S.promo);},
       info:function(c){var X=SSCARD_X[c.id]||{};return {face:cxFace(X.img?SSCARD_IMG+X.img+'.png':'',c.name,X.color,80),full:X.full||c.name,months:c.promoM?'프로모션 '+c.promoM+'개월':'기본 할인',
-        tags:[c.once?['연회비 캐시백 '+won(c.once),'ok']:null,c.launch?['런칭 선납 캐시백','ok']:null].filter(Boolean),note:esc(c.note)};}};
+        tags:[c.once?['연회비 캐시백 '+won(c.once),'ok']:null,c.launch?['런칭 선납 캐시백','ok']:null].filter(Boolean),note:esc(c.note),qr:ssQr(c.id,96)};}};
     if(CXO.auto){CXO.auto=0;var bb=cxBestAt(CXcfg,S.usage),nv=bb?bb.c.id:'none';if(S.card!==nv){S.card=nv;CXO.open=nv;toast(bb?'전월 '+S.usage+'만원↑ 추천 카드 '+(CXcfg.info(bb.c).full||bb.c.name)+' 자동 적용':'전월 '+S.usage+'만원으로는 할인되는 카드가 없어요');setTimeout(render,0);}}
     $('#cxRecBox').innerHTML=cxRec(CXcfg);$('#cardInfo').innerHTML=cxHtml(CXcfg);
     $('#cardSel').innerHTML='';$('#cardSel').style.display='none';
@@ -2901,6 +2907,8 @@ function buildPrint(mode){
     html=html.replace('<div class="nt">',lh+'<div class="nt">');
   }
   if(sumP)html=html.replace('<div class="nt">',niPrintHtml(sumP)+'<div class="nt">');
+  (function(){var pc=MC?MC.per.filter(function(p){return p.codes.length;}).map(function(p){return p.id||(CARDS.filter(function(c){return c.name===p.name;})[0]||{}).id;}):(card&&cs&&cs.tier?[card.id]:[]);pc=pc.filter(function(id,k){return id&&SS_QR[id]&&pc.indexOf(id)===k;});
+    if(pc.length)html=html.replace('<div class="nt">','<div class="qrp"><h3>💳 제휴카드 신청</h3><div class="qpw">'+pc.map(function(id){var X=SSCARD_X[id]||{};return '<div class="qpi">'+ssQr(id,92)+'<div><b>'+esc(X.full||id)+'</b><span>휴대폰 카메라로 QR을 찍으면 신청 화면이 열려요</span></div></div>';}).join('')+'</div></div><div class="nt">');})();
   var LCp=lumpCalcAll();if(S.prScope==='sub')LCp={items:[]};
   if(LCp.items.length){
     var hide=!!S.lHide,dotOn=(hide||S.lDot!==false)&&LCp.items.some(function(i){return lDot(i.code);});
