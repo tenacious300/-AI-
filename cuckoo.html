@@ -1747,7 +1747,7 @@ function curAct(){if($('#cmpDrawer').classList.contains('on'))return '쿠쿠 · 
 function beat(){if(!EMP||!window.API_URL)return;window.__lastBeat=Date.now();var idl=idleMin();
   var evs=EVQ.splice(0,60),fu=FU;FU={};if(firstBeat){fu['K_dev:'+(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'모바일':'PC')]=1;fu.K_open=1;}
   var refu=function(){EVQ=evs.concat(EVQ);Object.keys(fu).forEach(function(k){FU[k]=(FU[k]||0)+fu[k];});};
-  var info={fu:fu,act:idl>=5?'idle:'+idl:curAct(),away:!!document.hidden||idl>=5,ev:evs,emp:EMP,tok:(function(){var t=lsGet('calcTok');return t&&t.emp===EMP?t.tok:'';})(),sid:SID,did:DID,dev:devName(),cart:S.cart.length,models:S.cart.map(function(i){return 'CK '+i.code;}).join(', '),ver:CK_VER,first:firstBeat,msgAck:lsGet('msgAck')||''};
+  var info={fu:fu,act:idl>=5?'idle:'+idl:curAct(),away:!!document.hidden||idl>=5,ev:evs,emp:EMP,tok:(function(){var t=lsGet('calcTok');return t&&t.emp===EMP?t.tok:'';})(),sid:SID,did:DID,dev:devName(),cart:S.cart.length,models:S.cart.map(function(i){return 'CK '+i.code;}).join(', '),ver:window.VERSION||CK_VER,first:firstBeat,msgAck:lsGet('msgAck')||''};
   firstBeat=false;
   api('heartbeat',info,function(r){if(r&&r.pinReq&&EMP&&((lsGet('calcTok')||{}).emp!==EMP)){location.replace('./?brand=ck&gate=1');return;}if(!r||r.online===-1)refu();
     if(r&&r.blocked){if(r.reason==='roster'){try{localStorage.removeItem('calcEmp');sessionStorage.removeItem('calcEmpS');}catch(e){}}else lsPut('calcBlocked',1);location.href='./';return;}
@@ -1783,7 +1783,7 @@ function startBeat(){if(!EMP||$('#gate').classList.contains('on'))return;fbInit(
   document.addEventListener('visibilitychange',function(){if(!document.hidden){LASTIN=Date.now();if(FB.gone)fbPresence(true);}if(Date.now()-(window.__lastBeat||0)>5000)beat();});}
 
 function renderAll(){renderCats();renderList();renderRecent();render();}
-renderAll();syncData();startBeat();
+renderAll();syncData();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startBeat);else startBeat();   /* 버전(VERSION)은 아래 스크립트에서 정해져서 다 읽은 뒤 첫 접속 기록 */
 })();
 </script>
 <script>
@@ -1865,7 +1865,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.20';
+var VERSION='v9.21';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);

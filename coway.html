@@ -1286,7 +1286,7 @@ function curAct(){if(PK)return '코웨이 · 모델 선택 중';if($('#q').value
 function beat(){if(!EMP||!window.API_URL)return;window.__lastBeat=Date.now();var idl=idleMin();
   var evs=EVQ.splice(0,60),fu=FU;FU={};if(firstBeat){fu['W_dev:'+(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'모바일':'PC')]=1;fu.W_open=1;}
   var refu=function(){EVQ=evs.concat(EVQ);Object.keys(fu).forEach(function(k){FU[k]=(FU[k]||0)+fu[k];});};
-  var info={fu:fu,act:idl>=5?'idle:'+idl:curAct(),away:!!document.hidden||idl>=5,ev:evs,emp:EMP,tok:(function(){var t=lsGet('calcTok');return t&&t.emp===EMP?t.tok:'';})(),sid:SID,did:DID,dev:devName(),cart:S.cart.length,models:S.cart.map(function(c){return 'CW '+c.id;}).join(', '),ver:CW_VER,first:firstBeat,msgAck:lsGet('msgAck')||''};
+  var info={fu:fu,act:idl>=5?'idle:'+idl:curAct(),away:!!document.hidden||idl>=5,ev:evs,emp:EMP,tok:(function(){var t=lsGet('calcTok');return t&&t.emp===EMP?t.tok:'';})(),sid:SID,did:DID,dev:devName(),cart:S.cart.length,models:S.cart.map(function(c){return 'CW '+c.id;}).join(', '),ver:window.VERSION||CW_VER,first:firstBeat,msgAck:lsGet('msgAck')||''};
   firstBeat=false;
   api('heartbeat',info,function(r){if(r&&r.pinReq&&EMP&&((lsGet('calcTok')||{}).emp!==EMP)){location.replace('./?brand=cw&gate=1');return;}if(!r||r.online===-1)refu();
     if(r&&r.blocked){if(r.reason==='roster'){try{localStorage.removeItem('calcEmp');sessionStorage.removeItem('calcEmpS');}catch(e){}}else lsPut('calcBlocked',1);location.href='./';return;}
@@ -1302,8 +1302,26 @@ function logQuote(){if(!window.API_URL||!S.cart.length)return;var T=totals();
   try{fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,keepalive:true}).catch(function(){});}catch(e){}}
 
 window.CW_TEST={buildPrint:buildPrint,gift:gift,totals:totals,S:S,calcItem:calcItem,render:render};  /* 점검용 */
-renderCats();render();startBeat();
+renderCats();render();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startBeat);else startBeat();   /* 버전(VERSION)은 아래 스크립트에서 정해져서 다 읽은 뒤 첫 접속 기록 */
 })();
+</script>
+<script>
+/* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
+var VERSION='v9.21';
+(function(){
+  var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
+  var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
+  var bar=document.createElement('div');bar.className='newver';bar.innerHTML='🔔 새 버전이 있어요 <small style="opacity:.7;font-weight:500"></small><button type="button">새로고침</button>';document.body.appendChild(bar);
+  var sm=bar.querySelector('small'),go=function(){try{var t=+sessionStorage.getItem('calcUpdT')||0;if(Date.now()-t<60000)return;sessionStorage.setItem('calcUpdT',String(Date.now()));}catch(e){}sm.textContent='업데이트 중…';setTimeout(function(){location.replace(location.pathname+'?v='+Date.now()+location.hash);},400);};
+  bar.querySelector('button').onclick=go;var T=null,snooze=0;
+  var lt=function(a,b){a=a.slice(1).split('.').map(Number);b=b.slice(1).split('.').map(Number);for(var i=0;i<Math.max(a.length,b.length);i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)<(b[i]||0);}return false;};
+  var w=0,busy=function(){var a=document.activeElement;return w<45&&((a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||document.querySelector('.modal.on,.drawer.on'));};
+  var auto=function(nv){if(T)return;var n=10;bar.classList.add('on');T=setInterval(function(){w++;if(busy()){sm.textContent=VERSION+' → '+nv+' · 입력이 끝나면 자동 업데이트';return;}n--;sm.textContent=VERSION+' → '+nv+' · '+n+'초 뒤 자동 업데이트 (담은 모델 유지)';if(n<=0){clearInterval(T);go();}},1000);};
+  var last=0,check=function(){if(!/github\.io$/.test(location.hostname)||!window.fetch||Date.now()<snooze)return;var now=Date.now();if(now-last<60000)return;last=now;
+    /* 작은 version.txt(몇 바이트)만 확인 — 화면 파일(수백 KB)을 2분마다 받지 않게. 없으면 예전처럼 화면 파일로 */fetch(location.pathname.replace(/[^\/]*$/,'')+'version.txt?vchk='+now,{cache:'no-store'}).then(function(r){return r.ok?r.text().then(function(x){return "var VERSION='"+x.trim()+"'";}):fetch(location.pathname+'?vchk='+now,{cache:'no-store'}).then(function(r2){return r2.ok?r2.text():'';});}).then(function(t){var m=/var VERSION='(v[0-9.]+)'/.exec(t||'');if(m&&lt(VERSION,m[1]))auto(m[1]);}).catch(function(){});};
+  setInterval(check,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});setTimeout(check,1500);
+})();
+/* ===== 버전 표시 끝 ===== */
 </script>
 </body>
 </html>
