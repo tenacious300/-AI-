@@ -930,7 +930,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 
     <div class="picked" id="picked">
       <div class="picked-h">
-        <div class="item-top"><div><b id="pkCode"></b><div class="meta" id="pkMeta"></div></div></div>
+        <div class="item-top"><span id="pkImg"></span><div><b id="pkCode"></b><div class="meta" id="pkMeta"></div></div></div>
       </div>
       <div class="lbl">관리 유형</div>
       <div class="chips" id="types"></div>
@@ -1013,6 +1013,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     <div id="sPhase"></div>
     <div class="btns">
       <button class="btn sm cap-btn" id="capBtn">📸 견적 캡처 <small>이미지 저장 · 카톡 전송</small></button>
+      <button class="btn sm" id="printBtn">🖨 견적 인쇄</button>
       <button class="btn sm" id="copyBtn">견적 복사</button>
       <button class="btn sm" id="resetBtn">초기화</button>
     </div>
@@ -1027,6 +1028,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <button class="btn pri" id="barBtn">결과 보기</button>
 </div>
 <div class="toast" id="toast"></div>
+<div id="printArea"></div>
 
 <script>
 (function(){var day=new Date().toISOString().slice(0,10);
@@ -1062,6 +1064,8 @@ var D=window.CW_DATA,MODELS=D.models,CARDS=D.cards;
 var CATS=[];MODELS.forEach(function(m){if(CATS.indexOf(m.cat)<0)CATS.push(m.cat);});
 function mById(id){for(var i=0;i<MODELS.length;i++)if(MODELS[i].id===id)return MODELS[i];return null;}
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return CARDS[i];return null;}
+var PIMG=window.TEST_MODE?'../cwimg/':'cwimg/';
+function pimg(m,sz,cls){return '<img class="'+(cls||'thumb')+'" src="'+PIMG+encodeURIComponent(m.id)+'.webp" alt="'+esc(m.name)+'" style="width:'+sz+'px;height:'+sz+'px;object-fit:contain;flex:none;background:#fff;border-radius:8px" loading="lazy" onerror="this.style.visibility=\'hidden\'">';}
 var QR_IMG=window.TEST_MODE?'../cwcard/':'cwcard/';
 function qrHtml(c,sz){return c.qr?'<a class="cwqr" href="'+esc(c.qr)+'" target="_blank" rel="noopener" title="'+esc(c.name)+' 신청"><img src="'+QR_IMG+'qr-'+c.id+'.png" alt="'+esc(c.name)+' 신청 QR" width="'+sz+'" height="'+sz+'"></a>':'<span class="cwqr none" style="width:'+sz+'px;height:'+sz+'px">QR<br>없음</span>';}
 var PROMO_NAME={half:'반값',w10k:'월 1만원'};
@@ -1105,7 +1109,7 @@ function totals(){var sim=simOn(),items=S.cart.map(function(c){return calcItem(c
 
 /* ---------- 모델 찾기 ---------- */
 function itemHtml(m){var tg=(m.promo?'<span class="tag g" style="margin-left:6px">'+PROMO_NAME[m.promo]+'</span>':'')+(canTasa(m)?'<span class="tag" style="margin-left:4px">타사보상</span>':'');
-  return '<div class="it" data-c="'+esc(m.id)+'"><div><b>'+esc(m.name)+tg+'</b><span>'+esc(m.id)+' · '+esc(m.cat)+'</span></div><div class="pr">월 '+won(minMon(m))+'~</div></div>';}
+  return '<div class="it" data-c="'+esc(m.id)+'"><div style="display:flex;gap:10px;align-items:center">'+pimg(m,44)+'<div><b>'+esc(m.name)+tg+'</b><span>'+esc(m.id)+' · '+esc(m.cat)+'</span></div></div><div class="pr">월 '+won(minMon(m))+'~</div></div>';}
 function norm(s){return String(s||'').toUpperCase().replace(/[\s_\-()]/g,'');}
 function search(q){q=norm(q);if(!q)return [];return MODELS.filter(function(m){
   var hay=[m.id,m.name,m.cat,m.sheet].concat(m.alias||[]).concat(m.rows.map(function(r){return r.erp;})).map(norm).join('|');return hay.indexOf(q)>=0;});}
@@ -1126,7 +1130,7 @@ function renderPick(){if(!PK){$('#picked').style.display='none';return;}
   var m=mById(PK.id),cares=[],terms=[];m.rows.forEach(function(r){if(cares.indexOf(r.care)<0)cares.push(r.care);if(r.care===PK.care&&terms.indexOf(r.t)<0)terms.push(r.t);});
   if(terms.indexOf(PK.t)<0)PK.t=terms[0];
   var ri=pkRow(),r=m.rows[ri];
-  $('#pkCode').textContent=m.name;
+  $('#pkCode').textContent=m.name;$('#pkImg').innerHTML=pimg(m,64);
   $('#pkMeta').innerHTML=esc(m.id)+' · '+esc(m.cat)+'<div class="cw-sheet">단가표: '+esc(m.sheet)+'</div>';
   $('#types').innerHTML=cares.map(function(c){return '<button class="chip '+(c===PK.care?'on':'')+'" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join('');
   $('#terms').innerHTML=terms.map(function(t){var rr=m.rows.filter(function(x){return x.care===PK.care&&x.t===t;})[0];return '<button class="chip '+(t===PK.t?'on':'')+'" data-v="'+t+'">'+t+'년 <small style="opacity:.75">(소유 '+rr.own+'년)</small></button>';}).join('');
@@ -1162,7 +1166,7 @@ function render(){save();
       if(it.pr==='tasa')tags.push(['🔁 '+TASA[m.tasaKind],'o']);
       if(r.flag||m.tasaKind==='ask')tags.push(['⚠️ 확인 중','gr']);
       var P=[];if(canNew(m,r))P.push(['new',PROMO_NAME[m.promo]]);if(canTasa(m))P.push(['tasa','타사보상']);P.push(['none','혜택 없음']);
-      return '<div class="item"><div class="item-h"><div class="item-top"><div><b>'+esc(m.name)+'</b><div class="meta">'+esc(r.erp)+'<br>'+r.t+'년 약정 · 소유권 '+r.own+'년 · '+esc(r.care)+'</div></div></div><button class="x" data-del="'+i+'" aria-label="삭제">✕</button></div>'
+      return '<div class="item"><div class="item-h"><div class="item-top">'+pimg(m,56)+'<div><b>'+esc(m.name)+'</b><div class="meta">'+esc(r.erp)+'<br>'+r.t+'년 약정 · 소유권 '+r.own+'년 · '+esc(r.care)+'</div></div></div><button class="x" data-del="'+i+'" aria-label="삭제">✕</button></div>'
         +'<div class="tags">'+tags.map(function(t){return '<span class="tag '+t[1]+'">'+esc(t[0])+'</span>';}).join('')+'</div>'
         +(P.length>1?'<div class="chips pchips" data-pi="'+i+'">'+P.map(function(p){return '<button class="chip '+(it.pr===p[0]?'on':'')+'" data-v="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div>':'')
         +'<div class="item-g"><div><span>정상가</span><b>'+(r.list?won(r.list):'-')+'</b></div><div><span>약정 할인가'+(T.sim?' (10% 후)':'')+'</span><b>'+won(it.base)+'</b></div><div class="hi"><span>첫 달</span><b>'+won(it.first)+'</b></div></div>'
@@ -1194,7 +1198,7 @@ function render(){save();
   else{$('#sCap').textContent='할인 적용 후 월 납부액';$('#sBig').textContent=won(0);$('#sSub').textContent='모델을 담으면 바로 계산돼요';}
   var h='';
   if(n){var row=function(l,v,c){return '<div><span>'+l+'</span><span class="'+(c||'')+'">'+v+'</span></div>';};
-    h+='<div class="sgrp"><div class="sg-h">💰 모델별 월 렌탈료</div>'+items.map(function(i){return row(esc(i.m.name)+' <small style="opacity:.7">'+i.r.t+'년</small>',i.first!==i.after?won(i.first)+' → '+won(i.after):won(i.first));}).join('')
+    h+='<div class="sgrp"><div class="sg-h">💰 모델별 월 렌탈료</div>'+items.map(function(i){return row('<span style="display:inline-flex;align-items:center;gap:6px">'+pimg(i.m,26,'sthumb')+esc(i.m.name)+'</span> <small style="opacity:.7">'+i.r.t+'년</small>',i.first!==i.after?won(i.first)+' → '+won(i.after):won(i.first));}).join('')
       +row('<b>합계 (첫 달)</b>','<b>'+won(T.firstPay)+'</b>')+'</div>';
     if(card&&T.tier)h+='<div class="sgrp"><div class="sg-h">💳 '+esc(card.name)+'</div>'+row('카드 월 할인 (첫 달)','−'+won(T.months[0].d),'minus')+row('<b>카드 적용 월 실 납부액</b>','<b>'+won(T.first)+'</b>')+'</div>';
     var G=gift(n,T.sim);h+='<div class="sgrp"><div class="sg-h">🎁 모바일 상품권</div>'+row('기본 상품권 (대당 3만원 × '+n+'대)',won(G.base),'plus')+(n>1?(G.multi?row('다품목 상품권 (대당 3만원 × '+n+'대)',won(G.multi),'plus'):row('다품목 상품권','동시구매 10%와 중복 불가')):'')+row('<b>상품권 합계</b>','<b>'+won(G.base+G.multi)+'</b>')+'<div class="snote" style="display:block">당월 설치 고객 익월 말일 발송 · 월 렌탈료에서 빼지 않았어요</div></div>';
@@ -1227,7 +1231,30 @@ function capQuote(){if(!S.cart.length){toast('담은 모델이 없어요');retur
   var b=$('#capBtn');b.disabled=true;b.dataset.t=b.innerHTML;b.innerHTML='📸 견적 이미지 만드는 중…';
   capShot().then(function(c){b.disabled=false;b.innerHTML=b.dataset.t;capSave(c);},function(){b.disabled=false;b.innerHTML=b.dataset.t;toast('이미지를 만들지 못했어요. 다시 눌러 주세요');});}
 $('#capBtn').onclick=capQuote;
-window.CW_TEST={gift:gift,totals:totals,S:S,calcItem:calcItem,render:render};  /* 점검용 */
+function staffLine(){var m=meGet(),br=m&&m.br?String(m.br).replace(/^전자랜드\s*/,''):'';return '<div class="staff">전자랜드'+(br?' '+esc(br):'')+(m&&m.name?' · 담당 <b>'+esc(m.name)+'</b>':'')+(EMP?'<small>('+esc(EMP)+')</small>':'')+'</div>';}
+function buildPrint(){var T=totals(),items=T.items,card=T.card,d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(),G=gift(items.length,T.sim);
+  var rows=items.map(function(i,k){var m=i.m,r=i.r,pr=i.pr==='new'?promoLabel(m,r):i.pr==='tasa'?TASA[m.tasaKind]:'';
+    return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:96px"><img class="pimg" src="'+PIMG+encodeURIComponent(m.id)+'.webp" alt=""></td><td><div class="pn">'+esc(m.name)+'</div>'+esc(r.erp)+'<br><span style="color:#555">'+r.t+'년 약정 · 소유권 '+r.own+'년 · '+esc(r.care)+'</span>'
+      +((T.sim||pr)?'<br><span style="color:#047857;font-size:11px">🎁 '+[T.sim?'동시구매 10%':'',pr].filter(Boolean).join(' · ')+'</span>':'')+'</td>'
+      +'<td class="r">'+(r.list?won(r.list):'-')+'</td><td class="r">'+won(r.p)+(i.base!==r.p?'<br><span style="color:#555;font-size:11px">10% 후 '+won(i.base)+'</span>':'')+'</td>'
+      +'<td class="r"><b>'+won(i.first)+'</b>'+(i.first!==i.after?'<br><span style="color:#555;font-size:11px">이후 '+won(i.after)+'</span>':'')+'</td></tr>';}).join('');
+  var segs=[];T.months.forEach(function(x){var l=segs[segs.length-1];if(l&&l.net===x.net)l.to=x.m;else segs.push({from:x.m,to:x.m,net:x.net});});
+  var L=[['렌탈료 합계 (첫 달)',won(T.firstPay)]];
+  if(card&&T.tier)L.push([esc(card.name)+' ('+T.tier[0]+'만↑) 월 할인','−'+won(T.months[0].d)]);
+  segs.forEach(function(s){L.push([s.from+'~'+s.to+'개월 월 실 납부액',won(s.net)]);});
+  L.push(['렌탈료 총액 ('+T.N+'개월)',won(T.payT)]);if(T.cardT)L.push(['카드 할인 총액','−'+won(T.cardT)]);L.push(['실부담 총액',won(T.netT)]);
+  L.push(['모바일 상품권'+(G.multi?' (기본 + 다품목)':' (기본)'),won(G.base+G.multi)]);
+  $('#printArea').innerHTML='<div class="pq"><div class="hd"><div><h1>코웨이 렌탈 견적서</h1><small>전자랜드 '+esc(D.label)+' 코웨이 운영안 기준 (행사 '+D.from.slice(5).replace('-','/')+'~'+D.to.slice(5).replace('-','/')+')</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'
+    +'<div class="cond"><span>2대 이상: <b>'+(items.length<2?'해당 없음':T.sim?'동시구매 10% 할인':'다품목 상품권')+'</b></span><span>제휴카드: <b>'+(card?esc(card.name)+(T.tier?' · 월 '+T.tier[0]+'만원↑':'')+(S.promo&&card.promoM?' · 12월 신규':''):'미사용')+'</b></span></div>'
+    +'<table><tr><th>No</th><th>제품</th><th>모델 · 계약</th><th>정상가</th><th>약정 할인가</th><th>월 납부</th></tr>'+rows+'</table>'
+    +'<div class="tot">'+L.map(function(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
+    +'<div class="em pay"><span>'+(card&&T.tier?'카드 적용 월 실 납부액 (첫 달)':'월 납부액 (첫 달)')+'</span><span>'+won(T.first)+'</span></div></div>'
+    +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 최종 금액과 행사 적용 여부는 계약 시 확인해 주세요.<br>※ 반값 · 월 1만원 · 타사보상 · 동시구매 · 제휴카드 추가할인은 기간 한정입니다. 제휴카드는 코웨이 렌탈료 자동이체가 필수입니다.<br>※ 모바일 상품권은 당월 설치 고객에게 익월 말일 발송됩니다.</div></div>';}
+function printQuote(){if(!S.cart.length){toast('담은 모델이 없어요');return;}buildPrint();
+  var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
+  Promise.race([Promise.all(imgs.map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r;});})),new Promise(function(r){setTimeout(r,5000);})]).then(function(){setTimeout(function(){window.print();},200);});}
+$('#printBtn').onclick=printQuote;
+window.CW_TEST={buildPrint:buildPrint,gift:gift,totals:totals,S:S,calcItem:calcItem,render:render};  /* 점검용 */
 renderCats();render();
 })();
 </script>
