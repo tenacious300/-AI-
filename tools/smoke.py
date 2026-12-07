@@ -59,7 +59,8 @@ async def run():
             for page, label, first in [('index.html', '삼성', "window.SUB_DATA&&SUB_DATA.models?SUB_DATA.models[0][0]:''"),
                                        ('index.html?price=next', '삼성 12월 단가 (12/01부터)', "window.SUB_DATA&&SUB_DATA.models&&/12월/.test(window.PRICE_BASE_LABEL||'')?SUB_DATA.models[0][0]:''"),
                                        ('lg.html', 'LG', "window.LG_DATA&&LG_DATA.m?LG_DATA.m[0][0]:''"),
-                                       ('cuckoo.html', '쿠쿠', "window.CK_DATA&&CK_DATA.m?CK_DATA.m[0][0]:''")]:
+                                       ('cuckoo.html', '쿠쿠', "window.CK_DATA&&CK_DATA.m?CK_DATA.m[0][0]:''")] + (
+                                      [('coway.html', '코웨이', "window.CW_DATA&&CW_DATA.models?CW_DATA.models[0].id:''")] if os.path.exists(os.path.join(ROOT, BASE, 'coway.html')) else []):
                 print('■', label, BASE + page)
                 ctx = await b.new_context(viewport={'width': 390, 'height': 844}, accept_downloads=True)
                 pg = await ctx.new_page(); errs = []

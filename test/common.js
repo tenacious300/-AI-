@@ -259,3 +259,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
   }
   if(document.readyState!=='loading')start();else document.addEventListener('DOMContentLoaded',start);
 })();
+
+/* 코웨이 버튼 (4번째 브랜드 · test 시안 2026-12-07): 위쪽 [삼성 LG 쿠쿠 코웨이] 색 · 휴대폰에서 4개가 들어가게 폭 조금 넓힘 */
+(function(){var st=document.createElement('style');st.textContent='.bsw button.on[data-b="cw"]{color:#0b7fd1}.brand-pick button.on[data-b="cw"]{border-color:#0b7fd1;background:#e8f3fc;color:#0b7fd1}@media(max-width:600px){.bsw{max-width:300px}.bsw button{padding:5px 4px;font-size:13px}}';(document.head||document.documentElement).appendChild(st);})();
