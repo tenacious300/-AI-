@@ -1325,6 +1325,8 @@ var CARDS=[
   {id:'hana',name:'쿠쿠 하나카드',tiers:[[30,13000,0]],baseM:60,promoM:0,fee:'1.2만원',ars:'1800-1316',img:'hana'}
 ];
 if(D.cards&&D.cards.length)CARDS=D.cards;
+/* 🧪 동욱 12/7: 쿠쿠 롯데카드 발급 ARS = 12월 제휴카드 안내 이미지 1577-8045 (엑셀은 1577-7182). 다음 달 엑셀이 다른 번호로 오면 이 줄 지우기 */
+if(window.TEST_MODE)CARDS.forEach(function(c){if(c.id==='lotte'&&c.ars==='1577-7182')c.ars='1577-8045';});
 var USAGES=uniq([30,40,70,80,120,150,160].concat([].concat.apply([],CARDS.map(function(c){return c.tiers.map(function(t){return t[0];});})))).sort(function(a,b){return a-b;});
 var CARD_IMG=window.TEST_MODE?'../ckcard/':'ckcard/';
 /* 🧪 카드 신청 QR (동욱 12/7: 12월 렌탈 제휴카드 안내 이미지의 QR 그대로 잘라 ckcard/qr-*.png · 하나는 QR 없음 → 홈페이지 신청) */

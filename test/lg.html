@@ -1516,21 +1516,21 @@ var CARDS=[
   {id:'hyundai',name:'현대 LG전자',tiers:[[40,8000,0],[80,12000,0],[120,16000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 2.0만원 · ☎ 1670-0442'},
   {id:'hana',name:'하나 플러스',tiers:[[30,13000,0],[70,17000,0],[100,20000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 2.3만원 · ☎ 1800-1264'},
   {id:'nh',name:'NH 올원 BEST',tiers:[[30,10000,0],[60,15000,0],[100,20000,0]],baseM:60,promoM:0,preCb:true,note:'유효기간 5년 · 연회비 1.5만 / 1.7만원 · 선납 결제는 카드 수령 후 가능 · ☎ 1644-2866'},
-  {id:'best',name:'광주/전북 베스트케어',tiers:[[30,8000,0],[100,20000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 1.4만 / 1.5만원 · ☎ 광주 1588-3109 · 전북 1588-2331'}
+  {id:'best',name:'광주/전북 베스트케어',tiers:[[30,8000,0],[100,20000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 1.4만 / 1.5만원 · ☎ 광주 1544-3109 · 전북 1588-2331'}
 ];
 var USAGES=[30,40,60,70,80,90,100,120,130,150,160,180,200];
 /* 카드 안내 (LG전자 제휴카드 안내 기준): 발급 방식 · 실적 인정 · 연회비 · 발급 ARS · 카드 이미지 */
 var CARD_X={
-  lotte:{img:'lotte',apply:'간편신청',apt:false,sub:false,fee:'20,000원',feeNote:'아멕스로 발급 필수',ars:'청약 신청 시 발급 가능',full:'롯데 LG 구독엔로카'},
+  lotte:{img:'lotte',apply:'간편신청',apt:false,sub:false,fee:'20,000원',feeNote:'아멕스로 발급 필수',ars:'1577-9469',full:'롯데 LG 구독엔로카'},
   woori:{img:'woori',apply:'개별신청',apt:false,sub:false,fee:'15,000원',ars:'1800-4137',full:'우리 LG전자 우리카드'},
-  shinhan:{img:'shinhan',apply:'간편신청',apt:false,sub:true,fee:'25,000원',feeNote:'해외겸용 카드 필수',ars:'청약 신청 시 발급 가능',full:'신한 LG전자 더구독케어'},
+  shinhan:{img:'shinhan',apply:'간편신청',apt:false,sub:true,fee:'25,000원',feeNote:'해외겸용 카드 필수',ars:'080-850-0117',full:'신한 LG전자 더구독케어'},
   kb:{img:'kb',apply:'개별신청',apt:true,sub:false,fee:'15,000원',ars:'1644-8639',full:'KB국민 LG전자카드',period:'72개월 (37~72개월은 기본할인 1만원)'},
   wooripl:{img:'wooripl',apply:'개별신청',apt:false,sub:true,fee:'25,000원',ars:'1800-0864',full:'우리 LG전자 우리 Platinum'},
   kn:{fee:'23,000 / 25,000원',ars:'1670-8982',full:'경남은행 LG전자 프리빌리지',color:'#64748b'},
   hyundai:{fee:'20,000원',ars:'1670-0442',full:'현대 LG전자',color:'#111827'},
   hana:{fee:'23,000원',ars:'1800-1264',full:'하나 플러스',color:'#0f766e'},
   nh:{fee:'15,000 / 17,000원',ars:'1644-2866',full:'NH 올원 BEST',color:'#15803d'},
-  best:{fee:'14,000 / 15,000원',ars:'광주 1588-3109 · 전북 1588-2331',full:'광주/전북 베스트케어',color:'#1d4ed8'}};
+  best:{fee:'14,000 / 15,000원',ars:'광주 1544-3109 · 전북 1588-2331',full:'광주/전북 베스트케어',color:'#1d4ed8'}};
 var LGCARD_IMG=window.TEST_MODE?'../lgcard/':'lgcard/';
 /* 🧪 카드 신청 QR (동욱 12/7: '구독 제휴카드 구독료 할인금액별 선택 가이드' 이미지의 QR을 잘라 lgcard/qr-*.png · NH · 광주/전북은 QR 없음) */
 var LG_QR=window.TEST_MODE?{shinhan:1,wooripl:1,woori:1,lotte:1,kb:1,kn:1,hyundai:1,hana:1}:{};
