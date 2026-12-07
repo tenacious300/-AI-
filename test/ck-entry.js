@@ -50,10 +50,11 @@
   document.head.appendChild(css);
   var box=document.createElement('div');box.className='ce';box.id='ceBox';
   box.innerHTML='<h3>모델명으로 바로 넣기<small>모델명 몇 글자 → 목록에서 고르기 → 담기 · 목록에 없는 모델도 모델명 + 판매가로</small></h3><div id="ceRows"></div><div id="ceDone" class="ce-dn" style="display:none"></div><button class="ce-add" type="button" id="ceAdd">+ 모델 한 줄 더 넣기</button>'
-    +'<div class="ce-h">구독은 ③ 담은 모델에 가장 긴 약정으로 담겨요(담은 뒤 바꿀 수 있어요). 일시불은 판매가를 넣으면 아래 일시불 견적에 더해지고, 다품목 캐시백 대상 모델이면 캐시백도 쿠쿠 계산기대로 붙어요.</div>';
+    +'<div class="ce-h">구독 · 일시불 모두 ③ 담은 모델에 담겨요. 구독은 가장 긴 약정으로 담기고(담은 뒤 바꿀 수 있어요), 일시불은 판매가를 넣으면 결제 금액에 더해지고 다품목 캐시백 대상이면 캐시백도 쿠쿠 계산기대로 붙어요.</div>';
   var cart=$('#cart');cart.parentNode.insertBefore(box,cart.nextSibling);
   var lt=document.createElement('div');lt.className='ce-lt';lt.id='ceLump';lt.style.display='none';
-  var mcb=$('#mcbInfo');mcb.parentNode.insertBefore(lt,mcb.nextSibling);
+  /* 동욱 12/7: 담은 모델에 구독 · 일시불 한 번에 → 일시불 견적은 ③ 담은 모델(#cart) 바로 아래 */
+  $('#cart').parentNode.insertBefore(lt,$('#cart').nextSibling);
   function row(r,i){var x=r.x||exact(r.q),manual=!x&&nz(r.q).length>=4,sub=r.k==='sub'&&x&&x.sub,info='';
     if(x)info='<span class="ok">✓ '+esc(x.cat)+(x.nm?' · '+esc(x.nm):'')+'</span>'+(sub?'<span>구독 월 '+won(x.mon)+'~</span>':x.lump?'<span>다품목 캐시백 대상 (일시불 '+won(x.cb)+')</span>':'<span>다품목 캐시백 대상 아님 · 판매가만</span>')+(!sub&&!r.p?'<span class="w">판매가를 넣어 주세요</span>':'');
     else if(manual)info='<span>목록에 없는 모델 · 일시불 판매가만 더해져요 (캐시백 없음)</span>'+(!r.p?'<span class="w">판매가를 넣어 주세요</span>':'');
@@ -95,20 +96,21 @@
   /* 담은 뒤: 상자 안에 알림 + 담긴 곳으로 이동 · 반짝 (동욱 12/7 '담기 누르면 어디로?') */
   function tgt(sub,code){if(sub){var it=$('#cart').querySelectorAll('.item');return it[it.length-1]||$('#cart');}var rw=[].filter.call(lt.querySelectorAll('.rw'),function(r){var b=r.querySelector('b');return r.querySelector('[data-lp]')&&b&&b.textContent===code;});return rw[rw.length-1]||lt;}
   function go(el){if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('ce-fl');void el.offsetWidth;el.classList.add('ce-fl');setTimeout(function(){el.classList.remove('ce-fl');},2600);}
-  function done(code,n,sub){var d=$('#ceDone');d.innerHTML='<span><b>✓ '+esc(code)+(n>1?' '+n+'대':'')+'</b> '+(sub?'구독으로 위 <b>담은 모델</b>에 담았어요':'일시불로 아래 <b>일시불 견적</b>에 담았어요')+'</span><button type="button">'+(sub?'위로 가서 보기 ↑':'아래로 가서 보기 ↓')+'</button>';d.style.display='flex';d.querySelector('button').onclick=function(){go(tgt(sub,code));};go(tgt(sub,code));}
+  function done(code,n,sub){var d=$('#ceDone');d.innerHTML='<span><b>✓ '+esc(code)+(n>1?' '+n+'대':'')+'</b> '+(sub?'구독으로 위 <b>담은 모델</b>에 담았어요':'일시불로 위 <b>담은 모델</b>에 담았어요')+'</span><button type="button">'+(sub?'위로 가서 보기 ↑':'위로 가서 보기 ↑')+'</button>';d.style.display='flex';d.querySelector('button').onclick=function(){go(tgt(sub,code));};go(tgt(sub,code));}
   /* 일시불 견적: 판매가 합 − 다품목 캐시백(일시불 품목) */
   function lumpBox(MC){sync();var L=S.lumps||[],items=L.map(function(n,i){var k=(MC&&MC.keep||[]).filter(function(e){return e.kind==='일시불'&&e.name===n;})[0];return {t:'L',i:i,code:n,cat:(lumpOfName(n)||[])[0]||'',p:E.lp[i]||0,cb:k?k.pay:0};})
       .concat(E.x.map(function(o,i){return {t:'X',i:i,code:o.code,cat:o.cat||'목록에 없는 모델',p:o.p||0,cb:0};}));
     var anyP=items.some(function(it){return it.p;});keep();LQ={items:items.filter(function(it){return it.p;}),pay:0,ben:0,dbl:!!(MC&&MC.dbl)};
-    if(!anyP){lt.style.display='none';return;}lt.style.display='';
+    NL=items.length;
+    if(!items.length){lt.style.display='none';return;}lt.style.display='';
     var pay=items.reduce(function(a,it){return a+it.p;},0),ben=MC&&L.length?(MC.lumpTot||0)+(MC.setTot||0):0;LQ.pay=pay;LQ.ben=ben;
-    lt.innerHTML='<h4>일시불 견적 (판매가 넣은 모델)</h4>'+items.map(function(it){var o=infoOf(it.code);return '<div class="rw'+(it.p?'':' need')+'"><span>'+(o?'<img class="th" src="'+esc(o.img)+'" alt="" loading="lazy">':'')+'<b>'+esc(it.code)+'</b> <small style="color:#6b7684">'+esc(it.cat)+'</small></span><span><input data-lp="'+it.t+'|'+it.i+'" inputmode="numeric" value="'+man0(it.p)+'" placeholder="판매가"> 원 '+(it.t==='X'?'<button class="x" data-lx="'+it.i+'" type="button">빼기</button>':'')+'</span></div>';}).join('')
+    lt.innerHTML='<h4>일시불 담은 모델 <small style="font-weight:500;color:#6b7684">판매가를 넣으면 결제 금액에 더해져요</small></h4>'+items.map(function(it){var o=infoOf(it.code);return '<div class="rw'+(it.p?'':' need')+'"><span>'+(o?'<img class="th" src="'+esc(o.img)+'" alt="" loading="lazy">':'')+'<b>'+esc(it.code)+'</b> <small style="color:#6b7684">'+esc(it.cat)+'</small></span><span><input data-lp="'+it.t+'|'+it.i+'" inputmode="numeric" value="'+man0(it.p)+'" placeholder="판매가"> 원 '+'<button class="x" data-lx="'+it.t+'|'+it.i+'" type="button" aria-label="빼기">✕</button>'+'</span></div>';}).join('')
       +'<div class="rw"><span>결제 금액 (판매가 합)</span><b>'+won(pay)+'</b></div>'
       +(ben?'<div class="rw"><span>다품목 캐시백 (일시불 품목'+(MC.dbl?' · 더블':'')+')</span><span class="mi">−'+won(ben)+'</span></div>':'')
-      +'<div class="tt"><span>일시불 최종가</span><b>'+won(pay-ben)+'</b></div>'
+      +(S.cust==='off'&&S.mode!=='lump'&&L.length?'<div class="rw" style="color:#b45309"><span>⚠ 지금 고객 조건이 <b>단건 계산</b>이라 다품목 캐시백이 빠져 있어요 (① 고객 조건에서 바꾸면 붙어요)</span></div>':'')+'<div class="tt"><span>일시불 최종가</span><b>'+won(pay-ben)+'</b></div>'
       +'<div class="n">다품목 캐시백은 쿠쿠 계산기 계산 그대로예요 (오른쪽 견적의 혜택에도 같은 금액이 들어 있어요 · 한 번만 지급). 판매가가 빈 품목은 결제 금액에 안 들어가요.</div>';}
   lt.addEventListener('change',function(e){var t=e.target;if(!t.dataset.lp)return;var a=t.dataset.lp.split('|'),v=+String(t.value).replace(/[^0-9]/g,'')||0;sync();if(a[0]==='L')E.lp[+a[1]]=v;else if(E.x[+a[1]])E.x[+a[1]].p=v;keep();render();});
-  lt.addEventListener('click',function(e){var t=e.target.closest('[data-lx]');if(!t)return;E.x.splice(+t.dataset.lx,1);keep();render();});
+  lt.addEventListener('click',function(e){var t=e.target.closest('[data-lx]');if(!t)return;var a=t.dataset.lx.split('|'),i=+a[1];sync();if(a[0]==='L'){S.lumps.splice(i,1);E.lp.splice(i,1);E.lc.splice(i,1);}else E.x.splice(i,1);keep();render();});
   /* 견적 인쇄: 일시불 견적(사진 · 판매가 · 다품목 캐시백 · 최종가)을 견적서에 붙임 · 일시불만 담아도 인쇄됨 (동욱 12/7) */
   var LQ={items:[],pay:0,ben:0};
   function lumpPrint(hasSub){if(!LQ.items.length)return '';
@@ -126,6 +128,8 @@
   var _pq=printQuote;printQuote=function(mode){if(S.cart.length)return _pq.apply(this,arguments);render();if(!LQ.items.length){toast('담은 모델이 없어요');return;}fuLog('print');fuLog('print:lumpOnly');buildPrint('basic');
     var imgs=[].slice.call($('#printArea').querySelectorAll('img'));Promise.race([Promise.all(imgs.map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r;});})),new Promise(function(r){setTimeout(r,5000);})]).then(function(){setTimeout(function(){window.print();},200);});};
   var pbn=$('#printBtn'),_pob=pbn.onclick;pbn.onclick=function(){if(!S.cart.length){render();if(LQ.items.length){printQuote('basic');return;}}return _pob.apply(this,arguments);};
+  var NL=0;function cnt(){var cc=$('#cartCnt');if(!cc)return;var nS=(S.cart||[]).length;cc.textContent=(nS+NL)?(nS&&NL?'구독 '+nS+' · 일시불 '+NL:NL?'일시불 '+NL+'개':nS+'개'):'';var ce=$('#cart .empty');if(ce)ce.style.display=NL?'none':'';}
+  var _rd=render;render=function(){var r=_rd.apply(this,arguments);try{cnt();}catch(e){}return r;};
   var _rl=renderLump;renderLump=function(MC){var r=_rl.apply(this,arguments);try{lumpBox(MC);}catch(e){console.error(e);}return r;};
   var rb=$('#resetBtn');if(rb)rb.addEventListener('click',function(){E={lp:[],x:[],lc:[]};keep();lt.style.display='none';});
   paint();render();
