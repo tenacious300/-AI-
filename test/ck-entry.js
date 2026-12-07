@@ -14,6 +14,7 @@
   function sync(){var L=S.lumps||[],lp=[],lc=[],used={};L.forEach(function(n,i){var j=-1;for(var k=0;k<E.lc.length;k++){if(!used[k]&&E.lc[k]===n){j=k;break;}}if(j>=0){used[j]=1;lp.push(E.lp[j]||0);}else lp.push(0);lc.push(n);});E.lp=lp;E.lc=lc;}
   var nz=function(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');};
   var man0=function(v){var n=+String(v).replace(/[^0-9]/g,'')||0;return n?n.toLocaleString('ko-KR'):'';};
+  function exact(q){var n=nz(q);if(n.length<4)return null;return hits(q).filter(function(h){return nz(h.code)===n;})[0]||null;}
   function hits(q){var n=nz(q),kw=String(q||'').replace(/\s/g,''),o=[],seen={};if(n.length<2&&kw.length<2)return o;
     D.m.forEach(function(m){if(o.length>=30)return;var f=infoOf(m[0]),c=D.cats[m[1]];if((n&&nz(m[0]).indexOf(n)>=0)||(kw.length>=2&&(c.replace(/\s/g,'').indexOf(kw)>=0||(f&&f.name.replace(/\s/g,'').indexOf(kw)>=0)))){seen[m[0]]=1;
       var mn=Math.min.apply(null,m[2].map(function(r){return r[R.fee];}));o.push({code:m[0],cat:c,nm:f?f.name:'',img:f?f.img:'',sub:1,mon:mn,lp:f?f.lump||0:0,s:nz(m[0])===n?0:nz(m[0]).indexOf(n)===0?1:2});}});
@@ -37,6 +38,8 @@
     +'.ce-ac div{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;cursor:pointer;font-size:13.5px}.ce-ac div.on,.ce-ac div:hover{background:#e6f7f5}'
     +'.ce-ac i{width:32px;height:32px;flex:none;border-radius:6px;background:#f2f4f6 center/contain no-repeat}.ce-ac .t{flex:1;min-width:0}.ce-ac .t b{display:block}.ce-ac .t small{color:#6b7684;font-size:12px}.ce-ac em{font-style:normal;font-weight:700;font-size:12.5px;white-space:nowrap}'
     +'.ce-add{width:100%;border:1.5px dashed #5eead4;background:#fff;color:#0f766e;font-weight:800;font-size:14px;padding:9px;border-radius:12px;cursor:pointer}'
+    +'.ce-dn{align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:8px;padding:9px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:13.5px;color:#065f46}.ce-dn button{margin-left:auto;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:700;padding:6px 10px;cursor:pointer}'
+    +'.ce-fl{animation:ceFl 2.4s ease}@keyframes ceFl{0%,40%{box-shadow:0 0 0 4px #f59e0b;background-color:#fffbeb}100%{box-shadow:0 0 0 0 transparent}}'
     +'.ce-h{font-size:12px;color:#5b6b70;margin-top:8px}'
     +'.ce-lt{border:2px solid #0f766e;border-radius:14px;padding:12px 14px;margin-top:14px;background:#fff}.ce-lt h4{margin:0 0 6px;font-size:15px;color:#0f766e}'
     +'.ce-lt .rw{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:3px 0}.ce-lt .rw .mi{color:#d22030;font-weight:700}.ce-lt .rw>span:last-child{white-space:nowrap;flex:none}.ce-lt .rw>span:first-child{min-width:0}.ce-lt .rw .x{border:0;background:none;color:#8b95a1;font-size:12px;padding:2px 4px;cursor:pointer}.ce-lt .rw input{width:120px;border:1px solid #d1d6db;border-radius:8px;padding:5px 8px;text-align:right;font-weight:600}'
@@ -45,12 +48,12 @@
     +'@media(max-width:620px){.ce-r{grid-template-columns:1fr 1fr}.ce-r input.m{grid-column:1/-1}.ce-r .ce-tg{grid-column:1/-1}.ce-r input.p{grid-column:1/-1}.ce-go{grid-column:2}.ce-lt .rw input{width:96px}}';
   document.head.appendChild(css);
   var box=document.createElement('div');box.className='ce';box.id='ceBox';
-  box.innerHTML='<h3>모델명으로 바로 넣기<small>모델명 몇 글자 → 목록에서 고르기 → 담기 · 목록에 없는 모델도 모델명 + 판매가로</small></h3><div id="ceRows"></div><button class="ce-add" type="button" id="ceAdd">+ 모델 한 줄 더 넣기</button>'
+  box.innerHTML='<h3>모델명으로 바로 넣기<small>모델명 몇 글자 → 목록에서 고르기 → 담기 · 목록에 없는 모델도 모델명 + 판매가로</small></h3><div id="ceRows"></div><div id="ceDone" class="ce-dn" style="display:none"></div><button class="ce-add" type="button" id="ceAdd">+ 모델 한 줄 더 넣기</button>'
     +'<div class="ce-h">구독은 ③ 담은 모델에 가장 긴 약정으로 담겨요(담은 뒤 바꿀 수 있어요). 일시불은 판매가를 넣으면 아래 일시불 견적에 더해지고, 다품목 캐시백 대상 모델이면 캐시백도 쿠쿠 계산기대로 붙어요.</div>';
   var cart=$('#cart');cart.parentNode.insertBefore(box,cart.nextSibling);
   var lt=document.createElement('div');lt.className='ce-lt';lt.id='ceLump';lt.style.display='none';
   var mcb=$('#mcbInfo');mcb.parentNode.insertBefore(lt,mcb.nextSibling);
-  function row(r,i){var x=r.x,manual=!x&&nz(r.q).length>=4,sub=r.k==='sub'&&x&&x.sub,info='';
+  function row(r,i){var x=r.x||exact(r.q),manual=!x&&nz(r.q).length>=4,sub=r.k==='sub'&&x&&x.sub,info='';
     if(x)info='<span class="ok">✓ '+esc(x.cat)+(x.nm?' · '+esc(x.nm):'')+'</span>'+(sub?'<span>구독 월 '+won(x.mon)+'~</span>':x.lump?'<span>다품목 캐시백 대상 (일시불 '+won(x.cb)+')</span>':'<span>다품목 캐시백 대상 아님 · 판매가만</span>')+(!sub&&!r.p?'<span class="w">판매가를 넣어 주세요</span>':'');
     else if(manual)info='<span>목록에 없는 모델 · 일시불 판매가만 더해져요 (캐시백 없음)</span>'+(!r.p?'<span class="w">판매가를 넣어 주세요</span>':'');
     var ok=sub||((x||manual)&&+String(r.p).replace(/[^0-9]/g,'')>0);
@@ -83,11 +86,15 @@
     if(e.target.closest('[data-go]'))add(i);});
   $('#ceAdd').onclick=function(){ER.push(R0());paint(ER.length-1);};
   function bestRow(m){var mx=Math.max.apply(null,m[2].map(function(r){return r[R.term];}));return m[2].filter(function(r){return r[R.term]===mx;}).sort(function(a,b){return a[R.fee]-b[R.fee];})[0];}
-  function add(i){var r=ER[i];if(!r)return;var x=r.x,code=x?x.code:r.q.trim().toUpperCase(),p=+String(r.p).replace(/[^0-9]/g,'')||0,sub=r.k==='sub'&&x&&x.sub,n=r.n;
+  function add(i){var r=ER[i];if(!r)return;var x=r.x||exact(r.q),code=x?x.code:r.q.trim().toUpperCase(),p=+String(r.p).replace(/[^0-9]/g,'')||0,sub=x&&x.sub&&(r.k==='sub'||(!r.x&&!p)),n=r.n;
     if(sub){var m=BY[code];if(!m)return;var b=bestRow(m);for(var k=0;k<n;k++)S.cart.push({code:code,term:b[R.term],care:b[R.care]});fuLog('add');fuLog('add:name');}
     else{if(!p){toast('판매가를 넣어 주세요');return;}sync();for(var j=0;j<n;j++){if(lumpOfName(code)){S.lumps.push(code);E.lc.push(code);E.lp.push(p);}else E.x.push({code:code,cat:x?x.cat:'',p:p});}fuLog('add:lump');keep();}
     ER.splice(i,1);if(!ER.some(function(z){return !z.q;}))ER.push(R0());var fi=0;ER.forEach(function(z,k){if(!z.q&&!fi)fi=k;});
-    render();paint(fi);toast(code+' '+(n>1?n+'대 ':'')+(sub?'구독으로':'일시불로')+' 담았어요');}
+    render();paint(fi);toast(code+' '+(n>1?n+'대 ':'')+(sub?'구독으로':'일시불로')+' 담았어요');done(code,n,sub);}
+  /* 담은 뒤: 상자 안에 알림 + 담긴 곳으로 이동 · 반짝 (동욱 12/7 '담기 누르면 어디로?') */
+  function tgt(sub,code){if(sub){var it=$('#cart').querySelectorAll('.item');return it[it.length-1]||$('#cart');}var rw=[].filter.call(lt.querySelectorAll('.rw'),function(r){var b=r.querySelector('b');return r.querySelector('[data-lp]')&&b&&b.textContent===code;});return rw[rw.length-1]||lt;}
+  function go(el){if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('ce-fl');void el.offsetWidth;el.classList.add('ce-fl');setTimeout(function(){el.classList.remove('ce-fl');},2600);}
+  function done(code,n,sub){var d=$('#ceDone');d.innerHTML='<span><b>✓ '+esc(code)+(n>1?' '+n+'대':'')+'</b> '+(sub?'구독으로 위 <b>담은 모델</b>에 담았어요':'일시불로 아래 <b>일시불 견적</b>에 담았어요')+'</span><button type="button">'+(sub?'위로 가서 보기 ↑':'아래로 가서 보기 ↓')+'</button>';d.style.display='flex';d.querySelector('button').onclick=function(){go(tgt(sub,code));};go(tgt(sub,code));}
   /* 일시불 견적: 판매가 합 − 다품목 캐시백(일시불 품목) */
   function lumpBox(MC){sync();var L=S.lumps||[],items=L.map(function(n,i){var k=(MC&&MC.keep||[]).filter(function(e){return e.kind==='일시불'&&e.name===n;})[0];return {t:'L',i:i,code:n,cat:(lumpOfName(n)||[])[0]||'',p:E.lp[i]||0,cb:k?k.pay:0};})
       .concat(E.x.map(function(o,i){return {t:'X',i:i,code:o.code,cat:o.cat||'목록에 없는 모델',p:o.p||0,cb:0};}));
