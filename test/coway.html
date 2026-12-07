@@ -887,6 +887,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 .tblw table{border-collapse:collapse;width:100%;font-size:13px}
 .tblw th,.tblw td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
 .tblw th{background:var(--soft)}
+.cwqr{display:inline-block;line-height:0}.cwqr img{display:block;border-radius:6px;background:#fff;border:1px solid var(--line)}
+.cwqr.none{display:inline-flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.2;color:var(--sub);background:var(--soft);border-radius:6px}
+.cwqr-b{flex:none;text-align:center}.cwqr-b small{display:block;font-size:11px;color:var(--sub);margin-top:3px}
 </style>
 </head>
 <body>
@@ -961,7 +964,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
       <label class="switch"><input type="checkbox" id="promoOn" checked> 12월 신규 발급 고객 (2026년 6~11월 그 카드사 이용 없음)</label>
       <div id="cardInfo"></div>
     </div>
-    <details class="fold" id="cardFold">
+    <details class="fold" id="cardFold" open>
       <summary>코웨이 제휴카드 12월 혜택표</summary>
       <div class="tblw" id="cardTbl" style="margin-top:10px"></div>
     </details>
@@ -1059,6 +1062,8 @@ var D=window.CW_DATA,MODELS=D.models,CARDS=D.cards;
 var CATS=[];MODELS.forEach(function(m){if(CATS.indexOf(m.cat)<0)CATS.push(m.cat);});
 function mById(id){for(var i=0;i<MODELS.length;i++)if(MODELS[i].id===id)return MODELS[i];return null;}
 function cardById(id){for(var i=0;i<CARDS.length;i++)if(CARDS[i].id===id)return CARDS[i];return null;}
+var QR_IMG=window.TEST_MODE?'../cwcard/':'cwcard/';
+function qrHtml(c,sz){return c.qr?'<a class="cwqr" href="'+esc(c.qr)+'" target="_blank" rel="noopener" title="'+esc(c.name)+' 신청"><img src="'+QR_IMG+'qr-'+c.id+'.png" alt="'+esc(c.name)+' 신청 QR" width="'+sz+'" height="'+sz+'"></a>':'<span class="cwqr none" style="width:'+sz+'px;height:'+sz+'px">QR<br>없음</span>';}
 var PROMO_NAME={half:'반값',w10k:'월 1만원'};
 var TASA={ice2:'타사보상 10% + 1년 월 2만원',p10:'타사보상 10%',air:'타사보상 10% (엘지 · 삼성 · 위닉스)'};
 function canNew(m,r){return !!(m.promo&&r.pm);}
@@ -1173,14 +1178,14 @@ function render(){save();
   $('#usage').innerHTML=UV.map(function(u){return '<button class="chip sm '+(S.usage===u?'on':'')+'" data-v="'+u+'">'+u+'만↑</button>';}).join('');
   $('#promoOn').checked=!!S.promo;
   if(card){var tr=T.tier,miss=items.filter(function(i){return i.m.cards.indexOf(card.id)<0;});
-    $('#cardInfo').innerHTML='<div class="info">'+(tr?'<div class="t">'+esc(card.name)+' · '+tr[0]+'만원↑ 구간</div><div class="v">월 '+won(tr[1]+(S.promo&&card.promoM?tr[2]:0))+' 할인</div><div class="t">기본 '+won(tr[1])+(tr[2]&&card.promoM?(S.promo?' + 12월 신규 '+won(tr[2])+' ('+card.promoM+'개월)':' (12월 신규 '+won(tr[2])+' 미적용)'):'')+'</div>'
-        :'<div class="t">'+esc(card.name)+'</div><div class="v" style="font-size:15px">월 '+card.tiers[0][0]+'만원 이상 쓰면 할인돼요</div>')+'</div>'
+    $('#cardInfo').innerHTML='<div class="info" style="display:flex;gap:14px;align-items:center"><div style="flex:1;min-width:0">'+(tr?'<div class="t">'+esc(card.name)+' · '+tr[0]+'만원↑ 구간</div><div class="v">월 '+won(tr[1]+(S.promo&&card.promoM?tr[2]:0))+' 할인</div><div class="t">기본 '+won(tr[1])+(tr[2]&&card.promoM?(S.promo?' + 12월 신규 '+won(tr[2])+' ('+card.promoM+'개월)':' (12월 신규 '+won(tr[2])+' 미적용)'):'')+'</div>'
+        :'<div class="t">'+esc(card.name)+'</div><div class="v" style="font-size:15px">월 '+card.tiers[0][0]+'만원 이상 쓰면 할인돼요</div>')+'</div><div class="cwqr-b">'+qrHtml(card,96)+'<small>'+(card.qr?'카드 신청 QR':'자료에 QR 없음')+'</small></div></div>'
       +'<div class="note">연회비 '+esc(card.fee)+' · 신청 '+esc(card.ars)+(card.extra?' · '+esc(card.extra):'')+'</div>'
       +(card.flag?'<div class="warn"><span class="flag">확인 필요</span> '+esc(card.flag)+'</div>':'')
       +(miss.length?'<div class="warn">'+miss.map(function(i){return esc(i.m.name);}).join(', ')+' 단가표에는 '+esc(card.short)+'카드가 안 적혀 있어요 · 매장 담당자 확인</div>':'')
       +'<div class="note">카드 할인은 고객의 코웨이 렌탈료 합계에서 한 번 빠져요 (월 납부액보다 크면 0원까지만)</div>';}
   else $('#cardInfo').innerHTML='';
-  $('#cardTbl').innerHTML='<table><tr><th>카드</th><th>전월실적</th><th>기본</th><th>12월 신규</th><th>합계</th></tr>'+CARDS.map(function(c){return c.tiers.map(function(t,j){return '<tr>'+(j?'':'<td rowspan="'+c.tiers.length+'"><b>'+esc(c.short)+'</b><br><small>'+(c.promoM?c.promoM+'개월':'-')+'</small></td>')+'<td>'+t[0]+'만↑</td><td>'+won(t[1])+'</td><td>'+(t[2]&&c.promoM?'+'+won(t[2]):'-')+'</td><td><b>'+won(t[1]+(c.promoM?t[2]:0))+'</b></td></tr>';}).join('');}).join('')+'</table>';
+  $('#cardTbl').innerHTML='<table><tr><th>카드</th><th>신청 QR</th><th>전월실적</th><th>기본</th><th>12월 신규</th><th>합계</th></tr>'+CARDS.map(function(c){return c.tiers.map(function(t,j){return '<tr>'+(j?'':'<td rowspan="'+c.tiers.length+'"><b>'+esc(c.short)+'</b><br><small>'+(c.promoM?c.promoM+'개월':'-')+'</small></td><td rowspan="'+c.tiers.length+'">'+qrHtml(c,64)+'</td>')+'<td>'+t[0]+'만↑</td><td>'+won(t[1])+'</td><td>'+(t[2]&&c.promoM?'+'+won(t[2]):'-')+'</td><td><b>'+won(t[1]+(c.promoM?t[2]:0))+'</b></td></tr>';}).join('');}).join('')+'</table>';
   /* 요약 */
   var head=n?items.map(function(i){return i.m.name;}).join(' + '):'';
   $('#sHead').textContent=head;
