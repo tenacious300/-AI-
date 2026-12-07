@@ -1455,7 +1455,9 @@ function totals(items){var card=CARDS.filter(function(c){return c.id===S.card;})
   t.MC=items.MC||multiCB([]);t.cb+=t.MC.lumpTot+t.MC.setTot;
   t.first=items.reduce(function(a,i){return a+payAt(i,1);},0);t.net=Math.max(0,t.first-t.firstCard);
   t.feelN=t.n?Math.max.apply(null,items.map(function(i){return i.N;})):0;t.sameN=items.every(function(i){return i.N===t.feelN;});
-  t.feelT=t.totPay-t.cardTot-(t.cb-t.MC.lumpTot-t.MC.setTot);t.feelM=t.feelN?Math.round(t.feelT/t.feelN/10)*10:0;return t;}
+  t.feelT=t.totPay-t.cardTot-(t.cb-t.MC.lumpTot-t.MC.setTot);
+  /* 동욱 12/7: 일시불 비교 · 인쇄에서는 다품목 캐시백을 일시불 쪽에 (구독 실부담엔 안 뺌) */
+  t.feelL=t.totPay-t.cardTot;t.feelM=t.feelN?Math.round(t.feelT/t.feelN/10)*10:0;return t;}
 function render(){if(S.card!=='none'&&!cardById(S.card))S.card='none';save();
   var items=calcItems(),n=items.length,t=totals(items),card=t.card,cs=t.cs;
   renderCond(n);renderLump(t.MC);
@@ -1511,7 +1513,7 @@ function render(){if(S.card!=='none'&&!cardById(S.card))S.card='none';save();
     if(t.cb||t.half)h+='<div class="sgrp"><div class="sg-h">🎁 구독 혜택</div>'+(t.half?row('반값 기간 절감액','+'+won(t.half),'plus'):'')
       +t.MC.keep.filter(function(e){return e.pay;}).map(function(e){return row(esc(e.name)+' <small style="opacity:.7">('+e.kind+(e.x2?' · 더블':'')+')</small>','+'+won(e.pay),'plus');}).join('')
       +t.MC.sets.map(function(x){return row('🎯 동시구매 '+esc(x.name),'+'+won(x.tot),'plus');}).join('')+'</div>';
-    var LP=lumpCalc(items,feelT,feelN);
+    var LP=lumpCalc(items,t.feelL,feelN);
     h+='<button class="stog lump-b" id="lTog" type="button">'+(S.lumpOn?'⚖️ 일시불 비교 끄기 ▴':'⚖️ 일시불 구매와 비교 <small style="font-weight:500;opacity:.8">(선택)</small> ▾')+'</button>';
     if(S.lumpOn){
       h+='<div class="sgrp lump-g"><div class="lp-h"><b>⚖️ 일시불 구매 vs 구독</b><span>'+yy+'</span></div>'
@@ -1519,7 +1521,7 @@ function render(){if(S.card!=='none'&&!cardById(S.card))S.card='none';save();
           return '<div class="lumpin"><span>'+esc(it.code)+'<small>'+src+'</small></span><label class="lp-iw"><input type="text" inputmode="numeric" data-lump="'+i+'" value="'+(it.lump?it.lump.toLocaleString():'')+'" placeholder="0" aria-label="'+esc(it.code)+' 일시불 구매가"><em>원</em></label></div>';}).join('');
       if(LP.ok)h+=(function(L,T,d,dm,why){var mx=Math.max(L,T)||1,a=Math.abs(d),pct=L?Math.round(a/L*100):0,bar=function(lb,v,c){return '<div class="lp-b"><div class="lp-bh"><span>'+lb+'</span><b>'+won(v)+'</b></div><div class="lp-tr"><i class="'+c+'" style="width:'+Math.max(3,Math.round(v/mx*100))+'%"></i></div></div>';};
           return '<div class="lp-viz">'+bar('일시불 구매',L,'l')+bar('구독 총 실부담 <small>('+why+')</small>',T,'s')+'</div>'
-            +'<div class="lp-vd '+(d>0?'up':'dn')+'"><span class="ic">'+(d>0?'!':'✓')+'</span><div><b>구독이 <em>'+won(a)+'</em> '+(d>0?'더 들어요':'덜 들어요')+'</b><small>월 '+won(Math.abs(dm))+' 차이 · 일시불 대비 '+pct+'% '+(d>0?'높아요':'낮아요')+'</small></div></div>';})(LP.L,feelT,LP.diff,LP.diffM,'카드 · 캐시백 반영')
+            +'<div class="lp-vd '+(d>0?'up':'dn')+'"><span class="ic">'+(d>0?'!':'✓')+'</span><div><b>구독이 <em>'+won(a)+'</em> '+(d>0?'더 들어요':'덜 들어요')+'</b><small>월 '+won(Math.abs(dm))+' 차이 · 일시불 대비 '+pct+'% '+(d>0?'높아요':'낮아요')+'</small></div></div>';})(LP.L,t.feelL,LP.diff,LP.diffM,'카드 반영 · 다품목 캐시백은 일시불 쪽')
           +'<div class="snote" style="display:block">구독은 계약 기간 관리 서비스와 무상 A/S가 들어있습니다. 단순 금액 비교예요.</div>';
       else h+='<div class="snote" style="display:block">담은 모델의 구매가를 모두 입력하면 비교돼요 ('+LP.have+' / '+n+')</div>';
       h+='</div>';}
@@ -1602,7 +1604,7 @@ function buildPrint(mode){
   var T=[['기본 구독료 합계 (월)',won(sumMon)],['할인 후 월 납부액',won(sumMon2)],['약정 · 패키지 · 반값 할인 총액','−'+won(sumDisc)]];
   if(card&&cs.tier){T.push([card.name+' ('+S.usage+'만↑) 월 할인','−'+won(f)]);T.push(['카드 할인 총액','−'+won(cardTot)]);}
   if(S.cust!=='off'&&S.lumps&&S.lumps.length)T.push(['일시불 품목 (다품목)',esc(S.lumps.join(', '))]);
-  if(cb)T.push(['다품목 캐시백'+(t.MC.dbl?' (더블 2배)':'')+(t.MC.setTot?' · 동시구매 세트 포함':''),'+'+won(cb)]);
+  if(cb)T.push(['다품목 캐시백'+(t.MC.dbl?' (더블 2배)':'')+(t.MC.setTot?' · 동시구매 세트 포함':'')+' <small>→ 일시불 쪽에서 차감</small>','+'+won(cb)]);
   T.push(['고객 총 혜택',won(sumDisc+cardTot+cb)]);
   var html='<div class="pq"><div class="hd"><div><h1>쿠쿠 구독 견적서</h1><small>전자랜드 쿠쿠 구독 '+esc(meta.label||'')+' 기준</small></div><div style="text-align:right"><small>견적일 '+ds+'</small>'+staffLine()+'</div></div>'
     +'<div class="cond"><span>패키지: <b>'+(pkgOn()?items.length+'대 동시 구독':'미적용')+'</b></span><span>제휴카드: <b>'+(card?esc(card.name)+' · 월 '+S.usage+'만원↑':'미사용')+'</b></span></div>'
@@ -1611,20 +1613,20 @@ function buildPrint(mode){
     +'<div class="em pay"><span>'+(card&&cs.tier?'카드 적용 월 실 납부액 (첫 달)':'월 납부액 (첫 달)')+'</span><span>'+won(t.net)+'</span></div></div>'
     +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 구독 가능 여부와 최종 금액은 계약 시 확인해 주세요.<br>※ 반값 할인 · 패키지 할인 · 다품목 캐시백 · 제휴카드 추가할인은 기간 한정입니다.<br>※ 다품목 캐시백은 일시불 품목이 1개 이상 포함돼야 지급되며(구독+구독 지급 불가), 대상카드(삼성 · 롯데 · 신한 · 농협 · 우리) 결제 · 인도 기준 익월 반영입니다.</div></div>';
   if(mode==='lump'){
-    var fN=t.feelN,sameN=t.sameN,fT=t.feelT,totPay=t.totPay;
+    var fN=t.feelN,sameN=t.sameN,fT=t.feelL,totPay=t.totPay;
     var LP=lumpCalc(items,fT,fN),ys=items.map(function(i){return i.y;}),yMin=Math.min.apply(null,ys),yMax=Math.max.apply(null,ys),yTxt=yMin===yMax?yMax+'년':yMin+'~'+yMax+'년';
-    var benefit=sumDisc+cardTot+cb,lr=function(a,b,c){return '<div class="fr'+(c?' '+c:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';};
+    var benefit=sumDisc+cardTot,lr=function(a,b,c){return '<div class="fr'+(c?' '+c:'')+'"><span>'+a+'</span><span>'+b+'</span></div>';};
     var lh='<div class="lump"><h3>💙 일시불 대신 구독을 추천드리는 이유 <small>('+(sameN?'':'최장 ')+fN+'개월 기준)</small></h3>'
       +'<div class="why">'
         +'<div><span>목돈 부담</span><b>0원</b><small>일시불은 '+won(LP.L)+'</small></div>'
         +'<div><span>매달 내는 금액</span><b>월 '+won(t.net)+'</b><small>'+(card&&cs.tier?'제휴카드 적용 첫 달 기준':'할인 적용 기준')+'</small></div>'
-        +'<div><span>구독 혜택 합계</span><b>'+won(benefit)+'</b><small>할인 · 카드 · 캐시백</small></div>'
+        +'<div><span>구독 혜택 합계</span><b>'+won(benefit)+'</b><small>할인 · 카드 (다품목 캐시백은 일시불 쪽)</small></div>'
         +'<div class="hl"><span>관리 · 무상 A/S</span><b>'+yTxt+' 포함</b><small>계약 기간 내내 관리 걱정 없이</small></div>'
       +'</div>'
       +'<table><tr><th>모델</th><th class="sub">구독 <small>(월 납부 × 기간)</small></th><th>일시불 구매가</th></tr>'
       +items.map(function(i){return '<tr><td><b>'+esc(i.code)+'</b> <small>'+termTxt(i.N)+'</small></td><td class="r sub"><small>월 '+won(i.mon2)+' × '+i.N+'개월'+(i.hm?' (처음 '+i.hm+'개월 반값)':'')+' =</small> <b>'+won(i.pay)+'</b></td><td class="r">'+won(i.lump||0)+'</td></tr>';}).join('')
       +'<tr class="lsum"><td>합계</td><td class="r sub"><b>'+won(totPay)+'</b></td><td class="r"><b>'+won(LP.L)+'</b></td></tr></table>'
-      +'<div class="calc"><div>'+lr('구독 총 납부액',won(totPay))+(cardTot?lr('− 제휴카드 할인','−'+won(cardTot)):'')+(cb?lr('− 다품목 캐시백','−'+won(cb)):'')
+      +'<div class="calc"><div>'+lr('구독 총 납부액',won(totPay))+(cardTot?lr('− 제휴카드 할인','−'+won(cardTot)):'')
         +lr('<b>= 구독 실부담</b>','<b>'+won(fT)+'</b>')+'</div><div>'+lr('일시불 구매가',won(LP.L))+'</div></div>'
       +(function(L,T){var mx=Math.max(L,T)||1,d=T-L,w=function(v){return Math.max(2,Math.round(v/mx*100));};
         return '<div class="pbars"><div class="pb"><span>일시불 구매가</span><div class="pt"><i class="l" style="width:'+w(L)+'%"></i></div><b>'+won(L)+'</b></div>'
