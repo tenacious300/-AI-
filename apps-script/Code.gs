@@ -898,10 +898,10 @@ function getBest(arg) {
   var days = [1, 7, 30].indexOf(Number(arg && arg.days)) >= 0 ? Number(arg.days) : 7;
   // brand 'lg' → LG 계산기에서 보낸 모델('LG--' 접두어)만, 그 외에는 삼성 모델만
   // brand 'ck' → 쿠쿠 계산기 모델('CK--' 접두어)만
-  var br = String(arg && arg.brand), lg = br === 'lg', kk = br === 'ck';
-  var cache = CacheService.getScriptCache(), ck = 'best_' + (lg ? 'lg_' : kk ? 'ck_' : '') + days, c = cache.get(ck);
+  var br = String(arg && arg.brand), lg = br === 'lg', kk = br === 'ck', cw = br === 'cw';   // brand 'cw' → 코웨이 계산기 모델('CW--' 접두어)만
+  var cache = CacheService.getScriptCache(), ck = 'best_' + (lg ? 'lg_' : kk ? 'ck_' : cw ? 'cw_' : '') + days, c = cache.get(ck);
   if (c) return JSON.parse(c);
-  var pick = function (rows) { return rows.filter(function (r) { var k = String(r[0]); return lg ? k.indexOf('LG--') === 0 : kk ? k.indexOf('CK--') === 0 : (k.indexOf('LG--') !== 0 && k.indexOf('CK--') !== 0); }); };
+  var pick = function (rows) { return rows.filter(function (r) { var k = String(r[0]); return lg ? k.indexOf('LG--') === 0 : kk ? k.indexOf('CK--') === 0 : cw ? k.indexOf('CW--') === 0 : (k.indexOf('LG--') !== 0 && k.indexOf('CK--') !== 0 && k.indexOf('CW--') !== 0); }); };
   var cur = pick(mvRank_(mvAgg_(mvDay_(days - 1), mvDay_(0)))), prev = pick(mvRank_(mvAgg_(mvDay_(days * 2 - 1), mvDay_(days))));
   var pr = {}; prev.forEach(function (r, i) { pr[r[0]] = i + 1; });
   var res = { days: days, at: Utilities.formatDate(new Date(), TZ, 'HH:mm'),
@@ -963,7 +963,7 @@ function termsAgree(arg) {
   arg = arg || {};
   var emp = cleanEmp_(arg.emp);
   if (!emp) return { ok: false };
-  var me = meInfo_(emp) || {}, b = { ss: '삼성', lg: 'LG', ck: '쿠쿠' }[arg.b] || '';
+  var me = meInfo_(emp) || {}, b = { ss: '삼성', lg: 'LG', ck: '쿠쿠', cw: '코웨이' }[arg.b] || '';
   var lock = LockService.getScriptLock();
   try { lock.waitLock(5000); } catch (e) {}
   try {
@@ -1050,10 +1050,15 @@ function fuFlush_(cache) {
 function fuKey_(k, brand) {
   k = String(k);
   if (k === 'lg') return null;   // 예전 LG 입장 표시
-  var isLg = k.indexOf('L_') === 0, isCk = k.indexOf('K_') === 0, b = isLg ? 'lg' : isCk ? 'ck' : 'ss';   // 쿠쿠 화면 기록은 'K_' 접두어
+  var isLg = k.indexOf('L_') === 0, isCk = k.indexOf('K_') === 0, isCw = k.indexOf('W_') === 0, b = isLg ? 'lg' : isCk ? 'ck' : isCw ? 'cw' : 'ss';   // 쿠쿠 화면 기록은 'K_' · 코웨이는 'W_' 접두어
   if (brand && brand !== b) return null;
-  return isLg || isCk ? k.slice(2) : k;
+  return isLg || isCk || isCw ? k.slice(2) : k;
 }
+/** 기능 이름 → 브랜드 번호 (0 삼성 · 1 LG · 2 쿠쿠 · 3 코웨이) 와 접두어 뗀 이름 */
+var FU_BN = 4;
+function fuBi_(k) { k = String(k); return (k === 'lg' || k.indexOf('L_') === 0) ? 1 : k.indexOf('K_') === 0 ? 2 : k.indexOf('W_') === 0 ? 3 : 0; }
+function fuBare_(k) { k = String(k); return /^(L|K|W)_/.test(k) ? k.slice(2) : k; }
+function zeros_(n) { var a = []; for (var i = 0; i < n; i++) a.push(0); return a; }
 function fuAgg_(from, to, brand) {
   var out = {}, sh = fuSheet_(), n = sh.getLastRow();
   var addRow = function (d, k, c, emps) {
@@ -1089,7 +1094,7 @@ function adminFeatures(arg) {
   arg = arg || {};
   if (!pwOk_(arg.pw)) return { ok: false };
   var days = [1, 7, 30].indexOf(Number(arg.days)) >= 0 ? Number(arg.days) : 7, cur, prev, date = String(arg.date || '').replace(/[^0-9]/g, '');
-  var brand = arg.brand === 'ss' || arg.brand === 'lg' || arg.brand === 'ck' ? arg.brand : '';
+  var brand = ['ss', 'lg', 'ck', 'cw'].indexOf(arg.brand) >= 0 ? arg.brand : '';
   if (date.length === 8) {   // 특정 날짜 하루 (이전 날과 비교)
     var dt = new Date(Number(date.slice(0, 4)), Number(date.slice(4, 6)) - 1, Number(date.slice(6, 8)));
     var pd = Utilities.formatDate(new Date(dt.getTime() - 86400000), TZ, 'yyyyMMdd');
@@ -1117,11 +1122,11 @@ function adminEmpUsage(arg) {
   var add = function (d, k, emps, cn) {
     k = String(k); d = String(d); cn = cn || {};
     if (!emps || d < from || d > to || k.indexOf(':') >= 0) return;
-    var lg = k === 'lg' || k.indexOf('L_') === 0, ckb = k.indexOf('K_') === 0, b = lg ? 1 : ckb ? 2 : 0, kk = (k.indexOf('L_') === 0 || ckb) ? k.slice(2) : k;
+    var b = fuBi_(k), kk = fuBare_(k);
     if (!first || d < first) first = d;
     String(emps).split(',').forEach(function (e) {
       e = cleanEmp_(e); if (!e) return;
-      var u = U[e] || (U[e] = [{}, {}, {}]), o = u[b], c = Number(cn[e]) || 1;
+      var u = U[e] || (U[e] = [{}, {}, {}, {}]), o = u[b], c = Number(cn[e]) || 1;
       (o.d || (o.d = {}))[d] = 1;
       if (kk !== 'open' && k !== 'lg') { var f = o.f || (o.f = {}); (f[kk] || (f[kk] = {}))[d] = 1; var fn = o.fn || (o.fn = {}); fn[kk] = (fn[kk] || 0) + c; o.n = (o.n || 0) + c; }
       if (kk === 'add') { (o.a || (o.a = {}))[d] = 1; o.an = (o.an || 0) + c; }
@@ -1135,11 +1140,11 @@ function adminEmpUsage(arg) {
   var cnt = function (o) { return o ? Object.keys(o).length : 0; }, last = function (o) { var k = o ? Object.keys(o).sort() : []; return k.length ? k[k.length - 1] : ''; };
   var rows = {}, feats = {}, cnts = {}, featN = {};
   var fd = function (o) { var r = {}; Object.keys(o.f || {}).forEach(function (k) { r[k] = cnt(o.f[k]); }); return r; };
-  Object.keys(U).forEach(function (e) { var s = U[e][0], l = U[e][1], q = U[e][2] || {};
-    rows[e] = [cnt(s.d), cnt(s.a), cnt(s.q), last(s.d), cnt(l.d), cnt(l.a), cnt(l.q), last(l.d), cnt(q.d), cnt(q.a), cnt(q.q), last(q.d)];
-    feats[e] = [fd(s), fd(l), fd(q)];   // 사번별 기능 → 쓴 날 수
-    cnts[e] = [[s.n || 0, s.an || 0, s.qn || 0], [l.n || 0, l.an || 0, l.qn || 0], [q.n || 0, q.an || 0, q.qn || 0]];   // 기능 · 담기 · 견적 횟수
-    featN[e] = [s.fn || {}, l.fn || {}, q.fn || {}]; });   // 사번별 기능 → 횟수
+  Object.keys(U).forEach(function (e) { var s = U[e][0], l = U[e][1], q = U[e][2] || {}, w = U[e][3] || {};
+    rows[e] = [cnt(s.d), cnt(s.a), cnt(s.q), last(s.d), cnt(l.d), cnt(l.a), cnt(l.q), last(l.d), cnt(q.d), cnt(q.a), cnt(q.q), last(q.d), cnt(w.d), cnt(w.a), cnt(w.q), last(w.d)];   // 마지막 4칸 = 코웨이
+    feats[e] = [fd(s), fd(l), fd(q), fd(w)];   // 사번별 기능 → 쓴 날 수
+    cnts[e] = [[s.n || 0, s.an || 0, s.qn || 0], [l.n || 0, l.an || 0, l.qn || 0], [q.n || 0, q.an || 0, q.qn || 0], [w.n || 0, w.an || 0, w.qn || 0]];   // 기능 · 담기 · 견적 횟수
+    featN[e] = [s.fn || {}, l.fn || {}, q.fn || {}, w.fn || {}]; });   // 사번별 기능 → 횟수
   var terms = {}; try { terms = termsMap_(from, to); } catch (e) {}
   return { ok: true, days: days, from: days ? from : first, to: to, rows: rows, feats: feats, cnts: cnts, featN: featN, terms: terms, roster: rosterMap_(),
     at: Utilities.formatDate(new Date(), TZ, 'yyyy.MM.dd HH:mm') };
@@ -1473,7 +1478,7 @@ function nrToday_() {
 /* ===================== 인쇄 기록 (누가 · 언제 · 어떤 모델로 견적서를 인쇄했는지) ===================== */
 var QLOG_SHEET = '인쇄기록';
 var QLOG_HEAD = ['일시', '사번', '브랜드', '견적서', '모델 수', '모델 상세', '월 납부액', '조건', '구분'];
-var QLOG_BRAND = { ss: '삼성', lg: 'LG', ck: '쿠쿠', ssl: '삼성 일시불' };   // ssl = 삼성 일시불 (담기 · 인쇄 · 보관, 관리자 '🛒 일시불 사용')
+var QLOG_BRAND = { ss: '삼성', lg: 'LG', ck: '쿠쿠', cw: '코웨이', ssl: '삼성 일시불' };   // ssl = 삼성 일시불 (담기 · 인쇄 · 보관, 관리자 '🛒 일시불 사용')
 function qlogSheet_() {
   var ss = quoteSheet_().getParent(), sh = ss.getSheetByName(QLOG_SHEET);
   if (!sh) {
@@ -1504,12 +1509,12 @@ function getPairs(brand) {
   var out = {};
   Object.keys(cnt).forEach(function (a) { out[a] = Object.keys(cnt[a]).map(function (b) { return [b, cnt[a][b]]; }).sort(function (x, y) { return y[1] - x[1]; }).slice(0, 5); });
   /* 인기: 최근 30일 조회 + 담기×3 + 인쇄×5 + 보관×4 (모델통계) */
-  var pre = brand === 'lg' ? 'LG--' : brand === 'ck' ? 'CK--' : '', pop = {};
+  var pre = brand === 'lg' ? 'LG--' : brand === 'ck' ? 'CK--' : brand === 'cw' ? 'CW--' : '', pop = {};
   try {
     var ag = mvAgg_(mvDay_(29), mvDay_(0));
     Object.keys(ag).forEach(function (k) {
-      var isLg = k.indexOf('LG--') === 0, isCk = k.indexOf('CK--') === 0;
-      if (pre ? k.indexOf(pre) !== 0 : (isLg || isCk)) return;
+      var isLg = k.indexOf('LG--') === 0, isCk = k.indexOf('CK--') === 0, isCw = k.indexOf('CW--') === 0;
+      if (pre ? k.indexOf(pre) !== 0 : (isLg || isCk || isCw)) return;
       var a = ag[k], v = a[0] + a[1] * 3 + a[2] * 5 + a[3] * 4; if (v > 0) pop[pre ? k.slice(pre.length) : k] = v;
     });
   } catch (e) {}
@@ -1660,7 +1665,7 @@ function adminFeedbackSet(arg) {
 
 /* ===================== 상단 배너 (브랜드별 · 관리자가 켜고 끔) ===================== */
 // mode: on(직접 입력한 배너) · off(숨김)
-var BN_BRANDS = ['ss', 'lg', 'ck'];
+var BN_BRANDS = ['ss', 'lg', 'ck', 'cw'];
 function bnKey_(brand, test) { return 'banner_' + brand + (test ? '_test' : ''); }
 function bnClean_(c) {
   c = c || {};
@@ -1699,10 +1704,10 @@ function adminBannerSet(arg) {
  * - 매일 21시: 오늘 · 누적 기록을 보기 좋게 정리한 엑셀(.xlsx)을 관리자 메일로 발송
  * 처음 한 번: Apps Script 편집기에서 setupDailyReport 함수를 실행해 권한 허용 (메일 발송 · 예약 실행 권한) */
 var DAY_SHEET = '일별이용';
-var DAY_HEAD = ['날짜', '사번', '이름', '지점', '첫 접속', '마지막 접속', '접속 횟수', '실사용(분)', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 기능', 'LG 기능', '쿠쿠 기능', '이용 계산기', '기기'];
+var DAY_HEAD = ['날짜', '사번', '이름', '지점', '첫 접속', '마지막 접속', '접속 횟수', '실사용(분)', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 기능', 'LG 기능', '쿠쿠 기능', '이용 계산기', '기기', '코웨이 기능'];   // 코웨이 기능은 기존 시트 칸이 밀리지 않게 맨 끝
 var REPORT_TO_DEFAULT = 'kiss5586@gmail.com';
 var REPORT_FOLDER_NAME = 'AI구독계산기_일일리포트';
-var BRAND_N = ['삼성', 'LG', '쿠쿠'];
+var BRAND_N = ['삼성', 'LG', '쿠쿠', '코웨이'];
 
 function daySheet_() {
   var ss = quoteSheet_().getParent(), sh = ss.getSheetByName(DAY_SHEET);
@@ -1712,11 +1717,14 @@ function daySheet_() {
     sh.setFrozenRows(1);
     sh.getRange('A:F').setNumberFormat('@');   // 날짜 · 사번 · 시각은 글자 그대로
   }
+  if (sh.getMaxColumns() < DAY_HEAD.length) sh.insertColumnsAfter(sh.getMaxColumns(), DAY_HEAD.length - sh.getMaxColumns());
+  var hc = sh.getRange(1, DAY_HEAD.length);
+  if (!String(hc.getValue())) hc.setValue(DAY_HEAD[DAY_HEAD.length - 1]).setFontWeight('bold').setBackground('#dbeafe');   // 예전 시트에 '코웨이 기능' 머리 칸 추가
   return sh;
 }
 function dayFmt_(d) { return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8); }
 function dayNorm_(v) { var s = String(v || '').replace(/[^0-9]/g, ''); return s.length >= 8 ? s.slice(0, 8) : ''; }
-function dayEmpty_() { return { f: '', l: '', n: 0, am: 0, v: 0, ad: 0, c: 0, p: 0, s: 0, b: [0, 0, 0], u: [0, 0, 0], dev: '' }; }
+function dayEmpty_() { return { f: '', l: '', n: 0, am: 0, v: 0, ad: 0, c: 0, p: 0, s: 0, b: zeros_(FU_BN), u: zeros_(FU_BN), dev: '' }; }
 function dayUsedTxt_(u) { return BRAND_N.filter(function (x, i) { return u[i]; }).join('·'); }
 
 /** 기능통계 시트(+아직 시트에 안 들어간 캐시) → { 날짜: { 사번: { b:[브랜드별 기능 횟수], u:[쓴 브랜드], ad, q, cap } } } */
@@ -1725,11 +1733,11 @@ function fuEmpDays_(from, to) {
   var add = function (d, k, emps, cn) {
     d = dayNorm_(d); k = String(k);
     if (!d || !emps || d < from || d > to || k.indexOf(':') >= 0) return;
-    var lg = k === 'lg' || k.indexOf('L_') === 0, ckb = k.indexOf('K_') === 0, b = lg ? 1 : ckb ? 2 : 0, kk = (k.indexOf('L_') === 0 || ckb) ? k.slice(2) : k;
+    var b = fuBi_(k), kk = fuBare_(k);
     var D = out[d] || (out[d] = {});
     String(emps).split(',').forEach(function (e) {
       e = cleanEmp_(e); if (!e) return;
-      var o = D[e] || (D[e] = { b: [0, 0, 0], u: [0, 0, 0], ad: 0, q: 0, cap: 0 }), c = Number(cn && cn[e]) || 1;
+      var o = D[e] || (D[e] = { b: zeros_(FU_BN), u: zeros_(FU_BN), ad: 0, q: 0, cap: 0 }), c = Number(cn && cn[e]) || 1;
       o.u[b] = 1;
       if (kk !== 'open' && k !== 'lg') o.b[b] += c;
       if (kk === 'add') o.ad += c;
@@ -1754,11 +1762,11 @@ function dayLive_(d, Fd, allProps) {
   [P, U, Fd].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
   Object.keys(keys).forEach(function (e) {
     if (fakeEmp_(e)) return;
-    var p = P[e] || {}, u = U[e] || [0, 0, 0, 0], f = Fd[e] || { b: [0, 0, 0], u: [0, 0, 0], ad: 0, q: 0, cap: 0 }, r = dayEmpty_();
+    var p = P[e] || {}, u = U[e] || [0, 0, 0, 0], f = Fd[e] || { b: zeros_(FU_BN), u: zeros_(FU_BN), ad: 0, q: 0, cap: 0 }, r = dayEmpty_();
     r.f = p.first || ''; r.l = p.last || ''; r.n = Number(p.n) || 0; r.dev = p.dev || '';
     r.am = Math.round((Number(u[0]) || 0) / 60); r.v = Number(u[1]) || 0; r.ad = Math.max(Number(u[2]) || 0, f.ad); r.c = Math.max(Number(u[3]) || 0, f.cap);
     r.p = Number(p.p) || 0; r.s = Number(p.s) || 0; r.b = f.b.slice(); r.u = f.u.slice();
-    if (!r.u[0] && !r.u[1] && !r.u[2] && (r.n || r.am || r.v)) r.u[0] = 1;   // 기능 기록이 없으면 삼성(기본 화면)으로
+    if (!r.u[0] && !r.u[1] && !r.u[2] && !r.u[3] && (r.n || r.am || r.v)) r.u[0] = 1;   // 기능 기록이 없으면 삼성(기본 화면)으로
     out[e] = r;
   });
   return out;
@@ -1773,7 +1781,7 @@ function dayMerge_(a, b) {
       ['n', 'am', 'v', 'ad', 'c', 'p', 's'].forEach(function (k) { o[k] = Math.max(o[k] || 0, x[k] || 0); });
       if (x.f && (!o.f || x.f < o.f)) o.f = x.f;
       if (x.l && (!o.l || x.l > o.l)) o.l = x.l;
-      for (var i = 0; i < 3; i++) { o.b[i] = Math.max(o.b[i] || 0, x.b[i] || 0); o.u[i] = (o.u[i] || x.u[i]) ? 1 : 0; }
+      for (var i = 0; i < FU_BN; i++) { o.b[i] = Math.max(o.b[i] || 0, x.b[i] || 0); o.u[i] = (o.u[i] || x.u[i]) ? 1 : 0; }
       if (x.dev) o.dev = x.dev;
     });
   });
@@ -1788,7 +1796,7 @@ function dayRead_(from, to) {
     if (!d || !e || fakeEmp_(e) || d < from || d > to) return;
     var used = String(r[16] || ''), x = dayEmpty_();
     x.f = r[4]; x.l = r[5]; x.n = Number(r[6]) || 0; x.am = Number(r[7]) || 0; x.v = Number(r[8]) || 0; x.ad = Number(r[9]) || 0; x.c = Number(r[10]) || 0;
-    x.p = Number(r[11]) || 0; x.s = Number(r[12]) || 0; x.b = [Number(r[13]) || 0, Number(r[14]) || 0, Number(r[15]) || 0];
+    x.p = Number(r[11]) || 0; x.s = Number(r[12]) || 0; x.b = [Number(r[13]) || 0, Number(r[14]) || 0, Number(r[15]) || 0, Number(r[18]) || 0];
     x.u = BRAND_N.map(function (b, i) { return used.indexOf(b) >= 0 || x.b[i] > 0 ? 1 : 0; }); x.dev = r[17];
     (out[d] || (out[d] = {}))[e] = x;
   });
@@ -1817,7 +1825,7 @@ function daySnap_(d, F, all) {
   emps.sort(function (a, b) { return (rec[a].f || '99') < (rec[b].f || '99') ? -1 : 1; });
   var rows = emps.map(function (e) {
     var x = rec[e], m = R[e] || [];
-    return [dayFmt_(d), e, m[0] || '', m[1] || '', x.f, x.l, x.n, x.am, x.v, x.ad, x.c, x.p, x.s, x.b[0], x.b[1], x.b[2], dayUsedTxt_(x.u), x.dev];
+    return [dayFmt_(d), e, m[0] || '', m[1] || '', x.f, x.l, x.n, x.am, x.v, x.ad, x.c, x.p, x.s, x.b[0], x.b[1], x.b[2], dayUsedTxt_(x.u), x.dev, x.b[3] || 0];
   });
   // 그날 줄 지우기 (아래쪽부터 연속 구간 단위)
   if (n >= 2) {
@@ -2106,8 +2114,8 @@ function buildReport_(t) {
   var nm = function (e) { return (R[e] || [])[0] || ''; }, br = function (e) { return (R[e] || [])[1] || (R[e] ? '(지점 없음)' : '(명부 없음)'); }, rk = function (e) { return (R[e] || [])[2] || ''; };
   var bk = function (e) { return R[e] ? br(e) : '\uffff'; };   // 정렬용: 명부에 없는 사번은 맨 아래
   var daySum = function (d) {
-    var o = A[d] || {}, s = { r: 0, u: 0, n: 0, am: 0, v: 0, ad: 0, c: 0, p: 0, s: 0, b: [0, 0, 0] };
-    Object.keys(o).forEach(function (e) { var x = o[e]; s.u++; if (R[e]) s.r++; s.n += x.n; s.am += x.am; s.v += x.v; s.ad += x.ad; s.c += x.c; s.p += x.p; s.s += x.s; for (var i = 0; i < 3; i++) if (x.u[i]) s.b[i]++; });
+    var o = A[d] || {}, s = { r: 0, u: 0, n: 0, am: 0, v: 0, ad: 0, c: 0, p: 0, s: 0, b: zeros_(FU_BN) };
+    Object.keys(o).forEach(function (e) { var x = o[e]; s.u++; if (R[e]) s.r++; s.n += x.n; s.am += x.am; s.v += x.v; s.ad += x.ad; s.c += x.c; s.p += x.p; s.s += x.s; for (var i = 0; i < FU_BN; i++) if (x.u[i]) s.b[i]++; });
     s.peak = Number(all['peak_' + d] || 0); s.visits = Number(all['visits_' + d] || 0);
     return s;
   };
@@ -2115,10 +2123,10 @@ function buildReport_(t) {
   var C = {};
   dates.forEach(function (d) {
     Object.keys(A[d]).forEach(function (e) {
-      var x = A[d][e], o = C[e] || (C[e] = { days: 0, d7: 0, first: d, last: d, n: 0, am: 0, v: 0, ad: 0, c: 0, p: 0, s: 0, bd: [0, 0, 0], bn: [0, 0, 0] });
+      var x = A[d][e], o = C[e] || (C[e] = { days: 0, d7: 0, first: d, last: d, n: 0, am: 0, v: 0, ad: 0, c: 0, p: 0, s: 0, bd: zeros_(FU_BN), bn: zeros_(FU_BN) });
       o.days++; if (d >= mvDay_(6)) o.d7++; if (d < o.first) o.first = d; if (d > o.last) o.last = d;
       ['n', 'am', 'v', 'ad', 'c', 'p', 's'].forEach(function (k) { o[k] += x[k] || 0; });
-      for (var i = 0; i < 3; i++) { if (x.u[i]) o.bd[i]++; o.bn[i] += x.b[i] || 0; }
+      for (var i = 0; i < FU_BN; i++) { if (x.u[i]) o.bd[i]++; o.bn[i] += x.b[i] || 0; }
     });
   });
   var T = daySum(t), Y = daySum(yd), rosterN = Object.keys(R).length, cumUsers = Object.keys(C).length, cumR = Object.keys(C).filter(function (e) { return R[e]; }).length;
@@ -2135,7 +2143,7 @@ function buildReport_(t) {
   row++;
   var kp = [['이용 인원 (명)', T.u, Y.u], ['  └ 명부 직원', T.r, Y.r], ['  └ 명부에 없는 사번', T.u - T.r, Y.u - Y.r], ['명부 직원 이용률 (%)', rpPct_(T.r, rosterN), rpPct_(Y.r, rosterN)], ['접속 횟수', T.n, Y.n], ['실사용 합계 (분)', T.am, Y.am],
     ['모델 조회', T.v, Y.v], ['모델 담기', T.ad, Y.ad], ['견적 캡처', T.c, Y.c], ['인쇄', T.p, Y.p], ['보관', T.s, Y.s],
-    ['삼성 이용 인원', T.b[0], Y.b[0]], ['LG 이용 인원', T.b[1], Y.b[1]], ['쿠쿠 이용 인원', T.b[2], Y.b[2]], ['최대 동시 접속', T.peak, Y.peak]];
+    ['삼성 이용 인원', T.b[0], Y.b[0]], ['LG 이용 인원', T.b[1], Y.b[1]], ['쿠쿠 이용 인원', T.b[2], Y.b[2]], ['코웨이 이용 인원', T.b[3], Y.b[3]], ['최대 동시 접속', T.peak, Y.peak]];
   var k0 = row;
   row = rpTable_(sh, row, ['항목', '오늘 ' + dayFmt_(t).slice(5), '어제 ' + dayFmt_(yd).slice(5), '증감'], kp.map(function (r) { return [r[0], r[1], r[2], Math.round((r[1] - r[2]) * 10) / 10]; }));
   var dRg = sh.getRange(k0 + 1, 4, kp.length, 1);
@@ -2171,20 +2179,20 @@ function buildReport_(t) {
   /* 2. 오늘 사번별 */
   var s2 = ss.insertSheet('오늘 사번별');
   var L2 = Object.keys(tdy).sort(function (a, b) { return bk(a) < bk(b) ? -1 : bk(a) > bk(b) ? 1 : (tdy[b].am - tdy[a].am); });
-  rpTable_(s2, 1, ['지점', '이름', '직책', '사번', '첫 접속', '마지막 접속', '접속 횟수', '실사용 (분)', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 기능', 'LG 기능', '쿠쿠 기능', '이용 계산기', '기기'],
-    L2.map(function (e) { var x = tdy[e]; return [br(e), nm(e), rk(e), e, x.f, x.l, x.n, x.am, x.v, x.ad, x.c, x.p, x.s, x.b[0], x.b[1], x.b[2], dayUsedTxt_(x.u), x.dev]; }));
-  if (L2.length) { rpHeat_(s2, 'H2:H' + (L2.length + 1), '#60a5fa'); s2.getRange(1, 1, L2.length + 1, 18).createFilter(); }
+  rpTable_(s2, 1, ['지점', '이름', '직책', '사번', '첫 접속', '마지막 접속', '접속 횟수', '실사용 (분)', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 기능', 'LG 기능', '쿠쿠 기능', '코웨이 기능', '이용 계산기', '기기'],
+    L2.map(function (e) { var x = tdy[e]; return [br(e), nm(e), rk(e), e, x.f, x.l, x.n, x.am, x.v, x.ad, x.c, x.p, x.s, x.b[0], x.b[1], x.b[2], x.b[3] || 0, dayUsedTxt_(x.u), x.dev]; }));
+  if (L2.length) { rpHeat_(s2, 'H2:H' + (L2.length + 1), '#60a5fa'); s2.getRange(1, 1, L2.length + 1, 19).createFilter(); }
   s2.setFrozenRows(1); s2.setFrozenColumns(2);
 
   /* 3. 누적 사번별 (명부 전원 · 미사용 포함) */
   var s3 = ss.insertSheet('누적 사번별'), seen = {}, L3 = [];
   Object.keys(R).concat(Object.keys(C)).forEach(function (e) { if (!seen[e]) { seen[e] = 1; L3.push(e); } });
   L3.sort(function (a, b) { return bk(a) < bk(b) ? -1 : bk(a) > bk(b) ? 1 : ((C[b] ? C[b].days : 0) - (C[a] ? C[a].days : 0)) || (nm(a) < nm(b) ? -1 : 1); });
-  rpTable_(s3, 1, ['지점', '이름', '직책', '사번', '상태', '오늘 이용', '누적 이용일', '최근 7일 이용일', '첫 이용일', '마지막 이용일', '누적 실사용 (분)', '접속 횟수', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 이용일', 'LG 이용일', '쿠쿠 이용일'],
+  rpTable_(s3, 1, ['지점', '이름', '직책', '사번', '상태', '오늘 이용', '누적 이용일', '최근 7일 이용일', '첫 이용일', '마지막 이용일', '누적 실사용 (분)', '접속 횟수', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 이용일', 'LG 이용일', '쿠쿠 이용일', '코웨이 이용일'],
     L3.map(function (e) {
       var o = C[e], st = !o ? '미사용' : o.d7 ? (o.d7 >= 3 ? '활발' : '최근 사용') : '7일 넘게 미사용';
-      return o ? [br(e), nm(e), rk(e), e, st, tdy[e] ? 'O' : '', o.days, o.d7, dayFmt_(o.first), dayFmt_(o.last), o.am, o.n, o.v, o.ad, o.c, o.p, o.s, o.bd[0], o.bd[1], o.bd[2]]
-        : [br(e), nm(e), rk(e), e, st, '', 0, 0, '', '', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      return o ? [br(e), nm(e), rk(e), e, st, tdy[e] ? 'O' : '', o.days, o.d7, dayFmt_(o.first), dayFmt_(o.last), o.am, o.n, o.v, o.ad, o.c, o.p, o.s, o.bd[0], o.bd[1], o.bd[2], o.bd[3] || 0]
+        : [br(e), nm(e), rk(e), e, st, '', 0, 0, '', '', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
     }), '#0f766e');
   if (L3.length) {
     var st3 = s3.getRange('E2:E' + (L3.length + 1)), rules3 = [];
@@ -2192,15 +2200,15 @@ function buildReport_(t) {
       rules3.push(SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(c[0]).setBackground(c[1]).setFontColor(c[2]).setBold(true).setRanges([st3]).build()); });
     s3.setConditionalFormatRules(rules3);
     rpHeat_(s3, 'G2:G' + (L3.length + 1), '#34d399'); rpHeat_(s3, 'K2:K' + (L3.length + 1), '#60a5fa');
-    s3.getRange(1, 1, L3.length + 1, 20).createFilter();
+    s3.getRange(1, 1, L3.length + 1, 21).createFilter();
   }
   s3.setFrozenRows(1); s3.setFrozenColumns(2);
 
   /* 4. 일별 추이 */
   var s4 = ss.insertSheet('일별 추이'), D4 = dates.slice().reverse();
-  rpTable_(s4, 1, ['날짜', '요일', '이용 인원', '명부 직원 이용률 (%)', '접속 횟수', '실사용 (분)', '1인당 실사용 (분)', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 이용', 'LG 이용', '쿠쿠 이용', '최대 동시 접속'],
+  rpTable_(s4, 1, ['날짜', '요일', '이용 인원', '명부 직원 이용률 (%)', '접속 횟수', '실사용 (분)', '1인당 실사용 (분)', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 이용', 'LG 이용', '쿠쿠 이용', '코웨이 이용', '최대 동시 접속'],
     D4.map(function (d) { var s = daySum(d), dw = '일월화수목금토'.charAt(new Date(Number(d.slice(0, 4)), Number(d.slice(4, 6)) - 1, Number(d.slice(6, 8))).getDay());
-      return [dayFmt_(d), dw, s.u, rpPct_(s.r, rosterN), s.n, s.am, s.u ? Math.round(s.am / s.u) : 0, s.v, s.ad, s.c, s.p, s.s, s.b[0], s.b[1], s.b[2], s.peak]; }), '#0369a1');
+      return [dayFmt_(d), dw, s.u, rpPct_(s.r, rosterN), s.n, s.am, s.u ? Math.round(s.am / s.u) : 0, s.v, s.ad, s.c, s.p, s.s, s.b[0], s.b[1], s.b[2], s.b[3] || 0, s.peak]; }), '#0369a1');
   if (D4.length) { rpHeat_(s4, 'C2:C' + (D4.length + 1), '#38bdf8'); rpHeat_(s4, 'F2:F' + (D4.length + 1), '#60a5fa'); }
   s4.setFrozenRows(1);
 
@@ -2218,9 +2226,9 @@ function buildReport_(t) {
   /* 6. 일별 원본 */
   var s6 = ss.insertSheet('일별 원본'), raw = [];
   D4.forEach(function (d) { Object.keys(A[d]).sort(function (a, b) { return bk(a) < bk(b) ? -1 : bk(a) > bk(b) ? 1 : 0; }).forEach(function (e) { var x = A[d][e];
-    raw.push([dayFmt_(d), br(e), nm(e), e, x.f, x.l, x.n, x.am, x.v, x.ad, x.c, x.p, x.s, x.b[0], x.b[1], x.b[2], dayUsedTxt_(x.u)]); }); });
-  rpTable_(s6, 1, ['날짜', '지점', '이름', '사번', '첫 접속', '마지막 접속', '접속 횟수', '실사용 (분)', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 기능', 'LG 기능', '쿠쿠 기능', '이용 계산기'], raw, '#475569');
-  if (raw.length) s6.getRange(1, 1, raw.length + 1, 17).createFilter();
+    raw.push([dayFmt_(d), br(e), nm(e), e, x.f, x.l, x.n, x.am, x.v, x.ad, x.c, x.p, x.s, x.b[0], x.b[1], x.b[2], x.b[3] || 0, dayUsedTxt_(x.u)]); }); });
+  rpTable_(s6, 1, ['날짜', '지점', '이름', '사번', '첫 접속', '마지막 접속', '접속 횟수', '실사용 (분)', '모델 조회', '모델 담기', '견적 캡처', '인쇄', '보관', '삼성 기능', 'LG 기능', '쿠쿠 기능', '코웨이 기능', '이용 계산기'], raw, '#475569');
+  if (raw.length) s6.getRange(1, 1, raw.length + 1, 18).createFilter();
   s6.setFrozenRows(1);
 
   [s2, s3, s4, s6].forEach(function (s) { try { s.autoResizeColumns(1, s.getLastColumn()); for (var c = 1; c <= s.getLastColumn(); c++) s.setColumnWidth(c, Math.max(70, Math.min(170, s.getColumnWidth(c) + 14))); } catch (e) {} });

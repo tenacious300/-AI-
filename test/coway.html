@@ -1125,7 +1125,7 @@ function itemHtml(m){var tg=(m.promo?'<span class="tag g" style="margin-left:6px
 function norm(s){return String(s||'').toUpperCase().replace(/[\s_\-()]/g,'');}
 function search(q){q=norm(q);if(!q)return [];return MODELS.filter(function(m){
   var hay=[m.id,m.name,m.cat,m.sheet].concat(m.alias||[]).concat(m.rows.map(function(r){return r.erp;})).map(norm).join('|');return hay.indexOf(q)>=0;});}
-$('#q').oninput=function(){var L=search(this.value),on=!!this.value.trim();$('#qList').innerHTML=on?(L.length?L.map(itemHtml).join(''):'<div class="empty" style="padding:14px">찾는 모델이 없어요</div>'):'';$('#qList').style.display=on?'block':'none';};
+$('#q').oninput=function(){var L=search(this.value),on=!!this.value.trim();if(on&&!this._s){this._s=1;fuLog('search');}if(!on)this._s=0;$('#qList').innerHTML=on?(L.length?L.map(itemHtml).join(''):'<div class="empty" style="padding:14px">찾는 모델이 없어요</div>'):'';$('#qList').style.display=on?'block':'none';};
 $('#qClr').onclick=function(){$('#q').value='';$('#qList').innerHTML='';$('#qList').style.display='none';};
 var CAT=null;
 function renderCats(){$('#catChips').innerHTML=CATS.map(function(c){return '<button class="chip '+(CAT===c?'on':'')+'" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join('');
@@ -1133,7 +1133,7 @@ function renderCats(){$('#catChips').innerHTML=CATS.map(function(c){return '<but
 $('#catChips').onclick=function(e){var b=e.target.closest('button');if(!b)return;CAT=CAT===b.dataset.v?null:b.dataset.v;renderCats();};
 function onPick(e){var it=e.target.closest('.it');if(!it)return;pick(it.dataset.c);}
 $('#qList').onclick=onPick;$('#list').onclick=onPick;
-function pick(id){var m=mById(id);if(!m)return;var cares=[];m.rows.forEach(function(r){if(cares.indexOf(r.care)<0)cares.push(r.care);});
+function pick(id){var m=mById(id);if(!m)return;mvLog(id,'view');fuLog('pick');var cares=[];m.rows.forEach(function(r){if(cares.indexOf(r.care)<0)cares.push(r.care);});
   var t=m.rows.some(function(r){return r.t===5;})?5:m.rows[0].t;
   PK={id:id,care:cares[0],t:t,promo:m.promo?'new':'none'};renderPick();$('#picked').style.display='block';
   setTimeout(function(){$('#picked').scrollIntoView({behavior:'smooth',block:'nearest'});},30);}
@@ -1162,7 +1162,7 @@ function renderPick(){if(!PK){$('#picked').style.display='none';return;}
 $('#types').onclick=function(e){var b=e.target.closest('button');if(!b)return;PK.care=b.dataset.v;renderPick();};
 $('#terms').onclick=function(e){var b=e.target.closest('button');if(!b)return;PK.t=+b.dataset.v;renderPick();};
 $('#promos').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled)return;PK.promo=b.dataset.v;renderPick();};
-$('#addBtn').onclick=function(){if(!PK)return;var ri=pkRow();if(ri<0)return;S.cart.push({id:PK.id,ri:ri,promo:PK.promo});toast(mById(PK.id).name+' 담았어요 ('+S.cart.length+'개)');PK=null;$('#q').value='';$('#qList').innerHTML='';$('#qList').style.display='none';CAT=null;renderCats();render();renderPick();};
+$('#addBtn').onclick=function(){if(!PK)return;var ri=pkRow();if(ri<0)return;S.cart.push({id:PK.id,ri:ri,promo:PK.promo});mvLog(PK.id,'add');fuLog('add');toast(mById(PK.id).name+' 담았어요 ('+S.cart.length+'개)');PK=null;$('#q').value='';$('#qList').innerHTML='';$('#qList').style.display='none';CAT=null;renderCats();render();renderPick();};
 
 /* ---------- 화면 ---------- */
 function cardUnion(items){var u=[];items.forEach(function(i){i.m.cards.forEach(function(c){if(u.indexOf(c)<0)u.push(c);});});return u;}
@@ -1231,21 +1231,21 @@ function render(){save();
   if(typeof dueSet==='function')dueSet(n?[{label:'12월 코웨이 행사',end:D.to}]:[]);
 }
 $('#cart').onclick=function(e){var d=e.target.closest('[data-del]');if(d){S.cart.splice(+d.dataset.del,1);render();renderPick();return;}
-  var b=e.target.closest('.pchips[data-pi] button');if(b){S.cart[+b.parentNode.dataset.pi].promo=b.dataset.v;render();return;}
-  var q=e.target.closest('.pchips[data-pre] button');if(q){S.cart[+q.parentNode.dataset.pre].pre=+q.dataset.v;render();}};
-$('#simSel').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.sim=b.dataset.v;render();renderPick();};
-$('#cardSel').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.card=b.dataset.v;var c=cardById(S.card);if(c&&!c.tiers.some(function(t){return t[0]===S.usage;}))S.usage=c.tiers[0][0];render();};
+  var b=e.target.closest('.pchips[data-pi] button');if(b){S.cart[+b.parentNode.dataset.pi].promo=b.dataset.v;fuLog('promo:'+b.dataset.v);render();return;}
+  var q=e.target.closest('.pchips[data-pre] button');if(q){S.cart[+q.parentNode.dataset.pre].pre=+q.dataset.v;fuLog('pre:'+q.dataset.v);render();}};
+$('#simSel').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.sim=b.dataset.v;fuLog('sim:'+S.sim);render();renderPick();};
+$('#cardSel').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.card=b.dataset.v;fuLog('card:cw-'+S.card);var c=cardById(S.card);if(c&&!c.tiers.some(function(t){return t[0]===S.usage;}))S.usage=c.tiers[0][0];render();};
 $('#usage').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.usage=+b.dataset.v;render();};
 $('#promoOn').onchange=function(){S.promo=this.checked;render();};
-function reset(){S.cart=[];S.card='none';S.sim='auto';PK=null;render();renderPick();toast('초기화했어요');}
+function reset(){fuLog('reset');S.cart=[];S.card='none';S.sim='auto';PK=null;render();renderPick();toast('초기화했어요');}
 $('#resetBtn').onclick=reset;$('#resetTop').onclick=reset;
 $('#barBtn').onclick=function(){$('#secSum').scrollIntoView({behavior:'smooth'});};
-$('#copyBtn').onclick=function(){var T=totals();if(!T.items.length){toast('담은 모델이 없어요');return;}
+$('#copyBtn').onclick=function(){var T=totals();if(!T.items.length){toast('담은 모델이 없어요');return;}fuLog('copy');
   var L=['[코웨이 렌탈 견적]'].concat(T.items.map(function(i){return '- '+i.m.name+' ('+i.r.erp+') '+i.r.t+'년 · '+i.r.care+' · 첫 달 '+won(i.first)+(i.first!==i.after?' → '+won(i.after):'');}));
   if(T.card&&T.tier)L.push('- '+T.card.name+' '+T.tier[0]+'만원↑ : 월 '+won(T.months[0].d)+' 할인');
   var G=gift(T.items.length,T.sim);L.push('첫 달 월 '+won(T.first)+' · '+T.N+'개월 실부담 '+won(T.netT));L.push('모바일 상품권 '+won(G.base+G.multi)+(G.multi?' (기본 '+won(G.base)+' + 다품목 '+won(G.multi)+')':''));
   var t=L.join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('견적을 복사했어요');},function(){toast('복사하지 못했어요');});};
-window.PG={call:api,meGet:meGet,esc:esc,toast:toast,fuLog:function(){},markAct:function(){},emp:function(){return EMP;}};
+window.PG={call:api,meGet:meGet,esc:esc,toast:toast,fuLog:function(k){fuLog(k);},markAct:function(){},emp:function(){return EMP;}};
 function capQuote(){if(!S.cart.length){toast('담은 모델이 없어요');return;}
   var b=$('#capBtn');b.disabled=true;b.dataset.t=b.innerHTML;b.innerHTML='📸 견적 이미지 만드는 중…';
   capShot().then(function(c){b.disabled=false;b.innerHTML=b.dataset.t;capSave(c);},function(){b.disabled=false;b.innerHTML=b.dataset.t;toast('이미지를 만들지 못했어요. 다시 눌러 주세요');});}
@@ -1271,12 +1271,41 @@ function buildPrint(){var T=totals(),items=T.items,card=T.card,d=new Date(),ds=d
     +'<div class="em pay"><span>'+(card&&T.tier?'카드 적용 월 실 납부액 (첫 달)':'월 납부액 (첫 달)')+(T.preT?' · 선납금 '+won(T.preT)+' 별도':'')+'</span><span>'+won(T.first)+'</span></div></div>'
     +(card?'<div class="pcard" style="display:flex;gap:14px;align-items:center;margin-top:14px;border:1px solid #cfd6e0;border-radius:8px;padding:10px 12px">'+(card.qr?'<img src="'+QR_IMG+'qr-'+card.id+'.png" alt="" style="width:92px;height:92px;flex:none">':'')+'<div style="flex:1"><div style="font-weight:800;font-size:14px">💳 '+esc(card.name)+' 신청</div><div style="margin-top:3px">'+(card.qr?'휴대폰 카메라로 QR을 찍으면 카드 신청 페이지가 열려요':'신청 QR 없음 · 전화로 신청')+'</div><div style="margin-top:3px;color:#333">신청 문의 <b>'+esc(card.ars)+'</b> · 연회비 '+esc(card.fee)+' · 렌탈료 자동이체 신청 코웨이 고객센터 1588-5200</div>'+(card.extra?'<div style="margin-top:2px;color:#555;font-size:11px">'+esc(card.extra)+'</div>':'')+'</div></div>':'')
     +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 최종 금액과 행사 적용 여부는 계약 시 확인해 주세요.<br>※ 반값 · 월 1만원 · 타사보상 · 동시구매 · 제휴카드 추가할인은 기간 한정입니다.'+(T.preT?' 선납한 기간에도 제휴카드 할인은 매달 적용되며, 월 렌탈료에서 다 빼지 못하는 금액은 카드 청구서에서 할인됩니다.':'')+' 제휴카드는 코웨이 렌탈료 자동이체가 필수입니다.<br>※ 모바일 상품권은 당월 설치 고객에게 익월 말일 발송됩니다.</div></div>';}
-function printQuote(){if(!S.cart.length){toast('담은 모델이 없어요');return;}buildPrint();
+function printQuote(){if(!S.cart.length){toast('담은 모델이 없어요');return;}buildPrint();fuLog('print');S.cart.forEach(function(c){mvLog(c.id,'print');});try{logQuote();}catch(e){}
   var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
   Promise.race([Promise.all(imgs.map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r;});})),new Promise(function(r){setTimeout(r,5000);})]).then(function(){setTimeout(function(){window.print();},200);});}
 $('#printBtn').onclick=printQuote;
+/* ====== 사용 기록 (삼성 · LG · 쿠쿠와 같은 서버 · 기능은 'W_' 접두어 · 모델 조회는 'CW--' 접두어) ====== */
+var CW_VER='v1',LASTIN=Date.now(),firstBeat=true,FU={},EVQ=[];
+function fuLog(k){var key='W_'+k;FU[key]=(FU[key]||0)+1;if(k.indexOf(':')<0){var h='W_h:'+('0'+new Date().getHours()).slice(-2);FU[h]=(FU[h]||0)+1;}}
+function mvLog(code,type){if(code)EVQ.push(['CW--'+code,type]);if(EVQ.length>200)EVQ=EVQ.slice(-200);}
+var SID=(function(){var v=null;try{v=sessionStorage.getItem('calcSid');}catch(e){}if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{sessionStorage.setItem('calcSid',v);}catch(e){}}return v;})();
+var DID=(function(){var v=null;try{v=localStorage.getItem('calcDid');}catch(e){}if(!v){v=(Math.random().toString(36).slice(2,6)+Date.now().toString(36).slice(-4)).toLowerCase();try{localStorage.setItem('calcDid',v);}catch(e){}}return v;})();
+function devName(){var u=navigator.userAgent;var m=/Mobi|Android|iPhone|iPad/i.test(u)?'모바일':'PC';
+  var b=/SamsungBrowser/.test(u)?'삼성인터넷':/Whale/.test(u)?'웨일':/Edg/.test(u)?'엣지':/KAKAOTALK/i.test(u)?'카카오톡':/NAVER/.test(u)?'네이버앱':/CriOS|Chrome/.test(u)?'크롬':/Safari/.test(u)?'사파리':'기타';return m+' · '+b;}
+function idleMin(){return Math.floor((Date.now()-LASTIN)/60000);}
+['pointerdown','keydown','touchstart','wheel','scroll','input'].forEach(function(e){window.addEventListener(e,function(){LASTIN=Date.now();},{passive:true,capture:true});});
+function curAct(){if(PK)return '코웨이 · 모델 선택 중';if($('#q').value.trim())return '코웨이 · 모델 검색 중';if(S.cart.length)return '코웨이 · 견적 작성 중';return '코웨이 · 대기';}
+function beat(){if(!EMP||!window.API_URL)return;window.__lastBeat=Date.now();var idl=idleMin();
+  var evs=EVQ.splice(0,60),fu=FU;FU={};if(firstBeat){fu['W_dev:'+(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'모바일':'PC')]=1;fu.W_open=1;}
+  var refu=function(){EVQ=evs.concat(EVQ);Object.keys(fu).forEach(function(k){FU[k]=(FU[k]||0)+fu[k];});};
+  var info={fu:fu,act:idl>=5?'idle:'+idl:curAct(),away:!!document.hidden||idl>=5,ev:evs,emp:EMP,tok:(function(){var t=lsGet('calcTok');return t&&t.emp===EMP?t.tok:'';})(),sid:SID,did:DID,dev:devName(),cart:S.cart.length,models:S.cart.map(function(c){return 'CW '+c.id;}).join(', '),ver:CW_VER,first:firstBeat,msgAck:lsGet('msgAck')||''};
+  firstBeat=false;
+  api('heartbeat',info,function(r){if(r&&r.pinReq&&EMP&&((lsGet('calcTok')||{}).emp!==EMP)){location.replace('./?brand=cw&gate=1');return;}if(!r||r.online===-1)refu();
+    if(r&&r.blocked){if(r.reason==='roster'){try{localStorage.removeItem('calcEmp');sessionStorage.removeItem('calcEmpS');}catch(e){}}else lsPut('calcBlocked',1);location.href='./';return;}
+    if(r&&r.me)lsPut('calcMe',{emp:EMP,name:r.me.name,br:r.me.br,rank:r.me.rank});},function(){refu();});}
+function startBeat(){if(!EMP||$('#gate').classList.contains('on'))return;beat();setInterval(beat,75000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)LASTIN=Date.now();if(Date.now()-(window.__lastBeat||0)>5000)beat();});
+  window.addEventListener('pagehide',function(){if(Object.keys(FU).length||EVQ.length)beat();});}
+/* 인쇄 기록: 견적서를 인쇄하면 사번 · 모델 · 계약 · 월 납부액을 서버에 한 줄 (삼성 · LG · 쿠쿠와 같은 '견적기록') */
+function logQuote(){if(!window.API_URL||!S.cart.length)return;var T=totals();
+  var items=T.items.map(function(i){return {code:i.r.erp,name:i.m.name,term:i.r.t+'년 · '+i.r.care+(i.pr==='new'?' · '+promoLabel(i.m,i.r):i.pr==='tasa'?' · 타사보상':'')+(i.pre?' · '+preLabel(i.pre):''),mon:won(i.first)};});
+  var cond=[T.items.length>1?(T.sim?'동시구매 10%':'다품목 상품권'):'',T.card?T.card.name+(T.tier?' '+T.tier[0]+'만↑':''):'',T.preT?'선납금 '+won(T.preT):''].filter(Boolean).join(' / ');
+  var body=JSON.stringify({fn:'logQuote',arg:{emp:EMP||'',brand:'cw',doc:'견적서',items:items,total:won(T.first),cond:cond,test:!!window.TEST_MODE}});
+  try{fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,keepalive:true}).catch(function(){});}catch(e){}}
+
 window.CW_TEST={buildPrint:buildPrint,gift:gift,totals:totals,S:S,calcItem:calcItem,render:render};  /* 점검용 */
-renderCats();render();
+renderCats();render();startBeat();
 })();
 </script>
 </body>
