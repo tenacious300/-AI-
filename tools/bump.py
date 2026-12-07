@@ -37,6 +37,8 @@ def main():
         p = os.path.join(ROOT, f)
         s = open(p, encoding='utf-8').read()
         s, n = re.subn(r"var VERSION='v[0-9.]+'", "var VERSION='%s'" % ver, s, count=1)
+        if n == 0 and f.endswith('coway.html'):
+            continue   # 정식 coway.html 에 아직 버전 표시가 없을 때 (테스트를 정식에 올리면 생김)
         assert n == 1, f
         s = re.sub(r"VER_DATE='[0-9.]+'", "VER_DATE='%s'" % ymd, s, count=1)
         if f.endswith('index.html'):
