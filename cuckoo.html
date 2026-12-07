@@ -184,6 +184,8 @@ details.fold[open]>summary::after{content:'접기 ▴'}
 .stk.y{background:var(--ok-soft);color:var(--ok)}.stk.n{background:var(--acc-soft);color:var(--acc)}
 #printArea{display:none}
 .pq{font-size:12.5px;color:#111;background:#fff}
+.qrp{margin-top:12px;border:1.5px solid #cfd6e0;border-radius:8px;padding:8px 12px;break-inside:avoid}.qrp h3{margin:0 0 6px;font-size:13px}.qrp .qpw{display:flex;flex-wrap:wrap;gap:10px 18px}.qrp .qpi{display:flex;gap:10px;align-items:center}.qrp .qpi img{width:92px;height:92px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.qrp .qpi b{display:block;font-size:13px}.qrp .qpi span{font-size:12px;color:#333}
+.ckqr{flex:none;text-align:center;line-height:0}.ckqr img{background:#fff;border:1px solid #e5e8eb;border-radius:6px;display:block;margin:auto}.ckqr small{display:block;line-height:1.3;font-size:11px;color:#6b7684;margin-top:3px}.ckqr.none{display:inline-flex;align-items:center;justify-content:center;aspect-ratio:1;line-height:1.3;font-size:11px;color:#6b7684;background:#f2f4f6;border-radius:6px}
 .pq h1{font-size:22px;margin:0 0 2px;letter-spacing:-.4px}
 .pq .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}
 .pq .hd small{color:#555}
@@ -1071,7 +1073,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 
 <script>
 (function(){var d=new Date(),day=''+d.getFullYear()+(d.getMonth()+1)+d.getDate();var vq=/[?&]v=(\d+)/.exec(location.search);if(vq)day=day+'v'+vq[1];/* 새 버전 업데이트로 다시 열면 데이터 파일도 새로 받기 */
-document.write('<script src="data/ck.js?d='+day+'"><\/script><script src="data/ck-img.js?d='+day+'"><\/script><script src="data/ck-multi.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
+document.write('<script src="data/ck.js?d='+day+'"><\/script><script src="data/ck-img.js?d='+day+'"><\/script><script src="data/ck-img2.js?d='+day+'"><\/script><script src="data/ck-multi.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
 </script>
 <script>
 (function(){
@@ -1128,7 +1130,9 @@ D.m.forEach(function(m){BY[m[0]]=m;var g=D.cats[m[1]];if(GROUPS.indexOf(g)<0)GRO
 /* 쿠쿠 홈페이지: 기본 구독료(정상가) · 반값 요금 · 일시불가 (ERP 상품명 기준) / 사진 · 상세 번호 (모델 기준) */
 function siteOf(r){return IMG.p[r[R.erp]]||null;}
 function baseFee(r){var s=siteOf(r);return s&&s[0]>=r[R.fee]?s[0]:r[R.fee];}
-function infoOf(code){var v=IMG.m[code];return v?{img:'https://cdn.cuckoo.co.kr'+v[0],no:v[1],lump:v[2]||0,name:v[3]||'',url:'https://www.cuckoo.co.kr/rental/productView?cateUid=168&GMS=1&idx='+v[1]}:null;}
+function infoOf(code){var v=IMG.m[code];if(!v)return info2(code);return v?{img:'https://cdn.cuckoo.co.kr'+v[0],no:v[1],lump:v[2]||0,name:v[3]||'',url:'https://www.cuckoo.co.kr/rental/productView?cateUid=168&GMS=1&idx='+v[1]}:null;}
+/* 구독관에 없는 모델(일시불 · 다품목)은 쿠쿠몰 검색 사진 data/ck-img2.js (사진 · 링크만, 가격 안 씀) */
+function info2(code){var I2=window.CK_IMG2;if(!I2||!code)return null;var b=String(code).replace(/^\(X2\)/,'').replace(/\((D|SELF)\)$/,''),v=I2.m[b];return v?{img:'https://cdn.cuckoo.co.kr/upload_cuckoo/_bo_'+v[0].replace('/','/product/'),no:v[1],lump:0,name:'',near:!!v[3],url:v[2]?'https://www.cuckoo.co.kr/rental/productView?idx='+v[1]:'https://www.cuckoo.co.kr/mall/productView?productNo='+v[1]}:null;}
 function ckUrl(code){var o=infoOf(code);return o?o.url:'https://www.cuckoo.co.kr/rental/productList?cateUid=168&GMS=1';}
 function lumpOf(code){var o=infoOf(code);return o?o.lump:0;}
 function infoThumb(code){var o=infoOf(code);return o?'<img class="thumb" src="'+esc(o.img)+'" alt="" loading="lazy">':'<div class="thumb"></div>';}
@@ -1318,8 +1322,13 @@ var CARDS=[
   {id:'hana',name:'쿠쿠 하나카드',tiers:[[30,13000,0]],baseM:60,promoM:0,fee:'1.2만원',ars:'1800-1316',img:'hana'}
 ];
 if(D.cards&&D.cards.length)CARDS=D.cards;
+/* 동욱 12/7: 쿠쿠 롯데카드 발급 ARS = 12월 제휴카드 안내 이미지 1577-8045 (엑셀은 1577-7182). 다음 달 엑셀이 다른 번호로 오면 이 줄 지우기 */
+CARDS.forEach(function(c){if(c.id==='lotte'&&c.ars==='1577-7182')c.ars='1577-8045';});
 var USAGES=uniq([30,40,70,80,120,150,160].concat([].concat.apply([],CARDS.map(function(c){return c.tiers.map(function(t){return t[0];});})))).sort(function(a,b){return a-b;});
 var CARD_IMG=window.TEST_MODE?'../ckcard/':'ckcard/';
+/* 카드 신청 QR (동욱 12/7: 12월 렌탈 제휴카드 안내 이미지의 QR 그대로 잘라 ckcard/qr-*.png · 하나는 QR 없음 → 홈페이지 신청) */
+var CK_QR={lotte:1,woori:1,samsung:1,shinhan:1,hyundai:1,kb:1};
+function ckQr(c,sz){if(!c)return '';if(CK_QR[c.id])return '<div class="ckqr"><img src="'+CARD_IMG+'qr-'+c.id+'.png" alt="'+esc(c.name)+' 신청 QR" width="'+sz+'" height="'+sz+'"><small>카드 신청 QR</small></div>';return c.id==='hana'?'<div class="ckqr none" style="width:'+sz+'px"><span>하나카드<br>홈페이지 신청</span></div>':'';}
 /* ---------- 제휴카드 혜택 블록형 UX : 내 견적 기준 카드별 할인을 계산해 혜택 큰 순으로 나열 ---------- */
 var CXO={open:'',init:0};
 function cxFace(src,label,color,w){w=w||80;var h=Math.round(w*0.72);
@@ -1470,14 +1479,14 @@ function render(){if(S.card!=='none'&&!cardById(S.card))S.card='none';save();
   if(card){var tr=cs.tier;
     $('#cardInfo').innerHTML='<div class="info" style="display:flex;gap:12px;align-items:center"><img src="'+CARD_IMG+card.img+'.png" alt="" style="width:76px;height:auto;border-radius:6px;flex:none" onerror="this.style.display=\'none\'"><div style="flex:1">'
       +(tr?'<div class="t">'+card.name+' · '+tr[0]+'만원↑ 구간</div><div class="v">월 '+won(tr[1]+(PL?tr[2]:0))+' 할인 · 최대 '+card.baseM+'개월</div><div class="t">기본 '+won(tr[1])+(tr[2]?(PL?' + 신규발급 추가 '+won(tr[2]):' (신규발급 추가 '+won(tr[2])+' 미적용)'):'')+'</div>'
-        :'<div class="t">'+card.name+'</div><div class="v" style="font-size:15px">월 '+card.tiers[0][0]+'만원 이상 이용 시부터 할인</div>')+'</div></div>'
+        :'<div class="t">'+card.name+'</div><div class="v" style="font-size:15px">월 '+card.tiers[0][0]+'만원 이상 이용 시부터 할인</div>')+'</div>'+ckQr(card,84)+'</div>'
       +'<div class="note">연회비 '+card.fee+' · ARS '+card.ars+(card.extra?' · '+esc(card.extra):'')+'</div>'
       +(S.promo&&!cardPromoLive()?'<div class="warn">신규발급 추가할인 기간('+md(CARD_META.from)+'~'+md(CARD_META.to)+')이 지나 기본 할인만 계산했어요.</div>':'');
   }else $('#cardInfo').innerHTML='';
   if(true){
     var CXcfg={cards:CARDS,items:items,n:n,u:S.usage,promo:PL,sel:S.card,sumMon2:sumMon2,usages:USAGES,sched:function(c,u){return cardSchedule(c,items,u==null?S.usage:u,S.promo);},
       info:function(c){return {face:cxFace(c.img?CARD_IMG+c.img+'.png':'',c.name,'#334155',80),full:c.name,months:c.baseM+'개월',
-        tags:[c.rank?['추천 '+c.rank+'위','easy']:null,['연회비 '+(c.fee||'-')]].filter(Boolean),note:'발급 ARS '+esc(c.ars||'-')+(c.extra?' · '+esc(c.extra):'')};}};
+        tags:[c.rank?['추천 '+c.rank+'위','easy']:null,['연회비 '+(c.fee||'-')]].filter(Boolean),note:(function(){var t='발급 ARS '+esc(c.ars||'-')+(c.extra?' · '+esc(c.extra):''),q=ckQr(c,84);return q?'<div style="display:flex;gap:12px;align-items:center;justify-content:space-between"><span>'+t+'</span>'+q+'</div>':t;})()};}};
     if(CXO.auto){CXO.auto=0;var bb=cxBestAt(CXcfg,S.usage),nv=bb?bb.c.id:'none';if(S.card!==nv){S.card=nv;CXO.open=nv;toast(bb?'전월 '+S.usage+'만원↑ 추천 카드 '+(CXcfg.info(bb.c).full||bb.c.name)+' 자동 적용':'전월 '+S.usage+'만원으로는 할인되는 카드가 없어요');setTimeout(render,0);}}
     $('#cxRecBox').innerHTML=cxRec(CXcfg);$('#cardInfo').innerHTML=cxHtml(CXcfg);
     $('#cardSel').innerHTML='';$('#cardSel').style.display='none';
@@ -1623,6 +1632,7 @@ function buildPrint(mode){
         :'<div class="verdict">💡 월 <b>'+won(LP.diffM)+'</b> 차이로 <b>'+yTxt+' 관리 · 무상 A/S</b>까지 <small>(총 차액 '+won(LP.diff)+' · 목돈 없이 매달 나눠서)</small></div>')
       +'<small>※ 구독은 계약 기간 관리 서비스와 무상 A/S가 들어있습니다. 단순 금액 비교입니다. 일시불 구매가는 쿠쿠 홈페이지 일시불가(또는 상담 시 입력한 금액)입니다.'+(sameN?'':' 계약기간이 다른 모델은 최장 기간 기준입니다.')+'</small></div>';
     html=html.replace('<div class="nt">',lh+'<div class="nt">');}
+  if(card&&cs.tier){var qh=CK_QR[card.id]?'<img src="'+CARD_IMG+'qr-'+card.id+'.png" alt="">':'';html=html.replace('<div class="nt">','<div class="qrp"><h3>💳 제휴카드 신청</h3><div class="qpw"><div class="qpi">'+qh+'<div><b>'+esc(card.name)+'</b><span>ARS '+esc(card.ars||'-')+(qh?'<br>휴대폰 카메라로 QR을 찍으면 신청 화면이 열려요':(card.id==='hana'?'<br>하나카드 홈페이지에서 신청':''))+'</span></div></div></div></div><div class="nt">');}
   $('#printArea').innerHTML=html;}
 function printQuote(mode){if(!S.cart.length){toast('담은 모델이 없어요');return;}S.cart.forEach(function(i){mvLog(i.code,'print');});fuLog('print');fuLog('print:'+mode);buildPrint(mode);
   var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
@@ -1633,6 +1643,8 @@ function capQuote(){if(!S.cart.length){toast('담은 모델이 없어요');retur
   var b=$('#capBtn');if(b){b.disabled=true;b.dataset.t=b.innerHTML;b.innerHTML='📸 견적 이미지 만드는 중…';}
   var done=function(c){if(b){b.disabled=false;b.innerHTML=b.dataset.t;}capSave(c);};
   capShot().then(done,function(){if(b){b.disabled=false;b.innerHTML=b.dataset.t;}toast('이미지를 만들지 못했어요. 다시 눌러 주세요');});}
+/* 모델명으로 바로 넣기 (동욱 12/7): ck-entry.js 를 이 안에서 실행 */
+if(!/[?&]embed=1(&|$)/.test(location.search)){fetch('ck-entry.js?t='+Date.now(),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){eval(t);}).catch(function(e){console.error('ck-entry',e);});}
 window.PG={call:api,meGet:meGet,esc:esc,toast:toast,fuLog:fuLog,markAct:typeof markAct==='function'?markAct:function(){},emp:function(){return EMP;}};  /* common.js(견적 캡처 등)에 넘겨 줌 */
 $('#capBtn').onclick=capQuote;
 /* 💡 추천 팝업 · 💰 최저 조합 (common.js) */
@@ -1713,7 +1725,7 @@ function cpRender(){var PL=cardPromoLive(),mx=Math.max.apply(null,CARDS.map(func
   for(k=0;k<mx;k++)h+='<tr><td>'+(k?'':'<b>월 최대 합계</b>')+'</td>'+CARDS.map(function(c){return cell(c,k,function(t){return t[0]+'만↑ <b style="color:var(--pri)">'+won(t[1]+t[2])+'</b>';});}).join('')+'</tr>';
   h+='<tr><td>혜택 기간</td>'+CARDS.map(function(c){return '<td>최대 '+c.baseM+'개월</td>';}).join('')+'</tr>'
     +'<tr><td>연회비</td>'+CARDS.map(function(c){return '<td>'+c.fee+'</td>';}).join('')+'</tr>'
-    +'<tr><td>ARS 신청</td>'+CARDS.map(function(c){return '<td>'+c.ars+'</td>';}).join('')+'</tr></table></div>'
+    +'<tr><td>ARS 신청</td>'+CARDS.map(function(c){return '<td>'+c.ars+'</td>';}).join('')+'</tr>'+(1?'<tr><td>신청 QR</td>'+CARDS.map(function(c){return '<td style="text-align:center">'+ckQr(c,76)+'</td>';}).join('')+'</tr>':'')+'</table></div>'
     +'<div class="note" style="margin-top:10px">※ 신규발급 추가할인은 행사기간('+md(CARD_META.from)+'~'+md(CARD_META.to)+(PL?'':' · 종료')+') 내 신규 · 교체 발급 고객 한정 (해당 카드사 직전 6개월 무실적)<br>※ 기존 보유 고객(실적 있는 기존 회원)은 기본 혜택만 적용돼요'+CARDS.filter(function(c){return c.extra;}).map(function(c){return '<br>※ '+esc(c.name)+': '+esc(c.extra);}).join('')+'<br>※ 제휴카드 정책은 매월 바뀌어요 · 자세한 내용은 카드사로 문의해 주세요</div>';
   $('#cpBody').innerHTML=h;}
 function cpOpen(){fuLog('cardpol');drawerOpen('#cpDrawer');cpRender();}
@@ -1853,7 +1865,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.15';
+var VERSION='v9.16';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);

@@ -183,6 +183,8 @@ details.fold[open]>summary::after{content:'접기 ▴'}
 .stk.y{background:var(--ok-soft);color:var(--ok)}.stk.n{background:var(--acc-soft);color:var(--acc)}
 #printArea{display:none}
 .pq{font-size:12.5px;color:#111;background:#fff}
+.qrp{margin-top:12px;border:1.5px solid #cfd6e0;border-radius:8px;padding:8px 12px;break-inside:avoid}.qrp h3{margin:0 0 6px;font-size:13px}.qrp .qpw{display:flex;flex-wrap:wrap;gap:10px 18px}.qrp .qpi{display:flex;gap:10px;align-items:center}.qrp .qpi img{width:92px;height:92px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.qrp .qpi b{display:block;font-size:13px}.qrp .qpi span{font-size:12px;color:#333}
+.ckqr{flex:none;text-align:center;line-height:0}.ckqr img{background:#fff;border:1px solid #e5e8eb;border-radius:6px;display:block;margin:auto}.ckqr small{display:block;line-height:1.3;font-size:11px;color:#6b7684;margin-top:3px}
 .pq h1{font-size:22px;margin:0 0 2px;letter-spacing:-.4px}
 .pq .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px}
 .pq .hd small{color:#555}
@@ -1492,22 +1494,25 @@ var CARDS=[
   {id:'hyundai',name:'현대 LG전자',tiers:[[40,8000,0],[80,12000,0],[120,16000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 2.0만원 · ☎ 1670-0442'},
   {id:'hana',name:'하나 플러스',tiers:[[30,13000,0],[70,17000,0],[100,20000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 2.3만원 · ☎ 1800-1264'},
   {id:'nh',name:'NH 올원 BEST',tiers:[[30,10000,0],[60,15000,0],[100,20000,0]],baseM:60,promoM:0,preCb:true,note:'유효기간 5년 · 연회비 1.5만 / 1.7만원 · 선납 결제는 카드 수령 후 가능 · ☎ 1644-2866'},
-  {id:'best',name:'광주/전북 베스트케어',tiers:[[30,8000,0],[100,20000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 1.4만 / 1.5만원 · ☎ 광주 1588-3109 · 전북 1588-2331'}
+  {id:'best',name:'광주/전북 베스트케어',tiers:[[30,8000,0],[100,20000,0]],baseM:60,promoM:0,note:'유효기간 5년 · 연회비 1.4만 / 1.5만원 · ☎ 광주 1544-3109 · 전북 1588-2331'}
 ];
 var USAGES=[30,40,60,70,80,90,100,120,130,150,160,180,200];
 /* 카드 안내 (LG전자 제휴카드 안내 기준): 발급 방식 · 실적 인정 · 연회비 · 발급 ARS · 카드 이미지 */
 var CARD_X={
-  lotte:{img:'lotte',apply:'간편신청',apt:false,sub:false,fee:'20,000원',feeNote:'아멕스로 발급 필수',ars:'청약 신청 시 발급 가능',full:'롯데 LG 구독엔로카'},
+  lotte:{img:'lotte',apply:'간편신청',apt:false,sub:false,fee:'20,000원',feeNote:'아멕스로 발급 필수',ars:'1577-9469',full:'롯데 LG 구독엔로카'},
   woori:{img:'woori',apply:'개별신청',apt:false,sub:false,fee:'15,000원',ars:'1800-4137',full:'우리 LG전자 우리카드'},
-  shinhan:{img:'shinhan',apply:'간편신청',apt:false,sub:true,fee:'25,000원',feeNote:'해외겸용 카드 필수',ars:'청약 신청 시 발급 가능',full:'신한 LG전자 더구독케어'},
+  shinhan:{img:'shinhan',apply:'간편신청',apt:false,sub:true,fee:'25,000원',feeNote:'해외겸용 카드 필수',ars:'080-850-0117',full:'신한 LG전자 더구독케어'},
   kb:{img:'kb',apply:'개별신청',apt:true,sub:false,fee:'15,000원',ars:'1644-8639',full:'KB국민 LG전자카드',period:'72개월 (37~72개월은 기본할인 1만원)'},
   wooripl:{img:'wooripl',apply:'개별신청',apt:false,sub:true,fee:'25,000원',ars:'1800-0864',full:'우리 LG전자 우리 Platinum'},
   kn:{fee:'23,000 / 25,000원',ars:'1670-8982',full:'경남은행 LG전자 프리빌리지',color:'#64748b'},
   hyundai:{fee:'20,000원',ars:'1670-0442',full:'현대 LG전자',color:'#111827'},
   hana:{fee:'23,000원',ars:'1800-1264',full:'하나 플러스',color:'#0f766e'},
   nh:{fee:'15,000 / 17,000원',ars:'1644-2866',full:'NH 올원 BEST',color:'#15803d'},
-  best:{fee:'14,000 / 15,000원',ars:'광주 1588-3109 · 전북 1588-2331',full:'광주/전북 베스트케어',color:'#1d4ed8'}};
+  best:{fee:'14,000 / 15,000원',ars:'광주 1544-3109 · 전북 1588-2331',full:'광주/전북 베스트케어',color:'#1d4ed8'}};
 var LGCARD_IMG=window.TEST_MODE?'../lgcard/':'lgcard/';
+/* 카드 신청 QR (동욱 12/7: '구독 제휴카드 구독료 할인금액별 선택 가이드' 이미지의 QR을 잘라 lgcard/qr-*.png · NH · 광주/전북은 QR 없음) */
+var LG_QR={shinhan:1,wooripl:1,woori:1,lotte:1,kb:1,kn:1,hyundai:1,hana:1};
+function lgQr(c,sz){if(!c||!LG_QR[c.id])return '';return '<div class="ckqr"><img src="'+LGCARD_IMG+'qr-'+c.id+'.png" alt="'+esc(c.name)+' 신청 QR" width="'+sz+'" height="'+sz+'"><small>카드 신청 QR</small></div>';}
 /* ---------- 제휴카드 혜택 블록형 UX : 내 견적 기준 카드별 할인을 계산해 혜택 큰 순으로 나열 ---------- */
 var CXO={open:'',init:0};
 function cxFace(src,label,color,w){w=w||80;var h=Math.round(w*0.72);
@@ -1563,6 +1568,7 @@ function cardPolicyHtml(c,tr,PL){var x=CARD_X[c.id]||{},row=function(k,v){return
     +row('할인 기간',x.period||(c.baseM+'개월'+(c.promoM&&c.promoM<c.baseM?' (프로모션 1~'+c.promoM+'개월)':'')))
     +row('연회비',(x.fee||'-')+(x.feeNote?' <small>('+x.feeNote+')</small>':''))
     +row('발급 ARS',x.ars||'-')
+    +(LG_QR[c.id]?row('신청 QR',lgQr(c,96)):'')
     +row('최대 혜택 총액<br><small>최소 실적 기준</small>','<b style="color:#e11d48;font-size:16px">'+won(mt)+'</b> <small>'+(c.promoM&&c.promoM<c.baseM?won(c.tiers[0][1]+c.tiers[0][2])+'×'+c.promoM+'개월 + '+won(c.tiers[0][1])+'×'+(c.baseM-c.promoM)+'개월':won(c.tiers[0][1]+c.tiers[0][2])+'×'+c.baseM+'개월')+'</small>')
     +'</div>';}
 /* 구독 선납 시 제휴카드 캐시백 (카드 승인 12/1~12/31 · '27.2.26 지급) */
@@ -1686,7 +1692,7 @@ function render(){if(S.card!=='none'&&!CARDS.some(function(c){return c.id===S.ca
     var CXcfg={cards:CARDS,items:items,n:n,u:S.usage,promo:PL,sel:S.card,sumMon2:sumMon2,usages:USAGES,sched:function(c,u){return cardSchedule(c,items,u==null?S.usage:u,S.promo);},
       info:function(c){var X=CARD_X[c.id]||{};return {face:cxFace(X.img?LGCARD_IMG+X.img+'.png':'',c.name,X.color,80),full:X.full||c.name,months:c.baseM+'개월',
         tags:[X.apply?[X.apply,X.apply==='간편신청'?'easy':'']:null,X.sub?['LG 구독료 실적 인정','ok']:null,X.apt?['아파트 관리비 실적 인정','ok']:null,['연회비 '+(X.fee||'-')]].filter(Boolean),
-        note:esc(X.period||c.note.split(' · ')[0])+' · 발급 '+esc(X.ars||'-')+(n&&sumMon2<70000&&c.tiers.some(function(t){return t[3];})?' · 월 납부 7만원 미만이면 1만P 제외':'')};}};
+        note:(function(){var t=esc(X.period||c.note.split(' · ')[0])+' · 발급 '+esc(X.ars||'-')+(n&&sumMon2<70000&&c.tiers.some(function(t){return t[3];})?' · 월 납부 7만원 미만이면 1만P 제외':''),q=lgQr(c,84);return q?'<div style="display:flex;gap:12px;align-items:center;justify-content:space-between"><span>'+t+'</span>'+q+'</div>':t;})()};}};
     if(CXO.auto){CXO.auto=0;var bb=cxBestAt(CXcfg,S.usage),nv=bb?bb.c.id:'none';if(S.card!==nv){S.card=nv;CXO.open=nv;toast(bb?'전월 '+S.usage+'만원↑ 추천 카드 '+(CXcfg.info(bb.c).full||bb.c.name)+' 자동 적용':'전월 '+S.usage+'만원으로는 할인되는 카드가 없어요');setTimeout(render,0);}}
     $('#cxRecBox').innerHTML=cxRec(CXcfg);$('#cardInfo').innerHTML=cxHtml(CXcfg);
     $('#cardSel').innerHTML='';$('#cardSel').style.display='none';
@@ -1858,6 +1864,8 @@ function buildPrint(mode){
         :'<div class="verdict">💡 월 <b>'+won(LP.diffM)+'</b> 차이로 <b>'+yTxt+' 케어 · 무상 A/S</b>까지 <small>(총 차액 '+won(LP.diff)+' · 목돈 없이 매달 나눠서)</small></div>')
       +'<small>※ 구독은 계약 기간 케어 서비스와 무상 A/S가 들어있습니다. 단순 금액 비교입니다. 일시불 구매가는 단가표 기준가(또는 상담 시 입력한 금액)입니다.'+(sameN?'':' 계약기간이 다른 모델은 최장 기간 기준입니다.')+'</small></div>';
     html=html.replace('<div class="nt">',lh+'<div class="nt">');}
+  {var pc=t.per?t.per.filter(function(x){return x.codes.length;}).map(function(x){return x.c;}):(card&&cs.tier?[card]:[]);pc=pc.filter(function(c,i){return c&&pc.indexOf(c)===i;});
+    if(pc.length)html=html.replace('<div class="nt">','<div class="qrp"><h3>💳 제휴카드 신청</h3><div class="qpw">'+pc.map(function(c){var X=CARD_X[c.id]||{},qh=LG_QR[c.id]?'<img src="'+LGCARD_IMG+'qr-'+c.id+'.png" alt="">':'';return '<div class="qpi">'+qh+'<div><b>'+esc(X.full||c.name)+'</b><span>ARS '+esc(X.ars||'-')+(qh?'<br>휴대폰 카메라로 QR을 찍으면 신청 화면이 열려요':'')+'</span></div></div>';}).join('')+'</div></div><div class="nt">');}
   $('#printArea').innerHTML=html;}
 function printQuote(mode){if(!S.cart.length){toast('담은 모델이 없어요');return;}S.cart.forEach(function(i){mvLog(i.code,'print');});buildPrint(mode);
   var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
@@ -2255,7 +2263,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.15';
+var VERSION='v9.16';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
