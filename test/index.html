@@ -350,6 +350,24 @@ details.fold[open]>summary::after{content:'접기 ▴'}
 .pq .tot .em.pay{border:3px solid #eab308;border-bottom:3px solid #eab308;background:#fef9c3;border-radius:6px;padding:6px 12px!important;margin-top:5px;font-size:15px;font-weight:900;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pq .tot .lsave{grid-column:1/-1;border:0!important;justify-content:flex-end!important;gap:10px;color:#dc2626;font-weight:800;font-size:14px;padding:4px 2px 0!important}.pq tr.lsum td{background:#f6f7f9;border-top:2px solid #999;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pq .nt{margin-top:8px;color:#555;font-size:10.5px;line-height:1.5}
+.ni-btn{border:1px solid #2563eb;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.ni-btn:hover{background:#dbeafe}
+.ni-box{max-width:760px}.ni-box h3 small{font-size:12px;color:var(--sub);font-weight:600}
+.ni-box h4{margin:14px 0 6px;font-size:14.5px;color:#1e3a8a}
+.ni-amt{margin-top:8px;background:#eff6ff;border-radius:10px;padding:8px 12px;font-size:14px}.ni-amt b{color:#1d4ed8;font-size:16px}.ni-amt small{color:var(--sub)}
+.ni-min{margin-top:8px;font-size:12.5px;color:#1d4ed8;font-weight:700}
+.ni-t{width:100%;border-collapse:collapse;font-size:13px}.ni-t th{background:#1e3a8a;color:#fff;padding:6px;font-weight:700;white-space:nowrap}.ni-t td:first-child{word-break:keep-all}.ni-t td{border-bottom:1px solid #e5e7eb;padding:6px;text-align:center;vertical-align:middle}
+.ni-t .mo{color:#1d4ed8;font-weight:800;white-space:nowrap}.ni-t .mo.red{color:#dc2626}.ni-t .nt2{text-align:left;font-size:12px;color:#374151}
+.ni-t.nipt td small{display:block;color:#6b7280;font-size:11px}.ni-t.nipt td:first-child{color:#1e3a8a;white-space:nowrap}
+.ni-n{list-style:none;margin:0;padding:0;font-size:12.5px;line-height:1.6}.ni-n u{color:#1d4ed8;text-decoration:none;font-weight:700}.ni-n li.b,.ni-n li.b u{color:#1d4ed8;font-weight:700}
+.ni-d{margin-top:10px;font-size:12px;color:#4b5563}.ni-d summary{cursor:pointer;font-weight:700;color:#374151}
+.ni-c{list-style:none;margin:6px 0 0;padding:0;line-height:1.55}.ni-c i{font-style:normal;font-weight:700}.ni-c li.d{padding-left:14px;color:#6b7280}
+.ni-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}.ni-ft label{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:6px}
+@media(max-width:600px){.ni-t{font-size:12px}.ni-t.nipt td{padding:4px 2px}.ni-t.nipt td small{font-size:10px}}
+.pq .ni-pr{margin-top:12px;border:1.5px solid #1e3a8a;border-radius:8px;padding:8px 10px;break-inside:avoid}.pq .ni-pr h3{margin:0 0 6px;font-size:13px;color:#1e3a8a}.pq .ni-pr h3 small{font-weight:500;color:#555;font-size:10.5px}
+.pq .ni-g{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}.pq .ni-st{font-weight:700;font-size:11px;color:#1e3a8a;margin-bottom:3px}
+.pq .ni-t.p{font-size:9.5px}.pq .ni-t.p th{padding:2px 3px}.pq .ni-t.p td{padding:2px 3px}.pq .ni-t.p .nt2{font-size:9px}.pq .ni-t.p.nipt td small{font-size:8.5px}
+.pq .ni-n{font-size:9.5px;line-height:1.45;margin-top:6px}
 .pq .ifee{margin-top:6px;padding:5px 8px;border:1px solid #d5dae3;border-radius:4px;color:#444;font-size:8.5px;line-height:1.5}.pq .ifee span{color:#777}
 .pq .staff{margin-top:3px;font-size:13px;color:#111}.pq .staff small{color:#666;margin-left:4px}
 body.preview>*:not(#printArea){display:none!important}
@@ -1589,6 +1607,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <div id="ntBody"></div>
   <button class="btn pri block" id="ntOk" style="margin-top:14px">✅ 확인했어요</button>
 </div></div>
+<div class="modal" id="niModal"><div class="modal-box ni-box">
+  <h3><span>💳 선납금 카드 무이자 할부 <small>(2026년 12월 기준)</small></span><button type="button" id="niX" aria-label="닫기">✕</button></h3>
+  <div id="niBody"></div>
+  <div class="ni-ft"><label id="niSkip"><input type="checkbox" id="niSkipC"> 오늘은 자동으로 띄우지 않기</label><button class="btn pri" type="button" id="niOk">확인했어요</button></div>
+</div></div>
 <div class="modal" id="blkModal" style="z-index:120"><div class="modal-box" style="max-width:440px">
   <h3><span>🚫 접속 차단</span><button id="blkClose" aria-label="닫기">✕</button></h3>
   <div class="adm-card" style="margin-top:0" id="blkWho"></div>
@@ -2173,6 +2196,7 @@ function renderPicked(){
     return '<button class="chip sm '+(S.sel.pre===v?'on':'')+'" data-v="'+v+'">'+(v?v+'% <small>'+won(r10(pe))+'</small>':'안 함')+'</button>';}).join('');
   $('#pkSub1').textContent='정상 월 '+won(p[2])+' · '+p[0]+'년('+p[0]*12+'개월)';
   $('#pkPrice').innerHTML='월 '+won(c.mon2)+' <span style="font-size:14px;color:var(--pri);font-weight:700">'+pct(c.rate)+'↓</span>';
+  S._pkP=S.sel.pre?c.P:0;if(S.sel.pre)$('#pkPre').insertAdjacentHTML('beforeend','<button class="ni-btn" type="button" data-ni="pk">💳 선납 무이자할부 확인</button>');
   $('#pkSub2').textContent=(S.sel.pre?'선납금 '+won(c.P)+' 별도 · ':'')+'기본 할인 적용가'+(S.cart.length?' (다품목 할인은 담은 후 반영)':'');
   var pm=promoOf(m[0]),mxY=maxYears(catOf(m));
   $('#pkPromo').innerHTML=(pm.fest||pm.fin)?((pm.fest?'<span class="tag g">'+BN+' '+pm.fest+'개월</span>':'')+(pm.win&&promoLive()?'<span class="tag" style="background:#fef3c7;color:#92400e">🏆 '+PN+' 시 최종 '+pm.fin+'개월</span>':'')+'<span class="tag gr">'+mxY+'년 계약 시 지급'+(p[0]===mxY?' ✓':'')+'</span>'):'';
@@ -2382,7 +2406,7 @@ function render(){
       +'<div class="item-g"><div><span>정상 월</span><b>'+won(it.mon)+'</b></div>'
       +'<div><span>'+(it.pre?'선납금':'할인 후 월')+'</span><b>'+(it.pre?won(it.P):won(it.mon1))+'</b></div>'
       +'<div class="hi"><span>월 납부액</span><b>'+won(it.mon2)+'</b></div></div>'
-      +'<div class="item-row"><span class="k">선납</span><select data-pre="'+i+'">'+preOpts(it.cat).map(function(v){return '<option value="'+v+'" '+(it.pre===v?'selected':'')+'>'+(v?v+'% (할인 '+PRE_RATE[v]*100+'%)':'안 함')+'</option>';}).join('')+'</select></div>'
+      +'<div class="item-row"><span class="k">선납</span><select data-pre="'+i+'">'+preOpts(it.cat).map(function(v){return '<option value="'+v+'" '+(it.pre===v?'selected':'')+'>'+(v?v+'% (할인 '+PRE_RATE[v]*100+'%)':'안 함')+'</option>';}).join('')+'</select>'+(it.pre?'<button class="ni-btn" type="button" data-ni="'+i+'">💳 선납 무이자할부 확인</button>':'')+'</div>'
       +(function(){var cv=S.multi?(S.cart[i].pc||'none'):(S.card||'none'),c=CARDS.filter(function(x){return x.id===cv;})[0],h='<div class="icard-box'+(c?' on':'')+'"><span class="k">💳 제휴카드</span><select data-icard="'+i+'" class="icard"><option value="none">카드 없음</option>'+CARDS.map(function(x){return '<option value="'+x.id+'" '+(cv===x.id?'selected':'')+'>'+esc(x.name)+'</option>';}).join('')+'</select>';
         if(!c)return h+'<span class="icard-hint">카드를 고르면 카드 할인이 바로 계산돼요</span></div>';
         var u=S.multi?(S.mu[cv]||100):S.usage,t=tierOf(c,u),us=c.tiers.map(function(x){return x[0];});if(us.indexOf(u)<0)us.push(u);us.sort(function(a,b){return a-b;});
@@ -2613,7 +2637,8 @@ onChip($('#types'),function(v){var m=S.sel.m;var plans=m[3].filter(function(p){r
   var pick=same||ps.slice().sort(function(a,b){var ca=parseInt(splitType(D.types[a[1]]).cyc)||0,cb=parseInt(splitType(D.types[b[1]]).cyc)||0;return cb-ca||a[2]-b[2];})[0];
   if(pick){S.sel.t=pick[1];renderPicked();}});
 onChip($('#cycles'),function(v){S.sel.t=+v;renderPicked();});
-onChip($('#pkPre'),function(v){S.sel.pre=+v;renderPicked();});
+onChip($('#pkPre'),function(v){var was=S.sel.pre;S.sel.pre=+v;renderPicked();if(!was&&S.sel.pre)niAuto(S._pkP);});
+$('#pkPre').addEventListener('click',function(e){if(e.target.closest('[data-ni]'))niOpen(S._pkP,'고른 모델 기준');});
 $('#addBtn').onclick=function(){
   var m=S.sel.m;if(!m)return;
   var p=m[3].filter(function(p){return p[0]===S.sel.y&&p[1]===S.sel.t;})[0];
@@ -2706,10 +2731,13 @@ function itemCard(i,v){var n=S.cart.length,cur=S.cart.map(function(c,j){return S
 $('#cart').addEventListener('change',function(e){var t=e.target;
   if(t.dataset.win!=null)S.cart[+t.dataset.win].win=t.checked;
   if(t.dataset.cmp!=null)S.cart[+t.dataset.cmp].cmp=t.checked;
+  var niW=t.dataset.pre!=null&&!S.cart[+t.dataset.pre].pre;
   if(t.dataset.pre!=null)S.cart[+t.dataset.pre].pre=+t.value;
   if(t.dataset.icard!=null)itemCard(+t.dataset.icard,t.value);
   if(t.dataset.iuse!=null){if(S.multi)S.mu[t.dataset.cid]=+t.value;else S.usage=+t.value;fuLog('iuse');}
-  render();});
+  render()
+  if(niW&&+t.value){var it=calcItems()[+t.dataset.pre];if(it)niAuto(it.P);}});
+$('#cart').addEventListener('click',function(e){var b=e.target.closest('[data-ni]');if(!b)return;var it=calcItems()[+b.dataset.ni];niOpen(it?it.P:0,it?it.code+' · 선납 '+it.pre+'%':'');});
 onChip($('#custType'),function(v){S.cust=v;setOn($('#custType'),v);render();});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-combo]');if(!b)return;S.cust='combo';setOn($('#custType'),'combo');fuLog('combo:nudge');render();toast('신규 결합으로 바꿨어요');});
 
@@ -2747,6 +2775,58 @@ $('#copyBtn').onclick=function(){
   if(window.UX_SHARE&&navigator.share){navigator.share({title:'구독 견적',text:t}).then(function(){fuLog('copy');markAct('견적 공유');gsr('logEvent',{name:'copy',emp:EMP});},function(er){if(er&&er.name==='AbortError')return;cp();});}else cp();
 };
 
+/* 💳 선납금 카드 무이자 할부 안내 (동욱 2026-12-07 · 12월 제휴카드 선납금 무이자 할부 이미지 2장 그대로 옮김 · 엑셀 없음) */
+var NI={m:'2026년 12월 기준',min:'전 카드사 5만원↑ 결제 시 적용',
+  full:[['삼성카드','2~3개월',[]],['롯데카드','2~3개월',[]],['우리카드','2~4개월',[]],
+    ['KB국민카드','2~3개월',['체크/기업/구독제휴/BC/선불 제외','신규 발급 즉시결제 불가한 \'삼성 AI 구독 KB국민카드\' 선납금 할부 불가']],
+    ['하나카드','2~5개월',['하나SK + 외환 포함']],
+    ['광주은행','24/36개월',['\'삼성AI구독 장기할부 광주은행 BC카드\' 限','선납금 50만원이상시 24/36개월 할부 가능'],1],
+    ['BC카드','2~4개월',['전/후면 BC마크 보유 시 적용']],
+    ['NH농협카드 · 신한카드 · 현대카드','2~3개월',[]]],
+  part:[['농협카드',[['4~6개월','1~2회차'],['7~10개월','1~3회차'],['12개월','1~4회차'],['18개월','1~5회차'],['24개월','1~6회차']]],
+    ['비씨카드',[['6개월','1~3회차'],['10개월','1~5회차'],['12개월','1~6회차']]],
+    ['신한카드',[['7개월','1~3회차'],['9개월','1~4회차'],['11개월','1~5회차']]],
+    ['국민카드',[['6개월','1~3회차'],['10개월','1~5회차'],['12개월','1~5회차'],['18개월','1~7회차']]],
+    ['하나카드',[['6개월','1~3회차'],['10개월','1~5회차'],['12개월','1~6회차'],['18개월','1~8회차']]],
+    ['우리카드',[['10개월','1~5회차'],['12개월','1~6회차']]],
+    ['삼성카드',[['7개월','1~3회차'],['11개월','1~5회차'],['23개월','1~10회차']]],
+    ['현대카드',[['8개월','1~4회차'],['10개월','1~5회차'],['12개월','1~6회차']]]],
+  notes:[['적용 대상','\'삼성 AI 구독\' 요금제 및 제휴카드 선납금 구매 건 (할인쿠폰·포인트 사용 제외 최종 결제 금액 기준)'],
+    ['제외 대상','법인(기업)/체크/선불/기프트/은행계열카드 (BC마크 없는 NON BC카드 불가)'],
+    ['적립/수수료','무이자 할부 결제 시 포인트·마일리지 미적립 (고객 부담 수수료는 해당 카드사 문의)'],
+    ['우선 적용','본 페이지 공통 혜택과 개별 제품페이지 안내가 상이한 경우, 개별 제품페이지 안내 우선 적용'],
+    ['기타','카드사 정책 및 사정에 따라 혜택 내용·대상 여부는 예고 없이 변경 및 중단될 수 있음'],
+    ['장기무이자할부','광주은행 전용카드 외 선납금 장기무이자는 미운영',1]],
+  card:['개인사업자/법인/체크/선불/기프트/하이브리드/은행계열카드는 무이자 행사에서 제외됩니다.','· 은행계열카드 : 카드/전후면에 BC마크가 없는 카드 (예 - 제주 등)',
+    '카드 전/후면에 BC마크가 있는 카드의 경우 BC카드의 무이자 정책이 적용됩니다.','· BC계열카드 : 우리, IBK, NH, SC, iM뱅크, 부산, 경남, 신한, 하나, KB, Sh수협, 씨티BC(씨티비자 제외), 광주',
+    'BC계열카드 중 광주은행은 부분 무이자 행사에서 제외되며 우리BC카드는 부분무이자(6개월) 적용 불가합니다.',
+    '전북/광주카드의 경우 당사 결제창 내 "무"표기가 노출되지 않더라도 5만원 이상 결제 시 해당 카드의 업종 무이자가 적용됩니다.',
+    '업종무이자/부분무이자 이용 시 고객에게 유리한 조건의 무이자가 우선 적용됩니다.',
+    'BC카드 Light 할부(사전신청)는 회원 기반 제공 서비스로 카드사 홈페이지에서 확인 및 신청 가능합니다.',
+    '무이자 할부행사는 "KG파이낸셜" 명의로 청구되는 가맹점에 한하여 적용됩니다.',
+    'PG업종에만 해당하는 무이자로 그 외 업종은 적용이 불가능합니다. (제약, 등록금, 도시가스 등)',
+    '하나카드의 경우 환금성업종은 적용이 불가능합니다. (충전, 웹하드, 게임, 상품권 등)',
+    '우리카드로 4대보험/조세서비스/국세/관세/지방세 결제 시 업종 무이자 및 부분무이자 내용이 상이하오니, 자세한 내용은 카드사 홈페이지를 참조 바랍니다.',
+    '본 행사는 카드사별 기준 업종에 한하여 적용되며, 카드사의 사정에 따라 변경 또는 중단될 수 있습니다. 자세한 내용은 카드사 홈페이지를 참조 바랍니다.']};
+function niFull(pr){return '<table class="ni-t'+(pr?' p':'')+'"><tr><th>카드사</th><th>무이자 할부<br><small>(5만원 ↑)</small></th><th>대상 및 유의사항</th></tr>'
+  +NI.full.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td class="mo'+(r[3]?' red':'')+'">'+r[1]+'</td><td class="nt2">'+(r[2].length?r[2].map(function(x){return '※ '+esc(x);}).join('<br>'):'-')+'</td></tr>';}).join('')+'</table>';}
+function niPart(pr){return '<table class="ni-t nipt'+(pr?' p':'')+'"><tr><th>카드사</th><th colspan="5">할부개월 (고객부담 회차)</th></tr>'
+  +NI.part.map(function(r){var c=r[1].map(function(x){return '<td><b>'+x[0]+'</b><small>('+x[1]+')</small></td>';});while(c.length<5)c.push('<td></td>');return '<tr><td><b>'+r[0]+'</b></td>'+c.join('')+'</tr>';}).join('')+'</table>';}
+function niNotes(){return '<ul class="ni-n">'+NI.notes.map(function(x){return '<li'+(x[2]?' class="b"':'')+'>※ <u>'+x[0]+'</u> : '+esc(x[1])+'</li>';}).join('')+'</ul>';}
+function niCard(){var n=0;return '<ol class="ni-c">'+NI.card.map(function(x){return x.charAt(0)==='·'?'<li class="d">'+esc(x)+'</li>':'<li><i>'+(++n)+'.</i> '+esc(x)+'</li>';}).join('')+'</ol>';}
+function niOpen(P,from){var m=$('#niModal');
+  $('#niBody').innerHTML=(P?'<div class="ni-amt">선납금 <b>'+won(P)+'</b>'+(from&&from!=='auto'?' <small>'+esc(from)+'</small>':'')+'</div>':'')
+    +'<div class="ni-min">* '+NI.min+' · 광주은행 24/36개월은 선납금 50만원 이상 + 전용카드만</div>'
+    +'<h4>카드사 무이자 할부</h4>'+niFull()
+    +'<h4>카드사 부분 무이자 할부</h4>'+niPart()
+    +'<h4>유의사항</h4>'+niNotes()
+    +'<details class="ni-d"><summary>카드사 유의사항 자세히 (11개)</summary>'+niCard()+'</details>';
+  var sk=$('#niSkip');if(sk){sk.style.display=from==='auto'?'':'none';}
+  m.classList.add('on');fuLog('noint');}
+function niAuto(P){var d=new Date().toISOString().slice(0,10);try{if(localStorage.getItem('niSkip')===d)return;}catch(e){}niOpen(P,'auto');}
+function niPrintHtml(sumP){return '<div class="ni-pr"><h3>💳 선납금 카드 무이자 할부 안내 <small>('+NI.m+' · '+NI.min+' · 견적 선납금 합계 '+won(sumP)+')</small></h3>'
+  +'<div class="ni-g"><div><div class="ni-st">카드사 무이자 할부</div>'+niFull(1)+'</div><div><div class="ni-st">카드사 부분 무이자 할부</div>'+niPart(1)+'</div></div>'
+  +niNotes()+'</div>';}
 function buildPrint(mode){
   var items=S.prScope==='lump'?[]:calcItems();
   var card=CARDS.filter(function(c){return c.id===S.card;})[0],cs=card?cardSchedule(card,items,S.usage,S.promo):null;var MC=S.multi&&S.mc.length&&S._mc?S._mc:null;if(MC){card=MC.card;cs=MC.cs;}
@@ -2818,6 +2898,7 @@ function buildPrint(mode){
       +'<small>※ 구독은 무상수리연장 서비스가 들어있습니다. 단순 금액 비교입니다. 일시불 구매가는 기준가(또는 상담 시 입력한 금액)입니다.'+(lSame?'':' 계약기간이 다른 모델은 최장 기간 기준입니다.')+(mode==='feellump'?' 월 체감가는 선납금과 포인트(1P=1원)를 계약 개월 수로 나눠 반영한 참고 금액이며, 실제 매달 결제 금액은 \'카드 적용 월 실 납부액\'입니다.':'')+'</small></div>';
     html=html.replace('<div class="nt">',lh+'<div class="nt">');
   }
+  if(sumP)html=html.replace('<div class="nt">',niPrintHtml(sumP)+'<div class="nt">');
   var LCp=lumpCalcAll();if(S.prScope==='sub')LCp={items:[]};
   if(LCp.items.length){
     var hide=!!S.lHide,dotOn=(hide||S.lDot!==false)&&LCp.items.some(function(i){return lDot(i.code);});
@@ -3400,6 +3481,7 @@ function ntCheck(nid){
 $('#ntOk').onclick=function(){$('#ntModal').classList.remove('on');var n=NT.cur;if(NT.preview||!n)return;
   lsPut('ntAck_'+n.id+'_'+EMP,1);gsr('ackNotice',{id:n.id,emp:EMP,dev:devName()});toast('확인했어요');};
 $('#ntClose').onclick=function(){$('#ntModal').classList.remove('on');};
+(function(){var c=function(){var k=$('#niSkipC');if(k&&k.checked&&$('#niSkip').style.display!=='none'){try{localStorage.setItem('niSkip',new Date().toISOString().slice(0,10));}catch(e){}}if(k)k.checked=false;$('#niModal').classList.remove('on');};$('#niX').onclick=c;$('#niOk').onclick=c;$('#niModal').addEventListener('click',function(e){if(e.target.id==='niModal')c();});})();
 var BEST={days:7,all:false,data:{},t:0};
 function bestLoad(force){if(!HAS_GS)return;var d=BEST.days;if(!force&&BEST.data[d]&&Date.now()-BEST.data[d].ts<300000){bestRender();return;}
   gsr('getBest',{days:d},function(r){if(r&&r.list){r.ts=Date.now();BEST.data[d]=r;bestRender();}});}
