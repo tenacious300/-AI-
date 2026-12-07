@@ -1249,6 +1249,7 @@ function buildPrint(){var T=totals(),items=T.items,card=T.card,d=new Date(),ds=d
     +'<table><tr><th>No</th><th>제품</th><th>모델 · 계약</th><th>정상가</th><th>약정 할인가</th><th>월 납부</th></tr>'+rows+'</table>'
     +'<div class="tot">'+L.map(function(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
     +'<div class="em pay"><span>'+(card&&T.tier?'카드 적용 월 실 납부액 (첫 달)':'월 납부액 (첫 달)')+'</span><span>'+won(T.first)+'</span></div></div>'
+    +(card?'<div class="pcard" style="display:flex;gap:14px;align-items:center;margin-top:14px;border:1px solid #cfd6e0;border-radius:8px;padding:10px 12px">'+(card.qr?'<img src="'+QR_IMG+'qr-'+card.id+'.png" alt="" style="width:92px;height:92px;flex:none">':'')+'<div style="flex:1"><div style="font-weight:800;font-size:14px">💳 '+esc(card.name)+' 신청</div><div style="margin-top:3px">'+(card.qr?'휴대폰 카메라로 QR을 찍으면 카드 신청 페이지가 열려요':'신청 QR 없음 · 전화로 신청')+'</div><div style="margin-top:3px;color:#333">신청 문의 <b>'+esc(card.ars)+'</b> · 연회비 '+esc(card.fee)+' · 렌탈료 자동이체 신청 코웨이 고객센터 1588-5200</div>'+(card.extra?'<div style="margin-top:2px;color:#555;font-size:11px">'+esc(card.extra)+'</div>':'')+'</div></div>':'')
     +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 최종 금액과 행사 적용 여부는 계약 시 확인해 주세요.<br>※ 반값 · 월 1만원 · 타사보상 · 동시구매 · 제휴카드 추가할인은 기간 한정입니다. 제휴카드는 코웨이 렌탈료 자동이체가 필수입니다.<br>※ 모바일 상품권은 당월 설치 고객에게 익월 말일 발송됩니다.</div></div>';}
 function printQuote(){if(!S.cart.length){toast('담은 모델이 없어요');return;}buildPrint();
   var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
