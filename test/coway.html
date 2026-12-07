@@ -981,7 +981,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
         <li><b>월 1만원만</b> (아이콘2 · 아이콘3): 5년 6개월 · 6년 12개월 · 7년 12개월 / (비데 · 공기청정기): 3년 3개월 · 5년 6개월 · 6년 9개월 · 7년 12개월</li>
         <li><b>타사보상</b>: 타사 제품 사용 고객 (물마크 8자리 · 제품 확인) 약정할인가에서 10% 할인 · 아이콘2 · 아이콘3 · 아이콘 PRO는 1년간 월 2만원 더 할인 · 반값 · 월 1만원과 같이 안 됨 · 코웨이 정수기 · 비데는 제외</li>
         <li><b>동시구매 패키지</b>: 코웨이 전제품 렌탈 2건 이상 계약 시 렌탈료 10% + (반값 · 월 1만원 또는 타사보상 중 택1)</li>
-        <li><b>렌탈료 선납 할인</b>: 1년 선납 6% · 2년 8% · 3년 10% — 담은 모델마다 고를 수 있어요. 선납 기간 월 렌탈료(행사 적용 금액) 합계에서 할인하고, 그 기간 월 납부는 0원이에요</li>
+        <li><b>렌탈료 선납 할인</b>: 1년 선납 6% · 2년 8% · 3년 10% — 담은 모델마다 고를 수 있어요. 선납 기간 월 렌탈료(행사 적용 금액) 합계에서 할인하고, 그 기간 월 납부는 0원이에요. 제휴카드 할인은 선납 기간에도 그대로 들어가요</li>
         <li><b>상품권</b>: 기본 대당 3만원 · 2대 이상은 다품목 대당 3만원 더 (2대 = 12만원) · 동시구매 10% 할인을 받으면 다품목 상품권은 없음 (2대 = 6만원) · 당월 설치 고객 익월 말일 모바일 발송</li>
       </ul>
     </details>
@@ -1110,11 +1110,13 @@ function totals(){var sim=simOn(),items=S.cart.map(function(c){return calcItem(c
   items.forEach(function(i){if(i.N>N)N=i.N;});
   var card=S.card==='none'?null:cardById(S.card),tier=cardTier(card,S.usage);
   var months=[],payT=0,cardT=0;
-  for(var k=1;k<=N;k++){var pay=items.reduce(function(a,i){return a+i.payAt(k);},0),d=0;
-    if(tier){d=tier[1]+(S.promo&&card.promoM&&k<=card.promoM?tier[2]:0);d=Math.min(d,pay);}
-    months.push({m:k,pay:pay,d:d,net:pay-d});payT+=pay;cardT+=d;}
+  /* 카드 할인 기준 = 선납 안 했을 때의 월 렌탈료 (동욱 12/7: 선납 기간에도 제휴카드 할인 들어감). 월 납부액보다 큰 몫(xd)은 카드 청구서에서 빠짐 */
+  var xdT=0;
+  for(var k=1;k<=N;k++){var pay=items.reduce(function(a,i){return a+i.payAt(k);},0),basis=items.reduce(function(a,i){return a+(k<=i.N?i.raw(k):0);},0),d=0;
+    if(tier){d=tier[1]+(S.promo&&card.promoM&&k<=card.promoM?tier[2]:0);d=Math.min(d,basis);}
+    var xd=Math.max(0,d-pay);months.push({m:k,pay:pay,d:d,xd:xd,net:pay-(d-xd)});payT+=pay;cardT+=d;xdT+=xd;}
   var preT=items.reduce(function(a,i){return a+i.preAmt;},0),preOffT=items.reduce(function(a,i){return a+i.preOff;},0);
-  return {items:items,sim:sim,N:N,card:card,tier:tier,months:months,payT:payT,cardT:cardT,netT:payT-cardT+preT,preT:preT,preOffT:preOffT,
+  return {items:items,sim:sim,N:N,card:card,tier:tier,months:months,payT:payT,cardT:cardT,xdT:xdT,netT:payT-cardT+preT,preT:preT,preOffT:preOffT,
     first:months.length?months[0].net:0,firstPay:months.length?months[0].pay:0};}
 
 /* ---------- 모델 찾기 ---------- */
@@ -1216,7 +1218,7 @@ function render(){save();
       +row('<b>합계 (첫 달)</b>','<b>'+won(T.firstPay)+'</b>')+'</div>';
     if(T.preT)h+='<div class="sgrp"><div class="sg-h">💵 렌탈료 선납 (계약할 때 한 번)</div>'+items.filter(function(i){return i.pre;}).map(function(i){return row(esc(i.m.name)+' <small style="opacity:.7">'+preLabel(i.pre)+'</small>',won(i.preAmt));}).join('')
       +row('선납 할인','−'+won(T.preOffT),'minus')+row('<b>선납금 합계</b>','<b>'+won(T.preT)+'</b>')+'<div class="snote" style="display:block">선납한 기간은 그 모델 월 렌탈료가 0원이에요</div></div>';
-    if(card&&T.tier)h+='<div class="sgrp"><div class="sg-h">💳 '+esc(card.name)+'</div>'+row('카드 월 할인 (첫 달)','−'+won(T.months[0].d),'minus')+row('<b>카드 적용 월 실 납부액</b>','<b>'+won(T.first)+'</b>')+'</div>';
+    if(card&&T.tier)h+='<div class="sgrp"><div class="sg-h">💳 '+esc(card.name)+'</div>'+row('카드 월 할인 (첫 달)','−'+won(T.months[0].d),'minus')+(T.months[0].xd?row('└ 그중 카드 청구서에서 빠지는 몫',won(T.months[0].xd)):'')+row('<b>카드 적용 월 실 납부액</b>','<b>'+won(T.first)+'</b>')+(T.preT?'<div class="snote" style="display:block">선납한 모델도 카드 할인은 매달 그대로 받아요. 월 렌탈료에서 다 못 빼는 몫은 카드 청구서에서 빠져요</div>':'')+'</div>';
     var G=gift(n,T.sim);h+='<div class="sgrp"><div class="sg-h">🎁 모바일 상품권</div>'+row('기본 상품권 (대당 3만원 × '+n+'대)',won(G.base),'plus')+(n>1?(G.multi?row('다품목 상품권 (대당 3만원 × '+n+'대)',won(G.multi),'plus'):row('다품목 상품권','동시구매 10%와 중복 불가')):'')+row('<b>상품권 합계</b>','<b>'+won(G.base+G.multi)+'</b>')+'<div class="snote" style="display:block">당월 설치 고객 익월 말일 발송 · 월 렌탈료에서 빼지 않았어요</div></div>';
     h+='<div class="sgrp tot-g">'+(T.preT?row('선납금',won(T.preT)):'')+row((T.preT?'월 렌탈료 총액':'렌탈료 총액')+' ('+T.N+'개월)',won(T.payT))+(T.cardT?row('카드 할인 총액','−'+won(T.cardT),'minus'):'')+row('<b>실부담 총액</b>','<b>'+won(T.netT)+'</b>')+row('월 평균',won(Math.round(T.netT/T.N)))+'</div>';}
   $('#sList').innerHTML=h;
@@ -1257,7 +1259,7 @@ function buildPrint(){var T=totals(),items=T.items,card=T.card,d=new Date(),ds=d
       +'<td class="r"><b>'+won(i.first)+'</b>'+(i.pre?'<br><span style="color:#555;font-size:11px">'+(i.PM+1)+'개월부터 '+won(i.afterPre)+'</span>':'')+(i.first!==i.after&&!i.pre?'<br><span style="color:#555;font-size:11px">이후 '+won(i.after)+'</span>':'')+'</td></tr>';}).join('');
   var segs=[];T.months.forEach(function(x){var l=segs[segs.length-1];if(l&&l.net===x.net)l.to=x.m;else segs.push({from:x.m,to:x.m,net:x.net});});
   var L=[['렌탈료 합계 (첫 달)',won(T.firstPay)]];
-  if(card&&T.tier)L.push([esc(card.name)+' ('+T.tier[0]+'만↑) 월 할인','−'+won(T.months[0].d)]);
+  if(card&&T.tier)L.push([esc(card.name)+' ('+T.tier[0]+'만↑) 월 할인'+(T.months[0].xd?' (그중 '+won(T.months[0].xd)+'은 카드 청구서에서)':''),'−'+won(T.months[0].d)]);
   segs.forEach(function(s){L.push([s.from+'~'+s.to+'개월 월 실 납부액',won(s.net)]);});
   if(T.preT){L.splice(0,0,['렌탈료 선납금 (계약 시 한 번 · 선납 할인 −'+won(T.preOffT)+')',won(T.preT)]);}
   L.push([(T.preT?'월 렌탈료 총액':'렌탈료 총액')+' ('+T.N+'개월)',won(T.payT)]);if(T.cardT)L.push(['카드 할인 총액','−'+won(T.cardT)]);L.push(['실부담 총액',won(T.netT)]);
@@ -1268,7 +1270,7 @@ function buildPrint(){var T=totals(),items=T.items,card=T.card,d=new Date(),ds=d
     +'<div class="tot">'+L.map(function(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')
     +'<div class="em pay"><span>'+(card&&T.tier?'카드 적용 월 실 납부액 (첫 달)':'월 납부액 (첫 달)')+(T.preT?' · 선납금 '+won(T.preT)+' 별도':'')+'</span><span>'+won(T.first)+'</span></div></div>'
     +(card?'<div class="pcard" style="display:flex;gap:14px;align-items:center;margin-top:14px;border:1px solid #cfd6e0;border-radius:8px;padding:10px 12px">'+(card.qr?'<img src="'+QR_IMG+'qr-'+card.id+'.png" alt="" style="width:92px;height:92px;flex:none">':'')+'<div style="flex:1"><div style="font-weight:800;font-size:14px">💳 '+esc(card.name)+' 신청</div><div style="margin-top:3px">'+(card.qr?'휴대폰 카메라로 QR을 찍으면 카드 신청 페이지가 열려요':'신청 QR 없음 · 전화로 신청')+'</div><div style="margin-top:3px;color:#333">신청 문의 <b>'+esc(card.ars)+'</b> · 연회비 '+esc(card.fee)+' · 렌탈료 자동이체 신청 코웨이 고객센터 1588-5200</div>'+(card.extra?'<div style="margin-top:2px;color:#555;font-size:11px">'+esc(card.extra)+'</div>':'')+'</div></div>':'')
-    +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 최종 금액과 행사 적용 여부는 계약 시 확인해 주세요.<br>※ 반값 · 월 1만원 · 타사보상 · 동시구매 · 제휴카드 추가할인은 기간 한정입니다.'+(T.preT?' 선납한 기간은 월 렌탈료가 없어 그 기간 카드 할인도 받을 수 없습니다.':'')+' 제휴카드는 코웨이 렌탈료 자동이체가 필수입니다.<br>※ 모바일 상품권은 당월 설치 고객에게 익월 말일 발송됩니다.</div></div>';}
+    +'<div class="nt">※ 본 견적은 참고용이며 실제 계약 금액과 다를 수 있습니다. 최종 금액과 행사 적용 여부는 계약 시 확인해 주세요.<br>※ 반값 · 월 1만원 · 타사보상 · 동시구매 · 제휴카드 추가할인은 기간 한정입니다.'+(T.preT?' 선납한 기간에도 제휴카드 할인은 매달 적용되며, 월 렌탈료에서 다 빼지 못하는 금액은 카드 청구서에서 할인됩니다.':'')+' 제휴카드는 코웨이 렌탈료 자동이체가 필수입니다.<br>※ 모바일 상품권은 당월 설치 고객에게 익월 말일 발송됩니다.</div></div>';}
 function printQuote(){if(!S.cart.length){toast('담은 모델이 없어요');return;}buildPrint();
   var imgs=Array.prototype.slice.call($('#printArea').querySelectorAll('img'));
   Promise.race([Promise.all(imgs.map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r;});})),new Promise(function(r){setTimeout(r,5000);})]).then(function(){setTimeout(function(){window.print();},200);});}
