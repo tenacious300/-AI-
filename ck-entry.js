@@ -103,12 +103,12 @@
     var anyP=items.some(function(it){return it.p;});keep();LQ={items:items.filter(function(it){return it.p;}),pay:0,ben:0,dbl:!!(MC&&MC.dbl)};
     NL=items.length;
     if(!items.length){lt.style.display='none';return;}lt.style.display='';
-    var pay=items.reduce(function(a,it){return a+it.p;},0),ben=MC&&L.length?(MC.lumpTot||0)+(MC.setTot||0):0;LQ.pay=pay;LQ.ben=ben;
+    var pay=items.reduce(function(a,it){return a+it.p;},0),ben=0;try{ben=L.length?totals(calcItems()).cb:0;}catch(e){ben=MC&&L.length?(MC.lumpTot||0)+(MC.setTot||0):0;}LQ.pay=pay;LQ.ben=ben;
     lt.innerHTML='<h4>일시불 담은 모델 <small style="font-weight:500;color:#6b7684">판매가를 넣으면 결제 금액에 더해져요</small></h4>'+items.map(function(it){var o=infoOf(it.code);return '<div class="rw'+(it.p?'':' need')+'"><span>'+(o?'<img class="th" src="'+esc(o.img)+'" alt="" loading="lazy">':'')+'<b>'+esc(it.code)+'</b> <small style="color:#6b7684">'+esc(it.cat)+'</small></span><span><input data-lp="'+it.t+'|'+it.i+'" inputmode="numeric" value="'+man0(it.p)+'" placeholder="판매가"> 원 '+'<button class="x" data-lx="'+it.t+'|'+it.i+'" type="button" aria-label="빼기">✕</button>'+'</span></div>';}).join('')
       +'<div class="rw"><span>결제 금액 (판매가 합)</span><b>'+won(pay)+'</b></div>'
-      +(ben?'<div class="rw"><span>다품목 캐시백 (일시불 품목'+(MC.dbl?' · 더블':'')+')</span><span class="mi">−'+won(ben)+'</span></div>':'')
+      +(ben?'<div class="rw"><span>다품목 캐시백 (구독+일시불 전체'+(MC.dbl?' · 더블':'')+')</span><span class="mi">−'+won(ben)+'</span></div>':'')
       +(S.cust==='off'&&S.mode!=='lump'&&L.length?'<div class="rw" style="color:#b45309"><span>⚠ 지금 고객 조건이 <b>단건 계산</b>이라 다품목 캐시백이 빠져 있어요 (① 고객 조건에서 바꾸면 붙어요)</span></div>':'')+'<div class="tt"><span>일시불 최종가</span><b>'+won(pay-ben)+'</b></div>'
-      +'<div class="n">다품목 캐시백은 쿠쿠 계산기 계산 그대로예요 (오른쪽 견적의 혜택에도 같은 금액이 들어 있어요 · 한 번만 지급). 판매가가 빈 품목은 결제 금액에 안 들어가요.</div>';}
+      +'<div class="n">다품목 캐시백(구독 품목 몫까지 전체)은 일시불 쪽에서 빼요. 금액은 쿠쿠 계산기 계산 그대로예요 (오른쪽 견적 혜택에도 같은 금액 · 한 번만 지급). 판매가가 빈 품목은 결제 금액에 안 들어가요.</div>';}
   lt.addEventListener('change',function(e){var t=e.target;if(!t.dataset.lp)return;var a=t.dataset.lp.split('|'),v=+String(t.value).replace(/[^0-9]/g,'')||0;sync();if(a[0]==='L')E.lp[+a[1]]=v;else if(E.x[+a[1]])E.x[+a[1]].p=v;keep();render();});
   lt.addEventListener('click',function(e){var t=e.target.closest('[data-lx]');if(!t)return;var a=t.dataset.lx.split('|'),i=+a[1];sync();if(a[0]==='L'){S.lumps.splice(i,1);E.lp.splice(i,1);E.lc.splice(i,1);}else E.x.splice(i,1);keep();render();});
   /* 견적 인쇄: 일시불 견적(사진 · 판매가 · 다품목 캐시백 · 최종가)을 견적서에 붙임 · 일시불만 담아도 인쇄됨 (동욱 12/7) */
@@ -116,10 +116,10 @@
   function lumpPrint(hasSub){if(!LQ.items.length)return '';
     var rows=LQ.items.map(function(it,k){var o=infoOf(it.code),img=o?'<img class="pimg" src="'+esc(o.img)+'" alt="">':'<div class="noimg">이미지 없음</div>';
       return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:96px">'+img+'</td><td><div class="pn">'+esc(it.cat)+'</div>'+esc(it.code)+(it.t==='X'?'<br><span style="color:#888;font-size:11px">다품목 캐시백 대상 아님</span>':'')+'</td><td class="r"><b>'+won(it.p)+'</b></td></tr>';}).join('');
-    var T=[['결제 금액 (판매가 합)',won(LQ.pay)]];if(LQ.ben)T.push(['다품목 캐시백 (일시불 품목'+(LQ.dbl?' · 더블 2배':'')+')','−'+won(LQ.ben)]);
+    var T=[['결제 금액 (판매가 합)',won(LQ.pay)]];if(LQ.ben)T.push(['다품목 캐시백 (구독+일시불 전체'+(LQ.dbl?' · 더블 2배':'')+')','−'+won(LQ.ben)]);
     return '<div class="ckl"><h3>일시불 구매 견적</h3><table><tr><th>No</th><th>제품</th><th>모델</th><th>판매가</th></tr>'+rows+'</table>'
       +'<div class="tot">'+T.map(function(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>';}).join('')+'<div class="em pay"><span>일시불 최종가</span><span>'+won(LQ.pay-LQ.ben)+'</span></div></div>'
-      +(LQ.ben&&hasSub?'<div class="nt" style="margin-top:6px">※ 일시불 품목 다품목 캐시백은 위 구독 견적의 다품목 캐시백에 이미 들어 있는 금액입니다 (한 번만 지급).</div>':'')+'</div>';}
+      +(LQ.ben&&hasSub?'<div class="nt" style="margin-top:6px">※ 다품목 캐시백은 구독 품목 몫까지 모두 일시불 쪽에서 차감했습니다 (위 구독 견적의 다품목 캐시백과 같은 금액 · 한 번만 지급).</div>':'')+'</div>';}
   var _bp=buildPrint;buildPrint=function(mode){render();
     if(S.cart.length){_bp.apply(this,arguments);var pa=$('#printArea'),h=lumpPrint(true);if(h&&pa.innerHTML.indexOf('<div class="nt">')>=0)pa.innerHTML=pa.innerHTML.replace('<div class="nt">',h+'<div class="nt">');return;}
     var d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(),meta=D.meta||{};
