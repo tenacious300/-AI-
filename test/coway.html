@@ -908,8 +908,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 <main>
   <section class="card" id="secCond">
     <h2><span class="num">1</span>고객 조건</h2>
-    <div class="lbl">동시구매 패키지 (코웨이 2대 이상 · 월 렌탈료 10% 할인)</div>
-    <div class="chips" id="simSel"><button class="chip" data-v="auto">2대 이상이면 적용</button><button class="chip" data-v="off">적용 안 함 (단건)</button></div>
+    <div class="lbl">2대 이상일 때 (둘 중 하나)</div>
+    <div class="chips" id="simSel"><button class="chip" data-v="auto">동시구매 10% 할인<small style="display:block;font-size:11px;opacity:.8">+ 기본 상품권 대당 3만</small></button><button class="chip" data-v="off">다품목 상품권<small style="display:block;font-size:11px;opacity:.8">기본 + 다품목 대당 3만씩 (10% 할인 없음)</small></button></div>
     <div class="auto" id="autoMsg"></div>
   </section>
 
@@ -978,7 +978,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
         <li><b>타사보상</b>: 타사 제품 사용 고객 (물마크 8자리 · 제품 확인) 약정할인가에서 10% 할인 · 아이콘2 · 아이콘3 · 아이콘 PRO는 1년간 월 2만원 더 할인 · 반값 · 월 1만원과 같이 안 됨 · 코웨이 정수기 · 비데는 제외</li>
         <li><b>동시구매 패키지</b>: 코웨이 전제품 렌탈 2건 이상 계약 시 렌탈료 10% + (반값 · 월 1만원 또는 타사보상 중 택1)</li>
         <li><b>렌탈료 선납 할인</b>: 1년 선납 6% · 2년 8% · 3년 10% (이 계산기에는 아직 안 넣었어요)</li>
-        <li><b>상품권</b>: 기본 3만원 + 다품목 3만원 · 2대 이상 구매 시 대당 3만원 + 추가 대당 3만원 · 다품목 동시구매 상품권 중복 불가 · 당월 설치 고객 익월 말일 모바일 발송</li>
+        <li><b>상품권</b>: 기본 대당 3만원 · 2대 이상은 다품목 대당 3만원 더 (2대 = 12만원) · 동시구매 10% 할인을 받으면 다품목 상품권은 없음 (2대 = 6만원) · 당월 설치 고객 익월 말일 모바일 발송</li>
       </ul>
     </details>
     <details class="fold"><summary>타사보상 대상</summary>
@@ -1086,6 +1086,7 @@ function calcItem(c,sim){var m=mById(c.id),r=m.rows[c.ri],P=r.p,base=sim?fl10(P*
     return base;}
   var tot=0;for(var k=1;k<=N;k++)tot+=payAt(k);
   return {c:c,m:m,r:r,P:P,base:base,pr:pr,tasaP:tasaP,N:N,payAt:payAt,first:payAt(1),after:payAt(N),tot:tot,list:r.list};}
+function gift(n,sim){return {base:30000*n,multi:n>=2&&!sim?30000*n:0};}
 function cardTier(card,u){var t=null;if(!card)return null;card.tiers.forEach(function(x){if(u>=x[0])t=x;});return t;}
 function totals(){var sim=simOn(),items=S.cart.map(function(c){return calcItem(c,sim);}),N=0;
   items.forEach(function(i){if(i.N>N)N=i.N;});
@@ -1147,7 +1148,7 @@ function cardUnion(items){var u=[];items.forEach(function(i){i.m.cards.forEach(f
 function render(){save();
   var T=totals(),items=T.items,n=items.length;
   $$('#simSel .chip').forEach(function(b){b.classList.toggle('on',b.dataset.v===S.sim);});
-  $('#autoMsg').innerHTML=S.sim==='auto'?(n>=2?'✅ '+n+'대 동시구매 · 모델마다 약정 할인가에서 <b>10%</b> 더 빠져요':'코웨이 제품을 2대 이상 담으면 10%가 자동으로 들어가요'):'';
+  $('#autoMsg').innerHTML=n<2?'코웨이 제품을 2대 이상 담으면 동시구매 10% 할인 또는 다품목 상품권 중 하나를 골라요':S.sim==='auto'?'✅ '+n+'대 동시구매 · 모델마다 약정 할인가에서 <b>10%</b> 더 빠져요 · 다품목 상품권은 없어요 (중복 불가)':'✅ '+n+'대 다품목 상품권 · 기본 '+won(30000*n)+' + 다품목 '+won(30000*n)+' = <b>'+won(60000*n)+'</b> · 10% 할인은 없어요';
   $('#cartCnt').textContent=n?n+'개':'';
   if(!n)$('#cart').innerHTML='<div class="empty">아직 담은 모델이 없어요.<br>위에서 모델을 찾아 <b>+ 담기</b>를 눌러주세요.<br>2대 이상이면 동시구매 10% 할인이 들어가요.</div>';
   else $('#cart').innerHTML=items.map(function(it,i){var m=it.m,r=it.r,tags=[];
@@ -1191,7 +1192,7 @@ function render(){save();
     h+='<div class="sgrp"><div class="sg-h">💰 모델별 월 렌탈료</div>'+items.map(function(i){return row(esc(i.m.name)+' <small style="opacity:.7">'+i.r.t+'년</small>',i.first!==i.after?won(i.first)+' → '+won(i.after):won(i.first));}).join('')
       +row('<b>합계 (첫 달)</b>','<b>'+won(T.firstPay)+'</b>')+'</div>';
     if(card&&T.tier)h+='<div class="sgrp"><div class="sg-h">💳 '+esc(card.name)+'</div>'+row('카드 월 할인 (첫 달)','−'+won(T.months[0].d),'minus')+row('<b>카드 적용 월 실 납부액</b>','<b>'+won(T.first)+'</b>')+'</div>';
-    var gN=n;h+='<div class="sgrp"><div class="sg-h">🎁 모바일 상품권 <span class="flag">지급 방식 확인 중</span></div>'+row('기본 상품권','3만원'+(gN>1?' × '+gN+'대':''))+(gN>1?row('다품목 상품권','3만원 × '+gN+'대'):'')+'<div class="snote" style="display:block">당월 설치 고객 익월 말일 발송 · 렌탈료 계산에는 안 넣었어요</div></div>';
+    var G=gift(n,T.sim);h+='<div class="sgrp"><div class="sg-h">🎁 모바일 상품권</div>'+row('기본 상품권 (대당 3만원 × '+n+'대)',won(G.base),'plus')+(n>1?(G.multi?row('다품목 상품권 (대당 3만원 × '+n+'대)',won(G.multi),'plus'):row('다품목 상품권','동시구매 10%와 중복 불가')):'')+row('<b>상품권 합계</b>','<b>'+won(G.base+G.multi)+'</b>')+'<div class="snote" style="display:block">당월 설치 고객 익월 말일 발송 · 월 렌탈료에서 빼지 않았어요</div></div>';
     h+='<div class="sgrp tot-g">'+row('렌탈료 총액 ('+T.N+'개월)',won(T.payT))+(T.cardT?row('카드 할인 총액','−'+won(T.cardT),'minus'):'')+row('<b>실부담 총액</b>','<b>'+won(T.netT)+'</b>')+row('월 평균',won(Math.round(T.netT/T.N)))+'</div>';}
   $('#sList').innerHTML=h;
   var ph='';
@@ -1214,14 +1215,14 @@ $('#barBtn').onclick=function(){$('#secSum').scrollIntoView({behavior:'smooth'})
 $('#copyBtn').onclick=function(){var T=totals();if(!T.items.length){toast('담은 모델이 없어요');return;}
   var L=['[코웨이 렌탈 견적]'].concat(T.items.map(function(i){return '- '+i.m.name+' ('+i.r.erp+') '+i.r.t+'년 · '+i.r.care+' · 첫 달 '+won(i.first)+(i.first!==i.after?' → '+won(i.after):'');}));
   if(T.card&&T.tier)L.push('- '+T.card.name+' '+T.tier[0]+'만원↑ : 월 '+won(T.months[0].d)+' 할인');
-  L.push('첫 달 월 '+won(T.first)+' · '+T.N+'개월 실부담 '+won(T.netT));
+  var G=gift(T.items.length,T.sim);L.push('첫 달 월 '+won(T.first)+' · '+T.N+'개월 실부담 '+won(T.netT));L.push('모바일 상품권 '+won(G.base+G.multi)+(G.multi?' (기본 '+won(G.base)+' + 다품목 '+won(G.multi)+')':''));
   var t=L.join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('견적을 복사했어요');},function(){toast('복사하지 못했어요');});};
 window.PG={call:api,meGet:meGet,esc:esc,toast:toast,fuLog:function(){},markAct:function(){},emp:function(){return EMP;}};
 function capQuote(){if(!S.cart.length){toast('담은 모델이 없어요');return;}
   var b=$('#capBtn');b.disabled=true;b.dataset.t=b.innerHTML;b.innerHTML='📸 견적 이미지 만드는 중…';
   capShot().then(function(c){b.disabled=false;b.innerHTML=b.dataset.t;capSave(c);},function(){b.disabled=false;b.innerHTML=b.dataset.t;toast('이미지를 만들지 못했어요. 다시 눌러 주세요');});}
 $('#capBtn').onclick=capQuote;
-window.CW_TEST={totals:totals,S:S,calcItem:calcItem,render:render};  /* 점검용 */
+window.CW_TEST={gift:gift,totals:totals,S:S,calcItem:calcItem,render:render};  /* 점검용 */
 renderCats();render();
 })();
 </script>
