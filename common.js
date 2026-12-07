@@ -217,3 +217,64 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
     document.addEventListener('touchend',end);document.addEventListener('touchcancel',function(){dx=0;end();});}
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
+
+/* ===== 통합 다품목 견적(multi.html) 들어가는 버튼 — 삼성 · LG · 쿠쿠 화면 (test 전용 시안 · 2026-12-06) =====
+   - PC: 위쪽 'AI 구독 계산기' 제목을 없애고 [삼성] [LG] [쿠쿠] [통합 계산기] 4개를 같은 크기 큰 네모로 (동욱 12/6)
+     · 삼성/LG/쿠쿠 는 원래 #brandSw 버튼 그대로(이동 기능 그대로) 모양만 바꿈 · 통합 계산기는 multi.html 링크
+   - 휴대폰(600px 이하): 위쪽은 원래대로, 본문 맨 위에 '통합 계산기' 네모 버튼
+   - 통합 화면 안에서 열린 계산기(?embed=1)에서는 안 보임 · html/body 에는 클래스를 붙이지 않음 */
+(function(){
+  var MX_ON=false;/* 동욱 12/7: 통합 계산기는 일단 숨김 (코드는 그대로 · true 로 바꾸면 다시 보임) */
+  if(!MX_ON||!window.TEST_MODE||/[?&]embed=1(&|$)/.test(location.search))return;
+  function start(){
+    var Q='.top .top-in #brandSw';
+    var css=document.createElement('style');css.textContent=
+      '.lg3{display:flex;flex:none;gap:4px}.lg3 i{font-style:normal;font-size:11px;font-weight:800;border-radius:5px;padding:2px 5px;line-height:1.2;color:#fff}'
+      +'.lg3 i:nth-child(1){background:#1428a0}.lg3 i:nth-child(2){background:#a50034}.lg3 i:nth-child(3){background:#c2410c}'
+      +'#brandSw .mxe-4{display:none}'
+      +'@media(min-width:601px){'
+      +'.top .top-in h1{display:none}'
+      +Q+'{display:flex;flex:0 1 auto;margin-right:auto;background:transparent;box-shadow:none;border-radius:0;padding:0;gap:10px}'
+      +Q+' button,'+Q+' .mxe-4{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:118px;min-height:58px;padding:8px 10px;border-radius:12px;border:2px solid #fff;background:#fff;font-size:18px;font-weight:800;line-height:1.15;white-space:nowrap;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;transition:transform .12s,box-shadow .12s}'
+      +Q+' button:hover,'+Q+' .mxe-4:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.25)}'
+      +Q+' button[data-b="ss"]{color:#1428a0}'+Q+' button[data-b="lg"]{color:#a50034}'+Q+' button[data-b="ck"]{color:#c8102e}'
+      +Q+' button.on{cursor:default;color:#fff;transform:none}'
+      +Q+' button.on[data-b="ss"]{background:#1428a0;border-color:#fff}'+Q+' button.on[data-b="lg"]{background:#a50034;border-color:#fff}'+Q+' button.on[data-b="ck"]{background:#c8102e;border-color:#fff}'
+      +Q+' .mxe-4{width:150px;color:#191f28;border-color:#ffd400;font-size:17px}'
+      +'}'
+      +'@media(min-width:601px) and (max-width:1000px){'+Q+' button,'+Q+' .mxe-4{width:66px;min-height:50px;font-size:15px;padding:6px 4px}'+Q+' .mxe-4{width:100px;font-size:13px}'+Q+'{gap:5px}}'
+      +'.mxe-bn{display:none;align-items:center;gap:10px;background:#fff;color:#191f28;border:2px solid #3182f6;border-radius:14px;padding:12px;margin:0 0 14px;text-decoration:none}'
+      +'.mxe-bn .tx{flex:1;min-width:0}.mxe-bn b{display:block;font-size:16px;font-weight:800}.mxe-bn small{display:block;font-size:12px;color:#6b7684}'
+      +'.mxe-bn .go{flex:none;background:#3182f6;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:10px 14px;white-space:nowrap}'
+      +'@media(max-width:600px){.mxe-bn{display:flex}}';
+    document.head.appendChild(css);
+    var sw=document.getElementById('brandSw');
+    if(sw&&!sw.querySelector('.mxe-4')){var a=document.createElement('a');a.className='mxe-4';a.href='multi.html';a.title='삼성 · LG · 쿠쿠 통합 계산기';
+      a.innerHTML='<span class="lg3"><i>삼성</i><i>LG</i><i>쿠쿠</i></span><span>통합 계산기</span>';
+      sw.appendChild(a);}
+    var main=document.querySelector('.wrap main');
+    if(main&&!document.querySelector('.mxe-bn')){var m=document.createElement('a');m.className='mxe-bn';m.href='multi.html';
+      m.innerHTML='<span class="lg3"><i>삼성</i><i>LG</i><i>쿠쿠</i></span><span class="tx"><b>통합 계산기</b><small>일시불과 구독 비교까지 한 번에</small></span><span class="go">열기</span>';
+      main.insertBefore(m,main.firstChild);}
+  }
+  if(document.readyState!=='loading')start();else document.addEventListener('DOMContentLoaded',start);
+})();
+
+/* 위쪽 브랜드 메뉴 크게 (test 시안 2026-12-07 · 동욱 "위 메뉴를 기존 테스트처럼 크게, AI 구독 계산기 없애고")
+   - [삼성] [LG] [쿠쿠] [코웨이] 4개를 같은 크기 큰 네모로 · 지금 브랜드는 색을 채움 · 'AI 구독 계산기' 제목 숨김
+   - 원래 #brandSw 버튼 그대로(이동 기능 그대로) 모양만 바꿈 · 통합 화면 안(?embed=1)에서는 안 바꿈 · 12/7 정식 반영 */
+(function(){
+  var st=document.createElement('style');
+  st.textContent='.bsw button.on[data-b="cw"]{color:#0b7fd1}.brand-pick button.on[data-b="cw"]{border-color:#0b7fd1;background:#e8f3fc;color:#0b7fd1}@media(max-width:600px){.bsw{max-width:300px}.bsw button{padding:5px 4px;font-size:13px}}';
+  (document.head||document.documentElement).appendChild(st);
+  if(/[?&]embed=1(&|$)/.test(location.search))return;
+  var Q='.top .top-in #brandSw',C={ss:'#1428a0',lg:'#a50034',ck:'#c8102e',cw:'#0b7fd1'},css='.top .top-in h1{display:none}'
+    +Q+'{display:flex;flex:0 1 auto;margin-right:auto;background:transparent;box-shadow:none;border-radius:0;padding:0;gap:10px;max-width:none}'
+    +Q+' button{display:flex;align-items:center;justify-content:center;width:118px;min-height:54px;padding:8px 10px;border-radius:12px;border:2px solid #fff;background:#fff;font-size:18px;font-weight:800;line-height:1.15;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;transition:transform .12s,box-shadow .12s}'
+    +Q+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.25)}'
+    +Q+' button.on{cursor:default;color:#fff!important;transform:none}';
+  for(var k in C)css+=Q+' button[data-b="'+k+'"]{color:'+C[k]+'}'+Q+' button.on[data-b="'+k+'"]{background:'+C[k]+';border-color:#fff}';
+  css+='@media(min-width:601px) and (max-width:1000px){'+Q+' button{width:76px;min-height:46px;font-size:15px;padding:6px 4px}'+Q+'{gap:6px}}'
+    +'@media(max-width:600px){.top .top-in{flex-wrap:wrap;row-gap:8px}'+Q+'{order:99;flex:1 1 100%;gap:6px;max-width:none;margin-right:0}'+Q+' button{flex:1;width:auto;min-width:0;min-height:42px;font-size:15px;padding:4px 2px;border-radius:10px}}';
+  var s2=document.createElement('style');s2.textContent=css;(document.head||document.documentElement).appendChild(s2);
+})();

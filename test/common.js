@@ -262,12 +262,12 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
 
 /* 위쪽 브랜드 메뉴 크게 (test 시안 2026-12-07 · 동욱 "위 메뉴를 기존 테스트처럼 크게, AI 구독 계산기 없애고")
    - [삼성] [LG] [쿠쿠] [코웨이] 4개를 같은 크기 큰 네모로 · 지금 브랜드는 색을 채움 · 'AI 구독 계산기' 제목 숨김
-   - 원래 #brandSw 버튼 그대로(이동 기능 그대로) 모양만 바꿈 · 통합 화면 안(?embed=1)에서는 안 바꿈 */
+   - 원래 #brandSw 버튼 그대로(이동 기능 그대로) 모양만 바꿈 · 통합 화면 안(?embed=1)에서는 안 바꿈 · 12/7 정식 반영 */
 (function(){
   var st=document.createElement('style');
   st.textContent='.bsw button.on[data-b="cw"]{color:#0b7fd1}.brand-pick button.on[data-b="cw"]{border-color:#0b7fd1;background:#e8f3fc;color:#0b7fd1}@media(max-width:600px){.bsw{max-width:300px}.bsw button{padding:5px 4px;font-size:13px}}';
   (document.head||document.documentElement).appendChild(st);
-  if(!window.TEST_MODE||/[?&]embed=1(&|$)/.test(location.search))return;
+  if(/[?&]embed=1(&|$)/.test(location.search))return;
   var Q='.top .top-in #brandSw',C={ss:'#1428a0',lg:'#a50034',ck:'#c8102e',cw:'#0b7fd1'},css='.top .top-in h1{display:none}'
     +Q+'{display:flex;flex:0 1 auto;margin-right:auto;background:transparent;box-shadow:none;border-radius:0;padding:0;gap:10px;max-width:none}'
     +Q+' button{display:flex;align-items:center;justify-content:center;width:118px;min-height:54px;padding:8px 10px;border-radius:12px;border:2px solid #fff;background:#fff;font-size:18px;font-weight:800;line-height:1.15;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;transition:transform .12s,box-shadow .12s}'
