@@ -330,7 +330,7 @@
   /* 통합 다품목 계산기(multi.html)가 같은 계산을 쓰도록 열어 둠 — 읽기 · 담기만 (계산은 그대로) */
   /* 다품목 계산기 숨김 (동욱 2026-12-06: 위쪽 '통합 계산기'로 대신) — 지우지 않고 메뉴만 숨기고 구독 계산기로 고정.
      통합 화면 안(?embed=1)에서는 일시불 계산에 써야 하니 그대로 둠 */
-  if(!/[?&]embed=1(&|$)/.test(location.search)){menu.style.display='none';if(L.buy!=='sub'){L.buy='sub';save();}}
+  if(false&&!/[?&]embed=1(&|$)/.test(location.search)){menu.style.display='none';/* 12/7 통합 계산기를 숨겨서 다품목 메뉴 다시 보임 */if(L.buy!=='sub'){L.buy='sub';save();}}
   LGL.api={L:function(){return L;},calc:calc,search:search,searchX:searchX,dotP:dotP,inf:function(c){return INF[c]||null;},rows:ROWS,row:function(c){return RBY[c]||null;},pays:PAYS,save:save,catAny:catAny};
   X.render();
 })();

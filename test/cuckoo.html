@@ -1637,6 +1637,8 @@ function capQuote(){if(!S.cart.length){toast('담은 모델이 없어요');retur
   var done=function(c){if(b){b.disabled=false;b.innerHTML=b.dataset.t;}capSave(c);};
   capShot().then(done,function(){if(b){b.disabled=false;b.innerHTML=b.dataset.t;}toast('이미지를 만들지 못했어요. 다시 눌러 주세요');});}
 /* 🧪 통합 다품목 계산기(multi.html) 연결 (test 전용 · 주소에 ?embed=1): 이 계산기의 계산 코드를 그대로 쓰도록 mx-bridge.js를 이 안에서 실행 */
+/* 🧪 모델명으로 바로 넣기 (test 전용 · 동욱 12/7): ck-entry.js 를 이 안에서 실행 */
+if(window.TEST_MODE&&!/[?&]embed=1(&|$)/.test(location.search)){fetch('ck-entry.js?t='+Date.now(),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){eval(t);}).catch(function(e){console.error('ck-entry',e);});}
 if(window.TEST_MODE&&/[?&]embed=1(&|$)/.test(location.search)){window.MB_BRAND='ck';(function go(){if(false)return setTimeout(go,50);fetch('mx-bridge.js?t='+Date.now(),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){eval(t);}).catch(function(e){try{console.error('mx-bridge.js',e);}catch(x){}});})();}
 window.PG={call:api,meGet:meGet,esc:esc,toast:toast,fuLog:fuLog,markAct:typeof markAct==='function'?markAct:function(){},emp:function(){return EMP;}};  /* common.js(견적 캡처 등)에 넘겨 줌 */
 $('#capBtn').onclick=capQuote;

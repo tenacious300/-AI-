@@ -224,7 +224,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
    - 휴대폰(600px 이하): 위쪽은 원래대로, 본문 맨 위에 '통합 계산기' 네모 버튼
    - 통합 화면 안에서 열린 계산기(?embed=1)에서는 안 보임 · html/body 에는 클래스를 붙이지 않음 */
 (function(){
-  if(!window.TEST_MODE||/[?&]embed=1(&|$)/.test(location.search))return;
+  var MX_ON=false;/* 동욱 12/7: 통합 계산기는 일단 숨김 (코드는 그대로 · true 로 바꾸면 다시 보임) */
+  if(!MX_ON||!window.TEST_MODE||/[?&]embed=1(&|$)/.test(location.search))return;
   function start(){
     var Q='.top .top-in #brandSw';
     var css=document.createElement('style');css.textContent=
