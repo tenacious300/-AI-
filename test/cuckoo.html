@@ -1074,7 +1074,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 
 <script>
 (function(){var d=new Date(),day=''+d.getFullYear()+(d.getMonth()+1)+d.getDate();var vq=/[?&]v=(\d+)/.exec(location.search);if(vq)day=day+'v'+vq[1];/* 새 버전 업데이트로 다시 열면 데이터 파일도 새로 받기 */
-document.write('<script src="data/ck.js?d='+day+'"><\/script><script src="data/ck-img.js?d='+day+'"><\/script><script src="data/ck-multi.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
+document.write('<script src="data/ck.js?d='+day+'"><\/script><script src="data/ck-img.js?d='+day+'"><\/script>'+(window.TEST_MODE?'<script src="data/ck-img2.js?d='+day+'"><\/script>':'')+'<script src="data/ck-multi.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
 </script>
 <script>
 (function(){
@@ -1131,7 +1131,9 @@ D.m.forEach(function(m){BY[m[0]]=m;var g=D.cats[m[1]];if(GROUPS.indexOf(g)<0)GRO
 /* 쿠쿠 홈페이지: 기본 구독료(정상가) · 반값 요금 · 일시불가 (ERP 상품명 기준) / 사진 · 상세 번호 (모델 기준) */
 function siteOf(r){return IMG.p[r[R.erp]]||null;}
 function baseFee(r){var s=siteOf(r);return s&&s[0]>=r[R.fee]?s[0]:r[R.fee];}
-function infoOf(code){var v=IMG.m[code];return v?{img:'https://cdn.cuckoo.co.kr'+v[0],no:v[1],lump:v[2]||0,name:v[3]||'',url:'https://www.cuckoo.co.kr/rental/productView?cateUid=168&GMS=1&idx='+v[1]}:null;}
+function infoOf(code){var v=IMG.m[code];if(!v)return info2(code);return v?{img:'https://cdn.cuckoo.co.kr'+v[0],no:v[1],lump:v[2]||0,name:v[3]||'',url:'https://www.cuckoo.co.kr/rental/productView?cateUid=168&GMS=1&idx='+v[1]}:null;}
+/* 🧪 test: 구독관에 없는 모델(일시불 · 다품목)은 쿠쿠몰 검색 사진 data/ck-img2.js (사진 · 링크만, 가격 안 씀) */
+function info2(code){var I2=window.CK_IMG2;if(!I2||!code)return null;var b=String(code).replace(/^\(X2\)/,'').replace(/\((D|SELF)\)$/,''),v=I2.m[b];return v?{img:'https://cdn.cuckoo.co.kr/upload_cuckoo/_bo_'+v[0].replace('/','/product/'),no:v[1],lump:0,name:'',near:!!v[3],url:v[2]?'https://www.cuckoo.co.kr/rental/productView?idx='+v[1]:'https://www.cuckoo.co.kr/mall/productView?productNo='+v[1]}:null;}
 function ckUrl(code){var o=infoOf(code);return o?o.url:'https://www.cuckoo.co.kr/rental/productList?cateUid=168&GMS=1';}
 function lumpOf(code){var o=infoOf(code);return o?o.lump:0;}
 function infoThumb(code){var o=infoOf(code);return o?'<img class="thumb" src="'+esc(o.img)+'" alt="" loading="lazy">':'<div class="thumb"></div>';}
