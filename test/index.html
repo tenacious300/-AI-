@@ -1479,7 +1479,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
       <button class="btn sm cap-btn" id="capBtn">📸 견적 캡처 <small>이미지 저장 · 카톡 전송</small></button>
       <button class="btn sm" id="saveBtn">💾 견적 보관</button>
       <button class="btn sm" id="printBtn">🖨 견적 인쇄</button>
-      <div id="viewRow"><button class="btn sm" id="viewBtn" type="button">🖥 견적 보기 <small>고객 상담용 큰 화면</small></button><label class="vhide" title="켜고 보면 모델명 앞 4자리만 · 모델별 금액 ***** · 혜택 항목 숨김"><input type="checkbox" id="vHide">🔒 타사 노출 방지<small id="vHideS">꺼짐</small></label></div>
+      <div id="viewRow"><button class="btn sm" id="viewBtn" type="button">🖥 견적 보기 <small>고객 상담용 큰 화면</small></button><label class="vhide" title="켜면 구독 모델명은 앞 4자리만 (화면 · 견적 보기 · 인쇄 · 캡처 · 복사) · 일시불은 견적 보기 · 인쇄에서 모델명 · 모델별 금액 ***** · 혜택 항목 숨김"><input type="checkbox" id="vHide">🔒 타사 노출 방지<small id="vHideS">꺼짐</small></label></div>
       <button class="btn sm" id="cmpSubBtn" type="button">🔄 구독 비교 <small>일시불 모델을 구독으로 바꾸면?</small></button>
       <button class="btn sm" id="bestBtn">💰 최저 조합 찾기</button>
       <button class="btn sm" id="specBtn">📋 스펙 비교</button>
@@ -2040,9 +2040,12 @@ function sumHead(items,card,cs){
   if(!items.length&&LI.length){el.innerHTML='<div class="sh-line" title="'+esc(LI.map(function(x){return x.code;}).join(', '))+'">🛒 일시불 '+LI.map(function(x){return '<b>'+esc(x.code)+'</b>';}).join('<i>·</i>')+'</div>';return;}
   if(!items.length){el.innerHTML='<div class="sh-line sh-line0">🛒 아직 담은 모델이 없어요</div>';return;}
   /* 모델명만 한 줄 (여러 개면 이어서, 넘치면 …) */
-  el.innerHTML='<div class="sh-line" title="'+esc(items.map(function(x){return x.code;}).join(', '))+'">'
-    +items.map(function(x){return '<b>'+esc(x.code)+'</b>';}).join('<i>·</i>')+'</div>';
+  el.innerHTML='<div class="sh-line"'+(subHide()?'':' title="'+esc(items.map(function(x){return x.code;}).join(', '))+'"')+'>'
+    +items.map(function(x){return '<b>'+mCode(x.code)+'</b>';}).join('<i>·</i>')+'</div>';
 }
+/* 🔒 타사 노출 방지 (구독): 켜면 구독 모델명은 앞 4자리만 (동욱 2026-12-08) · 일시불은 따로 (인쇄 · 견적 보기만) */
+function subHide(){return !!S.lHide;}
+function mCode(c){return subHide()?esc(String(c).slice(0,4))+'******':esc(c);}
 function infoThumb(code){var o=INFO[code];if(o&&o.st==='ok'&&o.img)return '<img class="thumb" src="'+esc(o.img)+'" alt="">';return '<div class="thumb"></div>';}
 function infoName(code){var o=INFO[code];if(!o)return '';if(o.st==='loading')return '<div class="pname" style="color:var(--sub)">제품 정보 불러오는 중…</div>';
   if(o.st==='none')return '<div class="pname" style="color:var(--sub)">삼성닷컴에서 이 모델을 찾지 못했어요 <span class="stk n">닷컴 미검색</span></div>';
@@ -2414,7 +2417,7 @@ function render(){
     var tags=it.parts.map(function(p){return '<span class="tag '+(p[0]==='선납할인'?'o':'')+'">'+p[0]+' '+pct(p[1])+'</span>';}).join('');
     var mx=maxYears(it.cat),pm=it.pm;
     return '<div class="item">'
-      +'<div class="item-h"><div class="item-top">'+infoThumb(it.code)+'<div><b>'+it.code+'</b>'+spBtn(it.code)+infoName(it.code)+'<div class="meta">'+esc(it.cat)+' · '+esc(it.sub)+'<br>'+it.y+'년 · '+esc(it.type)+'</div></div></div><button class="x" data-del="'+i+'" aria-label="삭제">✕</button></div>'
+      +'<div class="item-h"><div class="item-top">'+infoThumb(it.code)+'<div><b>'+mCode(it.code)+'</b>'+(subHide()?'':spBtn(it.code)+infoName(it.code))+'<div class="meta">'+esc(it.cat)+' · '+esc(it.sub)+'<br>'+it.y+'년 · '+esc(it.type)+'</div></div></div><button class="x" data-del="'+i+'" aria-label="삭제">✕</button></div>'
       +'<div class="tags">'+tags+'<span class="tag gr">총 '+pct(it.rate)+'</span></div>'
       +'<div class="item-g"><div><span>정상 월</span><b>'+won(it.mon)+'</b></div>'
       +'<div><span>'+(it.pre?'선납금':'할인 후 월')+'</span><b>'+(it.pre?won(it.P):won(it.mon1))+'</b></div>'
@@ -2561,7 +2564,7 @@ function render(){
       h+='<div class="sgrp lump-g"><div class="lp-h"><b>⚖️ 일시불 구매 vs 구독</b><span>'+yy+'</span></div>'
         +items.map(function(it,i){var o=INFO[it.code]||{},lp=o.st==='ok'&&o.lp>=it.mon*10?o.lp:0;
           var src=it.lumpManual?(lp?'직접 입력 · <a href="#" data-lreset="'+i+'">↺ 기준가 '+won(lp)+'</a>':'직접 입력'):lp?'삼성닷컴 기준가':(o.st==='loading'?'기준가 불러오는 중…':'기준가를 못 찾았어요 · 직접 입력');
-          return '<div class="lumpin"><span>'+esc(it.code)+'<small>'+src+'</small></span><label class="lp-iw"><input type="text" inputmode="numeric" data-lump="'+i+'" value="'+(it.lump?it.lump.toLocaleString():'')+'" placeholder="0" aria-label="'+esc(it.code)+' 일시불 구매가"><em>원</em></label></div>';}).join('');
+          return '<div class="lumpin"><span>'+mCode(it.code)+'<small>'+src+'</small></span><label class="lp-iw"><input type="text" inputmode="numeric" data-lump="'+i+'" value="'+(it.lump?it.lump.toLocaleString():'')+'" placeholder="0" aria-label="'+mCode(it.code)+' 일시불 구매가"><em>원</em></label></div>';}).join('');
       if(LP.ok){
         h+=(function(L,T,d,dm,why){var mx=Math.max(L,T)||1,a=Math.abs(d),pct=L?Math.round(a/L*100):0,bar=function(lb,v,c){return '<div class="lp-b"><div class="lp-bh"><span>'+lb+'</span><b>'+won(v)+'</b></div><div class="lp-tr"><i class="'+c+'" style="width:'+Math.max(3,Math.round(v/mx*100))+'%"></i></div></div>';};
           return '<div class="lp-viz">'+bar('일시불 구매',L,'l')+bar('구독 총 실부담 <small>('+why+')</small>',T,'s')+'</div>'
@@ -2686,7 +2689,7 @@ onChip($('#lCats'),function(v){S.lcat=S.lcat===v?null:v;renderLumpCats();});
 $('#lCatList').addEventListener('click',function(e){var mn=e.target.closest('[data-lminus]');if(mn){e.stopPropagation();var k=-1;(S.lumps||[]).forEach(function(l,i){if(l.code===mn.dataset.lminus)k=i;});if(k>=0){S.lumps.splice(k,1);S.lov={};render();}return;}var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);});
 $('#lqList').addEventListener('click',function(e){var d=e.target.closest('[data-ladd]');if(!d)return;lumpAdd(d.dataset.ladd);$('#lq').value='';renderLumpFind();});
 $('#lumpSum').addEventListener('input',function(e){var t=e.target;if(!t.dataset.lov)return;var v=t.value.replace(/[^0-9]/g,'');t.value=v?(+v).toLocaleString():'';});
-$('#prOpt').addEventListener('change',function(e){var t=e.target;if(t.id==='lDot'){S.lDot=t.checked;fuLog('ldot:'+(S.lDot?1:0));}if(t.id==='lHide'){S.lHide=t.checked;vhSync();fuLog('lhide:'+(S.lHide?1:0));}});
+$('#prOpt').addEventListener('change',function(e){var t=e.target;if(t.id==='lDot'){S.lDot=t.checked;fuLog('ldot:'+(S.lDot?1:0));}if(t.id==='lHide'){S.lHide=t.checked;vhSync();render();fuLog('lhide:'+(S.lHide?1:0));}});
 $('#lumpSum').addEventListener('change',function(e){var t=e.target;if(!t.dataset.lov)return;S.lov=S.lov||{};S.lov[t.dataset.lov]=+(t.value.replace(/[^0-9]/g,''))||0;fuLog('lump:edit');render();});
 $('#lumpSum').addEventListener('click',function(e){var a=e.target.closest('[data-lovr]');if(!a)return;e.preventDefault();if(S.lov)delete S.lov[a.dataset.lovr];render();});
 onChip($('#lPay'),function(v){S.lpay=v;S.lov={};fuLog('lpay:'+v);render();});
@@ -2773,11 +2776,11 @@ $('#copyBtn').onclick=function(){
   var card=CARDS.filter(function(c){return c.id===S.card;})[0],cs=card?cardSchedule(card,items,S.usage,S.promo):null;
   var sumMon2=items.reduce(function(a,i){return a+i.mon2;},0),f=cs&&cs.months[0]?cs.months[0].b+cs.months[0].p:0;
   var d=new Date(),me=meGet(),t='[삼성 AI 구독 견적] '+(d.getMonth()+1)+'/'+d.getDate()+'\n';
-  items.forEach(function(i,k){t+=(k+1)+'. '+i.code+' ('+i.cat+') '+i.y+'년 '+i.type+'\n   정상 월 '+won(i.mon)+' → 할인 '+pct(i.rate)+' 월 '+won(i.mon2)+(i.P?' (선납금 '+won(i.P)+')':'')+'\n';});
+  items.forEach(function(i,k){t+=(k+1)+'. '+(subHide()?String(i.code).slice(0,4)+'******':i.code)+' ('+i.cat+') '+i.y+'년 '+i.type+'\n   정상 월 '+won(i.mon)+' → 할인 '+pct(i.rate)+' 월 '+won(i.mon2)+(i.P?' (선납금 '+won(i.P)+')':'')+'\n';});
   var sumP=items.reduce(function(a,i){return a+i.P;},0);
   if(sumP)t+='선납금 합계: '+won(sumP)+'\n';
   if(items.length)t+='월 납부액: '+won(sumMon2)+'\n';
-  if(S.multi&&S._mc){var MC=S._mc,ff=0;MC.per.forEach(function(p){if(!p.codes.length)return;ff+=p.f;t+=p.name+'('+p.u+'만↑): '+p.codes.join(', ')+' → 월 할인 '+won(p.f)+'\n';});t+='카드 '+MC.per.length+'장 적용 시 월 '+won(Math.max(0,sumMon2-ff))+'\n';}
+  if(S.multi&&S._mc){var MC=S._mc,ff=0;MC.per.forEach(function(p){if(!p.codes.length)return;ff+=p.f;t+=p.name+'('+p.u+'만↑): '+(subHide()?p.codes.length+'개 모델':p.codes.join(', '))+' → 월 할인 '+won(p.f)+'\n';});t+='카드 '+MC.per.length+'장 적용 시 월 '+won(Math.max(0,sumMon2-ff))+'\n';}
   else if(card&&cs.tier)t+=card.name+'('+S.usage+'만↑) 적용 시 월 '+won(Math.max(0,sumMon2-f))+'\n';
   var PKc=pkgCalc(items);if(PKc.tierPts)t+=PKG.name+' '+PKc.n+'품목: +'+PKc.tierPts.toLocaleString()+'P\n';if(PKc.bonusPts)t+='모니터·카운터탑 추가 '+PKc.bonus.length+'대: +'+PKc.bonusPts.toLocaleString()+'P\n';
   if(LCc.items.length){t+='\n[일시불 · 구독과 따로 계산]\n';LCc.items.forEach(function(i,k){t+=(k+1)+'. '+i.code+' ('+i.cat+') '+(i.lump?won(i.lump):'판매가 미입력')+(i.cb?' · 모델 캐시백 '+won(i.cb):'')+'\n';});t+='결제 금액: '+won(LCc.tot)+'\n';LCc.lines.forEach(function(x){if(x.show&&x.v)t+=x.label+': −'+won(x.v)+'\n';});t+='일시불 최종 혜택가: '+won(LCc.net)+'\n';}
@@ -2849,7 +2852,7 @@ function buildPrint(mode){
 
   var rows=items.map(function(i,k){var o=INFO[i.code]||{};
     var img=o.st==='ok'&&o.img?'<img class="pimg" src="'+esc(o.img)+'" alt="">':'<div class="noimg">이미지 없음</div>';
-    return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:56px">'+img+'</td><td><div class="pn">'+esc(o.name||(i.cat+' '+i.sub))+'</div>'+i.code+'<br><span style="color:#555">'+i.y+'년('+i.N+'개월) · '+esc(i.type)+'</span>'+(MC?'<br><span style="display:inline-block;margin-top:3px;padding:1px 6px;border:1px solid #2563eb;border-radius:4px;color:#2563eb;font-size:11px">💳 '+(function(){var p=MC.per.filter(function(x){return x.codes.indexOf(i.code)>=0;})[0];return p?p.name:'카드 미지정';})()+'</span>':'')+'</td>'
+    return '<tr><td style="text-align:center">'+(k+1)+'</td><td style="width:56px">'+img+'</td><td><div class="pn">'+(subHide()?mCode(i.code):esc(o.name||(i.cat+' '+i.sub)))+'</div>'+(subHide()?esc(i.sub&&i.sub!==i.cat?i.cat+' · '+i.sub:i.cat||''):i.code)+'<br><span style="color:#555">'+i.y+'년('+i.N+'개월) · '+esc(i.type)+'</span>'+(MC?'<br><span style="display:inline-block;margin-top:3px;padding:1px 6px;border:1px solid #2563eb;border-radius:4px;color:#2563eb;font-size:11px">💳 '+(function(){var p=MC.per.filter(function(x){return x.codes.indexOf(i.code)>=0;})[0];return p?p.name:'카드 미지정';})()+'</span>':'')+'</td>'
       +'<td class="r">'+won(i.mon)+'</td><td class="r">'+pct(i.rate)+'<br><span style="color:#555;font-size:11px">'+i.parts.map(function(p){return p[0].replace(' 할인','').replace('구독할인','구독')+' '+pct(p[1]);}).join('<br>')+'</span></td>'
       +'<td class="r">'+(i.P?won(i.P)+'<br><span style="color:#555;font-size:11px">('+i.pre+'%)</span>':'-')+'</td><td class="r"><b>'+won(i.mon2)+'</b></td></tr>';}).join('');
   var T=[['정상 월 구독료 합계',won(sumMon)],['정책 할인 합계','−'+won(sumDisc)],['선납금 합계 (일시불)',sumP?won(sumP):'-'],['할인 후 월 납부액',won(sumMon2)]];
@@ -2895,7 +2898,7 @@ function buildPrint(mode){
         +'<div class="hl"><span>무상수리연장</span><b>'+yTxt+' 포함</b><small>계약 기간 내내 수리 걱정 없이</small></div>'
       +'</div>'
       +'<table><tr><th>모델</th><th class="sub">구독 <small>(월 납부 × 기간'+(sumP?' + 선납':'')+')</small></th><th>일시불 구매가</th></tr>'
-      +items.map(function(i){return '<tr><td><b>'+esc(i.code)+'</b> <small>'+i.y+'년</small></td><td class="r sub"><small>월 '+won(i.mon2)+' × '+i.N+'개월'+(i.P?' + 선납 '+won(i.P):'')+' =</small> <b>'+won(i.mon2*i.N+i.P)+'</b></td><td class="r">'+won(i.lump||0)+'</td></tr>';}).join('')
+      +items.map(function(i){return '<tr><td><b>'+mCode(i.code)+'</b> <small>'+i.y+'년</small></td><td class="r sub"><small>월 '+won(i.mon2)+' × '+i.N+'개월'+(i.P?' + 선납 '+won(i.P):'')+' =</small> <b>'+won(i.mon2*i.N+i.P)+'</b></td><td class="r">'+won(i.lump||0)+'</td></tr>';}).join('')
       +'<tr class="lsum"><td>합계</td><td class="r sub"><b>'+won(subTot)+'</b></td><td class="r"><b>'+won(LP.L)+'</b></td></tr></table>'
       +'<div class="calc"><div>'+lr('구독 총 납부액',won(subTot))
         +(cardTot?lr('− 제휴카드 할인','−'+won(cardTot)):'')+(extra?lr('− 카드 캐시백','−'+won(extra)):'')
@@ -3001,7 +3004,7 @@ function qvOpen(){if(!S.cart.length&&!(S.lumps||[]).length){toast('담은 모델
 function qvClose(){$('#qView').classList.remove('on');document.body.classList.remove('qvon');}
 $('#viewBtn').onclick=qvOpen;
 function vhSync(){var c=$('#vHide');if(!c)return;c.checked=!!S.lHide;c.parentNode.classList.toggle('on',!!S.lHide);$('#vHideS').textContent=S.lHide?'켜짐 · 모델명/금액 가림':'꺼짐';}
-$('#vHide').addEventListener('change',function(e){S.lHide=e.target.checked;var lh=$('#lHide');if(lh)lh.checked=S.lHide;vhSync();fuLog('lhide:'+(S.lHide?1:0));});
+$('#vHide').addEventListener('change',function(e){S.lHide=e.target.checked;var lh=$('#lHide');if(lh)lh.checked=S.lHide;vhSync();render();fuLog('lhide:'+(S.lHide?1:0));});
 $('#qView').addEventListener('click',function(e){if(e.target.closest('#qvX'))qvClose();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#qView').classList.contains('on'))qvClose();});
 /* ---------- 🔄 구독 비교 (시안): 담은 일시불 모델을 하나씩 구독으로 바꾸면 얼마인지 ---------- */
@@ -3562,8 +3565,8 @@ function capDraw(){var d=capData();if(!d)return null;var W=760,P=40,F='"Malgun G
   y+=44;if(S.showFeel){T('🔥 월 체감가 '+won(d.feel)+' (선납·카드·포인트 반영)',P,y,24,'#e11d48',700);y+=44;}
   T('정상 월 '+won(d.sumMon)+(d.sumP?' · 선납금 '+won(d.sumP)+' 별도':''),P,y,22,'#94a3b8');y+=26;
   x.fillStyle='#eef0f4';x.fillRect(0,y,W,2);
-  d.items.forEach(function(i){var o=INFO[i.code]||{};y+=46;T(i.code,P,y,27,'#0f172a',800);T('월 '+won(i.mon2),W-P,y+12,28,'#0f172a',800,'right');
-    y+=36;T(fit((o.st==='ok'&&o.name?o.name+' · ':i.cat+' · ')+i.y+'년 · '+i.type+(i.P?' · 선납 '+i.pre+'%':''),W-P*2-220,23),P,y,23,'#64748b');y+=22;
+  d.items.forEach(function(i){var o=INFO[i.code]||{};y+=46;T(subHide()?String(i.code).slice(0,4)+'******':i.code,P,y,27,'#0f172a',800);T('월 '+won(i.mon2),W-P,y+12,28,'#0f172a',800,'right');
+    y+=36;T(fit((o.st==='ok'&&o.name&&!subHide()?o.name+' · ':i.cat+' · ')+i.y+'년 · '+i.type+(i.P?' · 선납 '+i.pre+'%':''),W-P*2-220,23),P,y,23,'#64748b');y+=22;
     x.setLineDash([6,6]);x.strokeStyle='#e5e7eb';x.lineWidth=2;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.setLineDash([]);});
   var L=function(a,b,col,wt){y+=40;T(a,P,y,25,col||'#334155',wt);T(b,W-P,y,25,col||'#334155',wt,'right');};
   y+=10;L('할인 후 월 납부액',won(d.sumMon2));if(d.sumP)L('선납금 (일시불)',won(d.sumP));if(d.f)L('제휴카드 월 할인 (첫 달)','−'+won(d.f),'#ea580c');
