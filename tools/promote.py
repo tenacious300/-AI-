@@ -15,7 +15,7 @@ import sys, os, re, filecmp, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ['index.html', 'lg.html', 'cuckoo.html', 'coway.html']
 # 테스트 폴더에 같은 이름으로 따로 두는 파일 (그대로 복사)
-FILES = ['common.js', 'admin.js', 'mcode.js', 'lcode.js', 'ck-parse.js', 'lump-parse.js', 'lg-parse.js', 'config.js', 'ss-cond.js', 'lg-lump.js', 'ck-entry.js', 'data/ck-img2.js',
+FILES = ['common.js', 'qnote.js', 'admin.js', 'mcode.js', 'lcode.js', 'ck-parse.js', 'lump-parse.js', 'lg-parse.js', 'config.js', 'ss-cond.js', 'lg-lump.js', 'ck-entry.js', 'data/ck-img2.js',
          'data/price.js', 'data/price-2612.js', 'data/promo.js', 'data/lg.js', 'data/lg-img.js',
          'data/ck.js', 'data/ck-img.js', 'data/ck-multi.js', 'data/ss-rank.js', 'data/lg-rank.js', 'data/lump.js', 'data/lg-lump.js', 'data/lg-lump-img.js',
          'data/cw.js']

@@ -278,3 +278,5 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
     +'@media(max-width:600px){.top .top-in{flex-wrap:wrap;row-gap:8px}'+Q+'{order:99;flex:1 1 100%;gap:6px;max-width:none;margin-right:0}'+Q+' button{flex:1;width:auto;min-width:0;min-height:42px;font-size:15px;padding:4px 2px;border-radius:10px}}';
   var s2=document.createElement('style');s2.textContent=css;(document.head||document.documentElement).appendChild(s2);
 })();
+/* 견적 인쇄 '꼭 확인하세요' (불완전판매 방지) 문구는 qnote.js 한 곳에서 관리 */
+(function(){if(window.QN_HTML)return;var s=document.createElement('script');s.src='qnote.js?t='+Date.now();(document.head||document.documentElement).appendChild(s);})();
