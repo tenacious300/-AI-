@@ -1585,7 +1585,7 @@ function quoteText(){var items=calcItems(),t=totals(items),d=new Date(),me=meGet
   else if(t.n&&S.cust!=='off'&&!t.MC.hasLump)o.push('※ 다품목 캐시백은 일시불 품목이 1개 이상 들어가야 지급돼요');
   o.push('※ 반값 · 패키지 · 카드 혜택은 기간 한정이며, 실제 요금은 계약 시 확정됩니다.');
   if(me)o.push('담당: '+[me.br,me.name,me.rank].filter(Boolean).join(' '));return o.join('\n');}
-$('#copyBtn').onclick=function(){if(!S.cart.length){toast('담은 모델이 없어요');return;}var t=quoteText(),done=function(){fuLog('copy');toast('견적을 복사했어요');};
+$('#copyBtn').onclick=function(){if(!S.cart.length){toast('담은 모델이 없어요');return;}var t=(window.xhText||String)(quoteText()),done=function(){fuLog('copy');toast('견적을 복사했어요');};
   function fb(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){prompt('아래 내용을 복사해 주세요',t);}document.body.removeChild(ta);}
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();};
 
@@ -1653,6 +1653,10 @@ function capQuote(){if(!S.cart.length){toast('담은 모델이 없어요');retur
 if(window.TEST_MODE&&!/[?&]embed=1(&|$)/.test(location.search)){fetch('ck-entry.js?t='+Date.now(),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){eval(t);}).catch(function(e){console.error('ck-entry',e);});}
 if(window.TEST_MODE&&/[?&]embed=1(&|$)/.test(location.search)){window.MB_BRAND='ck';(function go(){if(false)return setTimeout(go,50);fetch('mx-bridge.js?t='+Date.now(),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){eval(t);}).catch(function(e){try{console.error('mx-bridge.js',e);}catch(x){}});})();}
 window.PG={call:api,meGet:meGet,esc:esc,toast:toast,fuLog:fuLog,markAct:typeof markAct==='function'?markAct:function(){},emp:function(){return EMP;}};  /* common.js(견적 캡처 등)에 넘겨 줌 */
+(function w(){if(!window.xhInit){setTimeout(w,60);return;}xhInit({key:'ck',roots:['#cart','.card.sum','#secCard','#printArea'],render:function(){render();},
+  codes:function(){return S.cart.map(function(i){return i.code;}).concat((S.lumps||[]).map(function(n){return typeof n==='string'?n:(n&&n.code)||'';}));},
+  names:function(){var n=[];try{calcItems().forEach(function(i){var o=infoOf(i.code);if(o&&o.name)n.push([o.name,i.cat||'']);});}catch(e){}return n;}});})();  /* 🔒 타사 노출 방지 (common.js) */
+
 $('#capBtn').onclick=capQuote;
 /* 💡 추천 팝업 · 💰 최저 조합 (common.js) */
 window.REC_PAGE={brand:'ck',all:function(){if(!REC_PAGE._a){REC_PAGE._a=D.m.map(function(m){return {code:m[0],grp:D.cats[m[1]],cat:D.cats[m[1]],price:minMon(m)||0};});}return REC_PAGE._a;},
@@ -1872,7 +1876,7 @@ renderAll();syncData();if(document.readyState==='loading')document.addEventListe
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.24';
+var VERSION='v9.25';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);

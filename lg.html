@@ -1799,7 +1799,7 @@ function quoteText(){var items=calcItems(),t=totals(items),d=new Date(),me=meGet
   t.cbs.forEach(function(x){o.push('▶ 💍 '+x.n+' 전자랜드 캐시백 '+won(x.won));});
   o.push('※ 활성화·카드 프로모션은 기간 한정이며, 실제 요금은 계약 시 확정됩니다.');
   if(me)o.push('담당: '+[me.br,me.name,me.rank].filter(Boolean).join(' '));return o.join('\n');}
-$('#copyBtn').onclick=function(){if(!S.cart.length){toast('담은 모델이 없어요');return;}var t=quoteText(),done=function(){fuLog('copy');toast('견적을 복사했어요');};
+$('#copyBtn').onclick=function(){if(!S.cart.length){toast('담은 모델이 없어요');return;}var t=(window.xhText||String)(quoteText()),done=function(){fuLog('copy');toast('견적을 복사했어요');};
   function fb(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){prompt('아래 내용을 복사해 주세요',t);}document.body.removeChild(ta);}
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done,fb);else fb();};
 
@@ -1877,6 +1877,10 @@ function capQuote(){if(!S.cart.length){toast('담은 모델이 없어요');retur
   var done=function(c){if(b){b.disabled=false;b.innerHTML=b.dataset.t;}capSave(c);};
   capShot().then(done,function(){if(b){b.disabled=false;b.innerHTML=b.dataset.t;}toast('이미지를 만들지 못했어요. 다시 눌러 주세요');});}
 window.PG={call:api,meGet:meGet,esc:esc,toast:toast,fuLog:fuLog,markAct:typeof markAct==='function'?markAct:function(){},emp:function(){return EMP;}};  /* common.js(견적 캡처 등)에 넘겨 줌 */
+(function w(){if(!window.xhInit){setTimeout(w,60);return;}xhInit({key:'lg',roots:['#cart','.card.sum','#secCard','#printArea','#llCart','#llSum','#llPols'],render:function(){render();if(window.LGL&&LGL.after)LGL.after();},
+  codes:function(){var c=[];S.cart.forEach(function(i){c.push(i.code,String(i.code).replace(/\..*$/,''));});if(window.LGL&&LGL.codes)LGL.codes().forEach(function(x){c.push(x,String(x).replace(/\..*$/,''));});return c;},
+  names:function(){var n=[];try{calcItems().forEach(function(i){var o=infoOf(i.code);if(o&&o.name)n.push([o.name,i.cat||'']);});}catch(e){}return n;}});})();  /* 🔒 타사 노출 방지 (common.js) */
+
 $('#capBtn').onclick=capQuote;
 /* 💡 추천 팝업 · 💰 최저 조합 (common.js) */
 /* LG 구독 판매 순위: 계산기 모델 → [순위, 그 품목 모델 수] */
@@ -2263,7 +2267,7 @@ renderAll();syncData();startBeat();
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.24';
+var VERSION='v9.25';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);

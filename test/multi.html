@@ -307,6 +307,7 @@ button{cursor:pointer}
 .mx-eadd:hover{background:#f0fdfa}
 .mx-ehint{font-size:12px;color:#5b6b70;margin-top:8px}
 /* 담은 모델 표 · 혜택 합계 (삼성 다품목 계산기와 같은 모양) */
+.mx-btn.hx-on{border-color:#dc2626!important;background:#fef2f2!important;color:#b91c1c!important}
 .mx-body .cbx{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#4e5968}.mx-body .cbx b{color:var(--up);font-weight:700}
 .mx-body .fin{margin-left:auto;font-size:14px;color:#4e5968}.mx-body .fin b{font-size:16px;color:#0f766e;font-weight:800;margin-left:4px}
 .mx-sumh{font-size:14px;font-weight:800;color:#0f766e;margin:2px 0 -2px}
@@ -640,7 +641,7 @@ function receipt(){var subs=[],lumps=[],ckcb=0,A=0,B=0,cmpOn=false,miss=0,CM='';
       +(lumps.length>1?'<div class="mx-rr tot"><span>일시불 합계</span><b>'+won(lnet)+'</b></div>':'')+(need?'<div class="mx-warn">판매가가 비어 있는 일시불 모델이 있어요</div>':'')+'</div>';
     var perks=[];subs.forEach(function(x){(x[1].perks||[]).forEach(function(p){perks.push([x[0].id,p]);});});if(ckcb)perks.push(['ck',['다품목 캐시백 (일시불 품목)',ckcb,'원']]);
     if(perks.length)h+='<div class="mx-grp"><div class="t"><span>구독 혜택</span></div>'+perks.map(function(x){return '<div class="mx-rr">'+bd(x[0])+'<span>'+esc(plain(x[1][0]))+'</span><b class="mi">'+(x[1][2]==='P'?'+'+man(x[1][1])+'P':'−'+won(x[1][1]))+'</b></div>';}).join('')+'</div>';}
-  h+='<div class="mx-acts"><button class="mx-btn ln" type="button" id="mxCopy">견적 복사</button><button class="mx-btn ln" type="button" id="mxPrint">인쇄</button></div>';
+  h+='<div class="mx-acts"><button class="mx-btn ln" type="button" id="mxCopy">견적 복사</button><button class="mx-btn ln" type="button" id="mxPrint">인쇄</button><button class="mx-btn ln'+(HX.on?' hx-on':'')+'" type="button" id="mxHide" title="켜면 모델명은 앞 4자리만 · 제품명 숨김 (담은 모델 · 견적 · 인쇄 · 복사)">🔒 타사 노출 방지 '+(HX.on?'켜짐':'꺼짐')+'</button></div>';
   $('#mxRc').innerHTML=h;
   /* 담은 모델 바로 위에도 같은 비교를 크게 (동욱 12/6: 비교가 어디 있는지 안 보임) */
   var c4=$('#mxCmpH');if(c4)c4.style.display=(cmpOn||lumps.length)?'':'none';
@@ -648,14 +649,14 @@ function receipt(){var subs=[],lumps=[],ckcb=0,A=0,B=0,cmpOn=false,miss=0,CM='';
   PR={A:A,B:B,cmpOn:cmpOn,miss:miss,net:net,pre:pre,lnet:lnet,CM:cmpOn?CM:''};
   $('#mxBarS').textContent=subs.length||lumps.length?[subs.length?'구독 월 '+won(net):'',lumps.length?'일시불 '+won(lnet):''].filter(Boolean).join(' · '):'모델을 담아 주세요';
   $('#mxBarV').textContent=cmpOn&&!miss?(A-B>=0?'일시불보다 '+won(A-B)+' 저렴':'월 '+won(net)):lumps.length?won(lnet):'0원';
-  $('#mxCopy').onclick=function(){copy(A,B,cmpOn);};$('#mxPrint').onclick=printQ;var x=$('#mxRcX');if(x)x.onclick=function(){sheet(false);};}
+  $('#mxCopy').onclick=function(){copy(A,B,cmpOn);};$('#mxPrint').onclick=printQ;$('#mxHide').onclick=function(){HX.on=!HX.on;lsPut('xHide_mx',HX.on);paint();toast(HX.on?'타사 노출 방지 켜짐 · 모델명을 가려요':'타사 노출 방지 꺼짐');};hxApply();var x=$('#mxRcX');if(x)x.onclick=function(){sheet(false);};}
 function copy(A,B,cmpOn){var L=['[통합 견적] '+new Date().toLocaleDateString('ko-KR')];
   BR.forEach(function(b){var s=SN[b.id];if(!s||(!s.sub&&!s.lump))return;L.push('','■ '+b.full);
     if(s.sub){s.sub.items.forEach(function(i){L.push('- [구독] '+i.code+' '+i.label+' 월 '+won(i.mon2)+(i.P?' (선납 '+won(i.P)+')':''));});L.push('  구독 첫 달 '+won(s.sub.net)+(s.sub.card?' ('+s.sub.card+')':''));}
     if(s.lump&&!s.lump.ck){s.lump.items.forEach(function(i){L.push('- [일시불] '+i.code+' '+won(i.p));});L.push('  일시불 결제 '+won(s.lump.pay)+' − 혜택 '+won(s.lump.ben)+' = '+won(s.lump.net));}
     if(s.lump&&s.lump.ck){L.push('- [일시불 품목] '+s.lump.items.map(function(i){return i.code;}).join(', ')+(s.lump.ben?' → 다품목 캐시백 '+won(s.lump.ben):''));}});
   if(cmpOn)L.push('','모두 일시불로 구매 '+won(A)+' / 지금 견적(구독 포함, 계약기간 전체) '+won(B)+' → '+(A-B>=0?won(A-B)+' 저렴':won(B-A)+' 더 듦'));
-  var t=L.join('\n'),ok=function(){toast('견적을 복사했어요');};
+  var t=hxStr(L.join('\n')),ok=function(){toast('견적을 복사했어요');};
   var fb=function(s){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,function(){fb(t);ok();});else{fb(t);ok();}}
 
@@ -679,7 +680,16 @@ function printQ(){var w=$('#mxPrintArea'),h='',d=new Date();
   if(!h||h.indexOf('pq-b')<0){toast('담은 모델이 없어요');return;}
   h+='<div class="pq-tot">'+(PR.net?'<div><span>매달 내는 구독료 (첫 달 · 카드 할인 후)</span><b>'+won(PR.net)+'</b></div>':'')+(PR.pre?'<div><span>선납금 (처음 한 번)</span><b>'+won(PR.pre)+'</b></div>':'')+(PR.lnet?'<div><span>일시불 최종 혜택가 합계</span><b>'+won(PR.lnet)+'</b></div>':'')+'</div>'
     +'<div class="pq-n">금액은 각 브랜드 계산기(삼성 · LG · 쿠쿠) 기준이에요. 구독 금액은 카드 실적 · 포인트 조건에 따라 달라질 수 있고, 최종 금액과 구독 가능 여부는 계약 전 꼭 확인해 주세요. 구독에는 케어 서비스가 들어 있어요.</div>';
-  w.innerHTML=h;w.classList.add('on');setTimeout(function(){window.print();},50);}
+  w.innerHTML=h;hxApply();w.classList.add('on');setTimeout(function(){window.print();},50);}
+/* 🔒 타사 노출 방지 (동욱 2026-12-08, 각 브랜드 계산기와 같은 규칙): 모델명 앞 4자리만 · 제품명 지움 */
+var HX={on:!!lsGet('xHide_mx')};
+function hxPairs(){var P=[],seen={},add=function(a,b){a=String(a||'');if(a.length>3&&!seen[a]){seen[a]=1;P.push([a,b]);}};
+  BR.forEach(function(b){var s=SN[b.id];if(!s)return;[s.sub,s.lump].forEach(function(g){if(g&&g.items)g.items.forEach(function(i){if(i.code){add(i.code,String(i.code).slice(0,4)+'******');add(String(i.code).replace(/\..*$/,''),String(i.code).slice(0,4)+'******');}if(i.name&&i.name!==i.code)add(i.name,'');});});});
+  return P.sort(function(a,b){return b[0].length-a[0].length;});}
+function hxStr(t){if(!HX.on||!t)return t;hxPairs().forEach(function(p){if(t.indexOf(p[0])>=0)t=t.split(p[0]).join(p[1]);});return t;}
+function hxApply(){if(!HX.on)return;['#mxCart','#mxRc','#mxCmpTop','#mxPrintArea','#mxBarS'].forEach(function(sel){var r=$(sel);if(!r)return;
+  var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode()))L.push(n);L.forEach(function(n){var v=hxStr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;});});}
+var paint0=paint;paint=function(){paint0.apply(this,arguments);hxApply();};
 window.addEventListener('afterprint',function(){var w=$('#mxPrintArea');if(w)w.classList.remove('on');});
 function sheet(on){$('#mxSide').classList.toggle('on',on);$('#mxScrim').classList.toggle('on',on);}
 $('#mxBarB').onclick=function(){sheet(true);};$('#mxScrim').onclick=function(){sheet(false);};

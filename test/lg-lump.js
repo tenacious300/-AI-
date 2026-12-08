@@ -24,7 +24,7 @@
   /* 상태: lgLump {buy:'sub'|'lump'|'both', lumps:[{code,p?,cb?,sc?,nx?,g?}], pay, add} */
   var L=X.lsGet('lgLump')||{};L={buy:L.buy||'sub',lumps:L.lumps||[],pay:PAYS.some(function(p){return p[0]===L.pay;})?L.pay:'lotte',lite:!!L.lite,nw:!!L.nw,hon:L.hon==='혼수'||L.hon==='입주'?L.hon:'',subP:L.subP||{},add:+L.add||0,cat:null,q:''};
   var save=function(){X.lsPut('lgLump',{buy:L.buy,lumps:L.lumps,pay:L.pay,lite:L.lite,nw:L.nw,hon:L.hon,subP:L.subP,add:L.add});};
-  var LGL=window.LGL={lumpOnly:function(){return L.buy==='lump';},after:function(){paint();}};
+  var LGL=window.LGL={codes:function(){return L.buy==='sub'?[]:L.lumps.map(function(l){return l.code;});},lumpOnly:function(){return L.buy==='lump';},after:function(){paint();}};
 
   /* ===== 계산 ===== */
   function items(){if(L.buy==='sub')return [];return L.lumps.map(function(l,k){var r=RBY[l.code]||{},

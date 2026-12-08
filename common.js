@@ -280,3 +280,31 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
 })();
 /* 견적 인쇄 '꼭 확인하세요' (불완전판매 방지) 문구는 qnote.js 한 곳에서 관리 */
 (function(){if(window.QN_HTML)return;var s=document.createElement('script');s.src='qnote.js?t='+Date.now();(document.head||document.documentElement).appendChild(s);})();
+/* 🔒 타사 노출 방지 (LG · 쿠쿠 · 코웨이, 동욱 2026-12-08): 켜면 담은 모델 · 견적 카드 · 카드 칸 · 견적 인쇄 · 캡처 · 복사에서
+   모델명은 앞 4자리만(******), 제품명은 지움(코웨이는 품목으로). 페이지는 xhInit({key, codes(), names() → [[이름, 바꿀 말]], roots, render}) 만 부름 */
+var XH={on:false,o:null,busy:false,t:0};
+function xhMask(c){return String(c).slice(0,4)+'******';}
+function xhPairs(){var o=XH.o,P=[];if(!o)return P;var seen={};
+  (o.codes()||[]).forEach(function(c){c=String(c||'');if(c.length>4&&!seen[c]){seen[c]=1;P.push([c,xhMask(c)]);}});
+  (o.names()||[]).forEach(function(n){var a=String(n[0]||'');if(a.length>1&&!seen[a]){seen[a]=1;P.push([a,n[1]||'']);}});
+  return P.sort(function(a,b){return b[0].length-a[0].length;});}
+function xhStr(s,P){if(!s)return s;P.forEach(function(p){if(s.indexOf(p[0])>=0)s=s.split(p[0]).join(p[1]);});return s;}
+function xhText(t){return XH.on&&XH.o?xhStr(t,xhPairs()):t;}
+function xhApply(){if(!XH.on||!XH.o)return;var P=xhPairs();if(!P.length)return;XH.busy=true;
+  XH.o.roots.forEach(function(sel){Array.prototype.forEach.call(document.querySelectorAll(sel),function(r){
+    var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode()))L.push(n);
+    L.forEach(function(n){var v=xhStr(n.nodeValue,P);if(v!==n.nodeValue)n.nodeValue=v;});
+    Array.prototype.forEach.call(r.querySelectorAll('[title],[aria-label]'),function(e){['title','aria-label'].forEach(function(a){var v=e.getAttribute(a);if(v){var x=xhStr(v,P);if(x!==v)e.setAttribute(a,x);}});});});});
+  XH.busy=false;}
+function xhSync(){var c=document.getElementById('xHide');if(!c)return;c.checked=XH.on;c.parentNode.classList.toggle('on',XH.on);document.getElementById('xHideS').textContent=XH.on?'켜짐 · 모델명 가림':'꺼짐';}
+function xhInit(o){XH.o=o;try{XH.on=localStorage.getItem('xHide_'+o.key)==='1';}catch(e){}
+  if(!document.getElementById('xhCss')){var st=document.createElement('style');st.id='xhCss';
+    st.textContent='.xhide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 10px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}.xhide input{width:17px;height:17px;min-height:0;margin:0;accent-color:#dc2626}.xhide small{font-size:10.5px;font-weight:700;color:#64748b}.xhide.on{border-color:#dc2626;background:#fef2f2;color:#b91c1c}.xhide.on small{color:#dc2626}';
+    document.head.appendChild(st);}
+  var pb=document.getElementById('printBtn');
+  if(pb&&!document.getElementById('xHide')){var lb=document.createElement('label');lb.className='xhide';lb.title='켜면 모델명은 앞 4자리만 · 제품명 숨김 (담은 모델 · 견적 카드 · 인쇄 · 캡처 · 복사)';
+    lb.innerHTML='<input type="checkbox" id="xHide">🔒 타사 노출 방지<small id="xHideS">꺼짐</small>';pb.parentNode.insertBefore(lb,pb.nextSibling);
+    lb.querySelector('input').addEventListener('change',function(e){XH.on=e.target.checked;try{localStorage.setItem('xHide_'+o.key,XH.on?'1':'0');}catch(er){}xhSync();if(PG.fuLog)PG.fuLog('xhide:'+(XH.on?1:0));o.render();xhApply();});}
+  xhSync();
+  new MutationObserver(function(){if(XH.busy||!XH.on)return;clearTimeout(XH.t);XH.t=setTimeout(xhApply,0);xhApply();}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  xhApply();}

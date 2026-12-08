@@ -1241,8 +1241,12 @@ $('#copyBtn').onclick=function(){var T=totals();if(!T.items.length){toast('담�
   var L=['[코웨이 렌탈 견적]'].concat(T.items.map(function(i){return '- '+i.m.name+' ('+i.r.erp+') '+i.r.t+'년 · '+i.r.care+' · 첫 달 '+won(i.first)+(i.first!==i.after?' → '+won(i.after):'');}));
   if(T.card&&T.tier)L.push('- '+T.card.name+' '+T.tier[0]+'만원↑ : 월 '+won(T.months[0].d)+' 할인');
   var G=gift(T.items.length,T.sim);L.push('첫 달 월 '+won(T.first)+' · '+T.N+'개월 실부담 '+won(T.netT));L.push('모바일 상품권 '+won(G.base+G.multi)+(G.multi?' (기본 '+won(G.base)+' + 다품목 '+won(G.multi)+')':''));
-  var t=L.join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('견적을 복사했어요');},function(){toast('복사하지 못했어요');});};
+  var t=(window.xhText||String)(L.join('\n'));(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('견적을 복사했어요');},function(){toast('복사하지 못했어요');});};
 window.PG={call:api,meGet:meGet,esc:esc,toast:toast,fuLog:function(k){fuLog(k);},markAct:function(){},emp:function(){return EMP;}};
+(function w(){if(!window.xhInit){setTimeout(w,60);return;}xhInit({key:'cw',roots:['#cart','.card.sum','#secCard','#printArea'],render:function(){render();},
+  codes:function(){var c=[];S.cart.forEach(function(x){var m=mById(x.id);if(!m)return;c.push(m.id);var r=m.rows[x.ri];if(r&&r.erp)c.push(r.erp);});return c;},
+  names:function(){var n=[];S.cart.forEach(function(x){var m=mById(x.id);if(m)n.push([m.name,m.cat||'']);});return n;}});})();  /* 🔒 타사 노출 방지 (common.js) */
+
 function capQuote(){if(!S.cart.length){toast('담은 모델이 없어요');return;}
   var b=$('#capBtn');b.disabled=true;b.dataset.t=b.innerHTML;b.innerHTML='📸 견적 이미지 만드는 중…';
   capShot().then(function(c){b.disabled=false;b.innerHTML=b.dataset.t;capSave(c);},function(){b.disabled=false;b.innerHTML=b.dataset.t;toast('이미지를 만들지 못했어요. 다시 눌러 주세요');});}
@@ -1307,7 +1311,7 @@ renderCats();render();if(document.readyState==='loading')document.addEventListen
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.24';
+var VERSION='v9.25';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
