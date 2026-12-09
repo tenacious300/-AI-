@@ -318,7 +318,7 @@ var LSORT={mode:'def',
   bar:function(n){if(n<2)return '';var b=function(k,t){return '<button type="button" class="'+(LSORT.mode===k?'on':'')+'" data-ls="'+k+'">'+t+'</button>';};
     return '<div class="lsort"><span>'+n+'개</span>'+b('def','기본 순')+b('asc','구독료 낮은 순')+b('desc','높은 순')+'</div>';},
   bind:function(el,redraw){if(!el||el._lsort)return;el._lsort=1;el.addEventListener('click',function(e){var b=e.target.closest('[data-ls]');if(!b)return;e.stopPropagation();
-    if(LSORT.mode===b.dataset.ls)return;LSORT.mode=b.dataset.ls;try{PG.fuLog('sort:'+LSORT.mode);}catch(x){}redraw();
+    if(LSORT.mode===b.dataset.ls)return;LSORT.mode=b.dataset.ls;try{PG.fuLog('sort_'+LSORT.mode);}catch(x){}redraw();
     document.querySelectorAll('.lsort').forEach(function(s){var l=s.parentNode;if(l)l.scrollTop=0;});},true);}};
 (function(){var s=document.createElement('style');s.textContent='.lsort{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid #EEF0F3;font-size:12px}'
   +'.lsort span{color:#8B95A1;margin-right:auto}.lsort button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #DDE1E6;background:#fff;color:#4E5968;cursor:pointer}'
