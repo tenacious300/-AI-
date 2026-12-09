@@ -308,3 +308,18 @@ function xhInit(o){XH.o=o;try{XH.on=localStorage.getItem('xHide_'+o.key)==='1';}
   xhSync();
   new MutationObserver(function(){if(XH.busy||!XH.on)return;clearTimeout(XH.t);XH.t=setTimeout(xhApply,0);xhApply();}).observe(document.body,{childList:true,subtree:true,characterData:true});
   xhApply();}
+
+/* ↕ 모델 목록 정렬 (기본 순 · 구독료 낮은 순 · 높은 순) — 목록 오른쪽 '월 ○원~'(그 모델 가장 싼 요금) 기준 · 금액 · 계산은 그대로
+   쓰는 법: list=LSORT.sort(list,가격함수) → el.innerHTML=LSORT.bar(개수)+목록 → LSORT.bind(el,다시그리기) */
+var LSORT={mode:'def',
+  sort:function(list,price){if(LSORT.mode==='def')return list;var d=LSORT.mode==='asc'?1:-1;
+    return list.map(function(m,i){var p=price(m);return [p==null||isNaN(p)?null:p,i,m];}).sort(function(a,b){
+      if(a[0]===null||b[0]===null)return (a[0]===null)-(b[0]===null)||a[1]-b[1];return d*(a[0]-b[0])||a[1]-b[1];}).map(function(x){return x[2];});},
+  bar:function(n){if(n<2)return '';var b=function(k,t){return '<button type="button" class="'+(LSORT.mode===k?'on':'')+'" data-ls="'+k+'">'+t+'</button>';};
+    return '<div class="lsort"><span>'+n+'개</span>'+b('def','기본 순')+b('asc','구독료 낮은 순')+b('desc','높은 순')+'</div>';},
+  bind:function(el,redraw){if(!el||el._lsort)return;el._lsort=1;el.addEventListener('click',function(e){var b=e.target.closest('[data-ls]');if(!b)return;e.stopPropagation();
+    if(LSORT.mode===b.dataset.ls)return;LSORT.mode=b.dataset.ls;try{PG.fuLog('sort_'+LSORT.mode);}catch(x){}redraw();
+    document.querySelectorAll('.lsort').forEach(function(s){var l=s.parentNode;if(l)l.scrollTop=0;});},true);}};
+(function(){var s=document.createElement('style');s.textContent='.lsort{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid #EEF0F3;font-size:12px}'
+  +'.lsort span{color:#8B95A1;margin-right:auto}.lsort button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #DDE1E6;background:#fff;color:#4E5968;cursor:pointer}'
+  +'.lsort button.on{background:#191F28;border-color:#191F28;color:#fff;font-weight:700}';(document.head||document.documentElement).appendChild(s);})();

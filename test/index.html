@@ -1686,8 +1686,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.25',VER_DATE='2026.12.09';
+var VERSION='v9.26',VER_DATE='2026.12.09';
 var CHANGELOG=[
+  ['v9.26','12.9',['갤럭시 탭 · 북 구독료를 삼성닷컴 금액으로 (닷컴에 파는 35개 모델)']],
   ['v9.25','12.9',['🔒 LG · 쿠쿠 · 코웨이에도 타사 노출 방지 버튼: 켜면 모델명 앞 4자리만 · 제품명 숨김 (담은 모델 · 견적 카드 · 견적 인쇄 · 캡처 · 복사)']],
   ['v9.24','12.9',['🔒 삼성 구독: 타사 노출 방지를 켜면 모델명 앞 4자리만 (담은 모델 · 견적 카드 · 견적 인쇄 · 캡처 · 복사)']],
   ['v9.23','12.9',['견적 인쇄 각 장 맨 아래에 \'꼭 확인하세요\' 안내 5줄 (약정 · 위약금 · 카드 실적 · 캐시백 회수 · 무이자 할부)']],
@@ -2146,12 +2147,13 @@ function renderList(){
     el=$('#list');
     list=MODELS.filter(function(m){return m[1]===S.cat&&(S.sub===null||m[2]===S.sub);});
   }else{hits=[];return;}
+  var sim=list.similar;list=LSORT.sort(list,minPrice);LSORT.bind(el,renderList);
   hits=list.slice(0,150);hl=-1;
   el.style.display='block';
-  el.innerHTML=hits.length?hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+'</span></div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
+  el.innerHTML=hits.length?LSORT.bar(list.length)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+'</span></div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
     +(list.length>hits.length?'<div class="msg">'+list.length+'개 중 150개 표시 · 검색어를 더 입력해 주세요</div>':'')
     :'<div class="msg">일치하는 모델이 없어요<br><small>모델코드 앞부분만 넣거나(예: WF, RF) 아래 <b>품목으로 찾기</b>를 눌러 보세요</small></div>';
-  if(el===$('#qList')&&list.similar)el.insertAdjacentHTML('afterbegin','<div class="msg" style="text-align:left;padding:10px 14px;background:var(--soft)">정확히 일치하는 모델이 없어 <b>비슷한 모델</b>을 보여드려요</div>');
+  if(el===$('#qList')&&sim)el.insertAdjacentHTML('afterbegin','<div class="msg" style="text-align:left;padding:10px 14px;background:var(--soft)">정확히 일치하는 모델이 없어 <b>비슷한 모델</b>을 보여드려요</div>');
 }
 /* 똑똑한 검색: 띄어쓰기·하이픈·대소문자 무시, 여러 단어 순서 무관, 줄임말(김냉·식세기·티비 등), 없으면 비슷한 코드 */
 var SRCH_ALIAS={'티비':'TV','텔레비전':'TV','테레비':'TV','김냉':'김치냉장고','식세기':'식기세척기','식세':'식기세척기','식기세척':'식기세척기','공청기':'공기청정기','공기청정':'공기청정기','인덕션':'전기레인지','하이라이트':'전기레인지','전기렌지':'전기레인지','노트북':'갤럭시북','갤북':'갤럭시북','태블릿':'갤럭시탭','갤탭':'갤럭시탭','스타일러':'에어드레서','사운드바':'오디오','에어콘':'에어컨','냉장':'냉장고','세탁':'세탁기','건조':'건조기','제습':'제습기','정수':'정수기','청소':'청소기','김치':'김치냉장고'};
