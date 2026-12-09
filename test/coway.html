@@ -1298,7 +1298,7 @@ function beat(){if(!EMP||!window.API_URL)return;window.__lastBeat=Date.now();var
   firstBeat=false;
   api('heartbeat',info,function(r){if(r&&r.pinReq&&EMP&&((lsGet('calcTok')||{}).emp!==EMP)){location.replace('./?brand=cw&gate=1');return;}if(!r||r.online===-1)refu();
     if(r&&r.blocked){if(r.reason==='roster'){try{localStorage.removeItem('calcEmp');sessionStorage.removeItem('calcEmpS');}catch(e){}}else lsPut('calcBlocked',1);location.href='./';return;}
-    if(r&&r.me)lsPut('calcMe',{emp:EMP,name:r.me.name,br:r.me.br,rank:r.me.rank});},function(){refu();});}
+    if(r&&r.me)lsPut('calcMe',{emp:EMP,name:r.me.name,br:r.me.br,rank:r.me.rank});if(r&&r.nid&&window.ntpCheck)ntpCheck(r.nid);},function(){refu();});}
 function startBeat(){if(!EMP||$('#gate').classList.contains('on'))return;beat();setInterval(beat,75000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)LASTIN=Date.now();if(Date.now()-(window.__lastBeat||0)>5000)beat();});
   window.addEventListener('pagehide',function(){if(Object.keys(FU).length||EVQ.length)beat();});}

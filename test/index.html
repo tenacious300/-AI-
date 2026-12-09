@@ -3518,7 +3518,7 @@ function admRender(){if(ADMX)ADMX.admRender();}
 function admInfo(){if(ADMX)ADMX.admInfo();}
 var NT={info:null,load:false,draft:{title:'',body:'',pick:{}},more:false,cur:null,preview:false};
 function ntFmt(ts){if(!ts)return '';var d=new Date(ts);return (d.getMonth()+1)+'.'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
-function ntShow(n,preview){NT.cur=n;NT.preview=!!preview;
+function ntShow(n,preview){if(window.ntpShow&&window.PG){ntpShow(n,preview);return;}NT.cur=n;NT.preview=!!preview;
   $('#ntBody').innerHTML=(preview?'<div class="warn" style="margin:0 0 8px">미리보기예요. 아직 올라가지 않았어요.</div>':'')+'<div class="nt-t">'+esc(n.title||'(제목 없음)')+'</div><div class="nt-d">'+ntFmt(n.at)+(n.edited?' (수정됨)':'')+' · 관리자</div>'
    +(n.body?'<div class="nt-b">'+esc(n.body)+'</div>':'<div style="height:10px"></div>')
    +(n.items&&n.items.length?'<div class="nt-u"><b>📝 이번 업데이트 내용</b><ul style="margin:0;padding-left:18px">'+n.items.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>':'');
@@ -3527,7 +3527,7 @@ function msgShow(m){if(!m||!m.id||lsGet('msgAck')===m.id||document.getElementByI
   var d=document.createElement('div');d.id='msgPop';d.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:20px';
   d.innerHTML='<div style="background:#fff;border-radius:16px;max-width:380px;width:100%;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3)"><div style="font-size:13px;color:#1d4ed8;font-weight:800;margin-bottom:8px">💬 관리자 메시지 <small style="color:#94a3b8;font-weight:500">'+esc(m.at||'')+'</small></div><div style="font-size:16px;line-height:1.55;color:#111827;white-space:pre-wrap;word-break:break-all">'+esc(m.text)+'</div><button class="btn pri" style="width:100%;margin-top:16px" id="msgOk">확인</button></div>';
   document.body.appendChild(d);$('#msgOk').onclick=function(){lsPut('msgAck',m.id);d.remove();};}
-function ntCheck(nid){
+function ntCheck(nid){if(window.ntpCheck&&window.PG){ntpCheck(nid);return;}
   if(!nid||!EMP||NT.seen===nid||lsGet('ntAck_'+nid+'_'+EMP))return;NT.seen=nid;
   gsr('getNotice',{},function(n){if(n&&n.id===nid)ntShow(n,false);});
 }
