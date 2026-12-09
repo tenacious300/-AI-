@@ -1331,12 +1331,13 @@ function recentList(){return (lsGet('lgRecent')||[]).filter(function(c){return B
 function renderRecent(){var F=favList(),Rc=recentList().filter(function(c){return F.indexOf(c)<0;}).slice(0,10);
   var chip=function(c,f){return '<button class="rc'+(f?' f':'')+'" data-rv="'+esc(c)+'">'+(f?'⭐ ':'')+esc(c)+(f?'':'<i class="rx" data-rd="'+esc(c)+'" title="삭제">✕</i>')+'</button>';};
   $('#recentRow').innerHTML=(F.length?'<div class="rl"><span>즐겨찾기</span>'+F.map(function(c){return chip(c,1);}).join('')+'</div>':'')+(Rc.length?'<div class="rl"><span>최근 본</span><button class="rclr" data-rdall="1">전체 삭제</button>'+Rc.map(function(c){return chip(c,0);}).join('')+'</div>':'');}
-$('#recentRow').addEventListener('click',function(e){
+$('#stockLink').addEventListener('click',function(){fuLog('stock');});
+$('#recentRow').addEventListener('click',function(e){if(e.target.closest('[data-rv]')&&!e.target.closest('[data-rd]'))fuLog('recent');
   var d=e.target.closest('[data-rd]');if(d){e.stopPropagation();lsPut('lgRecent',recentList().filter(function(c){return c!==d.dataset.rd;}));renderRecent();return;}
   if(e.target.closest('[data-rdall]')){lsPut('lgRecent',[]);renderRecent();toast('최근 본 모델을 모두 지웠어요');return;}
   var b2=e.target.closest('[data-rv]');if(b2)pickModel(b2.dataset.rv);});
 function favSync(){var b=$('#pkFav');if(!S.sel)return;var on=favList().indexOf(S.sel.code)>=0;b.classList.toggle('on',on);b.textContent=on?'⭐ 즐겨찾기':'☆ 즐겨찾기';}
-$('#pkFav').onclick=function(){if(!S.sel)return;var F=favList(),i=F.indexOf(S.sel.code);if(i>=0)F.splice(i,1);else F.unshift(S.sel.code);lsPut('lgFav',F.slice(0,20));favSync();renderRecent();};
+$('#pkFav').onclick=function(){if(!S.sel)return;var F=favList(),i=F.indexOf(S.sel.code);if(i>=0)F.splice(i,1);else{F.unshift(S.sel.code);fuLog('fav');}lsPut('lgFav',F.slice(0,20));favSync();renderRecent();};
 
 /* ====== 선택한 모델 ====== */
 function prefer(list,cur,pref){if(cur!=null&&list.indexOf(cur)>=0)return cur;for(var i=0;i<pref.length;i++)if(list.indexOf(pref[i])>=0)return pref[i];return list[0];}
