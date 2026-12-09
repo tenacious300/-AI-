@@ -40,7 +40,7 @@
     r.total=C.mon*N;r.rem=Math.round(r.total*r.ratio);
     if(C.st==='ok'){r.pen=Math.round(r.rem*r.rate);r.penTxt='위약금 (잔여기간 구독료 × '+Math.round(r.rate*100)+'%)';}
     else{var loss=Math.round(C.lp*r.ratio);r.pen=C.st==='lost'?loss:Math.round(loss*0.5);r.penTxt=C.st==='lost'?'분실료 (일시불 혜택가 × 잔여 비율)':'파손료 (분실료 '+won(loss)+' × 50%)';}
-    r.rf=C.rows.reduce(function(a,k){return a+(RF[k]?RF[k][1]:0);},0);r.cnt=C.rows.filter(function(k){return RF[k];}).length;r.reg=REG*r.cnt;
+    r.rf=C.rows.reduce(function(a,k){return a+(RF[k]?RF[k][1]:0);},0);r.cnt=C.rows.filter(function(k){return RF[k];}).length;r.regN=C.regN!=null?C.regN:r.cnt;r.reg=REG*r.regN;
     r.sum=r.pen+r.rf+r.reg+C.ben;return r;}
   function opts(v){return '<option value="">— 회수비 항목 고르기 —</option>'+Object.keys(RF).map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+esc(RF[k][0])+' · '+won(RF[k][1])+'</option>';}).join('');}
   function body(){var r=calc(),pc=function(x){return (Math.round(x*10000)/100)+'%';};
@@ -63,7 +63,7 @@
     h+='<div class="cx-sum"><table>'+rows.map(function(x){return '<tr><th>'+x[0]+'</th><td>'+x[1]+'</td></tr>';}).join('')+'</table>'
       +'<div class="cx-ln"><span>'+r.penTxt+'</span><b>'+(C.st!=='ok'&&!C.lp?'혜택가 입력 필요':won(r.pen))+'</b></div>'
       +'<div class="cx-ln"><span>회수비'+(r.cnt?' ('+C.rows.filter(function(k){return RF[k];}).map(function(k){return RF[k][0];}).join(' + ')+')':'')+'</span><b>'+(r.cnt?won(r.rf):'항목 고르기 필요')+'</b></div>'
-      +'<div class="cx-ln"><span>등록비 (제품 '+r.cnt+'개 × 10만원)</span><b>'+won(r.reg)+'</b></div>'
+      +'<div class="cx-ln"><span>등록비 ('+(C.regN!=null?'홈멀티 1건':'제품 '+r.cnt+'개')+' × 10만원)</span><b>'+won(r.reg)+'</b></div>'
       +'<div class="cx-ln"><span>혜택 반환</span><b>'+won(C.ben)+'</b></div>'
       +'<div class="cx-tot"><span>예상 해약금</span><b>'+won(r.sum)+'</b></div></div>'
       +'<ul class="cx-nt"><li>예상 금액이에요. 실제 해약금은 삼성 제품 판정이 끝난 날 기준으로 확정돼요.</li><li>판정일 전날까지 안 낸 구독료(미납 구독료)는 따로 전액 내야 회수돼요. 연체가 있으면 연체료까지 낸 뒤 해지 신청이 돼요.</li><li>해지 신청: 구독 고객센터 1588-3366 · 삼성닷컴 마이페이지</li><li>AI 스마트 요금제(제품 구매 + 구독케어)는 제품이 일반 구매와 같아 위약금이 없고, 구독케어만 위약금 없이 해지돼요 (남은 케어 요금 환불).</li></ul>';
@@ -72,7 +72,7 @@
     if(keep){var e=b.querySelector('[data-cx="'+keep+'"]');if(e){e.focus();try{var l=e.value.length;e.setSelectionRange(l,l);}catch(x){}}}}
   function open(i){var it=X.calcItems()[i];if(!it)return;
     var a=autoRf(it.cat,it.sub,it.code);
-    C={code:it.code,cat:it.cat,sub:it.sub,y:it.y,mon0:it.mon,mon1:it.mon1,pre:it.pre,mon:it.mon1,how:'m',m:12,d:0,start:'',end:'',st:'ok',lp:0,ben:0,rows:a||[''],auto:!!a};
+    C={code:it.code,cat:it.cat,sub:it.sub,y:it.y,mon0:it.mon,mon1:it.mon1,pre:it.pre,mon:it.mon1,how:'m',m:12,d:0,start:'',end:'',st:'ok',lp:0,ben:0,rows:a||[''],auto:!!a,regN:(it.cat==='에어컨'&&/^홈멀티$/.test(String(it.sub)))?1:null};   /* 동욱 12/9: 홈멀티 등록비는 10만원 1건 (회수비는 스탠드+벽걸이) */
     draw();document.getElementById('cxModal').classList.add('on');X.fuLog('cancel');}
   /* 창 */
   var st=document.createElement('style');st.textContent='.cx-box{max-width:600px}.cx-it{margin:6px 0 10px;font-size:14px;color:var(--sub)}.cx-it b{color:var(--ink,#111)}'

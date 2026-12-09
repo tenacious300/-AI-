@@ -1753,8 +1753,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.31',VER_DATE='2026.12.09';
+var VERSION='v9.32',VER_DATE='2026.12.09';
 var CHANGELOG=[
+  ['v9.32','12.9',['중도해지: 홈멀티 등록비는 10만원 1건 (회수비는 스탠드+벽걸이)']],
   ['v9.31','12.9',['삼성 구독 담은 모델 \'🧾 중도해지\' 버튼: 사용 기간 넣으면 예상 해약금 (위약금 · 회수비 · 등록비 · 혜택 반환)','운영정책 \'할인\' 밑에 \'임의 중도해지\' 메뉴 (약관 원문 · 회수비 표)']],
   ['v9.30','12.9',['↕ 모델 목록 정렬 버튼에 색 (기본 회색 · 구독료 낮은 순 파랑 · 높은 순 빨강 · 리뷰 많은 순 주황) · 삼성에 \'리뷰 많은 순\' (닷컴 리뷰 수, 리뷰 없는 모델은 뒤로)','🛒 삼성 \'구독 판매순위\' 이름을 \'재고·판매순위\'로']],
   ['v9.29','12.9',['🛠 닷컴에서 살 수 없는 모델(상품 정보 확인만 가능)이 \'재고 많음\'으로 뜨던 것 → \'닷컴 품절\'로 바로잡음']],
@@ -4335,7 +4336,7 @@ if(window.TEST_MODE&&/[?&]embed=1(&|$)/.test(location.search)){window.MB_BRAND='
   try{if(localStorage.getItem('btnsOpen')==='1')b.click();}catch(e){}})();
 </script>
 <script src="ss-cond.js?v=9.13"></script>
-<script src="ss-cancel.js?v=1"></script>
+<script src="ss-cancel.js?v=2"></script>
 <script src="ss-new.js?t=1"></script>
 </body>
 </html>
