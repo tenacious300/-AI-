@@ -3,6 +3,65 @@
    - index.html 계산기 코드 안에서 실행돼서 계산기의 변수 · 함수($ · gsr · S · D · ADM · toast …)를 그대로 써요
    - 수정은 test/admin.js 먼저 → python3 tools/smoke.py → python3 tools/promote.py promote
 */
+/* 🔘 관리자 버튼 눌림 표시 (2026-12-09): 서버에 저장 · 삭제 · 초기화 같은 일을 하는 버튼을 누르면
+   ① 누른 버튼이 '처리 중…'으로 잠기고 ② 화면 위에 큰 알림 막대로 처리 중 → ✓ 완료 / ✕ 실패(이유)를 보여 줘요.
+   gsr를 한 번 감싸서 모든 관리자 쓰기 버튼에 똑같이 적용 (버튼마다 따로 고치지 않음). 그 사이 뜨는 toast는 막대 안에 합쳐 보여 줘요. */
+(function(){if(window.__admFb)return;window.__admFb=1;
+  var WR=/^admin(PinReset|PinRequiredSet|SaveRoster|RosterMode|RosterEx|DeleteQuote|FeedbackSet|BannerSet|PostNotice|EditNotice|ClearNotice|SetMinVer|SendMsg|Block|Unblock|SaveData|ResetData|CardPolicySet|CardPolicyUpload|ReportSet)$/;
+  var BAD=/못했|못 했|실패|오류|틀렸|맞지 않|없어요|안 돼요/;
+  var KIND={lump:'삼성 일시불 정책',ck:'쿠쿠 단가표',ckm:'쿠쿠 다품목 가이드',lg:'LG 단가표',price:'삼성 단가표',promo:'추가 판촉'};
+  function lab(fn,a){a=a||{};var k=fn.replace(/^admin/,'');switch(k){
+    case 'PinReset':return (a.emp?a.emp+' 사번 ':'')+'PIN 초기화';
+    case 'PinRequiredSet':return a.on?'PIN 필수 켜기':'PIN 필수 끄기';
+    case 'SaveRoster':return '직원 명부 적용';case 'RosterMode':return '입장 방식 바꾸기';
+    case 'RosterEx':return (a.emp?a.emp+' ':'')+(a.op==='del'?'예외 허용 해제':'예외 허용');
+    case 'DeleteQuote':return '견적 삭제';case 'FeedbackSet':return '건의 답변 저장';case 'BannerSet':return '배너 저장';
+    case 'PostNotice':return '공지 올리기';case 'EditNotice':return '공지 수정';case 'ClearNotice':return '공지 내리기';
+    case 'SetMinVer':return '강제 업데이트';case 'SendMsg':return (a.emp?a.emp+' 사번에 ':'')+'메시지 보내기';
+    case 'Block':return '차단';case 'Unblock':return '차단 해제';
+    case 'SaveData':return (KIND[a.kind]||'자료')+' 적용';
+    case 'ResetData':return a.mode==='end'?'판촉 종료':(KIND[a.kind]||'자료')+' 기본값 되돌리기';
+    case 'CardPolicySet':return '카드 정책 이미지 저장';case 'CardPolicyUpload':return '카드 정책 이미지 올리기';
+    case 'ReportSet':return a.send?'리포트 메일 보내기':a.tgtest?'텔레그램 시험 보내기':a.to?'받는 메일 주소 바꾸기':'자동 발송 설정';}
+    return '요청';}
+  var st=document.createElement('style');st.textContent=
+    '#admFb{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:14px;z-index:99999;display:flex;align-items:center;gap:10px;max-width:min(92vw,540px);padding:13px 12px 13px 16px;border-radius:14px;background:#1e293b;color:#fff;font-size:15px;font-weight:700;line-height:1.4;box-shadow:0 12px 32px rgba(15,23,42,.3);opacity:0;transform:translateY(-16px);transition:opacity .18s,transform .18s;pointer-events:none}'
+   +'#admFb.on{opacity:1;transform:none;pointer-events:auto}#admFb.ok{background:#15803d}#admFb.err{background:#b91c1c}#admFb.warn{background:#b45309}'
+   +'#admFb .ic{flex:none;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:rgba(255,255,255,.22)}'
+   +'#admFb.busy .ic{background:none;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;width:18px;height:18px;animation:admSpin .8s linear infinite}'
+   +'#admFb .tx{flex:1;min-width:0;word-break:keep-all}#admFb .x{flex:none;background:none;border:0;color:#fff;opacity:.8;font-size:20px;line-height:1;padding:0 4px;cursor:pointer}'
+   +'@keyframes admSpin{to{transform:rotate(360deg)}}'
+   +'.adm-busy{cursor:progress!important;opacity:.7}.adm-busy::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:admSpin .8s linear infinite}'
+   +'.adm-done{background:#15803d!important;border-color:#15803d!important;color:#fff!important;opacity:1!important}';
+  document.head.appendChild(st);
+  var bar=null,hideT=0,cur=0,last=null;
+  function show(kind,text){if(!bar){bar=document.createElement('div');bar.id='admFb';bar.setAttribute('role','status');bar.setAttribute('aria-live','polite');document.body.appendChild(bar);}
+    bar.className='on '+kind;bar.innerHTML='<span class="ic">'+(kind==='ok'?'✓':kind==='err'?'✕':kind==='warn'?'!':'')+'</span><span class="tx"></span>'+(kind==='busy'?'':'<button class="x" aria-label="닫기">×</button>');
+    bar.querySelector('.tx').textContent=text;var x=bar.querySelector('.x');if(x)x.onclick=function(){bar.classList.remove('on');};
+    clearTimeout(hideT);if(kind!=='busy')hideT=setTimeout(function(){bar.classList.remove('on');},kind==='ok'?4000:9000);}
+  /* 마지막으로 누른 관리자 버튼 (확인 창 · 입력 창을 거쳐도 2분 안이면 그 버튼) */
+  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button,.btn,a,label');if(b&&b.closest('#admModal,#blkModal'))last={b:b,t:Date.now()};},true);
+  function pick(){var l=last;last=null;if(l&&Date.now()-l.t<120000&&l.b.isConnected&&l.b.tagName!=='LABEL')return l.b;return null;}
+  var cap=null,T0=toast;
+  toast=function(m){if(cap){cap.push(String(m));return;}return T0.apply(this,arguments);};
+  function run(f,a,c){var p=cap;cap=c;try{if(f)f.apply(null,a);}finally{cap=p;}}
+  var G0=gsr;
+  gsr=function(fn,arg,cb,err){if(!WR.test(fn))return G0.apply(this,arguments);
+    var L=lab(fn,arg),b=pick(),own=false,html='',id=++cur,c0=[];
+    if(b){b.classList.add('adm-busy');if(!b.disabled){own=true;html=b.innerHTML;b.disabled=true;b.textContent='처리 중…';}}
+    show('busy',L+' 처리 중…');
+    var slow=setTimeout(function(){if(cur===id&&bar.classList.contains('busy'))show('busy',L+' 처리 중… 조금만 기다려 주세요');},8000);
+    var fin=function(kind,msg){clearTimeout(slow);
+      if(b){b.classList.remove('adm-busy');if(own&&b.isConnected){if(b.textContent==='처리 중…'){if(kind==='ok'){b.textContent='✓ 완료';b.classList.add('adm-done');setTimeout(function(){if(b.isConnected&&b.textContent==='✓ 완료'){b.classList.remove('adm-done');b.innerHTML=html;b.disabled=false;}},1500);}else{b.innerHTML=html;b.disabled=false;}}else b.disabled=false;}}
+      if(cur===id||kind!=='ok')show(kind,msg);};
+    var ok=function(r){var c=[];run(cb,[r],c);var m=c.length?c[c.length-1]:'';
+      var bad=(r&&typeof r==='object'&&'ok' in r&&!r.ok)||BAD.test(m);
+      if(bad)fin('err',L+' 실패 · '+(m||(r&&r.msg)||'다시 시도해 주세요'));else fin('ok',m||L+' 완료');};
+    var ng=function(e){var c=[];run(err,[e],c);var all=c0.concat(c).join(' ');
+      if(/테스트/.test(all))fin('warn',L+' · 테스트 화면이라 실제로 바뀌지 않았어요');
+      else{var m=c.filter(function(x){return !/테스트/.test(x);}).pop();fin('err',L+' 실패 · '+(m||'서버에 연결하지 못했어요'));}};
+    run(function(){G0(fn,arg,ok,ng);},[],c0);};
+})();
 function admLogin(){
   $('#admBody').innerHTML='<div style="font-size:13px;color:var(--sub);margin-top:4px">관리자 비밀번호를 입력하면 상세 정보를 볼 수 있어요.</div>'
     +'<div class="adm-pw"><input type="password" id="admPw" inputmode="numeric" placeholder="관리자 비밀번호" autocomplete="off"><button class="btn pri" id="admGo">확인</button></div><div id="admMsg" class="hint"></div>';
@@ -367,7 +426,7 @@ function admRosterBind(){var prb=$('#pinReqBtn');if(prb){var pinUi=function(r){i
   gsr('adminPinInfo',ADM.pw,pinUi,function(){$('#pinState').textContent='서버에 연결하지 못했어요';});
   prb.onclick=function(){var on=!prb.dataset.on;if(!confirm(on?'PIN 필수를 켤까요?\n\n모든 직원이 다음 입장 때 PIN을 넣어야 해요 (처음이면 새로 정함).':'PIN 필수를 끌까요?\n\n사번만으로 입장하게 돼요.'))return;prb.disabled=true;
     gsr('adminPinRequiredSet',{pw:ADM.pw,on:on},function(r){if(!r||!r.ok){toast((r&&r.msg)||'바꾸지 못했어요');prb.disabled=false;return;}toast(r.on?'PIN 필수를 켰어요':'PIN 필수를 껐어요');gsr('adminPinInfo',ADM.pw,pinUi);},function(){prb.disabled=false;toast('서버에 연결하지 못했어요');});};}
-var pg=$('#pinRsGo');if(pg)pg.onclick=function(){var e=($('#pinRsEmp').value||'').replace(/[^0-9]/g,'');if(e.length!==6){toast('사번 6자리를 입력해 주세요');return;}if(!confirm(e+' 사번의 PIN을 초기화할까요?'))return;gsr('adminPinReset',{pw:ADM.pw,emp:e},function(r){toast(r&&r.ok?e+' PIN을 초기화했어요':(r&&r.msg)||'초기화하지 못했어요');if(r&&r.ok)$('#pinRsEmp').value='';},function(){toast('서버에 연결하지 못했어요');});};var f=$('#rsFile');if(f)f.onchange=function(){var file=f.files[0];if(!file)return;toast('명부를 읽는 중…');readXlsxFile(file,function(wb){var r=parseRosterWB(wb);RS.up={file:file.name,map:r.map,n:r.n,err:r.err};admRender();});};
+var pg=$('#pinRsGo');if(pg)pg.onclick=function(){var e=($('#pinRsEmp').value||'').replace(/[^0-9]/g,'');if(e.length!==6){toast('사번 6자리를 입력해 주세요');return;}if(!confirm(e+' 사번의 PIN을 초기화할까요?'))return;gsr('adminPinReset',{pw:ADM.pw,emp:e},function(r){toast(r&&r.ok?e+' 사번 PIN을 초기화했어요 · 다음 입장 때 새로 정해요':(r&&r.msg)||'초기화하지 못했어요');if(r&&r.ok)$('#pinRsEmp').value='';},function(){toast('서버에 연결하지 못했어요');});};var f=$('#rsFile');if(f)f.onchange=function(){var file=f.files[0];if(!file)return;toast('명부를 읽는 중…');readXlsxFile(file,function(wb){var r=parseRosterWB(wb);RS.up={file:file.name,map:r.map,n:r.n,err:r.err};admRender();});};
   var ap=$('#rsApply');if(ap)ap.onclick=function(){ap.disabled=true;ap.textContent='적용 중…';gsr('adminSaveRoster',{pw:ADM.pw,map:RS.up.map,file:RS.up.file},function(r){if(r&&r.ok){toast('명부를 적용했어요 · '+r.meta.count+'명');RS.up=null;rsLoad();admRefresh();}else{toast((r&&r.msg)||'적용하지 못했어요');admRender();}},function(){toast('서버에 연결하지 못했어요');admRender();});};
   var cc=$('#rsCancel');if(cc)cc.onclick=function(){RS.up=null;admRender();};
   Array.prototype.forEach.call(document.querySelectorAll('#admBody [data-rmode]'),function(b){b.onclick=function(){var m=b.dataset.rmode;if(m===RS.data.mode)return;
@@ -943,7 +1002,7 @@ function admBind(t){
         applyData(null,data,meta);ADM.up.promo=null;toast(meta.name+' 판촉을 적용했어요');admInfo();},function(){pa.disabled=false;pa.textContent='판촉 적용하기';toast('서버에 연결하지 못했어요');});};
     var pe=$('#poEnd2');if(pe)pe.onclick=function(){if(pe.dataset.s!=='1'){pe.dataset.s='1';pe.textContent='한 번 더 누르면 종료돼요';return;}
       gsr('adminResetData',{pw:ADM.pw,kind:'promo',mode:'end'},function(){applyData(null,{},null);toast('판촉을 종료했어요');admInfo();});};
-    var pr=$('#poReset');if(pr)pr.onclick=function(){gsr('adminResetData',{pw:ADM.pw,kind:'promo'},function(){toast('기본값으로 되돌렸어요. 새로고침하면 적용돼요');admInfo();});};
+    var pr=$('#poReset');if(pr)pr.onclick=function(){if(!confirm('추가 판촉을 기본값으로 되돌릴까요?\n지금 올려 둔 판촉 대상 모델 · 기간이 사라져요.'))return;gsr('adminResetData',{pw:ADM.pw,kind:'promo'},function(){toast('기본값으로 되돌렸어요. 새로고침하면 적용돼요');admInfo();});};
   }
 }
 /* index.html이 부르는 입구 (관리자 열기 · 다시 그리기 · 단가 정보) */
