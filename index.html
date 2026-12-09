@@ -306,6 +306,7 @@ a.link{color:var(--pri);font-size:13px;font-weight:700;text-decoration:none;whit
 details.fold{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
 details.fold>summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
 details.fold>summary::-webkit-details-marker{display:none}
+.cxp{margin:4px 0;padding-left:18px;font-size:13px;line-height:1.6}.cxp ul{padding-left:16px}.cxp-t{width:100%;max-width:520px;border-collapse:collapse;font-size:13px}.cxp-t th{background:#1e3a8a;color:#fff;padding:6px 8px;font-weight:700}.cxp-t td{border-bottom:1px solid #e5e7eb;padding:5px 8px;text-align:left;vertical-align:middle}.cxp-t td[rowspan]{background:#f8fafc;font-weight:700}.cxp-t tr>td:last-child{text-align:right;font-weight:700;white-space:nowrap}
 details.fold>summary::after{content:'펼치기 ▾';font-size:12px;color:var(--sub);font-weight:600}
 details.fold[open]>summary::after{content:'접기 ▴'}
 .pol{font-size:13.5px;color:#334155}
@@ -1421,6 +1422,68 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
         <li>모든 할인율은 더해서 적용 (예: 5% + 5% + 3% = 13%)</li>
       </ul>
     </details>
+    <details class="fold" id="polCancel"><summary>임의 중도해지</summary>
+      <div class="hint" style="margin:6px 0 4px">삼성 구독 약관 안내문 그대로 · 담은 모델 카드의 <b>🧾 중도해지</b> 버튼으로 예상 해약금을 계산해 볼 수 있어요</div>
+      <ul class="cxp">
+        <li>AI 올인원 2.0 요금제는 계약기간이 만료되기 전이라도 고객이 임의로 본 계약을 해지할 수 있습니다. 다만, 고객이 구독료를 연체한 경우 연체된 구독료 및 연체료를 납부한 이후 해지 신청이 가능합니다.</li>
+        <li>고객은 구독 고객센터(1588-3366) 또는 삼성닷컴 마이페이지를 통해 해지 신청이 가능하며, 해지를 신청한 경우 고객에게 해약금[위약금 또는 (분실, 미회수 또는 파손시)분실료/파손료+회수비+등록비+각종 혜택금]이 부과됩니다.</li>
+        <li><b>위약금</b>: 제품 판정이 완료된 시점을 기준으로 총 구독료에 잔여 계약기간 비율(잔여 계약기간/총 계약기간)을 곱하여 산정(일할 계산)합니다.
+          <ul><li>1년 이내 해지: 잔여기간 구독료의 <b>30%</b></li><li>1년 경과 후 2년 이내 해지: 잔여기간 구독료의 <b>20%</b></li><li>2년 경과 후 해지: 잔여기간 구독료의 <b>10%</b></li></ul></li>
+        <li><b>분실료 또는 파손료</b>: 제품 판정 시 제품이 없거나 파손됐다고 판정되는 경우 부과되며, 분실료 또는 파손료가 부과되는 경우 위약금은 부과하지 않습니다.
+          <ul><li>분실료: 제품 판정이 완료된 시점을 기준으로 제품 기준가격에 잔여 계약기간 비율(잔여 계약기간/총 계약기간)을 곱하여 산정하며(일할 계산), 제품 기준가격은 고객주문시점의 삼성닷컴 일시불 혜택가(구독계약서 고객 확인사항 상단 기재)를 적용합니다.</li><li>파손료: 분실료의 50%</li></ul></li>
+      </ul>
+      <div class="lbl" style="margin:10px 0 4px;font-weight:800">회수비 안내</div>
+      <div class="scroll"><table class="cxp-t">
+        <tr><th colspan="2">제품</th><th>회수비(원)</th></tr>
+        <tr><td rowspan="2">TV</td><td>TV 80미만</td><td>153,000</td></tr><tr><td>TV 80이상</td><td>241,000</td></tr>
+        <tr><td colspan="2">사운드바</td><td>104,000</td></tr>
+        <tr><td colspan="2">냉장고/김냉</td><td>105,000</td></tr>
+        <tr><td colspan="2">세탁기</td><td>108,000</td></tr>
+        <tr><td colspan="2">건조기</td><td>117,000</td></tr>
+        <tr><td colspan="2">세탁기+건조기(2단)</td><td>199,000</td></tr>
+        <tr><td colspan="2">AI콤보</td><td>170,000</td></tr>
+        <tr><td rowspan="2">에어컨</td><td>에어컨 스탠드</td><td>219,000</td></tr><tr><td>에어컨 벽걸이</td><td>164,000</td></tr>
+        <tr><td rowspan="2">시스템에어컨</td><td>에어컨 벽걸이</td><td>200,000</td></tr><tr><td>가구당</td><td>800,000</td></tr>
+        <tr><td colspan="2">후드</td><td>145,000</td></tr>
+        <tr><td colspan="2">전기레인지</td><td>138,000</td></tr>
+        <tr><td colspan="2">오븐</td><td>64,000</td></tr>
+        <tr><td colspan="2">전자레인지</td><td>57,000</td></tr>
+        <tr><td colspan="2">청소기</td><td>83,000</td></tr>
+        <tr><td colspan="2">식기세척기</td><td>126,000</td></tr>
+        <tr><td colspan="2">에어드레서</td><td>111,000</td></tr>
+        <tr><td colspan="2">슈드레서</td><td>82,000</td></tr>
+        <tr><td colspan="2">공기청정기</td><td>88,000</td></tr>
+        <tr><td colspan="2">제습기</td><td>64,000</td></tr>
+        <tr><td colspan="2">정수기</td><td>117,000</td></tr>
+        <tr><td colspan="2">PC(DPC/NPC)</td><td>79,000</td></tr>
+        <tr><td colspan="2">태블릿</td><td>54,000</td></tr>
+        <tr><td colspan="2">워치</td><td>54,000</td></tr>
+        <tr><td colspan="2">링</td><td>54,000</td></tr>
+        <tr><td colspan="2">모니터</td><td>76,000</td></tr>
+        <tr><td colspan="2">프린터</td><td>81,000</td></tr>
+      </table></div>
+      <ul class="cxp">
+        <li><b>회수비</b>: 제품별 회수비용은 회사의 별도 기준에 따릅니다.</li>
+        <li><b>등록비</b>: 제품당 10만원을 납부하여야 합니다.</li>
+        <li><b>각종 혜택</b>: 지급받은 각종 혜택(사은품, 삼성전자 멤버십 포인트 등)을 반환하여야 합니다.</li>
+        <li>중도 해지 시 고객은 제품 상태에 대한 판정을 받아야 하며, 판정 후 해약금과 미납 구독료(제품 판정일 전날까지 발생한 구독료 중 미납부된 구독료)를 전액 납부하여야 제품이 회수됩니다.</li>
+        <li>고객이 해지 접수 후 해약금 등을 완납하고 제품 회수가 완료된 때 계약 해지의 효력이 발생합니다.</li>
+        <li>회사가 제품 판정을 요청하였음에도 해당 요청일로부터 7일이 경과할 때까지 고객의 거부 또는 연락두절 등으로 제품 판정이 곤란한 경우 또는 제품 판정 후 회사가 해약금 등의 납부를 청구하였음에도 해당 청구일로부터 7일이 경과할 때까지 이를 납부하지 않는 경우에는 중도해지 절차가 중단되고, 회사는 정상적으로 구독이 유지되는 것으로 간주하고 정기청구일에 구독료를 청구할 수 있습니다.</li>
+      </ul>
+      <div class="lbl" style="margin:10px 0 4px;font-weight:800">AI 스마트 요금제 (제품 구매 + 구독케어)</div>
+      <ul class="cxp">
+        <li>AI 스마트 요금제는 제품구매 후 구독케어를 결합시킨 요금제로, 제품의 경우 일반구매와 동일하므로 중도해지의 대상이 아니나, 구독케어의 경우 별도의 위약금 없이 언제든 고객의 요청에 따라 중도 해지가 가능합니다.</li>
+        <li>구독 고객센터(1588-3366) 또는 삼성닷컴 마이페이지를 통해 해지 신청이 가능하며, AI 스마트 요금제의 구독케어 해지에 따른 고객 환불 금액은 하기와 같이 산정됩니다.</li>
+        <li><b>가. 무상수리서비스 환불 정책</b>
+          <ul><li>1) 품질보증기간 이내 고객 해지 시, 전액 환불</li>
+          <li>2) 품질보증기간 이후 고객 해지 시,
+            <ul><li>2-1) 이용 요금 납부일 7일 이내 해지 시,
+              <ul><li>2-1-1) 해당 월의 무상수리서비스 이력 없다면, (무상수리서비스 총 이용 요금)÷(구독케어 계약기간에서 품질보증기간을 제외한 기간)×(품질보증기간 경과 후 무상수리서비스가 제공된 개월수) 환불</li>
+              <li>2-1-2) 해당 월의 무상수리서비스 이력 있다면, (무상수리서비스 총 이용 요금)÷(구독케어 계약기간에서 품질보증기간을 제외한 기간)×(품질보증기간 경과 후 무상수리서비스가 제공된 개월수)-(해당월의 이용요금) 환불</li></ul></li>
+            <li>2-2) 이용 요금 납부일 7일 이후 해지 시, (무상수리서비스 총 이용 요금)÷(구독케어 계약기간에서 품질보증기간을 제외한 기간)×(품질보증기간 경과 후 무상수리서비스가 제공된 개월수)-(해당월의 이용요금) 환불</li></ul></li></ul></li>
+        <li><b>나. 케어서비스 환불 정책</b>: 고객이 기납입한 케어서비스 이용 요금에서 이미 제공 완료된 케어서비스 비용을 공제한 금액에대해 환불 처리.</li>
+      </ul>
+    </details>
     <details class="fold"><summary id="polPtS">구독포인트 · 구독료 지원 판촉</summary>
       <ul id="polPt">
         <li>구독포인트(할인 전 정상 총 구독료 기준, 선납 여부와 무관): 전자랜드 약 5.0%</li>
@@ -1687,8 +1750,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.30',VER_DATE='2026.12.09';
+var VERSION='v9.31',VER_DATE='2026.12.09';
 var CHANGELOG=[
+  ['v9.31','12.9',['삼성 구독 담은 모델 \'🧾 중도해지\' 버튼: 사용 기간 넣으면 예상 해약금 (위약금 · 회수비 · 등록비 · 혜택 반환)','운영정책 \'할인\' 밑에 \'임의 중도해지\' 메뉴 (약관 원문 · 회수비 표)']],
   ['v9.30','12.9',['↕ 모델 목록 정렬 버튼에 색 (기본 회색 · 구독료 낮은 순 파랑 · 높은 순 빨강 · 리뷰 많은 순 주황) · 삼성에 \'리뷰 많은 순\' (닷컴 리뷰 수, 리뷰 없는 모델은 뒤로)','🛒 삼성 \'구독 판매순위\' 이름을 \'재고·판매순위\'로']],
   ['v9.29','12.9',['🛠 닷컴에서 살 수 없는 모델(상품 정보 확인만 가능)이 \'재고 많음\'으로 뜨던 것 → \'닷컴 품절\'로 바로잡음']],
   ['v9.28','12.9',['🛒 삼성닷컴 연동: 상품명으로 찾기(85인치 · 양문형 · 4도어) · 닷컴 리뷰 점수 · 잔여재고 · 품절이면 비슷한 금액의 재고 있는 모델 추천 · 닷컴 가격이 바뀌면 모델 화면에 안내','📊 관리자 \'닷컴 대조\' 탭: 계산기 단가표와 닷컴 월 구독료가 다른 모델 · 가격 변동 기록 · 신규/사라진 모델 · 품절 (계산기 금액은 엑셀 그대로)','↕ 모델 목록 정렬 (기본 순 · 구독료 낮은 순 · 높은 순) — 삼성 · LG · 쿠쿠 · 코웨이','📢 새 공지는 화면 가운데 크게 띄우고 \'확인\'을 눌러야 닫혀요']],
@@ -2475,7 +2539,7 @@ function render(){
       +(pm.fin&&promoLive()?'<label class="winchk'+(it.win?' on':'')+'"><input type="checkbox" data-win="'+i+'" '+(it.win?'checked':'')+'>🏆 '+PN+' · 최종 '+pm.fin+'개월'+(it.winM?' · '+it.winPt.toLocaleString()+'P':'')+'</label>':'')
       +((pm.fest||pm.fin)&&!it.isMax?'<span class="tag o">'+mx+'년 계약만 지급</span>':'')
       +'</div>')
-      +'<div class="item-row"><label class="cmpchk"><input type="checkbox" data-cmp="'+i+'" '+(it.cmp!==false?'checked':'')+'>비교</label><a class="link" href="#" data-care="'+esc(careKey(it.cat,it.sub))+'">🛠 케어 서비스 보기</a><a class="link" style="margin-left:auto" target="_blank" rel="noopener" href="'+stockUrl(it.code)+'">재고확인 ↗</a></div>'
+      +'<div class="item-row"><label class="cmpchk"><input type="checkbox" data-cmp="'+i+'" '+(it.cmp!==false?'checked':'')+'>비교</label><a class="link" href="#" data-care="'+esc(careKey(it.cat,it.sub))+'">🛠 케어 서비스 보기</a><button type="button" class="cxl-b" data-cxl="'+i+'">🧾 중도해지</button><a class="link" style="margin-left:auto" target="_blank" rel="noopener" href="'+stockUrl(it.code)+'">재고확인 ↗</a></div>'
       +'</div>';
   }).join('');
 
@@ -3627,6 +3691,7 @@ function capQuote(){var items=calcItems();if(!items.length){toast('담은 모델
   var b=$('#capBtn');if(b){b.disabled=true;b.dataset.t=b.innerHTML;b.innerHTML='📸 견적 이미지 만드는 중…';}
   var done=function(c){if(b){b.disabled=false;b.innerHTML=b.dataset.t;}capSave(c);};
   capShot().then(done,function(){done(capDraw());});}
+window.SCX={calcItems:calcItems,won:won,esc:esc,fuLog:fuLog};  /* 중도해지 예상(ss-cancel.js)이 담은 모델 계산값을 읽음 */
 window.PG={call:gsr,meGet:meGet,esc:esc,toast:toast,fuLog:fuLog,markAct:typeof markAct==='function'?markAct:function(){},emp:function(){return EMP;}};  /* common.js(견적 캡처 등)에 넘겨 줌 */
 $('#capBtn').onclick=capQuote;
 /* 💡 추천 팝업 · 💰 최저 조합 (common.js) */
@@ -4261,5 +4326,6 @@ iaShow();
   try{if(localStorage.getItem('btnsOpen')==='1')b.click();}catch(e){}})();
 </script>
 <script src="ss-cond.js?v=9.13"></script>
+<script src="ss-cancel.js?v=1"></script>
 </body>
 </html>
