@@ -18,7 +18,7 @@ HEAD = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537
         'Accept': 'application/json, text/plain, */*', 'Referer': 'https://www.samsung.com/sec/refrigerators/all-refrigerators/?only-ai-subs',
         'X-Requested-With': 'XMLHttpRequest'}
 
-def fetch(no, info, stock):
+def fetch(no, info, stock, rev):
     req = urllib.request.Request(URL.format(no), headers=HEAD)
     with urllib.request.urlopen(req, timeout=40) as r:
         L = [p for p in (json.loads(r.read().decode('utf-8')).get('products') or []) if p.get('mdlCode')]
@@ -29,6 +29,12 @@ def fetch(no, info, stock):
         try:
             q = int(p.get('stockQty'))
             stock[p['mdlCode']] = 0 if str(p.get('saleStatCd')) == '13' else max(q, 0)
+        except (TypeError, ValueError):
+            pass
+        # 삼성닷컴 리뷰 점수 · 리뷰 수 (닷컴 목록 화면 표시와 같음) — 리뷰 0개면 뺌
+        try:
+            rc = int(p.get('reviewCount') or 0)
+            if rc > 0: rev[p['mdlCode']] = [round(float(p.get('reviewGrade') or 0), 1), rc]
         except (TypeError, ValueError):
             pass
     return [p['mdlCode'] for p in L]
@@ -47,10 +53,10 @@ def prev_of(path, var, cats, at):
 
 def main():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    got, cache, fail, info, stock = {}, {}, [], {}, {}
+    got, cache, fail, info, stock, rev = {}, {}, [], {}, {}, {}
     for cat, no in CATS.items():
         try:
-            if no not in cache: cache[no] = fetch(no, info, stock)
+            if no not in cache: cache[no] = fetch(no, info, stock, rev)
             got[cat] = cache[no]
         except Exception as e:
             fail.append(cat); print('실패', cat, e)
@@ -60,7 +66,7 @@ def main():
         print('받은 모델이 너무 적어요 (%d) → 기존 파일 유지' % total); sys.exit(0 if lg_ok else 1)
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y-%m-%d %H:%M')
     pv = prev_of(os.path.join(root, 'data/ss-rank.js'), 'SS_RANK', got, now)
-    body = 'window.SS_RANK=' + json.dumps({'at': now, 'fail': fail, 'cats': got, 'info': info, 'stock': stock, **pv}, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    body = 'window.SS_RANK=' + json.dumps({'at': now, 'fail': fail, 'cats': got, 'info': info, 'stock': stock, 'rev': rev, **pv}, ensure_ascii=False, separators=(',', ':')) + ';\n'
     head = '/* 삼성닷컴 AI 구독 품목별 판매량순 (최근 31일 판매 수량) · .github/scripts/ss_rank.py 가 매일 자동 갱신 */\n'
     for p in ('data/ss-rank.js', 'test/data/ss-rank.js'):
         with open(os.path.join(root, p), 'w', encoding='utf-8') as f: f.write(head + body)
