@@ -533,6 +533,7 @@ body.preview{background:#e5e7eb;padding:0}
 @media(max-width:600px){.promo-bn{padding:8px 12px;font-size:13px}.promo-bn .pb-s{display:none}}
 @media print{.promo-bn{display:none!important}}
 .adm-tabs{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.ss-rev{display:inline-block;margin:4px 6px 0 6px;font-size:12px;font-weight:700;color:#b45309}.ss-rev small{font-weight:500;color:#64748b}
 .ss-chg{display:inline-block;margin:4px 6px 0 0;font-size:12px;border-radius:8px;padding:2px 8px;font-weight:600}.ss-chg.dn{background:#eff6ff;color:#1d4ed8}.ss-chg.up{background:#fff7ed;color:#c2410c}.ss-chg s{color:#94a3b8;font-weight:400}
 .ss-alt{margin-top:6px;font-size:12.5px;line-height:1.7;color:#7f1d1d;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:6px 9px}.ss-alt button{border:1px solid #fca5a5;background:#fff;border-radius:8px;padding:2px 8px;margin:2px 4px 0 0;font:inherit;font-size:12.5px;font-weight:700;color:#1d4ed8;cursor:pointer}.ss-alt small{font-weight:500;color:#475569}
 .adm-card{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.6}
@@ -2075,6 +2076,9 @@ function ssAltHtml(code,small){if(!ssSold(code))return '';var L=ssAlt(code);
 function ssChgHtml(code){var r=window.SS_WATCH&&SS_WATCH.rc&&SS_WATCH.rc[code];if(!r)return '';var d=r[0].slice(5).replace('-','/'),h='';
   var one=function(lb,a,b){if(!a||!b||a===b)return '';var dn=b<a;return '<span class="ss-chg '+(dn?'dn':'up')+'">'+(dn?'📉':'📈')+' 닷컴 '+lb+' '+d+'에 '+(dn?'내려갔어요':'올랐어요')+' <s>'+won(a)+'</s> → <b>'+won(b)+'</b></span>';};
   return one('월 구독료',r[1],r[2])+one('판매가',r[3],r[4]);}
+/* ⭐ 닷컴 리뷰 점수 (SS_RANK.rev = {모델: [평점, 리뷰 수]} · 매일 자동, 닷컴 목록 화면과 같은 값) */
+function ssRev(code){var r=window.SS_RANK&&SS_RANK.rev&&SS_RANK.rev[code];return r&&r[1]>0?r:null;}
+function ssRevHtml(code){var r=ssRev(code);return r?'<span class="ss-rev">★ '+Number(r[0]).toFixed(1)+' <small>(리뷰 '+Number(r[1]).toLocaleString()+')</small></span>':'';}
 function ssAltPk(){var el=$('#pkAlt'),m=S.sel.m;if(!el)return;el.innerHTML=m?ssAltHtml(m[0]):'';}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-alt]');if(!b)return;e.preventDefault();pickModel(b.dataset.alt);toast(b.dataset.alt+' 열었어요 · 금액 확인 후 담아 주세요');});
 function infoLp(code){var o=INFO[code],m=byCode[code];return o&&o.st==='ok'&&m&&o.lp>=minPrice(m)*10?o.lp:0;}
@@ -2171,7 +2175,7 @@ function renderList(){
   var sim=list.similar;list=LSORT.sort(list,minPrice);LSORT.bind(el,renderList);
   hits=list.slice(0,150);hl=-1;
   el.style.display='block';
-  el.innerHTML=hits.length?LSORT.bar(list.length)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+(v.length>=2&&ssName(m[0])?' · '+esc(ssName(m[0]).slice(0,34)):'')+'</span></div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
+  el.innerHTML=hits.length?LSORT.bar(list.length)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+(v.length>=2&&ssName(m[0])?' · '+esc(ssName(m[0]).slice(0,34)):'')+'</span>'+ssRevHtml(m[0])+'</div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
     +(list.length>hits.length?'<div class="msg">'+list.length+'개 중 150개 표시 · 검색어를 더 입력해 주세요</div>':'')
     :'<div class="msg">일치하는 모델이 없어요<br><small>모델코드 앞부분만 넣거나(예: WF, RF) 아래 <b>품목으로 찾기</b>를 눌러 보세요</small></div>';
   if(el===$('#qList')&&sim)el.insertAdjacentHTML('afterbegin','<div class="msg" style="text-align:left;padding:10px 14px;background:var(--soft)">정확히 일치하는 모델이 없어 <b>비슷한 모델</b>을 보여드려요</div>');
@@ -2226,7 +2230,7 @@ function renderPicked(){
   $('#pkCode').textContent=m[0];favSync();
   var plp=infoLp(m[0]);$('#pkMeta').innerHTML=esc(catOf(m)+' · '+subOf(m))+(plp?' <span class="lpb">삼성닷컴 기준가 '+won(plp)+'</span>':'');
   $('#stockLink').href=stockUrl(m[0]);
-  ssAltPk();$('#pkMeta').insertAdjacentHTML('beforeend',ssChgHtml(m[0]));
+  ssAltPk();$('#pkMeta').insertAdjacentHTML('beforeend',ssRevHtml(m[0])+ssChgHtml(m[0]));
   $('#terms').innerHTML=ys.map(function(y){return '<button class="chip '+(y===S.sel.y?'on':'')+'" data-v="'+y+'">'+y+'년'+(y===maxYears(catOf(m))?' <small>최장</small>':'')+'</button>';}).join('');
   var plans=m[3].filter(function(p){return p[0]===S.sel.y;});
   if(S.sel.t===null||!plans.some(function(p){return p[1]===S.sel.t;}))S.sel.t=plans.slice().sort(function(a,b){return a[2]-b[2];})[0][1];
