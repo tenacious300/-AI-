@@ -1238,9 +1238,9 @@ function itemHtml(m){var x=minMon(m),o=infoOf(m[0]);return '<div class="it" data
 function renderList(){var raw=$('#q').value.trim(),q=raw.toUpperCase().replace(/[^A-Z0-9]/g,''),kw=raw.replace(/\s/g,'');$('#qClr').style.display=raw?'block':'none';
   var ql=$('#qList'),l=$('#list');
   if(raw){var res=D.m.filter(function(m){var o=infoOf(m[0]);return (q&&m[0].replace(/[^A-Z0-9]/g,'').indexOf(q)>=0)||(kw&&(D.cats[m[1]].replace(/\s/g,'').indexOf(kw)>=0||(o&&o.name.replace(/\s/g,'').indexOf(kw)>=0)));});
-    ql.style.display='block';ql.innerHTML=res.length?res.slice(0,60).map(itemHtml).join('')+(res.length>60?'<div class="msg">60개까지만 보여요. 더 입력해 주세요.</div>':''):'<div class="msg">일치하는 모델이 없어요</div>';}
+    res=LSORT.sort(res,minMon);LSORT.bind(ql,renderList);ql.style.display='block';ql.innerHTML=res.length?LSORT.bar(res.length)+res.slice(0,60).map(itemHtml).join('')+(res.length>60?'<div class="msg">60개까지만 보여요. 더 입력해 주세요.</div>':''):'<div class="msg">일치하는 모델이 없어요</div>';}
   else ql.style.display='none';
-  if(CAT){var r2=D.m.filter(function(m){return D.cats[m[1]]===CAT;});l.style.display='block';l.innerHTML=r2.map(itemHtml).join('')||'<div class="msg">모델이 없어요</div>';}
+  if(CAT){var r2=LSORT.sort(D.m.filter(function(m){return D.cats[m[1]]===CAT;}),minMon);LSORT.bind(l,renderList);l.style.display='block';l.innerHTML=LSORT.bar(r2.length)+r2.map(itemHtml).join('')||'<div class="msg">모델이 없어요</div>';}
   else l.style.display='none';}
 $('#q').addEventListener('input',renderList);
 var fuQT=null;$('#q').addEventListener('input',function(){clearTimeout(fuQT);if(this.value.trim().length>=2)fuQT=setTimeout(function(){fuLog('search');},1500);});
@@ -1763,7 +1763,7 @@ function beat(){if(!EMP||!window.API_URL)return;window.__lastBeat=Date.now();var
   api('heartbeat',info,function(r){if(r&&r.pinReq&&EMP&&((lsGet('calcTok')||{}).emp!==EMP)){location.replace('./?brand=ck&gate=1');return;}if(!r||r.online===-1)refu();
     if(r&&r.blocked){if(r.reason==='roster'){try{localStorage.removeItem('calcEmp');sessionStorage.removeItem('calcEmpS');}catch(e){}}else lsPut('calcBlocked',1);location.href='./';return;}
     if(r&&r.online>0&&!FB.on){$('#liveN').textContent=r.online;$('#liveBtn').classList.remove('off');}
-    if(r&&r.me!==undefined&&r.me)lsPut('calcMe',{emp:EMP,name:r.me.name,br:r.me.br,rank:r.me.rank});},function(){refu();if(!FB.on)$('#liveBtn').classList.add('off');});}
+    if(r&&r.me!==undefined&&r.me)lsPut('calcMe',{emp:EMP,name:r.me.name,br:r.me.br,rank:r.me.rank});if(r&&r.nid&&window.ntpCheck)ntpCheck(r.nid);},function(){refu();if(!FB.on)$('#liveBtn').classList.add('off');});}
 function fbPresence(on){if(!FB.me)return;try{if(on){FB.gone=false;FB.me.onDisconnect().remove();FB.me.set(firebase.database.ServerValue.TIMESTAMP);}else{FB.gone=true;FB.me.remove();}}catch(e){}}
 setInterval(function(){if(FB.me&&!FB.gone&&idleMin()>=30)fbPresence(false);},60000);
 function loadJs(u,cb){var sc=document.createElement('script');sc.src=u;sc.onload=cb;document.head.appendChild(sc);}
@@ -1876,7 +1876,7 @@ renderAll();syncData();if(document.readyState==='loading')document.addEventListe
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.25';
+var VERSION='v9.27';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
