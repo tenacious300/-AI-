@@ -310,19 +310,25 @@ function xhInit(o){XH.o=o;try{XH.on=localStorage.getItem('xHide_'+o.key)==='1';}
   xhApply();}
 
 /* ↕ 모델 목록 정렬 (기본 순 · 구독료 낮은 순 · 높은 순) — 목록 오른쪽 '월 ○원~'(그 모델 가장 싼 요금) 기준 · 금액 · 계산은 그대로
-   쓰는 법: list=LSORT.sort(list,가격함수) → el.innerHTML=LSORT.bar(개수)+목록 → LSORT.bind(el,다시그리기) */
+   쓰는 법: list=LSORT.sort(list,가격함수[,리뷰수함수]) · LSORT.bar(개수[,리뷰 버튼]) → el.innerHTML=LSORT.bar(개수)+목록 → LSORT.bind(el,다시그리기) */
 var LSORT={mode:'def',
-  sort:function(list,price){if(LSORT.mode==='def')return list;var d=LSORT.mode==='asc'?1:-1;
+  sort:function(list,price,rev){if(LSORT.mode==='def'||(LSORT.mode==='rev'&&!rev))return list;var d=LSORT.mode==='asc'?1:-1;
+    if(LSORT.mode==='rev'){d=-1;price=rev;}   /* 리뷰 많은 순 (삼성만): rev(모델) = 리뷰 수, 없으면 맨 뒤 */
     return list.map(function(m,i){var p=price(m);return [p==null||isNaN(p)?null:p,i,m];}).sort(function(a,b){
       if(a[0]===null||b[0]===null)return (a[0]===null)-(b[0]===null)||a[1]-b[1];return d*(a[0]-b[0])||a[1]-b[1];}).map(function(x){return x[2];});},
-  bar:function(n){if(n<2)return '';var b=function(k,t){return '<button type="button" class="'+(LSORT.mode===k?'on':'')+'" data-ls="'+k+'">'+t+'</button>';};
-    return '<div class="lsort"><span>'+n+'개</span>'+b('def','기본 순')+b('asc','구독료 낮은 순')+b('desc','높은 순')+'</div>';},
+  bar:function(n,rev){if(n<2)return '';var b=function(k,t){return '<button type="button" class="ls-'+k+(LSORT.mode===k?' on':'')+'" data-ls="'+k+'">'+t+'</button>';};
+    return '<div class="lsort"><span>'+n+'개</span>'+b('def','기본 순')+b('asc','<i>↓ </i>구독료 낮은 순')+b('desc','<i>↑ </i>높은 순')+(rev?b('rev','<i>★ </i>리뷰 많은 순'):'')+'</div>';},
   bind:function(el,redraw){if(!el||el._lsort)return;el._lsort=1;el.addEventListener('click',function(e){var b=e.target.closest('[data-ls]');if(!b)return;e.stopPropagation();
     if(LSORT.mode===b.dataset.ls)return;LSORT.mode=b.dataset.ls;try{PG.fuLog('sort_'+LSORT.mode);}catch(x){}redraw();
     document.querySelectorAll('.lsort').forEach(function(s){var l=s.parentNode;if(l)l.scrollTop=0;});},true);}};
 (function(){var s=document.createElement('style');s.textContent='.lsort{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1px solid #EEF0F3;font-size:12px}'
   +'.lsort span{color:#8B95A1;margin-right:auto}.lsort button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #DDE1E6;background:#fff;color:#4E5968;cursor:pointer}'
-  +'.lsort button.on{background:#191F28;border-color:#191F28;color:#fff;font-weight:700}';(document.head||document.documentElement).appendChild(s);})();
+  +'.lsort button.ls-def{background:#F2F4F6;border-color:#D1D6DB;color:#4E5968}.lsort button.ls-def.on{background:#4E5968;border-color:#4E5968}'
+  +'.lsort button.ls-asc{background:#E8F3FF;border-color:#90C2FF;color:#1B64DA}.lsort button.ls-asc.on{background:#1B64DA;border-color:#1B64DA}'
+  +'.lsort button.ls-desc{background:#FFEEEE;border-color:#FFB3B3;color:#D22030}.lsort button.ls-desc.on{background:#D22030;border-color:#D22030}'
+  +'.lsort button.ls-rev{background:#FFF6E0;border-color:#FFD480;color:#B25E00}.lsort button.ls-rev.on{background:#F59E0B;border-color:#F59E0B}'
+  +'.lsort button i{font-style:normal}.lsort button{font-weight:600}.lsort button.on{color:#fff;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.18)}'
+  +'@media(max-width:480px){.lsort{gap:4px;padding:8px 8px;justify-content:flex-end}.lsort span{display:none}.lsort button{padding:4px 7px;font-size:11.5px}.lsort button i{display:none}}';(document.head||document.documentElement).appendChild(s);})();
 
 /* 📢 공지사항 가운데 크게 띄우기 (삼성 · LG · 쿠쿠 · 코웨이 공통)
    - 하트비트가 준 공지 번호(nid)를 페이지가 ntpCheck(nid) 로 넘기면, 아직 '확인했어요'를 안 누른 공지만 화면 한가운데에 띄움

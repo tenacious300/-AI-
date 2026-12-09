@@ -1524,7 +1524,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 <div class="side-tabs">
   <button class="care-tab" id="careTab">케어 가이드</button>
   <button class="care-tab c4" id="aiTab" style="display:none">🎯 혜택 TOP</button>
-  <button class="care-tab" id="rankTab" style="background:#0f766e">🛒 구독 판매순위</button>
+  <button class="care-tab" id="rankTab" style="background:#0f766e">🛒 재고·판매순위</button>
   <button class="care-tab" id="specTab" style="background:#7c3aed">📋 스펙 비교</button>
   <button class="care-tab" id="mcTab" style="background:#334155">🔢 채번 규칙</button>
   <button class="care-tab c2" id="cmpTab">💰 가격 비교<span class="bd" id="cmpBd" style="display:none"></span></button>
@@ -1547,7 +1547,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
   <div class="drawer-b" id="mcBody" style="background:#f8fafc"><div class="hint">불러오는 중…</div></div>
 </aside>
 <aside class="drawer wide" id="rankDrawer" aria-label="삼성닷컴 판매순위">
-  <div class="drawer-h"><b>🛒 삼성닷컴 AI 구독 판매순위</b><button class="dclose" aria-label="닫기">✕</button></div>
+  <div class="drawer-h"><b>🛒 삼성닷컴 재고·판매순위</b><button class="dclose" aria-label="닫기">✕</button></div>
   <div class="ai-top" id="rankBar"></div>
   <div class="drawer-b" id="rankBody" style="background:#f8fafc"></div>
 </aside>
@@ -1687,8 +1687,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.29',VER_DATE='2026.12.09';
+var VERSION='v9.30',VER_DATE='2026.12.09';
 var CHANGELOG=[
+  ['v9.30','12.9',['↕ 모델 목록 정렬 버튼에 색 (기본 회색 · 구독료 낮은 순 파랑 · 높은 순 빨강 · 리뷰 많은 순 주황) · 삼성에 \'리뷰 많은 순\' (닷컴 리뷰 수, 리뷰 없는 모델은 뒤로)','🛒 삼성 \'구독 판매순위\' 이름을 \'재고·판매순위\'로']],
   ['v9.29','12.9',['🛠 닷컴에서 살 수 없는 모델(상품 정보 확인만 가능)이 \'재고 많음\'으로 뜨던 것 → \'닷컴 품절\'로 바로잡음']],
   ['v9.28','12.9',['🛒 삼성닷컴 연동: 상품명으로 찾기(85인치 · 양문형 · 4도어) · 닷컴 리뷰 점수 · 잔여재고 · 품절이면 비슷한 금액의 재고 있는 모델 추천 · 닷컴 가격이 바뀌면 모델 화면에 안내','📊 관리자 \'닷컴 대조\' 탭: 계산기 단가표와 닷컴 월 구독료가 다른 모델 · 가격 변동 기록 · 신규/사라진 모델 · 품절 (계산기 금액은 엑셀 그대로)','↕ 모델 목록 정렬 (기본 순 · 구독료 낮은 순 · 높은 순) — 삼성 · LG · 쿠쿠 · 코웨이','📢 새 공지는 화면 가운데 크게 띄우고 \'확인\'을 눌러야 닫혀요']],
   ['v9.27','12.9',['🛒 쿠쿠 일시불 화면에도 모델명 직접 넣기 (판매가 · 다품목 캐시백 · 일시불 최종가 · 일시불 견적 인쇄 · 타사 노출 방지)']],
@@ -2172,10 +2173,10 @@ function renderList(){
     el=$('#list');
     list=MODELS.filter(function(m){return m[1]===S.cat&&(S.sub===null||m[2]===S.sub);});
   }else{hits=[];return;}
-  var sim=list.similar;list=LSORT.sort(list,minPrice);LSORT.bind(el,renderList);
+  var sim=list.similar;var revN=function(m){var r=ssRev(m[0]);return r?+r[1]:null;};list=LSORT.sort(list,minPrice,revN);LSORT.bind(el,renderList);
   hits=list.slice(0,150);hl=-1;
   el.style.display='block';
-  el.innerHTML=hits.length?LSORT.bar(list.length)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+(v.length>=2&&ssName(m[0])?' · '+esc(ssName(m[0]).slice(0,34)):'')+'</span>'+ssStock(m[0],1)+ssRevHtml(m[0])+'</div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
+  el.innerHTML=hits.length?LSORT.bar(list.length,1)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+(v.length>=2&&ssName(m[0])?' · '+esc(ssName(m[0]).slice(0,34)):'')+'</span>'+ssStock(m[0],1)+ssRevHtml(m[0])+'</div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
     +(list.length>hits.length?'<div class="msg">'+list.length+'개 중 150개 표시 · 검색어를 더 입력해 주세요</div>':'')
     :'<div class="msg">일치하는 모델이 없어요<br><small>모델코드 앞부분만 넣거나(예: WF, RF) 아래 <b>품목으로 찾기</b>를 눌러 보세요</small></div>';
   if(el===$('#qList')&&sim)el.insertAdjacentHTML('afterbegin','<div class="msg" style="text-align:left;padding:10px 14px;background:var(--soft)">정확히 일치하는 모델이 없어 <b>비슷한 모델</b>을 보여드려요</div>');
@@ -3546,7 +3547,7 @@ function bestLoad(force){if(!HAS_GS)return;var d=BEST.days;if(!force&&BEST.data[
 var TB={tab:'hot'};
 function bestRender(){var el=$('#bestSec');if(!el)return;var r=BEST.data[BEST.days];
   if(TB.tab!=='rank'&&(TB.tab!=='hot'||HAS_GS===false))TB.tab=HAS_GS===false?'rank':'hot';
-  var h='<div class="tbh"><div class="tabs">'+(HAS_GS?'<button data-tbt="hot" class="'+(TB.tab==='hot'?'on':'')+'">🔥 많이 찾는</button>':'')+'<button data-tbt="rank" class="'+(TB.tab==='rank'?'on':'')+'">🛒 구독 판매순위</button></div>';
+  var h='<div class="tbh"><div class="tabs">'+(HAS_GS?'<button data-tbt="hot" class="'+(TB.tab==='hot'?'on':'')+'">🔥 많이 찾는</button>':'')+'<button data-tbt="rank" class="'+(TB.tab==='rank'?'on':'')+'">🛒 재고·판매순위</button></div>';
   if(TB.tab==='hot'){
     h+='<div class="per">'+[[1,'오늘'],[7,'7일'],[30,'30일']].map(function(x){return '<button data-bd="'+x[0]+'" class="'+(BEST.days===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div><button class="more" data-ball="1">'+(BEST.all?'접기 ‹':'전체 ›')+'</button></div>';
     var list=r?r.list.filter(function(x){return byCode[x.code];}).slice(0,BEST.all?20:10):[];
