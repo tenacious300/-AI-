@@ -533,6 +533,8 @@ body.preview{background:#e5e7eb;padding:0}
 @media(max-width:600px){.promo-bn{padding:8px 12px;font-size:13px}.promo-bn .pb-s{display:none}}
 @media print{.promo-bn{display:none!important}}
 .adm-tabs{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.ss-chg{display:inline-block;margin:4px 6px 0 0;font-size:12px;border-radius:8px;padding:2px 8px;font-weight:600}.ss-chg.dn{background:#eff6ff;color:#1d4ed8}.ss-chg.up{background:#fff7ed;color:#c2410c}.ss-chg s{color:#94a3b8;font-weight:400}
+.ss-alt{margin-top:6px;font-size:12.5px;line-height:1.7;color:#7f1d1d;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:6px 9px}.ss-alt button{border:1px solid #fca5a5;background:#fff;border-radius:8px;padding:2px 8px;margin:2px 4px 0 0;font:inherit;font-size:12.5px;font-weight:700;color:#1d4ed8;cursor:pointer}.ss-alt small{font-weight:500;color:#475569}
 .adm-card{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.6}
 .adm-card b{color:var(--ink)}
 .adm-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -1315,7 +1317,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
     <h2><span class="num">2</span>모델 찾기</h2>
     <div class="search">
       <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input type="text" id="q" placeholder="모델코드 또는 품목명 (예: WH90F, 4도어, 얼음정수기)" autocomplete="off" enterkeyhint="search">
+      <input type="text" id="q" placeholder="모델코드 · 품목 · 상품명 (예: WH90F, 85인치, 양문형, 25kg)" autocomplete="off" enterkeyhint="search">
       <button class="clr" id="qClr" aria-label="지우기">✕</button>
     </div>
     <div class="rrow" id="recentRow"></div>
@@ -1327,7 +1329,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 
     <div class="picked" id="picked">
       <div class="picked-h">
-        <div><b id="pkCode"></b><div class="meta" id="pkMeta"></div></div>
+        <div><b id="pkCode"></b><div class="meta" id="pkMeta"></div><div id="pkAlt"></div></div>
         <div style="display:flex;gap:8px;align-items:center"><button class="fav" id="pkFav" type="button">☆ 즐겨찾기</button><a class="link" id="stockLink" target="_blank" rel="noopener">재고확인 ↗</a></div>
       </div>
       <div class="lbl">계약 기간</div>
@@ -1648,7 +1650,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 var kst=new Date(Date.now()+9*36e5).toISOString().slice(0,10),nx=kst>='2026-12-01'||/[?&]price=next/.test(location.search);
 window.POL12=nx;
 window.PRICE_BASE_LABEL=nx?'기본 단가표 (12월 정책 · 12/01 적용)':'기본 단가표 (11월, 11/05 모델 추가)';
-document.write('<script src="data/lump.js?d='+day+'"><\/script><script src="data/ss-rank.js?d='+day+'"><\/script><script src="data/set-parts.js?d='+day+'"><\/script><script src="data/'+(nx?'price-2612.js':'price.js')+'?d='+day+'"><\/script><script src="data/promo.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
+document.write('<script src="data/lump.js?d='+day+'"><\/script><script src="data/ss-rank.js?d='+day+'"><\/script><script src="data/ss-watch.js?d='+day+'"><\/script><script src="data/set-parts.js?d='+day+'"><\/script><script src="data/'+(nx?'price-2612.js':'price.js')+'?d='+day+'"><\/script><script src="data/promo.js?d='+day+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
 </script>
 <script>
 (function(){
@@ -2057,6 +2059,24 @@ function infoName(code){var o=INFO[code];if(!o)return '';if(o.st==='loading')ret
   if(o.st==='fail')return '<div class="pname" style="color:var(--sub)">제품 정보를 불러오지 못했어요 <a href="#" class="link" data-reinfo="'+esc(code)+'">다시 시도</a></div>';
   if(o.st!=='ok')return '';var stk=o.stock==='InStock'?'<span class="stk y">닷컴 재고 있음</span>':(o.stock?'<span class="stk n">닷컴 품절</span>':'');
   var lp=infoLp(code);return '<div class="pname">'+esc(o.name)+stk+(lp?'<span class="lpb">삼성닷컴 기준가 '+won(lp)+'</span>':'')+'</div>';}
+/* 🔁 품절 시 대체 모델 추천: 닷컴 품절(실시간 검색 stockStatus 또는 매일 자료 SS_RANK.stock=0)이면 같은 품목 · 월 구독료 ±20% 안에서
+   닷컴에서 팔고 있는(재고 있음) 모델을 최대 3개 보여 줘요. 같은 세부 품목 → 금액 가까운 순. 후보는 실시간으로 재고를 다시 확인해 품절이면 빼요. */
+function ssSold(code){var o=INFO[code],st=window.SS_RANK&&SS_RANK.stock;if(o&&o.st==='ok'&&o.stock)return o.stock!=='InStock';return !!(st&&st[code]===0);}
+function ssOnSale(code){var o=INFO[code],st=window.SS_RANK&&SS_RANK.stock;if(o&&o.st==='ok'&&o.stock)return o.stock==='InStock';if(o&&o.st==='none')return false;
+  if(st&&st[code]!=null)return st[code]>0;return !!(window.SS_RANK&&SS_RANK.info&&SS_RANK.info[code]);}
+function ssAlt(code){var m=byCode[code];if(!m)return [];var p=minPrice(m),c=m[1],sb=m[2];
+  var L=MODELS.filter(function(x){return x[0]!==code&&x[1]===c&&ssOnSale(x[0]);}).map(function(x){var q=minPrice(x);return [x,q,Math.abs(q-p)/p];}).filter(function(r){return r[2]<=0.2;});
+  L.sort(function(a,b){return ((a[0][2]!==sb)-(b[0][2]!==sb))||a[2]-b[2];});
+  return L.slice(0,3).map(function(r){fetchInfo(r[0][0]);return r;});}
+function ssAltHtml(code,small){if(!ssSold(code))return '';var L=ssAlt(code);
+  return '<div class="ss-alt"><b>⛔ 닷컴 품절</b> · '+(L.length?'비슷한 금액의 재고 있는 모델: '+L.map(function(r){var d=r[1]-minPrice(byCode[code]);
+    return '<button type="button" data-alt="'+esc(r[0][0])+'">'+esc(r[0][0])+' <small>월 '+won(r[1])+'~'+(d?' ('+(d>0?'+':'')+d.toLocaleString()+')':'')+(r[0][2]!==byCode[code][2]?' · '+esc(subOf(r[0])):'')+'</small></button>';}).join(''):'같은 품목 ±20% 안에 재고 있는 모델이 없어요')+'</div>';}
+/* 📈 닷컴 가격 변동 안내 (data/ss-watch.js rc · 최근 30일): "닷컴 월 구독료 12/05에 내려갔어요 46,640 → 44,000원" — 계산기 금액(엑셀)은 그대로 */
+function ssChgHtml(code){var r=window.SS_WATCH&&SS_WATCH.rc&&SS_WATCH.rc[code];if(!r)return '';var d=r[0].slice(5).replace('-','/'),h='';
+  var one=function(lb,a,b){if(!a||!b||a===b)return '';var dn=b<a;return '<span class="ss-chg '+(dn?'dn':'up')+'">'+(dn?'📉':'📈')+' 닷컴 '+lb+' '+d+'에 '+(dn?'내려갔어요':'올랐어요')+' <s>'+won(a)+'</s> → <b>'+won(b)+'</b></span>';};
+  return one('월 구독료',r[1],r[2])+one('판매가',r[3],r[4]);}
+function ssAltPk(){var el=$('#pkAlt'),m=S.sel.m;if(!el)return;el.innerHTML=m?ssAltHtml(m[0]):'';}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-alt]');if(!b)return;e.preventDefault();pickModel(b.dataset.alt);toast(b.dataset.alt+' 열었어요 · 금액 확인 후 담아 주세요');});
 function infoLp(code){var o=INFO[code],m=byCode[code];return o&&o.st==='ok'&&m&&o.lp>=minPrice(m)*10?o.lp:0;}
 function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on');},1600);}
 
@@ -2151,7 +2171,7 @@ function renderList(){
   var sim=list.similar;list=LSORT.sort(list,minPrice);LSORT.bind(el,renderList);
   hits=list.slice(0,150);hl=-1;
   el.style.display='block';
-  el.innerHTML=hits.length?LSORT.bar(list.length)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+'</span></div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
+  el.innerHTML=hits.length?LSORT.bar(list.length)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+(v.length>=2&&ssName(m[0])?' · '+esc(ssName(m[0]).slice(0,34)):'')+'</span></div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
     +(list.length>hits.length?'<div class="msg">'+list.length+'개 중 150개 표시 · 검색어를 더 입력해 주세요</div>':'')
     :'<div class="msg">일치하는 모델이 없어요<br><small>모델코드 앞부분만 넣거나(예: WF, RF) 아래 <b>품목으로 찾기</b>를 눌러 보세요</small></div>';
   if(el===$('#qList')&&sim)el.insertAdjacentHTML('afterbegin','<div class="msg" style="text-align:left;padding:10px 14px;background:var(--soft)">정확히 일치하는 모델이 없어 <b>비슷한 모델</b>을 보여드려요</div>');
@@ -2160,12 +2180,19 @@ function renderList(){
 var SRCH_ALIAS={'티비':'TV','텔레비전':'TV','테레비':'TV','김냉':'김치냉장고','식세기':'식기세척기','식세':'식기세척기','식기세척':'식기세척기','공청기':'공기청정기','공기청정':'공기청정기','인덕션':'전기레인지','하이라이트':'전기레인지','전기렌지':'전기레인지','노트북':'갤럭시북','갤북':'갤럭시북','태블릿':'갤럭시탭','갤탭':'갤럭시탭','스타일러':'에어드레서','사운드바':'오디오','에어콘':'에어컨','냉장':'냉장고','세탁':'세탁기','건조':'건조기','제습':'제습기','정수':'정수기','청소':'청소기','김치':'김치냉장고'};
 var SRCH_STOP={'비스포크':1,'BESPOKE':1,'삼성':1,'SAMSUNG':1,'구독':1,'모델':1};
 function srchNorm(x){return String(x).toUpperCase().replace(/[\s\-_.\/()]/g,'');}
-function smartSearch(raw){
+/* 🔎 상품명으로 찾기: 삼성닷컴 상품명(data/ss-names.js · 매일 자동 갱신)도 검색 대상 — "85인치", "양문형", "4도어 902L", "25kg", "얼음정수기"
+   TV · 모니터는 모델코드 숫자로 인치를 붙여요 (KU85… → 85인치). 이름 파일은 글자를 처음 칠 때 한 번만 받아요. */
+var SSN={st:0,k:{}};
+function ssNamesLoad(){if(SSN.st)return;SSN.st=1;loadJs('data/ss-names.js?d='+todayStr(),function(){SSN.st=2;SSN.k={};if($('#q')&&$('#q').value.trim().length>=2)renderList();},function(){SSN.st=3;});}
+function ssName(code){return (window.SS_NAMES&&SS_NAMES[code])||(window.SS_RANK&&SS_RANK.info&&SS_RANK.info[code]&&SS_RANK.info[code][0])||'';}
+function ssNameKey(m){var c=m[0];if(SSN.k[c]!=null)return SSN.k[c];var n=srchNorm(ssName(c)),cat=catOf(m),i=/^(TV|모니터)$/.test(cat)&&/^[A-Z]{2}(\d{2,3})/.exec(c);
+  if(i)n+='|'+i[1]+'인치'+i[1]+'형';return SSN.k[c]=n;}
+function smartSearch(raw){ssNamesLoad();
   var toks=String(raw).trim().split(/\s+/).map(function(t){var n=srchNorm(t);if(SRCH_STOP[n])return '';
       Object.keys(SRCH_STOP).forEach(function(w){if(n.length>w.length&&n.indexOf(w)===0)n=n.slice(w.length);});
       return n?(SRCH_ALIAS[n]?[n,srchNorm(SRCH_ALIAS[n])]:[n]):'';}).filter(Boolean);
   if(!toks.length)return [];
-  var hay=function(m){return srchNorm(m[0])+'|'+srchNorm(catOf(m)+subOf(m));};
+  var hay=function(m){return srchNorm(m[0])+'|'+srchNorm(catOf(m)+subOf(m))+'|'+ssNameKey(m);};
   var res=MODELS.filter(function(m){var h=hay(m);return toks.every(function(alts){return alts.some(function(t){return h.indexOf(t)>=0;});});});
   var code=toks.map(function(a){return a[0];}).filter(function(t){return /[A-Z]/.test(t)&&/^[A-Z0-9]+$/.test(t);})[0];
   var sc=function(m){var c=srchNorm(catOf(m)),k=0;if(code&&srchNorm(m[0]).indexOf(code)===0)k-=2;if(toks.some(function(a){return a.indexOf(c)>=0;}))k-=1;return k;};
@@ -2199,6 +2226,7 @@ function renderPicked(){
   $('#pkCode').textContent=m[0];favSync();
   var plp=infoLp(m[0]);$('#pkMeta').innerHTML=esc(catOf(m)+' · '+subOf(m))+(plp?' <span class="lpb">삼성닷컴 기준가 '+won(plp)+'</span>':'');
   $('#stockLink').href=stockUrl(m[0]);
+  ssAltPk();$('#pkMeta').insertAdjacentHTML('beforeend',ssChgHtml(m[0]));
   $('#terms').innerHTML=ys.map(function(y){return '<button class="chip '+(y===S.sel.y?'on':'')+'" data-v="'+y+'">'+y+'년'+(y===maxYears(catOf(m))?' <small>최장</small>':'')+'</button>';}).join('');
   var plans=m[3].filter(function(p){return p[0]===S.sel.y;});
   if(S.sel.t===null||!plans.some(function(p){return p[1]===S.sel.t;}))S.sel.t=plans.slice().sort(function(a,b){return a[2]-b[2];})[0][1];
@@ -2414,6 +2442,7 @@ function renderLump(){var sec=$('#secLump');if(!sec)return null;renderBuy();rend
 
 function render(){
   if(S.lumpOn)lumpAuto();
+  ssAltPk();
   var cb=$('#cmpSubBtn');if(cb)cb.classList.toggle('on',!!(S.buy!=='sub'&&(S.lumps||[]).length));var vb=$('#viewRow');if(vb){vhSync();vb.classList.toggle('on',!!(S.cart.length||(S.buy!=='sub'&&(S.lumps||[]).length)));}
   var items=calcItems();
   var n=items.length;
@@ -2423,7 +2452,7 @@ function render(){
     var tags=it.parts.map(function(p){return '<span class="tag '+(p[0]==='선납할인'?'o':'')+'">'+p[0]+' '+pct(p[1])+'</span>';}).join('');
     var mx=maxYears(it.cat),pm=it.pm;
     return '<div class="item">'
-      +'<div class="item-h"><div class="item-top">'+infoThumb(it.code)+'<div><b>'+mCode(it.code)+'</b>'+(subHide()?'':spBtn(it.code)+infoName(it.code))+'<div class="meta">'+esc(it.cat)+' · '+esc(it.sub)+'<br>'+it.y+'년 · '+esc(it.type)+'</div></div></div><button class="x" data-del="'+i+'" aria-label="삭제">✕</button></div>'
+      +'<div class="item-h"><div class="item-top">'+infoThumb(it.code)+'<div><b>'+mCode(it.code)+'</b>'+(subHide()?'':spBtn(it.code)+infoName(it.code)+ssAltHtml(it.code))+'<div class="meta">'+esc(it.cat)+' · '+esc(it.sub)+'<br>'+it.y+'년 · '+esc(it.type)+'</div></div></div><button class="x" data-del="'+i+'" aria-label="삭제">✕</button></div>'
       +'<div class="tags">'+tags+'<span class="tag gr">총 '+pct(it.rate)+'</span></div>'
       +'<div class="item-g"><div><span>정상 월</span><b>'+won(it.mon)+'</b></div>'
       +'<div><span>'+(it.pre?'선납금':'할인 후 월')+'</span><b>'+(it.pre?won(it.P):won(it.mon1))+'</b></div>'

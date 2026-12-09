@@ -1978,7 +1978,7 @@ function tgReport_(tag, R) {
     p.deleteProperty('TG_ERR');
   } catch (e) { p.setProperty('TG_ERR', Utilities.formatDate(new Date(), TZ, 'MM.dd HH:mm') + ' ' + String(e && e.message || e).slice(0, 200)); }
 }
-var TG_HELP = '물어볼 수 있는 것\n/지금 · 실시간 접속자\n/오늘 · 오늘 이용 현황 (어제와 비교)\n/리포트 · 오늘까지 엑셀 바로 받기\n/해제 · 이 채팅방 받기 끄기\n"지금 몇 명?", "오늘 몇 명 들어왔어?"처럼 말로 물어도 돼요.';
+var TG_HELP = '물어볼 수 있는 것\n/지금 · 실시간 접속자\n/오늘 · 오늘 이용 현황 (어제와 비교)\n/리포트 · 오늘까지 엑셀 바로 받기\n/닷컴 · 삼성닷컴 변동 요약 (매일 아침 8시 30분 자동)\n/해제 · 이 채팅방 받기 끄기\n"지금 몇 명?", "오늘 몇 명 들어왔어?"처럼 말로 물어도 돼요.';
 function tgNow_() {
   var map = readPresence_(CacheService.getScriptCache()), R = rosterMap_(), keys = Object.keys(map), n = activeCount_(map);
   var who = keys.filter(function (k) { return map[k].emp && idleOf_(map[k]) < LONG_IDLE_MIN; }).map(function (k) {
@@ -2017,6 +2017,7 @@ function tgHandle_(m) {
     try { daySnap_(today_()); } catch (e) {}
     var R = buildReport_(today_()); tgSay_(chat, R.text); return tgApi_('sendDocument', { chat_id: chat, document: R.blob });
   }
+  if (/닷컴|삼성닷컴|가격\s*변동|품절|신규/.test(text)) return tgSay_(chat, ssWatchTg_(true) || '닷컴 요약을 만들지 못했어요.');
   if (/지금|실시간|현재|접속\s*중|누가/.test(text)) return tgSay_(chat, tgNow_());
   if (/오늘|몇\s*명|이용|접속|방문/.test(text)) return tgSay_(chat, tgToday_());
   return tgSay_(chat, TG_HELP);
@@ -2046,6 +2047,7 @@ function tgPoll() {
   var p = PropertiesService.getScriptProperties();
   try {
     CacheService.getScriptCache().put('tgLast', Utilities.formatDate(new Date(), TZ, 'MM.dd HH:mm'), 21600);
+    try { ssWatchTg_(false); } catch (e) {}
     var off = Number(p.getProperty('TG_OFFSET') || 0);
     var U = tgApi_('getUpdates', { offset: off, timeout: 0, allowed_updates: '["message"]' });
     if (!U.length) return;
@@ -2061,6 +2063,31 @@ function tgPoll() {
   } catch (e) {
     p.setProperty('TG_ERR', Utilities.formatDate(new Date(), TZ, 'MM.dd HH:mm') + ' ' + String(e && e.message || e).slice(0, 200));
   } finally { lock.releaseLock(); }
+}
+/* ---------- 🛒 삼성닷컴 매일 변동 요약 (아침 8시 30분 이후 하루 한 번) ----------
+   GitHub Actions(.github/scripts/ss_watch.py)가 매일 03:20 만든 data/ss-watch.js 의 tg 문구를 등록된 채팅방에 보내요.
+   가격 변동 · 신규 · 사라진 모델 · 품절 · 계산기 단가표와 다른 모델. 10시까지 오늘 자료가 없으면 '못 받음'을 한 번 알려요.
+   봇에 "/닷컴" 을 보내면 언제든 최신 요약을 받아요. */
+var SSW_URL = 'https://raw.githubusercontent.com/tenacious300/-AI-/main/data/ss-watch.js';
+function ssWatchGet_() {
+  var t = UrlFetchApp.fetch(SSW_URL + '?t=' + Date.now(), { muteHttpExceptions: true }).getContentText();
+  var i = t.indexOf('{'), j = t.lastIndexOf('}');
+  return i >= 0 ? JSON.parse(t.slice(i, j + 1)) : null;
+}
+function ssWatchTg_(force) {
+  if (!tgToken_() || !tgChats_().length) return '';
+  var p = PropertiesService.getScriptProperties(), now = new Date(), day = Utilities.formatDate(now, TZ, 'yyyy-MM-dd'), hm = Utilities.formatDate(now, TZ, 'HHmm');
+  if (!force && (hm < '0830' || p.getProperty('SSW_SENT') === day)) return '';
+  var C = CacheService.getScriptCache();
+  if (!force) { if (C.get('sswChk')) return ''; C.put('sswChk', '1', 600); }   // 10분에 한 번만 확인
+  var W = ssWatchGet_();
+  if (!force && (!W || W.day !== day)) {
+    if (hm >= '1000') { p.setProperty('SSW_SENT', day); tgChats_().forEach(function (c) { tgSay_(c, '⚠️ 오늘 삼성닷컴 자료를 아직 못 받았어요 (마지막 ' + (W ? W.at : '-') + '). GitHub Actions의 판매순위 갱신을 확인해 주세요.'); }); }
+    return '';
+  }
+  var msg = W ? W.tg : '닷컴 요약 파일을 읽지 못했어요.';
+  if (!force) { p.setProperty('SSW_SENT', day); tgChats_().forEach(function (c) { tgSay_(c, msg); }); }   // 먼저 저장 → 1분마다 여러 번 보내지 않게
+  return msg;
 }
 /** 편집기에서 한 번 실행: 1분마다 봇 메시지 확인 예약 */
 function setupTelegram() {
