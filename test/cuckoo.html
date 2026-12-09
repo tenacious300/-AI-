@@ -1763,7 +1763,7 @@ function beat(){if(!EMP||!window.API_URL)return;window.__lastBeat=Date.now();var
   api('heartbeat',info,function(r){if(r&&r.pinReq&&EMP&&((lsGet('calcTok')||{}).emp!==EMP)){location.replace('./?brand=ck&gate=1');return;}if(!r||r.online===-1)refu();
     if(r&&r.blocked){if(r.reason==='roster'){try{localStorage.removeItem('calcEmp');sessionStorage.removeItem('calcEmpS');}catch(e){}}else lsPut('calcBlocked',1);location.href='./';return;}
     if(r&&r.online>0&&!FB.on){$('#liveN').textContent=r.online;$('#liveBtn').classList.remove('off');}
-    if(r&&r.me!==undefined&&r.me)lsPut('calcMe',{emp:EMP,name:r.me.name,br:r.me.br,rank:r.me.rank});},function(){refu();if(!FB.on)$('#liveBtn').classList.add('off');});}
+    if(r&&r.me!==undefined&&r.me)lsPut('calcMe',{emp:EMP,name:r.me.name,br:r.me.br,rank:r.me.rank});if(r&&r.nid&&window.ntpCheck)ntpCheck(r.nid);},function(){refu();if(!FB.on)$('#liveBtn').classList.add('off');});}
 function fbPresence(on){if(!FB.me)return;try{if(on){FB.gone=false;FB.me.onDisconnect().remove();FB.me.set(firebase.database.ServerValue.TIMESTAMP);}else{FB.gone=true;FB.me.remove();}}catch(e){}}
 setInterval(function(){if(FB.me&&!FB.gone&&idleMin()>=30)fbPresence(false);},60000);
 function loadJs(u,cb){var sc=document.createElement('script');sc.src=u;sc.onload=cb;document.head.appendChild(sc);}
