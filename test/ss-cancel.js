@@ -6,20 +6,25 @@
   /* 회수비 (원) — 안내문 표 그대로. 키: [이름, 금액] */
   var RF={tv_s:['TV 80 미만',153000],tv_l:['TV 80 이상',241000],sbar:['사운드바',104000],ref:['냉장고/김냉',105000],
     wash:['세탁기',108000],dry:['건조기',117000],wd2:['세탁기+건조기(2단)',199000],combo:['AI콤보',170000],
-    ac_st:['에어컨 스탠드',219000],ac_wall:['에어컨 벽걸이',164000],sys_w:['시스템에어컨 (표의 \'에어컨 벽걸이\' 줄)',200000],sys_h:['시스템에어컨 가구당',800000],
+    ac_st:['에어컨 스탠드',219000],ac_wall:['에어컨 벽걸이',164000],sys_h:['시스템에어컨 가구당 (전열교환기)',800000],
     hood:['후드',145000],range:['전기레인지',138000],oven:['오븐',64000],micro:['전자레인지',57000],vac:['청소기',83000],dish:['식기세척기',126000],
     adr:['에어드레서',111000],sdr:['슈드레서',82000],air:['공기청정기',88000],dehu:['제습기',64000],water:['정수기',117000],
     pc:['PC(DPC/NPC)',79000],tab:['태블릿',54000],watch:['워치',54000],ring:['링',54000],mon:['모니터',76000],prt:['프린터',81000]};
+  for(var n=1;n<=8;n++)RF['sys:'+n]=['시스템에어컨 실내기 '+n+'대 (대당 20만 · 가구당 최대 80만)',Math.min(n*200000,800000)];   /* 동욱 12/9: 시스템에어컨 = 실내기 1대당 20만, 가구당 최대 80만 */
   var REG=100000;   /* 등록비: 제품당 10만원 */
   /* 계산기 품목 → 회수비 항목. 확실한 것만 자동, 나머지는 null (직원이 고름) */
+  /* 묶음 상품은 제품마다 회수비 · 등록비 따로 (동욱 12/9). 홈멀티 = 스탠드+벽걸이, 창문형 = 벽걸이, 전열교환기 = 가구당, 후드 일체형 인덕션 = 전기레인지 */
+  function tvKey(n){return n>=80?'tv_l':'tv_s';}
   function autoRf(cat,sub,code){sub=String(sub||'');
-    if(/\+/.test(sub)&&cat!=='세탁기')return null;          /* 두 제품 묶음 (TV 2대 · 냉장고+김냉 등) */
-    if(cat==='TV'){var m=/^[A-Z]{2,3}(\d{2,3})/.exec(code||'');if(!m)return null;return [+m[1]>=80?'tv_l':'tv_s'];}
-    if(cat==='냉장고'||cat==='김치냉장고')return ['ref'];
+    if(cat==='TV'){var m=/^[A-Z]{2,3}(\d{2,3})/.exec(code||'');if(!m)return null;var r=[tvKey(+m[1])];if(/\+ ?4K_-49/.test(sub))r.push('tv_s');return r;}
+    if(cat==='냉장고'||cat==='김치냉장고'){var k=sub.split('+').length;var o=[];for(var i=0;i<k;i++)o.push('ref');return o;}
     if(cat==='세탁기'){if(/2단/.test(sub))return ['wd2'];if(/수납장/.test(sub))return null;if(/콤보/.test(sub))return ['combo'];if(/드럼|전자동/.test(sub))return ['wash'];return null;}
-    if(cat==='에어컨'){if(/^벽걸이$/.test(sub))return ['ac_wall'];if(/^스탠드/.test(sub))return ['ac_st'];return null;}
-    if(cat==='전기레인지')return /후드/.test(sub)?null:['range'];
-    var M={'건조기':'dry','에어드레서':'adr','공기청정기':'air','제습기':'dehu','청소기':'vac','식기세척기':'dish','후드':'hood','정수기':'water','모니터':'mon','갤럭시 탭':'tab','갤럭시 북':'pc'};
+    if(cat==='에어컨'){if(/^벽걸이$|^창문형$/.test(sub))return ['ac_wall'];if(/^스탠드/.test(sub))return ['ac_st'];if(/^홈멀티$/.test(sub))return ['ac_st','ac_wall'];if(/^전열교환기$/.test(sub))return ['sys_h'];
+      var c=/^천장형 실내기 (\d)대( \+ 에어콤보)?$/.exec(sub);if(c)return c[2]?['sys:'+c[1],'']:['sys:'+c[1]];return null;}   /* 에어콤보는 표에 없어 직원이 고름 */
+    if(cat==='공기청정기')return /\+/.test(sub)?['air','air']:['air'];
+    if(cat==='전기레인지')return ['range'];
+    if(/\+/.test(sub))return null;
+    var M={'오븐':'oven','건조기':'dry','에어드레서':'adr','제습기':'dehu','청소기':'vac','식기세척기':'dish','후드':'hood','정수기':'water','모니터':'mon','갤럭시 탭':'tab','갤럭시 북':'pc'};
     return M[cat]?[M[cat]]:null;}
   var won=X.won,esc=X.esc,C={};   /* C: 지금 열린 창 상태 */
   function num(v){return Math.max(0,parseInt(String(v||'').replace(/[^\d]/g,''),10)||0);}
@@ -50,7 +55,7 @@
       +(C.st!=='ok'?'<label>일시불 혜택가 <small>(구독계약서 고객 확인사항 상단 금액)</small><span class="cx-in"><input type="text" inputmode="numeric" data-cx="lp" value="'+(C.lp?C.lp.toLocaleString():'')+'" placeholder="계약서 금액">원</span></label><small class="cx-h">분실 · 파손이면 위약금 대신 분실료 · 파손료가 붙어요.</small>':'')+'</div>'
       +'<div class="cx-f"><span class="cx-l">회수 제품 <small>(회수비 · 등록비 제품당 10만원)</small></span>'
       +C.rows.map(function(k,i){return '<div class="cx-row"><select data-cxr="'+i+'"'+(RF[k]?'':' class="need"')+'>'+opts(k)+'</select>'+(C.rows.length>1?'<button type="button" class="cx-x" data-cxd="'+i+'">✕</button>':'')+'</div>';}).join('')
-      +(C.auto?'':'<div class="cx-warn">이 품목은 회수비 항목이 정해져 있지 않아요. 실제 제품에 맞는 항목을 골라 주세요 (두 제품 묶음이면 ＋ 줄 추가).</div>')
+      +(C.rows.every(function(k){return RF[k];})?'':'<div class="cx-warn">'+(C.auto?'묶음 중 일부(에어콤보 등)는':'이 품목은')+' 회수비 항목이 정해져 있지 않아요. 실제 제품에 맞는 항목을 골라 주세요. 필요 없으면 ✕로 줄을 지워 주세요.</div>')
       +'<button type="button" class="cx-add" data-cxa="1">＋ 제품 줄 추가</button></div>'
       +'<div class="cx-f"><label>받은 혜택 반환 <small>(사은품 · 삼성전자 멤버십 포인트 등)</small><span class="cx-in"><input type="text" inputmode="numeric" data-cx="ben" value="'+(C.ben?C.ben.toLocaleString():'')+'" placeholder="0">원</span></label></div>';
     var rows=[['잔여 계약기간 비율',r.usedTxt+' → 남은 '+pc(r.ratio)],['총 구독료',won(C.mon)+' × '+C.y*12+'개월 = '+won(r.total)],['잔여기간 구독료','총 구독료 × '+pc(r.ratio)+' = '+won(r.rem)]];
