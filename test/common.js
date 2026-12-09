@@ -128,7 +128,7 @@ function recPeekCss(){if(document.getElementById('rcPeekCss'))return;var st=docu
   st.textContent='.rc-peek{position:fixed;left:50%;transform:translateX(-50%);bottom:200px;z-index:8000;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 24px);background:#fff;color:#111827;border:2px solid #facc15;border-radius:999px;box-shadow:0 10px 30px rgba(15,23,42,.3);padding:4px 4px 4px 6px;animation:rcPk .25s ease}'
     +'.rc-peek button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}.rc-pk-o{padding:8px 10px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc-pk-o u{color:#b45309;font-weight:800;text-decoration:none;margin-left:4px}'
     +'.rc-pk-x{width:32px;height:32px;border-radius:50%;color:#94a3b8!important;font-size:14px}.rc-pk-x:hover{background:#f1f5f9}'
-    +'@media(min-width:960px){.rc-peek{bottom:84px}}@keyframes rcPk{from{opacity:0;transform:translate(-50%,10px)}}'
+    +'body:has(.modal.on) .rc-peek{display:none!important}@media(min-width:960px){.rc-peek{bottom:84px}}@keyframes rcPk{from{opacity:0;transform:translate(-50%,10px)}}'
     +'.rc-b.sure{background:#dc2626!important;color:#fff!important}';
   document.head.appendChild(st);}
 /* 💰 최저 조합 찾기: 담은 모델마다 (케어 · 서비스는 그대로) 월 납부가 가장 적은 약정을 찾아 보여 주고, 적용하면 한 번에 바꿈 */

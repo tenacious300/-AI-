@@ -2066,7 +2066,8 @@ function tgPoll() {
 }
 /* ---------- 🛒 삼성닷컴 매일 변동 요약 (아침 8시 30분 이후 하루 한 번) ----------
    GitHub Actions(.github/scripts/ss_watch.py)가 매일 03:20 만든 data/ss-watch.js 의 tg 문구를 등록된 채팅방에 보내요.
-   가격 변동 · 신규 · 사라진 모델 · 품절 · 계산기 단가표와 다른 모델. 10시까지 오늘 자료가 없으면 '못 받음'을 한 번 알려요.
+   가격 변동 · 신규 · 사라진 모델 · 품절 · 계산기 단가표와 다른 모델. GitHub 예약 실행이 자주 늦어서(9~15시) 오늘 자료가 올 때까지 20시까지 기다렸다 보내요.
+   10시까지 오늘 자료가 없으면 '아직 못 받음'을 한 번 알리고 계속 기다려요.
    봇에 "/닷컴" 을 보내면 언제든 최신 요약을 받아요. */
 var SSW_URL = 'https://raw.githubusercontent.com/tenacious300/-AI-/main/data/ss-watch.js';
 function ssWatchGet_() {
@@ -2082,7 +2083,8 @@ function ssWatchTg_(force) {
   if (!force) { if (C.get('sswChk')) return ''; C.put('sswChk', '1', 600); }   // 10분에 한 번만 확인
   var W = ssWatchGet_();
   if (!force && (!W || W.day !== day)) {
-    if (hm >= '1000') { p.setProperty('SSW_SENT', day); tgChats_().forEach(function (c) { tgSay_(c, '⚠️ 오늘 삼성닷컴 자료를 아직 못 받았어요 (마지막 ' + (W ? W.at : '-') + '). GitHub Actions의 판매순위 갱신을 확인해 주세요.'); }); }
+    if (hm >= '2000') { p.setProperty('SSW_SENT', day); return ''; }   // 20시까지 안 오면 오늘은 그만
+    if (hm >= '1000' && p.getProperty('SSW_WARN') !== day) { p.setProperty('SSW_WARN', day); tgChats_().forEach(function (c) { tgSay_(c, '⏳ 오늘 삼성닷컴 자료가 아직 안 왔어요 (마지막 ' + (W ? W.at : '-') + '). 자료가 들어오면 바로 요약을 보내 드릴게요. 저녁까지 안 오면 GitHub Actions의 판매순위 갱신을 확인해 주세요.'); }); }
     return '';
   }
   var msg = W ? W.tg : '닷컴 요약 파일을 읽지 못했어요.';
