@@ -3657,7 +3657,7 @@ function aiAdd(code){var m=byCode[code];if(!m)return;var c=catOf(m),Y=maxYears(c
 var SPC={sel:[],data:{},q:''};
 /* [스펙] 버튼 (동욱 2026-12-05): 모델명 옆 → 스펙 비교 창을 그 모델로 열기 (닷컴 스펙이 없는 모델은 창에서 '없음'으로 보임) */
 function spBtn(code){return CUST?'':' <button type="button" class="spb" data-spone="'+esc(code)+'">스펙</button>';}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-spone]');if(!b)return;e.preventDefault();e.stopPropagation();fuLog('spec:one');SPC.sel=[b.dataset.spone];SPC.q='';drawerOpen('#specDrawer');specRender();markAct('스펙 비교');},true);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-spone]');if(!b)return;e.preventDefault();e.stopPropagation();fuLog('spec_one');SPC.sel=[b.dataset.spone];SPC.q='';drawerOpen('#specDrawer');specRender();markAct('스펙 비교');},true);
 
 function specBase(){return (window.TEST_MODE?'../':'')+'data/spec/ss/';}
 function specLoad(code,cb){if(SPC.data[code]!==undefined){cb();return;}SPC.data[code]=null;
