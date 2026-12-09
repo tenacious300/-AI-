@@ -2174,10 +2174,10 @@ function renderList(){
     el=$('#list');
     list=MODELS.filter(function(m){return m[1]===S.cat&&(S.sub===null||m[2]===S.sub);});
   }else{hits=[];return;}
-  var sim=list.similar;list=LSORT.sort(list,minPrice);LSORT.bind(el,renderList);
+  var sim=list.similar;var revN=function(m){var r=ssRev(m[0]);return r?+r[1]:null;};list=LSORT.sort(list,minPrice,revN);LSORT.bind(el,renderList);
   hits=list.slice(0,150);hl=-1;
   el.style.display='block';
-  el.innerHTML=hits.length?LSORT.bar(list.length)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+(v.length>=2&&ssName(m[0])?' · '+esc(ssName(m[0]).slice(0,34)):'')+'</span>'+ssStock(m[0],1)+ssRevHtml(m[0])+'</div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
+  el.innerHTML=hits.length?LSORT.bar(list.length,1)+hits.map(function(m,i){return '<div class="it" data-i="'+i+'"><div><b>'+m[0]+'</b><span>'+esc(catOf(m))+' · '+esc(subOf(m))+(v.length>=2&&ssName(m[0])?' · '+esc(ssName(m[0]).slice(0,34)):'')+'</span>'+ssStock(m[0],1)+ssRevHtml(m[0])+'</div><div class="pr">월 '+won(minPrice(m))+'~</div></div>';}).join('')
     +(list.length>hits.length?'<div class="msg">'+list.length+'개 중 150개 표시 · 검색어를 더 입력해 주세요</div>':'')
     :'<div class="msg">일치하는 모델이 없어요<br><small>모델코드 앞부분만 넣거나(예: WF, RF) 아래 <b>품목으로 찾기</b>를 눌러 보세요</small></div>';
   if(el===$('#qList')&&sim)el.insertAdjacentHTML('afterbegin','<div class="msg" style="text-align:left;padding:10px 14px;background:var(--soft)">정확히 일치하는 모델이 없어 <b>비슷한 모델</b>을 보여드려요</div>');
