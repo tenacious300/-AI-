@@ -1125,11 +1125,12 @@ function itemHtml(m){var tg=(m.promo?'<span class="tag g" style="margin-left:6px
 function norm(s){return String(s||'').toUpperCase().replace(/[\s_\-()]/g,'');}
 function search(q){q=norm(q);if(!q)return [];return MODELS.filter(function(m){
   var hay=[m.id,m.name,m.cat,m.sheet].concat(m.alias||[]).concat(m.rows.map(function(r){return r.erp;})).map(norm).join('|');return hay.indexOf(q)>=0;});}
-$('#q').oninput=function(){var L=search(this.value),on=!!this.value.trim();if(on&&!this._s){this._s=1;fuLog('search');}if(!on)this._s=0;$('#qList').innerHTML=on?(L.length?L.map(itemHtml).join(''):'<div class="empty" style="padding:14px">찾는 모델이 없어요</div>'):'';$('#qList').style.display=on?'block':'none';};
+$('#q').oninput=function(){var L=LSORT.sort(search(this.value),minMon),on=!!this.value.trim();LSORT.bind($('#qList'),function(){$('#q').oninput();});if(on&&!this._s){this._s=1;fuLog('search');}if(!on)this._s=0;$('#qList').innerHTML=on?(L.length?LSORT.bar(L.length)+L.map(itemHtml).join(''):'<div class="empty" style="padding:14px">찾는 모델이 없어요</div>'):'';$('#qList').style.display=on?'block':'none';};
 $('#qClr').onclick=function(){$('#q').value='';$('#qList').innerHTML='';$('#qList').style.display='none';};
 var CAT=null;
 function renderCats(){$('#catChips').innerHTML=CATS.map(function(c){return '<button class="chip '+(CAT===c?'on':'')+'" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join('');
-  $('#list').innerHTML=CAT?MODELS.filter(function(m){return m.cat===CAT;}).map(itemHtml).join(''):'';$('#list').style.display=CAT?'block':'none';}
+  var cl=CAT?LSORT.sort(MODELS.filter(function(m){return m.cat===CAT;}),minMon):[];LSORT.bind($('#list'),renderCats);
+  $('#list').innerHTML=CAT?LSORT.bar(cl.length)+cl.map(itemHtml).join(''):'';$('#list').style.display=CAT?'block':'none';}
 $('#catChips').onclick=function(e){var b=e.target.closest('button');if(!b)return;CAT=CAT===b.dataset.v?null:b.dataset.v;renderCats();};
 function onPick(e){var it=e.target.closest('.it');if(!it)return;pick(it.dataset.c);}
 $('#qList').onclick=onPick;$('#list').onclick=onPick;
