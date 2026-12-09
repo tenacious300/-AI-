@@ -3637,7 +3637,7 @@ $('#capBtn').onclick=capQuote;
    9999 이상 = 재고 많음 · 0 = 품절 · 30대 이하 = 빨간색 · 목록에 없는 모델은 표시 안 함 (색상 다른 시리즈 재고는 안 씀)
    전자랜드 매장 재고가 아니라 삼성닷컴 온라인몰 재고예요 */
 var SS_STOCK_LOW=30;
-function ssStockQ(code){var R=window.SS_RANK;if(!R||!R.stock||!Object.prototype.hasOwnProperty.call(R.stock,code))return null;var q=+R.stock[code];return isNaN(q)?null:q;}
+function ssStockQ(code){var o=typeof INFO!=='undefined'&&INFO[code];if(o&&o.st==='ok'&&o.stock==='OutOfStock')return 0;/* 실시간 검색이 품절이라 하면 매일 자료보다 우선 (고른 화면 · 담은 모델과 같게) */var R=window.SS_RANK;if(!R||!R.stock||!Object.prototype.hasOwnProperty.call(R.stock,code))return null;var q=+R.stock[code];return isNaN(q)?null:q;}
 function ssStock(code,short){var q=ssStockQ(code);if(q===null)return '';var R=window.SS_RANK,t='삼성닷컴 온라인몰 재고 · '+(R.at||'')+' 기준 (매일 새벽 갱신) · 전자랜드 매장 재고 아님';
   var c=q<=0?'no':q>=9999?'hi':q<=SS_STOCK_LOW?'lo':'',x=q<=0?'품절':q>=9999?'재고 많음':(short?'':'잔여재고 ')+Number(q).toLocaleString()+'대';
   return '<span class="ssk'+(c?' '+c:'')+'" title="'+esc(t)+'">닷컴 '+x+'</span>';}

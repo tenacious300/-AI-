@@ -26,9 +26,10 @@ def fetch(no, info, stock, rev):
         m = p.get('minAiscGoodsPriceInfo') or {}
         info[p['mdlCode']] = [p.get('goodsNm') or '', int(p.get('salePrice') or 0), int(p.get('monSsbPrc') or 0), int(m.get('cntrPrd') or 0), m.get('svcTpCdNm') or '']
         # 삼성닷컴 온라인 재고 수량 (9999 이상 = 재고 많음 · 품절(saleStatCd 13)이면 0) — 전자랜드 매장 재고 아님
+        # saleStatCd 17 = '상품 정보 확인만 가능'(구매 불가 · 재입고 알림) — 재고 칸이 9999 로 와도 실제로는 살 수 없어서 0 (2026-12-09 PDP 확인)
         try:
             q = int(p.get('stockQty'))
-            stock[p['mdlCode']] = 0 if str(p.get('saleStatCd')) == '13' else max(q, 0)
+            stock[p['mdlCode']] = 0 if str(p.get('saleStatCd')) in ('13', '17') else max(q, 0)
         except (TypeError, ValueError):
             pass
         # 삼성닷컴 리뷰 점수 · 리뷰 수 (닷컴 목록 화면 표시와 같음) — 리뷰 0개면 뺌
