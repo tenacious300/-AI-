@@ -2076,7 +2076,7 @@ function ssChgHtml(code){var r=window.SS_WATCH&&SS_WATCH.rc&&SS_WATCH.rc[code];i
   var one=function(lb,a,b){if(!a||!b||a===b)return '';var dn=b<a;return '<span class="ss-chg '+(dn?'dn':'up')+'">'+(dn?'📉':'📈')+' 닷컴 '+lb+' '+d+'에 '+(dn?'내려갔어요':'올랐어요')+' <s>'+won(a)+'</s> → <b>'+won(b)+'</b></span>';};
   return one('월 구독료',r[1],r[2])+one('판매가',r[3],r[4]);}
 function ssAltPk(){var el=$('#pkAlt'),m=S.sel.m;if(!el)return;el.innerHTML=m?ssAltHtml(m[0]):'';}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-alt]');if(!b)return;e.preventDefault();pickModel(b.dataset.alt);toast(b.dataset.alt+' 열었어요 · 금액 확인 후 담아 주세요');});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-alt]');if(!b)return;e.preventDefault();fuLog('alt');pickModel(b.dataset.alt);toast(b.dataset.alt+' 열었어요 · 금액 확인 후 담아 주세요');});
 function infoLp(code){var o=INFO[code],m=byCode[code];return o&&o.st==='ok'&&m&&o.lp>=minPrice(m)*10?o.lp:0;}
 function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on');},1600);}
 
@@ -2194,6 +2194,7 @@ function smartSearch(raw){ssNamesLoad();
   if(!toks.length)return [];
   var hay=function(m){return srchNorm(m[0])+'|'+srchNorm(catOf(m)+subOf(m))+'|'+ssNameKey(m);};
   var res=MODELS.filter(function(m){var h=hay(m);return toks.every(function(alts){return alts.some(function(t){return h.indexOf(t)>=0;});});});
+  SSN.hit={};res.forEach(function(m){var h0=srchNorm(m[0])+'|'+srchNorm(catOf(m)+subOf(m));if(!toks.every(function(alts){return alts.some(function(t){return h0.indexOf(t)>=0;});}))SSN.hit[m[0]]=1;});   /* 상품명 덕분에 찾은 모델 → 고르면 'search_name' 기록 */
   var code=toks.map(function(a){return a[0];}).filter(function(t){return /[A-Z]/.test(t)&&/^[A-Z0-9]+$/.test(t);})[0];
   var sc=function(m){var c=srchNorm(catOf(m)),k=0;if(code&&srchNorm(m[0]).indexOf(code)===0)k-=2;if(toks.some(function(a){return a.indexOf(c)>=0;}))k-=1;return k;};
   res=res.map(function(m,i){return [sc(m),i,m];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}).map(function(x){return x[2];});
@@ -2680,7 +2681,7 @@ $('#q').addEventListener('keydown',function(e){
   Array.prototype.forEach.call(its,function(d,i){d.classList.toggle('hl',i===hl);if(i===hl)d.scrollIntoView({block:'nearest'});});
 });
 $('#qClr').onclick=function(){$('#q').value='';renderList();$('#q').focus();};
-['#list','#qList'].forEach(function(id){$(id).addEventListener('click',function(e){var d=e.target.closest('[data-i]');if(d)pickModel(hits[+d.dataset.i][0]);});});
+['#list','#qList'].forEach(function(id){$(id).addEventListener('click',function(e){var d=e.target.closest('[data-i]');if(!d)return;var c=hits[+d.dataset.i][0];if(id==='#qList'&&SSN.hit&&SSN.hit[c])fuLog('search_name');pickModel(c);});});
 onChip($('#terms'),function(v){S.sel.y=+v;renderPicked();});
 onChip($('#types'),function(v){var m=S.sel.m;var plans=m[3].filter(function(p){return p[0]===S.sel.y;});
   var cur=splitType(D.types[S.sel.t]);var ps=plans.filter(function(p){return splitType(D.types[p[1]]).care===v;});
@@ -3997,7 +3998,8 @@ $('#loadedNew').onclick=function(){S.loaded=null;showLoaded();reset();toast('새
 promoUI();
 renderCats();render();renderRecent();
 $('#pkFav').onclick=function(){var m=S.sel.m;if(!m)return;var F=favList(),i=F.indexOf(m[0]);if(i>=0)F.splice(i,1);else{F.unshift(m[0]);fuLog('fav');}lsPut('favM',F.slice(0,20));favSync();renderRecent();toast(i>=0?'즐겨찾기에서 뺐어요':'⭐ 즐겨찾기에 추가했어요');};
-$('#recentRow').addEventListener('click',function(e){
+$('#stockLink').addEventListener('click',function(){fuLog('stock');});
+$('#recentRow').addEventListener('click',function(e){if(e.target.closest('[data-rv]')&&!e.target.closest('[data-rd]'))fuLog('recent');
   var d=e.target.closest('[data-rd]');if(d){e.stopPropagation();lsPut('recentV',recentList().filter(function(c){return c!==d.dataset.rd;}));renderRecent();return;}
   if(e.target.closest('[data-rdall]')){lsPut('recentV',[]);renderRecent();toast('최근 본 모델을 모두 지웠어요');return;}
   var b=e.target.closest('[data-rv]');if(!b)return;$('#q').value=b.dataset.rv;pickModel(b.dataset.rv);});
