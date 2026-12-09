@@ -327,8 +327,8 @@ var LSORT={mode:'def',
 /* 📢 공지사항 가운데 크게 띄우기 (삼성 · LG · 쿠쿠 · 코웨이 공통)
    - 하트비트가 준 공지 번호(nid)를 페이지가 ntpCheck(nid) 로 넘기면, 아직 '확인했어요'를 안 누른 공지만 화면 한가운데에 띄움
    - 확인 기록 키는 예전 삼성 화면과 같음 (ntAck_<공지번호>_<사번>) → 이미 확인한 공지는 다시 안 뜸
-   - 시안 A(기본) = 가운데 큰 카드 · 시안 B(?ntv=b) = 화면 어둡게 + 3초 읽고 나서 확인 */
-var NTP={seen:null,cur:null,pv:false,v:(/[?&]ntv=b/.test(location.search)?'b':'a'),t:null};
+   - 동욱 12/9 시안 A(가운데 파란 카드) 선택 */
+var NTP={seen:null,cur:null,pv:false};
 function ntpDev(){var u=navigator.userAgent;var m=/Mobi|Android|iPhone|iPad/i.test(u)?'모바일':'PC';
   var b=/SamsungBrowser/.test(u)?'삼성인터넷':/Whale/.test(u)?'웨일':/Edg/.test(u)?'엣지':/KAKAOTALK/i.test(u)?'카카오톡':/NAVER/.test(u)?'네이버앱':/CriOS|Chrome/.test(u)?'크롬':/Safari/.test(u)?'사파리':'기타';return m+' · '+b;}
 function ntpKey(id){return 'ntAck_'+id+'_'+PG.emp();}
@@ -337,14 +337,13 @@ function ntpFmt(ts){if(!ts)return '';var d=new Date(ts);return (d.getMonth()+1)+
 function ntpCheck(nid){
   if(!nid||!window.PG||!PG.emp()||NTP.seen===nid||ntpAcked(nid))return;NTP.seen=nid;
   PG.call('getNotice',{},function(n){if(n&&n.id===nid)ntpShow(n,false);});}
-function ntpClose(){var o=document.getElementById('ntpOv');if(o)o.classList.remove('ntp-on');if(NTP.t){clearInterval(NTP.t);NTP.t=null;}}
+function ntpClose(){var o=document.getElementById('ntpOv');if(o)o.classList.remove('ntp-on');}
 function ntpShow(n,preview){NTP.cur=n;NTP.pv=!!preview;var e=PG.esc,o=document.getElementById('ntpOv');
   if(!o){o=document.createElement('div');o.id='ntpOv';document.body.appendChild(o);
     o.addEventListener('click',function(ev){var t=ev.target;
       if(t.id==='ntpOk'){if(t.disabled)return;ntpClose();var c=NTP.cur;if(NTP.pv||!c)return;
         try{localStorage.setItem(ntpKey(c.id),'1');}catch(x){}PG.call('ackNotice',{id:c.id,emp:PG.emp(),dev:ntpDev()},function(){},function(){});PG.toast('확인했어요');}
       else if(t.id==='ntpX')ntpClose();});}
-  o.className='ntp-'+NTP.v;
   var items=n.items&&n.items.length?'<div class="ntp-u"><b>📝 이번 업데이트 내용</b><ul>'+n.items.map(function(x){return '<li>'+e(x)+'</li>';}).join('')+'</ul></div>':'';
   o.innerHTML='<div class="ntp-box" role="dialog" aria-modal="true" aria-labelledby="ntpT">'
     +'<div class="ntp-hd"><span class="ntp-bell">📢</span><span class="ntp-lb">'+(preview?'공지 미리보기':'새 공지사항')+'</span><button type="button" id="ntpX" aria-label="닫기">✕</button></div>'
@@ -354,17 +353,14 @@ function ntpShow(n,preview){NTP.cur=n;NTP.pv=!!preview;var e=PG.esc,o=document.g
     +'<div class="ntp-ft">'+(preview?'':'<div class="ntp-h">확인을 눌러야 이 공지가 다시 뜨지 않아요</div>')+'<button type="button" id="ntpOk">'+(preview?'닫기':'✅ 확인했어요')+'</button></div></div>';
   void o.offsetWidth;o.classList.add('ntp-on');
   var ok=document.getElementById('ntpOk');
-  if(NTP.v==='b'&&!preview){var s=3;ok.disabled=true;ok.textContent='끝까지 읽어 주세요 ('+s+')';if(NTP.t)clearInterval(NTP.t);
-    NTP.t=setInterval(function(){s--;if(s>0){ok.textContent='끝까지 읽어 주세요 ('+s+')';return;}clearInterval(NTP.t);NTP.t=null;ok.disabled=false;ok.textContent='✅ 확인했어요';},1000);}
   setTimeout(function(){try{ok.focus();}catch(x){}},50);}
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){var o=document.getElementById('ntpOv');if(o&&o.classList.contains('ntp-on'))ntpClose();}});
 (function(){var s=document.createElement('style');s.textContent=
   '#ntpOv{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}'
-  +'#ntpOv.ntp-on{display:flex}#ntpOv.ntp-b{background:rgba(2,6,23,.78)}'
+  +'#ntpOv.ntp-on{display:flex}'
   +'#ntpOv .ntp-box{background:#fff;border-radius:22px;width:100%;max-width:560px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:ntpIn .28s cubic-bezier(.2,.9,.3,1.2)}'
   +'@keyframes ntpIn{from{opacity:0;transform:scale(.9) translateY(12px)}to{opacity:1;transform:none}}'
   +'#ntpOv .ntp-hd{display:flex;align-items:center;gap:10px;padding:16px 18px;background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff}'
-  +'#ntpOv.ntp-b .ntp-hd{background:linear-gradient(135deg,#dc2626,#f97316)}'
   +'#ntpOv .ntp-bell{font-size:26px;line-height:1;display:inline-block;animation:ntpRing 1.2s ease 0.3s 2}'
   +'@keyframes ntpRing{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}'
   +'#ntpOv .ntp-lb{font-size:17px;font-weight:800;letter-spacing:-.2px;flex:1}'
@@ -374,11 +370,10 @@ document.addEventListener('keydown',function(ev){if(ev.key==='Escape'){var o=doc
   +'#ntpOv .ntp-t{font-size:24px;font-weight:800;line-height:1.35;color:#111827;letter-spacing:-.4px;word-break:keep-all}'
   +'#ntpOv .ntp-d{font-size:13px;color:#8B95A1;margin-top:6px}'
   +'#ntpOv .ntp-b{white-space:pre-wrap;word-break:break-all;font-size:16.5px;line-height:1.75;color:#191F28;margin:16px 0 6px}'
-  +'#ntpOv.ntp-b .ntp-b{background:#fff7ed;border-left:4px solid #f97316;border-radius:8px;padding:12px 14px}'
   +'#ntpOv .ntp-u{background:#f0f9ff;border:1px solid #bae6fd;border-radius:14px;padding:12px 16px;font-size:14.5px;margin:12px 0 6px}#ntpOv .ntp-u b{display:block;margin-bottom:4px;color:#0369a1}#ntpOv .ntp-u ul{margin:0;padding-left:18px}#ntpOv .ntp-u li{margin:4px 0}'
   +'#ntpOv .ntp-ft{padding:12px 22px 20px;border-top:1px solid #F2F4F6}'
   +'#ntpOv .ntp-h{font-size:12.5px;color:#8B95A1;text-align:center;margin-bottom:8px}'
   +'#ntpOv #ntpOk{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-size:17px;font-weight:800;color:#fff;background:#1d4ed8;cursor:pointer}'
-  +'#ntpOv #ntpOk:focus{outline:3px solid rgba(29,78,216,.25);outline-offset:2px}#ntpOv.ntp-b #ntpOk{background:#dc2626}#ntpOv #ntpOk:disabled{background:#cbd5e1;cursor:default}'
+  +'#ntpOv #ntpOk:focus{outline:3px solid rgba(29,78,216,.25);outline-offset:2px}'
   +'@media(max-width:560px){#ntpOv{padding:14px}#ntpOv .ntp-t{font-size:21px}#ntpOv .ntp-b{font-size:16px}#ntpOv .ntp-bd{padding:18px 18px 6px}#ntpOv .ntp-ft{padding:10px 18px 16px}}';
   (document.head||document.documentElement).appendChild(s);})();
