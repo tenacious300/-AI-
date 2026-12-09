@@ -100,7 +100,7 @@ function admCsv(){var L=(ADM.stat&&ADM.stat.todayEmps)||[];var rows=[['사번','
   csvDown(rows,'접속기록_'+todayStr()+'.csv');}
 function csvDown(rows,name){var t='﻿'+rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
-var FNAME={rank:['🛒','구독 판매순위 보기'],'rank:add':['🛒','판매순위에서 담기'],spec:['📋','스펙 비교'],rec:['💡','추천 팝업'],'rec:show':['💡','추천 알림 뜸'],'rec:open':['💡','추천 알림 열어 보기'],'rec:add':['💡','추천 모델 담기'],'rec:swap':['💡','추천 모델로 바꾸기'],'rec:off':['🔕','추천 팝업 다시 보지 않기'],'combo:nudge':['🤝','결합 안내로 신규 결합 바꾸기'],'rec:on':['🔔','추천 팝업 다시 켜기'],'rec:best':['💰','최저 조합 찾기'],'rec:bestshow':['💰','최저 조합 결과 보기'],pricediff:['📢','단가 변경 요약 보기'],capture:['📸','견적 캡처'],search:['🔍','모델 검색'],add:['➕','모델 담기'],best:['🔥','많이 찾는 모델 클릭'],cmp:['💰','가격 비교'],feel:['🔥','체감가 보기'],print:['🖨','견적 인쇄'],ai:['🎯','혜택 TOP'],save:['💾','견적 보관'],box:['📁','보관함 열기'],care:['🛠','케어 가이드'],win:['🏆','판촉 모델 보기'],copy:['📋','견적 복사'],multi:['💳','카드 여러 장 결제'],detail:['📊','자세히보기'],xcmp:['🆚','삼성 vs LG 비교'],install:['📲','앱 설치 완료'],instguide:['📲','앱 설치 안내 보기'],mcode:['🔢','채번 규칙 보기']};
+var FNAME={rank:['🛒','구독 판매순위 보기'],'rank:add':['🛒','판매순위에서 담기'],spec:['📋','스펙 비교'],rec:['💡','추천 팝업'],'rec:show':['💡','추천 알림 뜸'],'rec:open':['💡','추천 알림 열어 보기'],'rec:add':['💡','추천 모델 담기'],'rec:swap':['💡','추천 모델로 바꾸기'],'rec:off':['🔕','추천 팝업 다시 보지 않기'],'combo:nudge':['🤝','결합 안내로 신규 결합 바꾸기'],'rec:on':['🔔','추천 팝업 다시 켜기'],'rec:best':['💰','최저 조합 찾기'],'rec:bestshow':['💰','최저 조합 결과 보기'],pricediff:['📢','단가 변경 요약 보기'],capture:['📸','견적 캡처'],search:['🔍','모델 검색'],add:['➕','모델 담기'],best:['🔥','많이 찾는 모델 클릭'],cmp:['💰','가격 비교'],feel:['🔥','체감가 보기'],print:['🖨','견적 인쇄'],ai:['🎯','혜택 TOP'],save:['💾','견적 보관'],box:['📁','보관함 열기'],care:['🛠','케어 가이드'],win:['🏆','판촉 모델 보기'],copy:['📋','견적 복사'],multi:['💳','카드 여러 장 결제'],detail:['📊','자세히보기'],xcmp:['🆚','삼성 vs LG 비교'],install:['📲','앱 설치 완료'],instguide:['📲','앱 설치 안내 보기'],mcode:['🔢','채번 규칙 보기'],spec_one:['📋','담은 모델 [스펙] 버튼'],'spec:one':['📋','담은 모델 [스펙] 버튼 (예전 기록 · 사번 수 없음)'],sort_asc:['↕','목록 정렬: 구독료 낮은 순'],sort_desc:['↕','목록 정렬: 구독료 높은 순'],sort_def:['↕','목록 정렬: 기본 순으로 되돌림']};
 var AFEAT={days:7,data:null,brand:''};
 var LGCARD_N={shinhan:'신한 더구독케어',wooripl:'우리 Platinum',woori:'우리 LG전자',lotte:'롯데 구독엔로카',kb:'KB국민 LG전자',hyundai:'현대 LG전자',hana:'하나 플러스',nh:'NH 올원 BEST',best:'광주/전북 베스트케어'};
 function fnm(k){if(k==='win')return AFEAT.brand==='lg'?'활성화 모델 보기':AFEAT.brand==='ss'?'판촉 모델 보기':AFEAT.brand==='ck'?'반값 모델 보기':'판촉 · 활성화 · 반값 모델 보기';if(k==='cardpol'&&AFEAT.brand==='ck')return '카드 혜택표 보기';return FNAME[k][1];}
@@ -467,7 +467,7 @@ function admLuseBind(){var b=$('#admBody');if(!b)return;
   b.querySelectorAll('[data-luv]').forEach(function(x){x.onclick=function(){LUSE.view=x.dataset.luv;admRender();};});
   b.querySelectorAll('[data-lus]').forEach(function(x){x.onclick=function(){LUSE.src=x.dataset.lus;admRender();};});
   var qi=$('#luQ');if(qi)qi.oninput=function(){LUSE.q=qi.value;var p=qi.selectionStart;admRender();var n=$('#luQ');if(n){n.focus();try{n.setSelectionRange(p,p);}catch(e){}}};}
-function admTabsHtml(){var t=ADM.tab||'stat';return '<div class="adm-tabs" id="admTabs">'+[['stat','📊 접속 현황'],['roster','👥 직원 명부'],['best','🔥 베스트 모델'],['feat','📈 기능 사용'],['emp','🧾 사번별 이용'],['terms','✅ 약관 · PIN'],['plog','🖨 인쇄 기록'],['luse','🛒 일시불 사용'],['fb','💡 개선 요청'],['bn','📣 상단 배너'],['price','💰 단가표'],['promo','🏆 추가 판촉'],['lg','🅻 LG 단가 · 카드정책'],['ck','🅲 쿠쿠 단가 · 프로모션'],['lump','🛒 삼성 일시불'],['notice','📢 공지'],['quote','📁 견적 관리'],['ver','📝 수정 내역']].map(function(x){return '<button class="chip sm '+(t===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
+function admTabsHtml(){var t=ADM.tab||'stat';return '<div class="adm-tabs" id="admTabs">'+[['stat','📊 접속 현황'],['roster','👥 직원 명부'],['best','🔥 베스트 모델'],['feat','📈 기능 사용'],['emp','🧾 사번별 이용'],['terms','✅ 약관 · PIN'],['plog','🖨 인쇄 기록'],['luse','🛒 일시불 사용'],['fb','💡 개선 요청'],['bn','📣 상단 배너'],['price','💰 단가표'],['dot','🛒 닷컴 대조'],['promo','🏆 추가 판촉'],['lg','🅻 LG 단가 · 카드정책'],['ck','🅲 쿠쿠 단가 · 프로모션'],['lump','🛒 삼성 일시불'],['notice','📢 공지'],['quote','📁 견적 관리'],['ver','📝 수정 내역']].map(function(x){return '<button class="chip sm '+(t===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function admNoticeLoad(){NT.load=true;gsr('adminNotice',ADM.pw,function(r){NT.load=false;NT.info=r&&r.ok?r:{ok:false};if(ADM.tab==='notice')admRender();},function(){NT.load=false;NT.info={ok:false};if(ADM.tab==='notice')admRender();});
   if(!ADM.stat)gsr('adminStats',ADM.pw,function(r){if(r&&r.ok){ADM.stat=r;if(ADM.tab==='notice')admRender();}});}
 function ntPicked(){var out=[],d=NT.draft;if(NT.edit&&d.extra)d.extra.forEach(function(x,j){if(d.exOn[j]!==false)out.push(x);});CHANGELOG.forEach(function(v,k){v[2].forEach(function(x,j){if(NT.draft.pick[k+'_'+j])out.push(x);});});return out;}
@@ -541,6 +541,7 @@ function admRender(){
   var t=ADM.tab||'stat',h=admTabsHtml();
   if(t==='stat')h+=ADM.stat?admStatHtml(ADM.stat):'<div class="empty" style="margin-top:12px">불러오는 중…</div>';
   else if(t==='price')h+=admPriceHtml();
+  else if(t==='dot')h+=admDotHtml();
   else if(t==='promo')h+=admPromoHtml();
   else if(t==='lg')h+=admLgHtml();
   else if(t==='ck')h+=admCkHtml();
@@ -558,7 +559,8 @@ function admRender(){
   else if(t==='quote')h+=admQuoteHtml();
   else h+=admVerHtml();
   $('#admBody').innerHTML=h;
-  onChip($('#admTabs'),function(v){ADM.tab=v;if(v==='quote')ADM.quotes=null;if(v==='notice')admNoticeLoad();if(v==='best')admBestLoad();if(v==='feat')admFeatLoad();if(v==='emp')admEmpLoad();if(v==='terms')admTmLoad();if(v==='plog')admPlogLoad();if(v==='luse')admLuseLoad();if(v==='fb')admFbLoad();if(v==='bn')admBnLoad();if(v==='roster'){RS.data=null;rsLoad();}admRender();if(v==='stat')admRefresh();else if(v!=='quote'&&v!=='ver')admInfo();});
+  onChip($('#admTabs'),function(v){ADM.tab=v;if(v==='quote')ADM.quotes=null;if(v==='notice')admNoticeLoad();if(v==='best')admBestLoad();if(v==='feat')admFeatLoad();if(v==='emp')admEmpLoad();if(v==='terms')admTmLoad();if(v==='plog')admPlogLoad();if(v==='luse')admLuseLoad();if(v==='fb')admFbLoad();if(v==='bn')admBnLoad();if(v==='dot')admDotLoad();if(v==='roster'){RS.data=null;rsLoad();}admRender();if(v==='stat')admRefresh();else if(v!=='quote'&&v!=='ver')admInfo();});
+  if(t==='dot')admDotBind();
   var r=$('#admRef');if(r)r.onclick=admRefresh;
   var o=$('#admOut');if(o)o.onclick=function(){ADM.pw=null;ADM.stat=null;ADM.tab='stat';clearInterval(ADM.t);admLogin();renderVer();};
   if(t==='price'||t==='promo')admBind(t);
@@ -1040,3 +1042,47 @@ function aehHtml(e){var H=AEMP.hist[e];
     +'<div class="scroll" style="margin-top:6px;max-height:300px;background:#fff;border-radius:10px"><table class="ae-tbl"><tr><th>날짜</th><th>접속 시간</th><th>실사용</th><th style="text-align:right">접속</th><th>조회 · 담기 · 캡처</th><th>인쇄 · 보관</th><th>쓴 계산기</th></tr>'
     +L.map(function(x){return '<tr><td><b>'+aeMd(x.d)+'</b> <small style="color:var(--sub)">('+aedDw(x.d)+')</small></td><td>'+(x.f?esc(x.f)+' → '+esc(x.l):'-')+'</td><td><div style="display:flex;align-items:center;gap:6px"><div class="ae-bar" style="min-width:60px;height:7px"><i style="width:'+Math.round((x.am||0)/mx*100)+'%;background:#6366f1"></i></div><b>'+fmtMin(x.am)+'</b></div></td><td class="n">'+(x.n||0)+'회</td><td>'+(x.v||0)+' · '+(x.ad||0)+' · '+(x.c||0)+'</td><td>'+(x.p||0)+' · '+(x.s||0)+'</td><td>'+aedBrands(x)+'</td></tr>';}).join('')+'</table></div>';}
 function aehBind(){Array.prototype.forEach.call(document.querySelectorAll('#admBody [data-aehd]'),function(b){b.onclick=function(ev){ev.stopPropagation();AEMP.hdays=+b.dataset.aehd;AEMP.hist={};aehLoad(b.dataset.aehe);admRender();};});}
+
+/* 🛒 닷컴 대조 탭: data/ss-watch.js (계산기 단가표 vs 닷컴 월 구독료 · 오늘 변동 · 신규 · 사라짐 · 품절) + data/ss-hist.js (가격 변동 기록)
+   매일 03:20 GitHub Actions(.github/scripts/ss_watch.py)가 만들어요. 계산기 금액은 바꾸지 않아요 (단가는 엑셀 기준). */
+var DOT={seg:'diff'};
+function admDotLoad(){var n=2,done=function(){if(--n===0){DOT.ok=1;if(ADM.tab==='dot')admRender();}};DOT.ok=0;
+  ['ss-watch.js','ss-hist.js'].forEach(function(f){loadJs('data/'+f+'?t='+Date.now(),done,function(){DOT.err=f;done();});});}
+function dotWon(n){return n?Number(n).toLocaleString()+'원':'-';}
+function admDotHtml(){
+  var W=window.SS_WATCH,H=window.SS_HIST||{p:{},name:{}};
+  if(!DOT.ok)return '<div class="empty" style="margin-top:12px">불러오는 중…</div>';
+  if(!W)return '<div class="warn" style="margin-top:12px">닷컴 대조 파일(data/ss-watch.js)이 아직 없어요. 매일 03:20 자동으로 만들어져요.</div>';
+  var C=W.cmp||{diff:[],nocalc:[]},seg=DOT.seg;
+  var h='<div class="hint" style="margin-top:10px">삼성닷컴 '+esc(W.at)+' 기준 · 계산기 단가표 '+esc(W.price)+' · 계산기 금액은 엑셀 기준 그대로예요. 여기는 <b>다른 곳만 알려 줘요</b>.</div>';
+  h+='<div class="adm-kpi" style="margin-top:8px"><div><span>대조한 모델</span><b>'+(C.same+C.diff.length)+'</b></div><div><span>금액 다름</span><b style="color:'+(C.diff.length?'#dc2626':'var(--ok)')+'">'+C.diff.length+'</b></div><div><span>오늘 가격 변동</span><b>'+W.chg.length+'</b></div><div><span>신규 · 사라짐</span><b>'+W.new.length+' · '+W.gone.length+'</b></div><div><span>닷컴 품절</span><b>'+(W.soldout||[]).length+'</b></div></div>';
+  h+='<div class="seg" id="dotSeg" style="margin-top:10px;flex-wrap:wrap">'+[['diff','⚠️ 금액 다름',C.diff.length],['chg','💰 가격 변동 기록',null],['nw','🆕 신규 · 사라짐',W.new.length+W.gone.length],['out','⛔ 품절 · 재고 적음',(W.soldout||[]).length+(W.low||[]).length],['no','📋 계산기에 없는 모델',C.nocalc.length],['tg','✉️ 텔레그램 요약',null]].map(function(x){return '<button class="'+(seg===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+(x[2]!=null?'<small>'+x[2]+'</small>':'')+'</button>';}).join('')+'</div>';
+  var nm=function(c){return (H.name||{})[c]||((window.SS_RANK&&SS_RANK.info[c])||[])[0]||'';};
+  if(seg==='diff'){
+    h+=C.diff.length?'<div class="scroll" style="margin-top:8px"><table class="tbl"><tr><th>품목</th><th>모델</th><th>약정 · 케어</th><th>닷컴</th><th>계산기</th><th>차이</th></tr>'+C.diff.map(function(r){
+      return '<tr><td>'+esc(r[1])+'</td><td style="text-align:left"><b>'+esc(r[0])+'</b><br><small style="color:var(--sub)">'+esc(r[2].slice(0,40))+'</small></td><td>'+r[3]+'년 · '+esc(r[4])+'</td><td><b>'+dotWon(r[5])+'</b></td><td>'+(r[6]?dotWon(r[6]):'<small>같은 조건 없음</small>')+'</td><td style="color:#dc2626">'+(r[6]?(r[5]-r[6]>0?'+':'')+(r[5]-r[6]).toLocaleString():'')+'</td></tr>';}).join('')+'</table></div><div class="hint">닷컴은 가장 싼 조건(약정 · 케어) 하나만 알려 줘서 그 조건끼리만 비교해요. 엑셀을 확인하고, 담당자에게 물어볼 목록으로 쓰세요.</div>'
+      :'<div class="adm-card" style="color:var(--ok)">✅ 닷컴 월 구독료와 계산기 단가표가 모두 같아요.</div>';
+  }else if(seg==='chg'){
+    var R=[];Object.keys(H.p||{}).forEach(function(c){var L=H.p[c];for(var i=1;i<L.length;i++)R.push([L[i][0],c,L[i-1],L[i]]);});
+    R.sort(function(a,b){return a[0]<b[0]?1:a[0]>b[0]?-1:a[1]<b[1]?-1:1;});
+    h+='<div class="hint" style="margin-top:8px">'+esc(H.since||'')+'부터 매일 기록해요. 판매가나 월 구독료가 바뀐 날만 남아요.</div>';
+    h+=R.length?'<div class="scroll"><table class="tbl"><tr><th>날짜</th><th>모델</th><th>월 구독료</th><th>판매가</th></tr>'+R.slice(0,300).map(function(x){var a=x[2],b=x[3],ar=function(o,n){return o===n?dotWon(n):'<s style="color:var(--sub)">'+dotWon(o)+'</s> → <b style="color:'+(n<o?'#2563eb':'#dc2626')+'">'+dotWon(n)+(n<o?' ▼':' ▲')+'</b>';};
+      return '<tr><td>'+esc(x[0].slice(5))+'</td><td style="text-align:left"><b>'+esc(x[1])+'</b><br><small style="color:var(--sub)">'+esc(nm(x[1]).slice(0,36))+'</small></td><td>'+ar(a[2],b[2])+(a[3]!==b[3]?'<br><small>약정 '+a[3]+'→'+b[3]+'년</small>':'')+'</td><td>'+ar(a[1],b[1])+'</td></tr>';}).join('')+'</table></div>':'<div class="empty" style="margin-top:8px">아직 바뀐 가격이 없어요.</div>';
+  }else if(seg==='nw'){
+    h+='<div class="adm-card"><b>🆕 오늘 새로 생긴 구독 모델 '+W.new.length+'개</b>'+(W.new.length?'<br>'+W.new.map(function(c){return esc(c)+' <small style="color:var(--sub)">'+esc(nm(c).slice(0,40))+'</small>'+(dotInCalc(c)?'':' <small style="color:#dc2626">계산기에 없음</small>');}).join('<br>'):'')+'</div>';
+    h+='<div class="adm-card"><b>👋 오늘 닷컴 구독 목록에서 사라진 모델 '+W.gone.length+'개</b>'+(W.gone.length?'<br>'+W.gone.map(function(r){return esc(r[0])+' <small style="color:var(--sub)">'+esc((r[1]||'').slice(0,40))+'</small>';}).join('<br>'):'')+'</div>';
+    var G=H.gone||{},gk=Object.keys(G).sort(function(a,b){return G[a]<G[b]?1:-1;});
+    if(gk.length)h+='<div class="hint">지난 기록: '+gk.slice(0,40).map(function(c){return esc(c)+'('+esc(G[c].slice(5))+')';}).join(' · ')+'</div>';
+  }else if(seg==='out'){
+    var so=W.soldout||[],lo=W.low||[];
+    h+=(!W.stock||!Object.keys(W.stock).length)?'<div class="adm-card">닷컴 재고 수량은 내일 새벽 자료부터 들어와요.</div>'
+      :'<div class="adm-card"><b>⛔ 닷컴 품절 '+so.length+'개</b>'+(so.length?'<br>'+so.map(function(c){return esc(c)+' <small style="color:var(--sub)">'+esc(nm(c).slice(0,40))+'</small>';}).join('<br>'):'')+'</div><div class="adm-card"><b>재고 5대 이하 '+lo.length+'개</b>'+(lo.length?'<br>'+lo.map(function(x){return esc(x[0])+' · '+x[1]+'대';}).join('<br>'):'')+'</div><div class="hint">닷컴 온라인 재고예요. 매장 재고와 달라요.</div>';
+  }else if(seg==='no'){
+    h+='<div class="hint" style="margin-top:8px">닷컴 구독에는 있지만 계산기 단가표(엑셀)에 없는 모델이에요.</div><div class="adm-card">'+C.nocalc.map(function(c){return esc(c)+' <small style="color:var(--sub)">'+esc(nm(c).slice(0,40))+'</small>';}).join('<br>')+'</div>';
+  }else{
+    h+='<div class="hint" style="margin-top:8px">매일 아침 텔레그램으로 이 내용을 보내요 (관리자 텔레그램 등록된 채팅방).</div><pre class="adm-card" style="white-space:pre-wrap;font-family:inherit">'+esc(W.tg||'')+'</pre>';
+  }
+  return h;
+}
+function dotInCalc(c){return !!(typeof byCode!=='undefined'&&byCode[c]);}
+function admDotBind(){Array.prototype.forEach.call(document.querySelectorAll('#dotSeg [data-v]'),function(b){b.onclick=function(){DOT.seg=b.dataset.v;admRender();};});}
