@@ -1406,11 +1406,19 @@ function sacRequest(arg) {
   if (sacOkMap_()[emp]) return { ok: true, approved: true };
   var lock = LockService.getScriptLock(); lock.waitLock(5000);
   try {
-    var m = sacReqMap_(), ks = Object.keys(m);
-    if (!m[emp] && ks.length >= 200) return { ok: false, msg: '요청이 너무 많아요. 잠시 후 다시 해 주세요.' };
+    var m = sacReqMap_(), ks = Object.keys(m), old = m[emp];
+    if (!old && ks.length >= 200) return { ok: false, msg: '요청이 너무 많아요. 잠시 후 다시 해 주세요.' };
     m[emp] = { name: name, br: br, at: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') };
     sacSave_('SAC_REQ', m);
   } finally { lock.releaseLock(); }
+  /* 텔레그램 알림 (등록된 관리자 채팅방 · 같은 사번이 같은 내용으로 다시 누르면 안 보냄) */
+  if (!old || old.name !== name || old.br !== br) {
+    try {
+      if (tgToken_()) tgChats_().forEach(function (c) {
+        tgSay_(c, '❄️ 시스템에어컨 접속 요청\n사번 ' + emp + ' · ' + name + ' · ' + br + '\n' + m[emp].at + '\n\n관리자 화면 > 명부 탭에서 승인 · 거절해 주세요.');
+      });
+    } catch (e) {}
+  }
   return { ok: true };
 }
 /** 관리자: 요청 승인(ok) · 거절(no) · 승인 해제(del) */
