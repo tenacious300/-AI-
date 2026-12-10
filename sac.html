@@ -240,6 +240,17 @@ body.sl-on{overflow:hidden}
 .cs img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.cs a:hover img{transform:scale(1.04)}
 .cs p{margin:6px 0 0;font-size:12px;color:var(--sub);line-height:1.5}
 .cs-src{font-size:11px;color:#8B95A1;margin-top:8px}
+/* 막힘 · 요청 양식을 로그인 화면 안에 (계산기 안 보이게) */
+.sl-card .gate-box.in-sl{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px;max-width:none;text-align:left;color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:slIn .5s ease both}
+.gate-box.in-sl h2{margin:0 0 6px;font-size:18px;color:#fca5a5}
+.gate-box.in-sl p{margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,.72);line-height:1.6}
+.gate-box.in-sl .sgf input{background:rgba(7,11,20,.55);border-color:rgba(255,255,255,.16);color:#fff;height:48px}
+.gate-box.in-sl .sgf input::placeholder{color:rgba(255,255,255,.35)}
+.gate-box.in-sl .sgf input:focus{border-color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.18)}
+.gate-box.in-sl .sgm{color:#fca5a5}
+.gate-box.in-sl .btn.pri{height:50px;border:0;border-radius:14px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;font-weight:800;font-size:15.5px}
+.gate-box.in-sl #sgBack{display:none!important}
+.gate-box.in-sl .sgok{background:rgba(16,185,129,.15);color:#6ee7b7}.gate-box.in-sl .sgok small{color:#a7f3d0}
 </style>
 </head>
 <body class="sl-on">
@@ -259,7 +270,7 @@ body.sl-on{overflow:hidden}
       <div class="sl-m" id="slM"></div>
       <button class="sl-go" id="slGo">로그인</button>
     </div>
-    <div class="sl-ft"><span>🔒 대외비 · 승인된 사번만 입장</span><a href="./">← 다른 계산기</a></div>
+    <div class="sl-ft"><span>🔒 대외비 · 승인된 사번만 입장</span><a href="./?brand=ss" class="toSs">← 다른 계산기</a></div>
   </div></div>
 </div>
 <div class="gate" id="sacGate"><div class="gate-box">
@@ -276,7 +287,7 @@ body.sl-on{overflow:hidden}
     <div class="sgok">✅ 요청했어요<br><small>관리자가 승인하면 들어올 수 있어요.</small></div>
   </div>
   <button class="btn pri" id="sgRe" style="display:none;width:100%">다시 확인</button>
-  <a class="btn" id="sgBack" href="./" style="display:none;text-decoration:none;margin-top:8px">← 다른 계산기로 돌아가기</a>
+  <a class="btn toSs" id="sgBack" href="./?brand=ss" style="display:none;text-decoration:none;margin-top:8px">← 다른 계산기로 돌아가기</a>
 </div></div>
 
 <header class="top"><div class="top-in">
@@ -344,9 +355,9 @@ function sacGateCheck(){var g=$('#sacGate');
   if(!EMP){sacDeny(false);return;}
   g.classList.add('on');sgShow('#sgF',0);sgShow('#sgDone',0);sgShow('#sgRe',0);$('#sgBack').style.display='none';$('#sgT').textContent='입장 확인 중…';$('#sgP').textContent='사번을 확인하고 있어요.';
   var did='';try{did=localStorage.getItem('calcDid')||'';}catch(e){}
-  api('sacCheck',{emp:EMP,did:did},function(r){if(r&&r.ok){g.classList.remove('on');return;}
+  api('sacCheck',{emp:EMP,did:did},function(r){if(r&&r.ok){g.classList.remove('on');if($('#sacLogin').style.display!=='none')slDone();return;}
       if(r&&r.reason==='blocked'){$('#sgT').textContent='🔒 접속 제한';$('#sgP').textContent='이 사번은 접속이 막혀 있어요.';$('#sgBack').style.display='block';return;}
-      sacDeny(!!(r&&r.req));},
+      slDeny(!!(r&&r.req));},
     function(err){if(/unknown function/.test(err)||err==='no api'){g.classList.remove('on');if(window.TEST_MODE)toast('서버 입장 제한은 아직 업데이트 전이에요');return;}
       $('#sgT').textContent='서버에 연결하지 못했어요';$('#sgP').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';$('#sgRe').style.display='block';});}
 $('#sgEmp').oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);};
@@ -362,6 +373,12 @@ $('#sgReq').onclick=function(){var b=this,e=$('#sgEmp').value.trim(),n=$('#sgNam
       sgShow('#sgF',0);sgShow('#sgDone',1);sgShow('#sgRe',1);},
     function(err){b.disabled=false;b.textContent='요청';m.textContent=/unknown function/.test(err)?'서버 업데이트 전이라 아직 요청을 받을 수 없어요.':'서버에 연결하지 못했어요. 다시 눌러 주세요.';});};
 $('#sgRe').onclick=sacGateCheck;
+/* '다른 계산기' = 삼성 계산기로 바로 (마지막 브랜드가 시스템에어컨이라 첫 화면이 다시 여기로 돌려보내던 것 막음) */
+Array.prototype.forEach.call(document.querySelectorAll('a.toSs'),function(a){a.onclick=function(){lsPut('calcBrand','ss');try{if(EMP)sessionStorage.setItem('calcEmpS',EMP);}catch(x){}};});
+/* 승인 안 된 사번: 로그인 화면 안에서 접속 제한 문구 + 요청 양식 (뒤에 계산기 안 보임) */
+function slDeny(pending){var l=$('#sacLogin');if(!l||l.style.display==='none'){sacDeny(pending);return;}
+  var gb=$('#sacGate .gate-box')||$('.gate-box.in-sl');if(gb&&!gb.classList.contains('in-sl')){gb.classList.add('in-sl');$('.sl-f').parentNode.insertBefore(gb,$('.sl-f'));}
+  $('.sl-f').style.display='none';sacDeny(pending);$('#sacGate').classList.remove('on');}
 /* ✨ 입장 로그인: 시스템에어컨 들어올 때마다 사번 다시 입력 (동욱 12/10) → 기존 sacCheck · 요청/승인 흐름 그대로 */
 function slDone(){var l=$('#sacLogin');l.classList.add('out');document.body.classList.remove('sl-on');setTimeout(function(){l.style.display='none';},600);}
 $('#slEmp').oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);$('#slM').textContent='';};
@@ -375,7 +392,7 @@ $('#slGo').onclick=function(){var b=this,e=$('#slEmp').value.trim(),m=$('#slM');
   api('sacCheck',{emp:e,did:did},function(r){b.disabled=false;b.textContent='로그인';
       if(r&&r.ok){slDone();return;}
       if(r&&r.reason==='blocked'){m.textContent='이 사번은 접속이 막혀 있어요.';return;}
-      slDone();sacDeny(!!(r&&r.req));},
+      slDeny(!!(r&&r.req));},
     function(err){b.disabled=false;b.textContent='로그인';
       if(/unknown function/.test(err)||err==='no api'){slDone();if(window.TEST_MODE)toast('서버 입장 제한은 아직 업데이트 전이에요');return;}
       m.textContent='서버에 연결하지 못했어요. 다시 눌러 주세요.';});};
@@ -460,6 +477,8 @@ function buildCombo(c,o){/* o={line,pipe,rooms:[{py,air,opt,line}],hp,remotes} *
   return R;}
 
 /* 견적: o={ch, set | combo결과, type, dobae, boy('lt34'|'ge34'), boyOn(리뉴얼), rem(리모컨 추가), pay, lite, nw} */
+/* 추가 리모컨도 기본 리모컨과 같은 종류 (인피니티 실내기 있으면 인피니티 전용 AR-CH01 · 엑셀 단가) */
+function remInf(o){if(o.set)return /인피니/.test(o.set.line||'');return !!(o.combo&&o.combo.parts&&o.combo.parts.some(function(p){return p.cat==='remote'&&p.code==='AR-CH01';}));}
 function quote(o){o=Object.assign({},o,{set:o.set&&typeof o.set==='object'?o.set:null});var c=CH[o.ch],L=[],B=[],W=[],src=o.set||o.combo,rooms=src.rooms,hp=o.set?o.set.hp:(o.combo.out?o.combo.out.p.hp:0);
   var prod=o.set?o.set.price:o.combo.total;
   if(c.kind==='land'){L.push({k:'prod',t:o.set?'상품가 (세트)':'상품가 (개별 합)',a:prod});
@@ -470,7 +489,7 @@ function quote(o){o=Object.assign({},o,{set:o.set&&typeof o.set==='object'?o.set
     if(c.kind==='direct')W.push('직배는 판매가에 기본설치 · 도배가 들어 있어요. 추가설치비는 삼성 추가설치비 조견표(게시판) 확인');
     else W.push('턴키는 비거주 기준가예요. 추가 설치비(선배관 외)는 고객이 시공업체에 직접 지불 · 완불 건만 설치');}
   if(preOn(c,o))L.push({k:'pre',t:'선배관 작업 · 실내기 '+rooms+'대 × '+man(preRate(c)),a:preRate(c)*rooms});
-  if(o.rem>0){var rp=remotePart(c,o.set&&/인피니/.test(o.set.line||''));if(rp&&c.brand!=='cr')L.push({k:'rem',t:'리모컨 추가 '+o.rem+'대 ('+rp.code+')',a:rp.price*o.rem});}
+  if(o.rem>0){var rp=remotePart(c,remInf(o));if(rp&&c.brand!=='cr')L.push({k:'rem',t:'리모컨 추가 '+o.rem+'대 ('+rp.code+')',a:rp.price*o.rem});}
   if(o.combo&&o.combo.warn)o.combo.warn.forEach(function(w){W.push(w);});
   var pay=L.reduce(function(a,x){return a+x.a;},0),P=o.pay||'lotte',noCB=P==='payco';
   /* B2C 기본 CB (3마력 이하 7만 / 4마력 이상 10만) — B2C 엑셀 공지 · PAYCO 결제는 캐시백 미지급 */
@@ -582,7 +601,7 @@ function condHtml(c,compact){var h='';
       if(S.type==='gj'||S.boyOn)h+=chipsHtml('cBoy',[['lt34','집 34평 미만',won(D.boyang.lt34)],['ge34','집 34평 이상',won(D.boyang.ge34)]],S.boy,true);}}
   if(c&&c.kind!=='land')h+='<label class="sw"><input type="checkbox" id="cPre"'+(S.pre?' checked':'')+'> 선배관 시공 (실내기 1대당 '+man(c.pre||110000)+')</label>';
   if(!c||c.kind==='land')h+='<div class="hint">선배관 고르면 <b>선배관 작업비</b> 실내기 1대당 삼성 B2C 10만 · 그 외 11만이 더해져요</div>';
-  if(!c||c.brand!=='cr'){var rp=c?remotePart(c,false):{price:20000};h+='<div class="lbl">리모컨 추가 <small style="font-weight:500;color:var(--sub)">(세트는 1대 포함'+(rp?' · 대당 '+won(rp.price):'')+')</small></div><div class="step" id="cRem"><button data-d="-1">−</button><span>'+S.rem+'대</span><button data-d="1">+</button></div>';}
+  if(!c||c.brand!=='cr'){var q0=c&&c.kind==='land'?curQuote():null,rinf=!!(q0&&q0.R&&remInf({combo:q0.R}))||(S.mode!=='combo'&&c&&(c.sets.filter(function(x){return x.code===S.set;})[0]||{}).line&&/인피니/.test((c.sets.filter(function(x){return x.code===S.set;})[0]||{}).line)),rp=c?remotePart(c,rinf):{price:20000};h+='<div class="lbl">리모컨 추가 <small style="font-weight:500;color:var(--sub)">(세트는 1대 포함'+(rp?' · 대당 '+won(rp.price):'')+')</small></div><div class="step" id="cRem"><button data-d="-1">−</button><span>'+S.rem+'대</span><button data-d="1">+</button></div>';}
   return h;}
 function payHtml(){var h='<div class="lbl">결제 수단 <small style="font-weight:500;color:var(--sub)">(삼성 일시불 다품목 계산기와 같은 12월 카드 · PAYCO 표)</small></div>'+chipsHtml('cPay',PAYS.map(function(p){var off=p[0]==='payco'&&!live(LD.payco);return [p[0],p[1],p[0]==='payco'?(live(LD.payco)?'~'+LD.payco.end.slice(5).replace('-','/')+' · 캐시백 X':'기간 아님'):'금액대별 캐시백',off];}),S.pay);
   if(S.pay==='samsung')h+='<label class="sw"><input type="checkbox" id="cLite"'+(S.lite?' checked':'')+'> 라이트 할부 이용 (500만↑ 6만 · 1,500만↑ 구간 조건)</label><label class="sw"><input type="checkbox" id="cNew"'+(S.nw?' checked':'')+'> 삼성카드 신규 발급 (+5만)</label>';
