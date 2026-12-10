@@ -95,6 +95,27 @@ aside.sticky{position:sticky;top:76px}
 .big b{font-size:28px;letter-spacing:-1px;color:var(--pri-d)}
 .big span{font-size:13px;font-weight:700;color:var(--pri-d)}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.subcmp{margin-top:14px;border:1.5px solid #c7d2fe;background:#f5f7ff;border-radius:14px;padding:12px 12px 10px}
+.subcmp .sc-h{font-weight:800;font-size:15px;color:#1428a0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.subcmp .sc-h small{font-weight:600;font-size:11.5px;color:#64748b}
+.subcmp .sc-m{display:flex;gap:10px;align-items:center;margin:8px 0}
+.subcmp .sc-m b{font-size:14px}.subcmp .sc-m small{display:block;color:#64748b;font-size:12px;line-height:1.4}
+.scimg{width:56px;height:56px;border-radius:10px;background:#fff;object-fit:contain;flex:none;border:1px solid #e5e8eb}
+.subcmp .chips{margin:4px 0 2px}.subcmp .chip{padding:6px 10px;font-size:12.5px}
+.subcmp .sc-r{display:flex;justify-content:space-between;gap:8px;padding:6px 0;font-size:14px;border-bottom:1px dashed #dbe1f5}
+.subcmp .sc-r b{white-space:nowrap}
+.subcmp .sc-vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.subcmp .sc-vs div{background:#fff;border-radius:12px;padding:10px;text-align:center;border:1px solid #e5e8eb}
+.subcmp .sc-vs small{display:block;font-size:12px;color:#64748b;font-weight:700}
+.subcmp .sc-vs b{font-size:18px;letter-spacing:-.5px}
+.subcmp .sc-d{margin-top:8px;font-size:13.5px;font-weight:800;text-align:center}
+.subcmp .sc-n{margin-top:6px;font-size:11.5px;color:#64748b;line-height:1.5}
+.subcmp table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.subcmp td,.subcmp th{padding:5px 3px;border-bottom:1px solid #e5e8eb;text-align:right}.subcmp td:first-child,.subcmp th:first-child{text-align:left}
+.subcmp tr.on td{background:#e0e7ff;font-weight:800}
+.set .sth{float:right;width:40px;height:40px;border-radius:8px;object-fit:contain;background:#fff;margin:0 0 4px 6px}
+.caponly{display:none!important}.cap-mode .caponly{display:flex!important}.cap-mode .nocap,.cap-mode .btns,.cap-mode details{display:none!important}
+.cap-foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#64748b;margin-top:12px;border-top:1px solid #e5e8eb;padding-top:8px}
+.pq .subt td:first-child{text-align:left}.pq .subt tr.on td{font-weight:800;background:#eef2ff}
 .btn{border:0;border-radius:12px;padding:12px;font-weight:800;cursor:pointer;background:#F2F4F6;color:#333D4B;font-size:14px}
 .btn.pri{background:var(--pri);color:#fff}
 .parts{margin-top:10px;font-size:12.5px;color:#4E5968}
@@ -216,7 +237,8 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 
 <script>
 (function(){var day=new Date().toISOString().slice(0,10);
-document.write('<script src="data/sac.js?d='+day+'&t='+Date.now()+'"><\/script><script src="data/lump.js?d='+day+'&t='+Date.now()+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
+var kst=new Date(Date.now()+9*36e5).toISOString().slice(0,10),nx=kst>='2026-12-01'||/[?&]price=next/.test(location.search);/* 삼성 구독 단가표: 구독 계산기와 같은 파일 · 같은 날짜 규칙 */
+document.write('<script src="data/'+(nx?'price-2612.js':'price.js')+'?d='+day+'"><\/script><script src="data/sac.js?d='+day+'&t='+Date.now()+'"><\/script><script src="data/lump.js?d='+day+'&t='+Date.now()+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
 </script>
 <script>
 (function(){
@@ -372,6 +394,62 @@ function quote(o){o=Object.assign({},o,{set:o.set&&typeof o.set==='object'?o.set
   var ben=B.reduce(function(a,x){return a+x.a;},0);
   return {c:c,L:L,B:B,W:W,pay:pay,ben:ben,fin:pay-ben,hp:hp,rooms:rooms,src:src,o:o};}
 
+/* ================= 🔁 삼성 구독 비교 (동욱 12/10: "구독에 시스템에어컨 있으니 구독 vs 일시불 비교 · 사진 · 인쇄 · 캡처") =================
+   구독 단가 = 삼성 구독 계산기와 같은 단가표 파일 (data/price-2612.js · 관리자 업로드분이 이 기기에 있으면 그것)
+   붙이는 법 (동욱 12/10 "모델명은 달라도 마력 · 배관 · 실내기 수로"):
+     1) 모델 코드가 같으면 그대로 (B2C 직배 코드 = 구독 코드)
+     2) 아니면 구독 모델 코드에서 읽은 라인(AJ 일반 · AN 인피니티 · AN..U UV · AS 스타일업) · 마력 · 배관(B 다 · C 단) · 실내기 수 · 평 합(P숫자)이 모두 같은 '기본' 구독 모델
+        (에어콤보 L/R · 코드 끝 CSY/ISY 같은 변형은 일부러 안 붙임)
+   마력 읽기: 코드 3~4번째 숫자 18 · 20 = 2.5마력, 23 = 3, 30 = 4, 40 = 5, 50 = 6 (B2C DVM-H 엑셀의 모델코드 ↔ 마력 칸과 같음) */
+var SUBD=(function(){var o=lsGet('ovr_price');return o&&o.x&&o.x.data&&o.x.data.models?o.x.data:window.SUB_DATA;})();
+var SUB_HP={'18':2.5,'20':2.5,'23':3,'30':4,'40':5,'50':6},SUBX=null;
+function subIdx(){if(SUBX)return SUBX;SUBX={by:{},std:[]};var d=SUBD;if(!d||!d.models)return SUBX;
+  d.models.forEach(function(m){var x=/^(A[JNS])(\d\d)([ABC])([SLR])([STXU])(\d)P(\d\d)([SCI])S([YZ])$/.exec(m[0]);if(!x)return;
+    var r={code:m[0],line:x[1]==='AJ'?'일반':x[1]==='AS'?'스타일업':x[5]==='U'?'UV':'인피니티',pipe:x[3]==='B'?'다':x[3]==='C'?'단':'',hp:SUB_HP[x[2]]||0,rooms:+x[6],psum:+x[7],rows:m[3],sub:d.subs[m[2]]};
+    r.std=x[4]==='S'&&x[8]==='S';SUBX.by[r.code]=r;if(r.std&&r.pipe&&r.hp)SUBX.std.push(r);});return SUBX;}
+function lineKey(l){l=String(l||'일반');return /UV/.test(l)?'UV':/인피니/.test(l)?'인피니티':/스타일/.test(l)?'스타일업':'일반';}
+function sum_(a){return a.reduce(function(x,y){return x+(+y||0);},0);}
+/* 견적 → 붙는 구독 모델 {r, exact, spec} 또는 null */
+function subMatch(q){if(!q||q.err||q.c.brand!=='ss')return null;var X=subIdx(),s=q.o.set;
+  if(s&&X.by[s.code])return {r:X.by[s.code],exact:true};
+  var pipe=s?s.pipe:(q.cbo?q.cbo.pipe:S.cb.pipe),combo=s?s.combo:(q.cbo?q.cbo.combo:S.cb.rooms.map(function(r){return r.py;})),line=lineKey(s?s.line:(q.cbo?'일반':S.cb.line));
+  var sp={line:line,pipe:pipe,hp:q.hp,rooms:q.rooms,psum:sum_(combo)};
+  var r=X.std.filter(function(m){return m.line===sp.line&&m.pipe===sp.pipe&&m.hp===sp.hp&&m.rooms===sp.rooms&&m.psum===sp.psum;})[0];
+  return r?{r:r,exact:false,spec:sp}:null;}
+function careName(t){var n=String((SUBD.types||[])[t]||'');return n.replace(/주기$/,'');}
+function subRow(r){var rows=r.rows,y=+S.sy||rows[0][0],t=S.st==null?rows[0][1]:+S.st;
+  var x=rows.filter(function(a){return a[0]===y&&a[1]===t;})[0]||rows.filter(function(a){return a[0]===y;})[0]||rows[0];return x;}
+function subCalc(q){var M=subMatch(q);if(!M)return null;var x=subRow(M.r),mon=x[2],n=x[0]*12,tot=mon*n;
+  return {M:M,y:x[0],t:x[1],mon:mon,n:n,tot:tot,diff:tot-q.fin};}
+function subSpecTxt(r){return (r.line!=='일반'?r.line+' · ':'')+r.hp+'마력 · '+r.rooms+'실 · '+(r.pipe==='단'?'단배관':'다배관')+' · 평 합 '+r.psum;}
+function subHtml(q){var sc=subCalc(q);if(!sc)return q.c.brand==='ss'?'<div class="subcmp nocap"><div class="sc-h">🔁 삼성 구독 비교</div><div class="sc-n">이 구성과 마력 · 배관 · 실내기 수 · 평 합이 같은 구독 모델이 구독 단가표에 없어요.</div></div>':'';
+  var r=sc.M.r,ys=[],h='<div class="subcmp"><div class="sc-h"><span>🔁 삼성 구독으로 하면?</span><small>구독 계산기 단가표</small></div>';
+  h+='<div class="sc-m"><img class="scimg" data-sc="'+esc(r.code)+'" alt=""><div><b>'+esc(r.code)+'</b><small>'+(sc.M.exact?'✅ 같은 모델 코드':'🔗 같은 사양으로 붙임 · '+esc(subSpecTxt(r)))+'</small><small>'+esc(String(r.sub||'').replace(/^에어컨\|/,''))+'</small></div></div>';
+  r.rows.forEach(function(a){if(ys.indexOf(a[0])<0)ys.push(a[0]);});
+  h+='<div class="nocap"><div class="chips" data-sub="y">'+ys.map(function(y){return '<button class="chip sm'+(y===sc.y?' on':'')+'" data-sy="'+y+'">'+y+'년</button>';}).join('')+'</div>';
+  h+='<div class="chips" data-sub="t">'+r.rows.filter(function(a){return a[0]===sc.y;}).map(function(a){return '<button class="chip sm'+(a[1]===sc.t?' on':'')+'" data-st="'+a[1]+'">'+esc(careName(a[1]))+'</button>';}).join('')+'</div></div>';
+  h+='<div class="sc-r caponly"><span>계약 조건</span><b>'+sc.y+'년 · '+esc(careName(sc.t))+'</b></div>';
+  h+='<div class="sc-r"><span>월 구독료 <small style="color:#64748b">('+sc.y+'년 · '+esc(careName(sc.t))+')</small></span><b>'+won(sc.mon)+'</b></div>';
+  h+='<div class="sc-r"><span>× '+sc.n+'개월 = 총 구독료</span><b>'+won(sc.tot)+'</b></div>';
+  h+='<div class="sc-vs"><div><small>🧾 일시불 실 부담</small><b>'+won(q.fin)+'</b></div><div><small>🔁 구독 '+sc.y+'년 총액</small><b>'+won(sc.tot)+'</b></div></div>';
+  h+='<div class="sc-d" style="color:'+(sc.diff>0?'#b45309':'#15803d')+'">'+(sc.diff>0?'구독 총액이 일시불보다 '+won(sc.diff)+' 많아요':sc.diff<0?'구독 총액이 일시불보다 '+won(-sc.diff)+' 적어요':'구독 총액과 일시불이 같아요')+'</div>';
+  h+='<details class="nocap"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;margin-top:8px">기간 · 케어별 전체 보기</summary><table><tr><th>기간 · 케어</th><th>월</th><th>총액</th><th>일시불 대비</th></tr>'+r.rows.map(function(a){var t=a[2]*a[0]*12,d=t-q.fin;return '<tr class="'+(a[0]===sc.y&&a[1]===sc.t?'on':'')+'"><td>'+a[0]+'년 · '+esc(careName(a[1]))+'</td><td>'+won(a[2])+'</td><td>'+won(t)+'</td><td>'+(d>0?'+':'−')+won(Math.abs(d))+'</td></tr>';}).join('')+'</table></details>';
+  h+='<div class="sc-n">· 구독료는 제휴카드 할인 · 추가 판촉 전 기본 월 금액이에요 (삼성 구독 계산기에서 확인).<br>· 일시불 실 부담은 위 견적(설치 · 캐시백 포함) 그대로예요.'+(sc.M.exact?'':'<br>· 모델 코드가 달라 사양으로 붙였어요. 계약 전 구독 모델 구성을 꼭 확인하세요.')+'</div></div>';
+  return h;}
+/* 📷 사진: 삼성닷컴 검색 (삼성 구독 계산기와 같은 주소) · 하루 동안 이 기기에 기억 */
+var SS_SEARCH='https:\/\/sribsrch.ecom.samsung.com/estoresearch-api/v1/scom/sec/search';
+var SIMG=(function(){var d=todayStr(),c=lsGet('sacImg');return c&&c.d===d&&c.m?c:{d:d,m:{}};})(),SIMGP={};
+function subImg(code){if(SIMG.m[code]!=null)return Promise.resolve(SIMG.m[code]);
+  var ic=lsGet('ssInfo');if(ic&&ic.m&&ic.m[code]&&ic.m[code].img)return Promise.resolve(ic.m[code].img);
+  if(SIMGP[code])return SIMGP[code];
+  var body='clientCode=b2c&storeID=1&countryCode=sec&startIndex=0&requestCount=30&clientName=scom&projection='+encodeURIComponent('["*"]')+'&keyword='+encodeURIComponent(code)+'&siteCd=sec&version=v2&firstSearchYN=true';
+  return SIMGP[code]=fetch(SS_SEARCH,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body}).then(function(r){return r.json();}).then(function(j){
+      var rs=(j&&j.searchResults)||[],x=null;rs.forEach(function(a){if(!x&&(String(a.modelCode||'').toUpperCase()===code||String(a.id||'').toUpperCase()===code))x=a;});
+      var im=x&&x.images||{},u=(im.largeImage&&im.largeImage.url)||im.laImage||(im.smallImage&&im.smallImage.url)||im.smImage||'';
+      SIMG.m[code]=u;lsPut('sacImg',SIMG);return u;},function(){delete SIMGP[code];return '';});}
+function fillImgs(){Array.prototype.forEach.call(document.querySelectorAll('img[data-sc]:not([src])'),function(im){var code=im.dataset.sc;
+  subImg(code).then(function(u){if(u){im.onerror=function(){im.style.visibility='hidden';};im.src=u;}else im.style.visibility='hidden';});});}
+
 /* ================= 상태 ================= */
 var S=lsGet('sacS')||{};if(S.v==='c')S.v='a';
 S=Object.assign({v:'a',pre:false,br:'ss',ch:'ss_land',mode:'set',set:null,type:'bgj',dobae:true,boy:'lt34',boyOn:false,rem:0,pay:'lotte',lite:false,nw:false,pipe:'all',
@@ -411,29 +489,42 @@ function sumHtml(q,opt){opt=opt||{};if(!q)return '<div class="card qsum"><h2>견
   h+='<div class="ln tot"><span>결제 금액</span><span>'+won(q.pay)+'</span></div>';
   q.B.forEach(function(x){h+='<div class="ln minus"><span>'+esc(x.t)+'</span><span>'+(x.a?'−'+won(x.a):'0원')+'</span></div>';});
   h+='<div class="big"><span>고객 실 부담<br><small style="font-weight:600">결제 금액 − 캐시백 · 할인</small></span><b>'+won(q.fin)+'</b></div>';
+  h+=subHtml(q);
   if(!q.o.set&&s.set)h+='<div class="good">💡 같은 구성 세트 '+esc(s.set.code)+' = 상품가 '+won(s.set.price)+' (개별 합보다 '+won(s.total-s.set.price)+' 쌈) · 세트로 등록하세요</div>';
   if(!q.o.set){h+='<details class="fold parts" open><summary>구성품 '+s.parts.length+'줄</summary><table>'+s.parts.map(function(p){return '<tr><td>'+esc(p.name)+'<br><small style="color:var(--sub)">'+esc(p.code)+(p.qty>1?' × '+p.qty:'')+'</small></td><td>'+won(p.price*p.qty)+'</td></tr>';}).join('')+'</table></details>';}
   else if(s.parts&&s.parts.length)h+='<details class="fold parts"><summary>세트 구성 (참고 시트)</summary><table>'+s.parts.map(function(p){return '<tr><td>'+esc(p[2])+'</td><td>'+esc(p[0])+(p[1]>1?' × '+p[1]:'')+'</td></tr>';}).join('')+'</table></details>';
   q.W.forEach(function(w){h+='<div class="warn">'+esc(w)+'</div>';});
   if(c.id==='cr_land')h+='<div class="hint">🏆 캐리어 멀티S 판매 시상금 10만 (직원 · 설치완료 기준 익월 급여일)</div>';
-  h+='<div class="btns">'+(c.brand==='ss'?'<button class="btn addfee" data-act="addfee">🔧 추가설치비표 보기<small>삼성 가정용 무풍 · 실외기 받침대 · 배관 · 타공 · 철거 등</small></button>':'')+'<button class="btn pri" data-act="print">🖨 견적 인쇄</button><button class="btn" data-act="copy">견적 복사</button></div></div>';
+  h+='<div class="btns">'+(c.brand==='ss'?'<button class="btn addfee" data-act="addfee">🔧 추가설치비표 보기<small>삼성 가정용 무풍 · 실외기 받침대 · 배관 · 타공 · 철거 등</small></button>':'')+'<button class="btn pri" data-act="print">🖨 견적 인쇄</button><button class="btn" data-act="cap">📸 견적 캡처</button><button class="btn" data-act="copy" style="grid-column:1/-1">견적 복사</button></div></div>';
   return h;}
 function notesHtml(c){return '<details class="fold"><summary>📋 '+esc(chName(c))+' 운영 안내 (엑셀 원문)</summary><div class="notes">'+c.notes.map(esc).join('\n\n')+'\n\n<small>출처: '+esc(c.file)+'</small></div></details>';}
 function quoteText(q){var s=q.src,t='[시스템에어컨 견적] '+chName(q.c)+'\n'+(q.o.set?setTitle(s)+' · '+setCombo(s)+' ('+s.code+')':'개별 조합 '+s.rooms+'실 · 조합율 '+Math.round(s.out.ratio*1000)/10+'%')+'\n';
-  q.L.forEach(function(x){t+='- '+x.t+': '+won(x.a)+'\n';});t+='결제 금액: '+won(q.pay)+'\n';q.B.forEach(function(x){if(x.a)t+='- '+x.t+': −'+won(x.a)+'\n';});t+='고객 실 부담: '+won(q.fin)+'\n';return t;}
+  q.L.forEach(function(x){t+='- '+x.t+': '+won(x.a)+'\n';});t+='결제 금액: '+won(q.pay)+'\n';q.B.forEach(function(x){if(x.a)t+='- '+x.t+': −'+won(x.a)+'\n';});t+='고객 실 부담: '+won(q.fin)+'\n';
+  var sc=subCalc(q);if(sc)t+='\n[삼성 구독 비교] '+sc.M.r.code+(sc.M.exact?'':' (같은 사양)')+'\n- 월 구독료 '+won(sc.mon)+' ('+sc.y+'년 · '+careName(sc.t)+') × '+sc.n+'개월 = '+won(sc.tot)+'\n- 일시불 실 부담 '+won(q.fin)+' → 구독이 '+(sc.diff>=0?won(sc.diff)+' 많음':won(-sc.diff)+' 적음')+'\n';return t;}
 function addFeeOpen(){var m=$('#afPop');m.classList.add('on');document.body.style.overflow='hidden';try{history.pushState({af:1},'');}catch(e){}}
 function addFeeClose(){var m=$('#afPop');if(!m.classList.contains('on'))return;m.classList.remove('on');document.body.style.overflow='';}
 $('#afPop').onclick=function(e){if(e.target.closest('[data-x]')||e.target.id==='afPop'){addFeeClose();try{if(history.state&&history.state.af)history.back();}catch(x){}}
   var im=e.target.closest('.af-img');if(im)im.classList.toggle('zoom');};
 window.addEventListener('popstate',addFeeClose);
-function doAct(act,q){if(act==='addfee'){addFeeOpen();return;}if(!q||q.err){toast('견적을 먼저 만들어 주세요');return;}
+/* 📸 견적 캡처: 오른쪽 견적 카드(구독 비교 포함)를 이미지로 · 버튼 · 고르는 칩은 빼고 고른 조건만 */
+function sacCap(box){var el=box&&box.querySelector('.qsum');if(!el||typeof capLib!=='function'){toast('캡처를 못 했어요');return;}
+  var me=PG.meGet(),dt=new Date(),ds=dt.getFullYear()+'.'+(dt.getMonth()+1)+'.'+dt.getDate();toast('견적 이미지 만드는 중…');
+  capLib().then(function(){return html2canvas(el,{scale:Math.min(3,Math.max(2,1000/el.offsetWidth)),backgroundColor:'#ffffff',useCORS:true,logging:false,imageTimeout:4000,
+    onclone:function(doc){var c=doc.querySelector('.qsum');if(!c)return;c.classList.add('cap-mode');c.style.position='static';
+      Array.prototype.forEach.call(c.querySelectorAll('img'),function(im){if(!im.complete||!im.naturalWidth){var sp=doc.createElement('span');sp.className='scimg';sp.style.cssText='display:flex;align-items:center;justify-content:center;font-size:24px';sp.textContent='❄️';im.replaceWith(sp);}});
+      var f=doc.createElement('div');f.className='cap-foot';f.innerHTML='<span>전자랜드'+(me&&me.br?' '+esc(String(me.br).replace(/^전자랜드\s*/,'')):'')+(EMP?' · 담당 '+esc(EMP):'')+' · '+ds+' 견적</span><span>※ 참고용 · 최종 금액은 계약 시 확인</span>';c.appendChild(f);}});})
+  .then(function(cv){capSave(cv);},function(){toast('캡처를 못 했어요 · 견적 인쇄를 써 주세요');});}
+function doAct(act,q,box){if(act==='addfee'){addFeeOpen();return;}if(!q||q.err){toast('견적을 먼저 만들어 주세요');return;}
+  if(act==='cap'){sacCap(box);return;}
   if(act==='copy'){var t=quoteText(q);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('견적을 복사했어요');},function(){toast('복사가 안 됐어요');});}
   if(act==='print'){var me=PG.meGet(),s=q.src,h='<div class="pq"><h1>시스템에어컨 견적서</h1><div class="s">'+esc(todayStr())+' · 전자랜드'+(me&&me.br?' '+esc(String(me.br).replace(/^전자랜드\s*/,'')):'')+(me&&me.name?' · 담당 '+esc(me.name):'')+'</div>';
     h+='<table><tr><th style="text-align:left">구분</th><th>내용</th></tr><tr><td>브랜드 · 방식</td><td>'+esc(chName(q.c))+'</td></tr><tr><td>제품</td><td>'+esc(q.o.set?setTitle(s)+' · '+setCombo(s)+' ('+s.code+')':'개별 조합 '+s.rooms+'실')+'</td></tr></table><table>';
     q.L.forEach(function(x){h+='<tr><td>'+esc(x.t)+'</td><td>'+won(x.a)+'</td></tr>';});h+='<tr class="fin"><td>결제 금액</td><td>'+won(q.pay)+'</td></tr>';
     q.B.forEach(function(x){if(x.a)h+='<tr><td>'+esc(x.t)+'</td><td>−'+won(x.a)+'</td></tr>';});h+='<tr class="fin"><td>고객 실 부담 (예상)</td><td>'+won(q.fin)+'</td></tr></table>';
     if(!q.o.set)h+='<table>'+s.parts.map(function(p){return '<tr><td>'+esc(p.name)+' ('+esc(p.code)+')</td><td>'+p.qty+'개</td></tr>';}).join('')+'</table>';
-    h+='<div class="nt">· 현장 · 고객 요청에 따라 추가 설치비(배관 연장 · 보양 · 도배 등)가 생길 수 있어요.\n· 캐시백 · 할인은 결제 조건 · 행사 기간에 따라 달라질 수 있어요. 계약 전 꼭 확인하세요.</div></div>';
+    var sc=subCalc(q);if(sc){var r=sc.M.r;h+='<h3 style="margin:14px 0 4px;font-size:15px">🔁 삼성 구독과 비교</h3><table><tr><td>구독 모델</td><td>'+esc(r.code)+(sc.M.exact?'':' (같은 사양: '+esc(subSpecTxt(r))+')')+'</td></tr><tr><td>선택 조건</td><td>'+sc.y+'년 · '+esc(careName(sc.t))+' · 월 '+won(sc.mon)+'</td></tr><tr class="fin"><td>일시불 실 부담</td><td>'+won(q.fin)+'</td></tr><tr class="fin"><td>구독 '+sc.y+'년 총액 (월 '+won(sc.mon)+' × '+sc.n+'개월)</td><td>'+won(sc.tot)+'</td></tr><tr><td>차이</td><td>'+(sc.diff>=0?'구독이 '+won(sc.diff)+' 많음':'구독이 '+won(-sc.diff)+' 적음')+'</td></tr></table>';
+      h+='<table class="subt"><tr><th style="text-align:left">기간 · 케어</th><th>월 구독료</th><th>총액</th><th>일시불 대비</th></tr>'+r.rows.map(function(a){var t=a[2]*a[0]*12,d=t-q.fin;return '<tr class="'+(a[0]===sc.y&&a[1]===sc.t?'on':'')+'"><td>'+a[0]+'년 · '+esc(careName(a[1]))+'</td><td>'+won(a[2])+'</td><td>'+won(t)+'</td><td>'+(d>=0?'+':'−')+won(Math.abs(d))+'</td></tr>';}).join('')+'</table>';}
+    h+='<div class="nt">'+(sc?'· 구독료는 제휴카드 할인 · 추가 판촉 전 기본 월 금액이에요.\n':'')+'· 현장 · 고객 요청에 따라 추가 설치비(배관 연장 · 보양 · 도배 등)가 생길 수 있어요.\n· 캐시백 · 할인은 결제 조건 · 행사 기간에 따라 달라질 수 있어요. 계약 전 꼭 확인하세요.</div></div>';
     $('#printArea').innerHTML=h;setTimeout(function(){window.print();},50);}}
 
 /* ================= 견적 만들기 (A 단계형 · 동욱 12/10 선택) ================= */
@@ -446,7 +537,8 @@ function viewA(){var c=curCh(),br=S.br,h='<div class="wrap"><main>';
   if(S.mode==='combo'&&c.kind==='land')h+=comboHtml(c);
   else{h+='<div class="chips" id="aPipe" style="margin-bottom:10px">'+[['all','전체'],['다','다배관'],['단','단배관']].map(function(x){return '<button class="chip sm'+(S.pipe===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div class="sets" id="aSets">';
     c.sets.filter(function(s){return S.pipe==='all'||s.pipe===S.pipe;}).forEach(function(s){var q=quote(Object.assign({},S,{ch:c.id,set:s,rem:0}));
-      h+='<button class="set'+(S.set===s.code?' on':'')+'" data-code="'+esc(s.code)+'"><div class="t">'+esc(setTitle(s))+(s.main?'<span class="tag m">주력</span>':'')+(lineOf(s)?'<span class="tag i">'+esc(s.line)+'</span>':'')+(s.extra?'<span class="tag e">추가</span>':'')+'</div><div class="c">'+esc(setCombo(s))+' · '+esc(s.code)+'</div><div class="p">'+won(q.fin)+' <small>실 부담</small></div><div class="c">'+(c.kind==='land'?'상품 '+man(s.price)+' + 설치 · 도배':'설치 포함 '+man(s.price))+'</div></button>';});
+      var sm=c.brand==='ss'?subMatch(q):null;
+      h+='<button class="set'+(S.set===s.code?' on':'')+'" data-code="'+esc(s.code)+'">'+(sm?'<img class="sth" data-sc="'+esc(sm.r.code)+'" alt="">':'')+'<div class="t">'+esc(setTitle(s))+(s.main?'<span class="tag m">주력</span>':'')+(lineOf(s)?'<span class="tag i">'+esc(s.line)+'</span>':'')+(s.extra?'<span class="tag e">추가</span>':'')+'</div><div class="c">'+esc(setCombo(s))+' · '+esc(s.code)+'</div><div class="p">'+won(q.fin)+' <small>실 부담</small></div><div class="c">'+(c.kind==='land'?'상품 '+man(s.price)+' + 설치 · 도배':'설치 포함 '+man(s.price))+'</div></button>';});
     h+='</div>';}
   h+='</section>';
   h+='<section class="card"><h2><span class="num">3</span>설치 조건</h2>'+(c.kind==='land'?condHtml(c):'<div class="hint">'+(c.kind==='direct'?'직배 판매가에 기본설치비 + 도배비가 들어 있어요. 추가설치비는 삼성 추가설치비 조견표(게시판)를 확인하세요.':'턴키 제안가 = 기본설치비 + 부분도배비 포함 (비거주 기준). 보양 · 도배 · 추가 설치비는 랜드물류 기준과 달라요 — MD 문의.')+'</div>'+condHtml({brand:c.brand,kind:'x',remote:c.remote,parts:[],pre:preRate(c)}))+'</section>';
@@ -483,7 +575,9 @@ function bindCombo(c,after){var el=document.getElementById('kRooms');if(!el)retu
   on('kAdd',function(){o.rooms.push({py:6});o.hp=0;});
   el.onchange=function(e){var t=e.target;if(t.dataset.i!=null)o.rooms[+t.dataset.i].py=+t.value;if(t.dataset.air!=null)o.rooms[+t.dataset.air].air=t.checked;if(t.dataset.opt!=null)o.rooms[+t.dataset.opt].opt=t.value;o.hp=0;rr();};
   el.onclick=function(e){var b=e.target.closest('[data-del]');if(b){o.rooms.splice(+b.dataset.del,1);o.hp=0;rr();}};}
-function bindSum(sel,getQ){var el=$(sel);if(!el)return;el.onclick=function(e){var b=e.target.closest('[data-act]');if(b)doAct(b.dataset.act,getQ());};
+function bindSum(sel,getQ){var el=$(sel);if(!el)return;el.onclick=function(e){var y=e.target.closest('[data-sy]'),t=e.target.closest('[data-st]');
+    if(y){S.sy=+y.dataset.sy;S.st=null;var sc=subCalc(getQ());if(sc)S.st=sc.t;save();render();return;}if(t){S.st=+t.dataset.st;save();render();return;}
+    var b=e.target.closest('[data-act]');if(b)doAct(b.dataset.act,getQ(),el);};
   var q=getQ();$('#barVal').textContent=q&&!q.err?won(q.fin):'-';$('#barCap').textContent=q&&!q.err?'고객 실 부담 · 결제 '+won(q.pay):'세트를 골라 주세요';$('#barBtn').onclick=function(){el.scrollIntoView({behavior:'smooth'});};}
 
 /* ================= 방식 비교표 탭 (B) ================= */
@@ -530,11 +624,11 @@ function bQuote(){if(!S.bsel)return null;var r=B_ROWS[S.bsel.k];if(!r)return nul
 
 
 function render(){Array.prototype.forEach.call(document.querySelectorAll('#vbar button'),function(b){b.classList.toggle('on',b.dataset.v===S.v);});
-  var y=scrollY;(S.v==='b'?viewB:viewA)();window.scrollTo(0,y);}
+  var y=scrollY;(S.v==='b'?viewB:viewA)();window.scrollTo(0,y);fillImgs();}
 $('#vbar').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.v=b.dataset.v;save();render();};
 if(!S.set){var f=curCh().sets.filter(function(s){return s.main;})[0]||curCh().sets[0];S.set=f&&f.code;}
 render();
-window.SACX={D:D,CH:CH,quote:quote,buildCombo:buildCombo,instAmt:instAmt,S:S};
+window.SACX={subMatch:subMatch,subCalc:subCalc,subIdx:subIdx,D:D,CH:CH,quote:quote,buildCombo:buildCombo,instAmt:instAmt,S:S};
 })();
 </script>
 </body>
