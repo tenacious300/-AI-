@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """시스템에어컨 주말 판촉 엑셀 → test/data/sac-promo.js
 
-  python3 tools/sac_promo_build.py <엑셀.xlsx> [시작 YYYY-MM-DD] [끝 YYYY-MM-DD]
+  python3 tools/sac_promo_build.py <엑셀.xlsx> [시작 YYYY-MM-DD] [끝 YYYY-MM-DD] [미리 보이기 시작 YYYY-MM-DD]
 
 읽는 시트 (영업2본부 '입주대관 시스템에어컨 판가' 양식, 2026-12 2주차 기준):
   - 통합단가표1-1 : 4마력 4실 · 5마력 5실 × 다/단 × (B2C 메이커배송 세트 · B2C 물류 인피니티/일반 · B2B 인피니티/일반)
@@ -97,6 +97,7 @@ def main():
     wb = openpyxl.load_workbook(sys.argv[1], data_only=True)
     start = sys.argv[2] if len(sys.argv) > 2 else '2026-12-11'
     end = sys.argv[3] if len(sys.argv) > 3 else '2026-12-13'
+    opn = sys.argv[4] if len(sys.argv) > 4 else start   # 동욱 12/10 "오늘부터 보이게" → 엑셀 기간보다 먼저 열 수 있음
     warn = []
     rows = read_main(wb['통합단가표1-1'], warn)
     for name, ch in [('삼성B2C(다)', 'ss_b2c_l'), ('삼성B2B(다)', 'ss_land'), ('삼성B2C(단)', 'ss_b2c_l'), ('삼성B2B(단)', 'ss_land')]:
@@ -117,7 +118,7 @@ def main():
             if x[k] is not None and calc != x[k]:  # 엑셀 오타 → 계산값으로 고침 (동욱 12/10 "응 수정해줘")
                 warn.append('%s %s %s %s %s마력 %s: 판매가−캐시백−금액대별−%s = %s 인데 엑셀 %s → 계산값으로 고침' % (x['src'], x['ch'], x['line'], x['pipe'], x['hp'], k, m, calc, x[k]))
                 x[k] = calc
-    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, m30=384000, m70=576000,
+    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, open=opn, m30=384000, m70=576000,
                 file=os.path.basename(sys.argv[1]), rows=rows)
     js = ('/* 시스템에어컨 주말 판촉 — tools/sac_promo_build.py 가 엑셀에서 만든 파일 (손으로 고치지 말고 엑셀로 다시 만들기)\n'
           '   판매가 = 비거주 기준 기본설치비 + 도배비 포함. rows 에 있는 줄(채널 · 배관 · 마력 · 실내기 구성 · 라인)에만 적용. */\n'

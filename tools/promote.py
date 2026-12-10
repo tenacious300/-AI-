@@ -18,7 +18,7 @@ PAGES = ['index.html', 'lg.html', 'cuckoo.html', 'coway.html', 'sac.html']
 FILES = ['common.js', 'qnote.js', 'admin.js', 'mcode.js', 'lcode.js', 'ck-parse.js', 'lump-parse.js', 'lg-parse.js', 'config.js', 'ss-cond.js', 'ss-cancel.js', 'lg-lump.js', 'ck-entry.js', 'data/ck-img2.js',
          'data/price.js', 'data/price-2612.js', 'data/promo.js', 'data/lg.js', 'data/lg-img.js',
          'data/ck.js', 'data/ck-img.js', 'data/ck-multi.js', 'data/ss-rank.js', 'data/lg-rank.js', 'data/lump.js', 'data/lg-lump.js', 'data/lg-lump-img.js',
-         'data/cw.js', 'data/sac.js', 'data/ss-cards.js', 'data/sac-promo.js']
+         'data/cw.js', 'data/sac.js', 'data/ss-cards.js', 'data/sac-promo.js', 'top-extra.js']
 
 SW_PROD = "navigator.serviceWorker.register('sw.js').catch(function(){});"
 SW_TEST = "Promise.reject().catch(function(){});"
