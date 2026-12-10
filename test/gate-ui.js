@@ -1,0 +1,113 @@
+/* ✨ 입장(사번) 화면 새 디자인 — 시스템에어컨 로그인처럼 왼쪽(휴대폰은 위) 천천히 움직이는 제품 사진 + 오른쪽 사번 입력
+   화면 모양만 바꿔요: #gate 안의 입력칸 · 버튼 · PIN · 브랜드 고르기 등은 그대로 두고 (같은 id · 같은 동작) 감싸는 틀과 CSS만 더해요.
+   삼성(index) · LG · 쿠쿠 · 코웨이 페이지에서 #gate 바로 뒤에 불러와요. 사진은 저장소에 있는 파일만 씀 (외부 주소 안 씀). */
+(function(){
+var g=document.getElementById('gate');if(!g||g.getAttribute('data-gl'))return;g.setAttribute('data-gl','1');
+var box=g.querySelector('.gate-box');if(!box)return;
+var R=/\/test\//.test(location.pathname)?'../':'';
+/* 사진 목록: [파일, 브랜드, 이름, 'p'(실사 사진) | 없으면 제품 누끼] — 제품 사진이 생기면 여기만 늘리면 돼요 */
+var P=[
+  ['sacimg/ss-inf-1.jpg','SAMSUNG','무풍 시스템에어컨','p'],
+  ['cwimg/CHPI-7430N.webp','COWAY','아이콘 얼음정수기'],
+  ['cwimg/AP-1726J.webp','COWAY','노블 공기청정기'],
+  ['sacimg/lg-1.jpg','LG','휘센 시스템에어컨','p'],
+  ['cwimg/BA52-A.webp','COWAY','비데'],
+  ['cwimg/CHP-7220N.webp','COWAY','정수기'],
+  ['sacimg/ss-inf-2.jpg','SAMSUNG','인피니트 라인','p'],
+  ['cwimg/AD-2026C.webp','COWAY','제습기'],
+  ['cwimg/AP-2023K.webp','COWAY','공기청정기'],
+  ['sacimg/ss-gen-2.jpg','SAMSUNG','시스템에어컨','p'],
+  ['cwimg/CIP-31W.webp','COWAY','인덕션'],
+  ['cwimg/BAS51-A.webp','COWAY','비데']
+];
+var css='\
+#gate.gl{display:none;padding:0;background:#070b14;color:#fff;grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);align-items:stretch;justify-content:stretch;overflow:hidden}\
+#gate.gl.on{display:grid}\
+#gate .gl-pics{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 10px;min-height:0}\
+#gate .gl-col{display:flex;flex-direction:column;gap:10px;animation:glUp 70s linear infinite;will-change:transform}\
+#gate .gl-col.c2{animation-name:glDown;animation-duration:80s}\
+#gate .gl-col.c3{animation-duration:90s}\
+#gate .gl-col.c4{animation-name:glDown;animation-duration:75s}\
+@keyframes glUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}\
+@keyframes glDown{from{transform:translateY(-50%)}to{transform:translateY(0)}}\
+#gate .gl-t{position:relative;flex:none;margin:0;border-radius:18px;overflow:hidden;background:#fff;aspect-ratio:1/1}\
+#gate .gl-t img{width:100%;height:100%;object-fit:contain;display:block;padding:10% 14% 24%}\
+#gate .gl-t.p{background:#111827;aspect-ratio:3/4}\
+#gate .gl-t.p img{object-fit:cover;padding:0;animation:glZoom 18s ease-in-out infinite alternate}\
+@keyframes glZoom{from{transform:scale(1.03)}to{transform:scale(1.13)}}\
+#gate .gl-t figcaption{position:absolute;left:12px;right:12px;bottom:10px;font-size:12px;font-weight:700;color:#334155;letter-spacing:-.2px;line-height:1.3}\
+#gate .gl-t figcaption b{display:block;font-size:10px;letter-spacing:2px;font-weight:800;color:#94a3b8}\
+#gate .gl-t.p::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,20,0) 50%,rgba(7,11,20,.8))}\
+#gate .gl-t.p figcaption{z-index:1;color:rgba(255,255,255,.92)}#gate .gl-t.p figcaption b{color:rgba(255,255,255,.7)}\
+#gate .gl-pics::before,#gate .gl-pics::after{content:"";position:absolute;left:0;right:0;height:90px;z-index:2;pointer-events:none}\
+#gate .gl-pics::before{top:0;background:linear-gradient(#070b14,rgba(7,11,20,0))}\
+#gate .gl-pics::after{bottom:0;background:linear-gradient(rgba(7,11,20,0),#070b14)}\
+#gate .gl-side{position:relative;display:flex;align-items:center;justify-content:center;padding:32px;overflow-y:auto;\
+  background:radial-gradient(600px 420px at 85% 8%,rgba(59,130,246,.30),transparent 60%),radial-gradient(520px 380px at 8% 96%,rgba(20,184,166,.20),transparent 60%),#070b14}\
+#gate .gate-box{background:transparent;box-shadow:none;border-radius:0;padding:0;max-width:400px;width:100%;text-align:left;color:#fff;margin:auto 0;animation:glIn .7s cubic-bezier(.2,.8,.2,1) both}\
+@keyframes glIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}\
+#gate .gate-logo{display:none}\
+#gate .gl-kick{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:1.2px;color:#93c5fd;margin-bottom:12px}\
+#gate .gl-kick i{width:7px;height:7px;border-radius:50%;background:#60a5fa;box-shadow:0 0 0 4px rgba(96,165,250,.2)}\
+#gate .gate-box h2{margin:0;font-size:34px;line-height:1.18;font-weight:800;letter-spacing:-1px;color:#fff}\
+#gate .gate-box h2 em{font-style:normal;background:linear-gradient(90deg,#93c5fd,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}\
+#gate .gate-box>p{margin:10px 0 18px;color:rgba(255,255,255,.62);font-size:14.5px;line-height:1.6}\
+#gate .gate-box>p b{color:#fff}\
+#gate .gl-brands{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}\
+#gate .gl-brands span{font-size:11.5px;font-weight:800;letter-spacing:.6px;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:4px 9px;color:rgba(255,255,255,.8)}\
+#gate .gl-f{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:18px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}\
+#gate .gl-f input{width:100%;height:56px;min-height:56px;border-radius:14px;border:1.5px solid rgba(255,255,255,.16);background:rgba(7,11,20,.55);color:#fff;font-size:22px;font-weight:800;letter-spacing:5px;text-align:center;outline:0;transition:border-color .2s,box-shadow .2s}\
+#gate .gl-f input[type=checkbox]{width:auto;height:auto;min-height:0;accent-color:#3b82f6}\
+#gate .gl-f input::placeholder{color:rgba(255,255,255,.3);letter-spacing:1px;font-size:15px;font-weight:600}\
+#gate .gl-f input:focus{border-color:#60a5fa;box-shadow:0 0 0 4px rgba(96,165,250,.2)}\
+#gate .gl-f #pinNote{background:rgba(59,130,246,.14)!important;color:#bfdbfe!important}\
+#gate .gl-f #pinMsg,#gate .gl-f #pinBox>div{color:rgba(255,255,255,.65)!important}\
+#gate .gl-f .err{color:#fca5a5;font-weight:600}\
+#gate .gl-f .err span{color:#93c5fd!important}\
+#gate .gl-f .emp-warn{background:rgba(251,191,36,.1);color:#fcd34d;border:0}\
+#gate .gl-f .emp-chrome{background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);border:0}\
+#gate .gl-f .emp-chrome b{color:#fff}\
+#gate .brand-pick button{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);color:rgba(255,255,255,.75);border-radius:14px;transition:background .15s,border-color .15s,color .15s}\
+#gate .brand-pick button small{color:rgba(255,255,255,.5)}\
+#gate .brand-pick button:hover{background:rgba(255,255,255,.1)}\
+#gate .brand-pick button.on{color:#fff}#gate .brand-pick button.on small{color:rgba(255,255,255,.8)}\
+#gate .brand-pick button.on[data-b="ss"]{background:rgba(20,40,160,.55);border-color:#6d83ff}\
+#gate .brand-pick button.on[data-b="lg"]{background:rgba(165,0,52,.5);border-color:#ff5c8f}\
+#gate .brand-pick button.on[data-b="ck"]{background:rgba(200,16,46,.5);border-color:#ff6b80}\
+#gate .brand-pick button.on[data-b="cw"]{background:rgba(0,120,200,.5);border-color:#5cc2ff}\
+#gate .gl-f .btn.pri{height:54px;border:0;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-size:16.5px;font-weight:800;box-shadow:0 10px 30px rgba(59,130,246,.32);transition:transform .15s,filter .15s}\
+#gate .gl-f .btn.pri:hover{filter:brightness(1.08)}#gate .gl-f .btn.pri:active{transform:scale(.98)}\
+#gate .gl-f label{justify-content:flex-start;color:rgba(255,255,255,.6)}\
+#gate .gl-f a.btn.pri{display:flex!important;align-items:center;justify-content:center}\
+#gate .gate-box .ft,#gate .gate-box .credit{color:rgba(255,255,255,.42);text-align:left;border-color:rgba(255,255,255,.1)}\
+#gate .gate-box .credit b{color:rgba(255,255,255,.75)}\
+#gate .gate-box #gateAdm{color:rgba(255,255,255,.4)!important}\
+@media(max-width:899px){#gate.gl{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}\
+  #gate .gl-pics{height:32vh;min-height:210px;gap:6px;padding:0 6px;grid-template-columns:repeat(3,1fr)}#gate .gl-col.c4{display:none}#gate .gl-col{gap:6px}#gate .gl-t{border-radius:12px}\
+  #gate .gl-t figcaption{left:8px;right:8px;bottom:6px;font-size:10.5px}#gate .gl-t figcaption b{font-size:9px;letter-spacing:1.4px}\
+  #gate .gl-pics::before{height:30px}#gate .gl-pics::after{height:60px}\
+  #gate .gl-side{padding:4px 20px 32px;align-items:flex-start;overflow:visible}\
+  #gate .gate-box h2{font-size:27px}#gate .gate-box>p{margin:8px 0 14px;font-size:13.5px}#gate .gl-brands{margin-bottom:14px}#gate .gl-f{padding:14px}}\
+@media(prefers-reduced-motion:reduce){#gate .gl-col,#gate .gl-t.p img{animation:none}}';
+var st=document.createElement('style');st.id='glCss';st.textContent=css;document.head.appendChild(st);
+function tile(p){return '<figure class="gl-t'+(p[3]?' p':'')+'"><img src="'+R+p[0]+'" alt="'+p[1]+' '+p[2]+'" loading="lazy" decoding="async"><figcaption><b>'+p[1]+'</b>'+p[2]+'</figcaption></figure>';}
+var cols=['','','',''];P.forEach(function(p,i){cols[i%4]+=tile(p);});
+var pics=document.createElement('div');pics.className='gl-pics';pics.setAttribute('aria-hidden','true');
+/* 같은 사진을 네 번 이어 붙여 (절반만큼 올라가면 처음과 같은 모양) 끊김 없이 천천히 흐르게 */
+pics.innerHTML=cols.map(function(c,i){return '<div class="gl-col c'+(i+1)+'">'+c+c+c+c+'</div>';}).join('');
+var side=document.createElement('div');side.className='gl-side';
+g.insertBefore(pics,box);g.insertBefore(side,box);side.appendChild(box);
+g.classList.add('gl');
+/* 머리글: 같은 문구, 모양만 (AI 구독 + 계산기 강조) */
+var h=box.querySelector('h2');if(h&&/AI 구독 계산기/.test(h.textContent)){h.innerHTML='AI 구독<br><em>견적 계산기</em>';
+  var k=document.createElement('div');k.className='gl-kick';k.innerHTML='<i></i>ELECTROLAND';h.parentNode.insertBefore(k,h);}
+var p0=box.querySelector(':scope>p');
+var br=document.createElement('div');br.className='gl-brands';br.innerHTML='<span>SAMSUNG</span><span>LG</span><span>CUCKOO</span><span>COWAY</span>';
+if(p0)p0.parentNode.insertBefore(br,p0.nextSibling);
+/* 입력 · 버튼 묶음을 반투명 카드로 (요소는 그대로 옮기기만) */
+var f=document.createElement('div');f.className='gl-f';
+var first=box.querySelector('#empIn')||box.querySelector('a.btn');
+if(first){var stop=box.querySelector('.ft')||box.querySelector('.credit');
+  first.parentNode.insertBefore(f,first);var n=f.nextSibling;
+  while(n&&n!==stop){var nx=n.nextSibling;f.appendChild(n);n=nx;}}
+})();
