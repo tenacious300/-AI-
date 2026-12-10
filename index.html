@@ -22,6 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="구독계산기">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -743,7 +744,7 @@ body.preview{background:#e5e7eb;padding:0}
   --sh:0 1px 2px rgba(0,23,51,.04),0 4px 16px rgba(0,23,51,.05);
   --sh2:0 8px 28px rgba(0,23,51,.10);
 }
-body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.2px;font-feature-settings:"tnum"}
+body{font-family:"Wanted Sans Variable","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.2px;font-feature-settings:"tnum"}
 ::selection{background:var(--tp-soft);color:var(--tp-d)}
 
 /* 반투명 상단바 (흐림 효과) */
@@ -1750,8 +1751,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.34',VER_DATE='2026.12.10';
+var VERSION='v9.35',VER_DATE='2026.12.10';
 var CHANGELOG=[
+  ['v9.35','12.10',['🔤 글씨체를 더 단정한 원티드 산스로 (배치 · 크기는 그대로)']],
   ['v9.34','12.10',['💡 추천 알림이 열린 창(중도해지 등) 위에 겹쳐 내용을 가리던 문제 — 창이 열려 있으면 숨김','📨 텔레그램 아침 닷컴 요약: 자료가 늦게 와도(9~15시) 20시까지 기다렸다 보냄']],
   ['v9.33','12.9',['중도해지 창: 한 화면 2칸 배치(휴대폰은 아래 합계 고정) · 개월/일/금액 숫자 바로 입력(화살표 없앰) · 받은 혜택에 견적 포인트 자동 입력(고칠 수 있음)']],
   ['v9.32','12.9',['중도해지: 홈멀티 등록비는 10만원 1건 (회수비는 스탠드+벽걸이)']],

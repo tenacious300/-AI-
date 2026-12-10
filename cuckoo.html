@@ -20,6 +20,7 @@
 <meta name="theme-color" content="#F2F4F6">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -612,7 +613,7 @@ body.preview{background:#e5e7eb;padding:0}
   --sh:0 1px 2px rgba(0,23,51,.04),0 4px 16px rgba(0,23,51,.05);
   --sh2:0 8px 28px rgba(0,23,51,.10);
 }
-body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.2px;font-feature-settings:"tnum"}
+body{font-family:"Wanted Sans Variable","Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;letter-spacing:-.2px;font-feature-settings:"tnum"}
 ::selection{background:var(--tp-soft);color:var(--tp-d)}
 
 /* 반투명 상단바 (흐림 효과) */
@@ -1872,7 +1873,7 @@ renderAll();syncData();if(document.readyState==='loading')document.addEventListe
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.34';
+var VERSION='v9.35';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
