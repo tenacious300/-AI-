@@ -903,7 +903,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 </div></div>
 
 <header class="top"><div class="top-in">
-  <div class="bsw" id="brandSw" role="group" aria-label="삼성 / LG / 쿠쿠 / 코웨이 계산기 전환"><button data-b="ss" title="삼성 계산기로 바로 전환">삼성</button><button data-b="lg" title="LG 계산기로 바로 전환">LG</button><button data-b="ck" title="쿠쿠 계산기로 바로 전환">쿠쿠</button><button data-b="cw" class="on" aria-pressed="true">코웨이</button></div>
+  <div class="bsw" id="brandSw" role="group" aria-label="삼성 / LG / 쿠쿠 / 코웨이 계산기 전환"><button data-b="ss" title="삼성 계산기로 바로 전환">삼성</button><button data-b="lg" title="LG 계산기로 바로 전환">LG</button><button data-b="ck" title="쿠쿠 계산기로 바로 전환">쿠쿠</button><button data-b="cw" class="on" aria-pressed="true">코웨이</button><button data-b="sac" title="시스템에어컨 계산기로 바로 전환">시스템 에어컨</button></div>
   <h1>AI 구독 계산기</h1>
   <button class="me" id="meBtn" title="사번 변경"></button>
   <button class="rst" id="resetTop">초기화</button>
@@ -1055,7 +1055,7 @@ $('#meBtn').textContent='👤 '+(EMP||'사번');
 $('#meBtn').onclick=function(){location.href='./?gate=1&brand=cw';};
 function cxU(u){return window.TEST_MODE?u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now():u;}
 $('#brandSw').onclick=function(e){var b=e.target.closest('button');if(!b||b.dataset.b==='cw')return;lsPut('calcBrand',b.dataset.b);try{if(EMP)sessionStorage.setItem('calcEmpS',EMP);}catch(x){}
-  location.href=cxU(b.dataset.b==='lg'?'lg.html':b.dataset.b==='ck'?'cuckoo.html':'./');};
+  location.href=cxU(b.dataset.b==='lg'?'lg.html':b.dataset.b==='ck'?'cuckoo.html':b.dataset.b==='sac'?'sac.html':'./');};
 function meGet(){var m=lsGet('calcMe');return m&&m.emp===EMP?m:null;}
 function api(fn,arg,ok,fail){if(!window.API_URL){if(fail)fail();return;}
   fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg===undefined?null:arg})})
