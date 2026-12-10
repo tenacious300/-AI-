@@ -6,20 +6,19 @@
 var g=document.getElementById('gate');if(!g||g.getAttribute('data-gl'))return;g.setAttribute('data-gl','1');
 var box=g.querySelector('.gate-box');if(!box)return;
 var R=/\/test\//.test(location.pathname)?'../':'';
-/* 사진 목록: [파일, 브랜드, 이름, 'p'(실사 사진) | 없으면 제품 누끼] — 제품 사진이 생기면 여기만 늘리면 돼요 */
+/* 사진 목록: [파일, 브랜드, 이름, 'p'(실사 사진) | 없으면 제품 누끼] — 동욱 12/10: 제품 카드만 (실사 사진 섞지 않음) — 제품 사진이 생기면 여기만 늘리면 돼요 */
 var P=[
   ['loginimg/ss-1.webp','SAMSUNG','BESPOKE AI 냉장고'],
   ['loginimg/lg-1.webp','LG','디오스 오브제컬렉션 냉장고'],
-  ['loginimg/ck-1.webp','CUCKOO','정수기'],
   ['cwimg/CHPI-7430N.webp','COWAY','아이콘 얼음정수기'],
-  ['sacimg/ss-inf-1.jpg','SAMSUNG','무풍 시스템에어컨','p'],
+  ['cwimg/CIP-31W.webp','COWAY','인덕션'],
   ['loginimg/lg-2.webp','LG','퓨리케어 얼음정수기'],
   ['loginimg/ss-2.webp','SAMSUNG','BESPOKE AI 세탁기'],
   ['loginimg/ck-2.webp','CUCKOO','전기밥솥'],
   ['cwimg/AP-1726J.webp','COWAY','노블 공기청정기'],
   ['loginimg/lg-5.webp','LG','스타일러 오브제컬렉션'],
   ['loginimg/ss-3.webp','SAMSUNG','BESPOKE AI 에어드레서'],
-  ['sacimg/lg-1.jpg','LG','휘센 시스템에어컨','p'],
+  ['cwimg/CHP-7220N.webp','COWAY','정수기'],
   ['loginimg/ck-3.webp','CUCKOO','무선청소기'],
   ['loginimg/ss-4.webp','SAMSUNG','무풍 에어컨'],
   ['loginimg/lg-4.webp','LG','스탠바이미 2'],
@@ -33,10 +32,10 @@ var css='\
 #gate.gl{display:none;padding:0;background:#0a0f1a;color:#fff;grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);align-items:stretch;justify-content:stretch;overflow:hidden}\
 #gate.gl.on{display:grid}\
 #gate .gl-pics{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:0 10px;min-height:0}\
-#gate .gl-col{display:flex;flex-direction:column;gap:10px;animation:glUp 70s linear infinite;will-change:transform}\
-#gate .gl-col.c2{animation-name:glDown;animation-duration:80s}\
-#gate .gl-col.c3{animation-duration:90s}\
-#gate .gl-col.c4{animation-name:glDown;animation-duration:75s}\
+#gate .gl-col{display:flex;flex-direction:column;gap:10px;animation:glUp 140s linear infinite;will-change:transform}\
+#gate .gl-col.c2{animation-name:glDown;animation-duration:160s}\
+#gate .gl-col.c3{animation-duration:180s}\
+#gate .gl-col.c4{animation-name:glDown;animation-duration:150s}\
 @keyframes glUp{from{transform:translateY(0)}to{transform:translateY(-50%)}}\
 @keyframes glDown{from{transform:translateY(-50%)}to{transform:translateY(0)}}\
 #gate .gl-t{position:relative;flex:none;margin:0;border-radius:18px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);aspect-ratio:1/1}\
@@ -92,19 +91,22 @@ var css='\
 #gate .gate-box .ft,#gate .gate-box .credit{color:rgba(255,255,255,.42);text-align:left;border-color:rgba(255,255,255,.1)}\
 #gate .gate-box .credit b{color:rgba(255,255,255,.75)}#gate .gate-box #gateAdm:hover{color:#5eead4!important}\
 #gate .gate-box #gateAdm{color:rgba(255,255,255,.4)!important}\
+#gate .gl-foot{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:min(400px,calc(100% - 64px));display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}\
+#gate .gl-foot .credit{margin:0!important;padding:0!important;border:0!important}\
+#gate .gl-foot #gateAdm{margin:0!important}\
 @media(max-width:899px){#gate.gl{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}\
   #gate .gl-pics{height:32vh;min-height:210px;gap:6px;padding:0 6px;grid-template-columns:repeat(3,1fr)}#gate .gl-col.c4{display:none}#gate .gl-col{gap:6px}#gate .gl-t{border-radius:12px}\
   #gate .gl-t figcaption{left:8px;right:8px;bottom:6px;font-size:10.5px}#gate .gl-t figcaption b{font-size:9px;letter-spacing:1.4px}\
   #gate .gl-pics::before{height:30px}#gate .gl-pics::after{height:60px}\
-  #gate .gl-side{padding:4px 20px 32px;align-items:flex-start;overflow:visible}\
+  #gate .gl-side{padding:4px 20px 32px;align-items:flex-start;flex-direction:column;overflow:visible}#gate .gl-foot{position:static;transform:none;width:100%;margin-top:18px}\
   #gate .gate-box h2{font-size:27px}#gate .gate-box>p{margin:8px 0 14px;font-size:13.5px}#gate .gl-brands{margin-bottom:14px}#gate .gl-f{padding:14px}}\
 @media(prefers-reduced-motion:reduce){#gate .gl-col,#gate .gl-t.p img{animation:none}}';
 var st=document.createElement('style');st.id='glCss';st.textContent=css;document.head.appendChild(st);
 function tile(p){return '<figure class="gl-t'+(p[3]?' p':'')+'"><img src="'+R+p[0]+'" alt="'+p[1]+' '+p[2]+'" loading="lazy" decoding="async"><figcaption><b>'+p[1]+'</b>'+p[2]+'</figcaption></figure>';}
 var cols=['','','',''];P.forEach(function(p,i){cols[i%4]+=tile(p);});
 var pics=document.createElement('div');pics.className='gl-pics';pics.setAttribute('aria-hidden','true');
-/* 같은 사진을 두 번 이어 붙여 (절반만큼 올라가면 처음과 같은 모양) 끊김 없이 천천히 흐르게 */
-pics.innerHTML=cols.map(function(c,i){return '<div class="gl-col c'+(i+1)+'">'+c+c+'</div>';}).join('');
+/* 같은 사진을 네 번 이어 붙여 (칸마다 장 수가 달라도 빈틈 없게) (절반만큼 올라가면 처음과 같은 모양) 끊김 없이 천천히 흐르게 */
+pics.innerHTML=cols.map(function(c,i){return '<div class="gl-col c'+(i+1)+'">'+c+c+c+c+'</div>';}).join('');
 var side=document.createElement('div');side.className='gl-side';
 g.insertBefore(pics,box);g.insertBefore(side,box);side.appendChild(box);
 g.classList.add('gl');
@@ -120,4 +122,14 @@ var first=box.querySelector('#empIn')||box.querySelector('a.btn');
 if(first){var stop=box.querySelector('.ft')||box.querySelector('.credit');
   first.parentNode.insertBefore(f,first);var n=f.nextSibling;
   while(n&&n!==stop){var nx=n.nextSibling;f.appendChild(n);n=nx;}}
+/* 다른 브랜드 페이지(LG · 쿠쿠 · 코웨이) 안내: 브랜드 고르라는 말 없이 */
+if(p0&&/골라 들어와/.test(p0.textContent))p0.textContent='첫 화면에서 사번을 입력하고 입장해 주세요';
+var ab=box.querySelector('a.btn.pri');if(ab&&/사번 입력하러/.test(ab.textContent))ab.textContent='입장하기';
+/* 입장 버튼은 '입장하기' 하나로 (브랜드별 문구는 계산기가 다시 써도 바로 되돌림) — 동욱 12/10 */
+var eg=document.getElementById('empGo');
+if(eg){var fix=function(){if(eg.textContent!=='입장하기')eg.textContent='입장하기';};fix();
+  try{new MutationObserver(fix).observe(eg,{childList:true,characterData:true,subtree:true});}catch(e){}}
+/* 아래쪽: Made by · ⚙ 관리자를 맨 아래 한 줄로 (요소 그대로 옮김) */
+var cr=box.querySelector('.credit'),adm=box.querySelector('#gateAdm');
+if(cr||adm){var ft=document.createElement('div');ft.className='gl-foot';if(cr)ft.appendChild(cr);if(adm)ft.appendChild(adm);side.appendChild(ft);}
 })();
