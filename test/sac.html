@@ -265,6 +265,10 @@ function instAmt(c,type,rooms){var r=Math.min(rooms,6),row=(c.install||{})[r],fb
   var a=row[type],add=0;
   if(rooms>6){var ra=c.roomAdd||CH.ss_b2c_l.roomAdd;if(!ra)return null;add=Math.abs(ra[type]||ra.bgj)*(rooms-6);}
   return {amt:a+add,fb:fb,add:add};}
+/* 선배관 작업비 (동욱 12/10 공지): 실내기 1대당 삼성 B2C(직배 · 물류배송) 10만 · 그 외(삼성 랜드물류 · 턴키 · LG · 캐리어) 11만 */
+var PRE_RATE={b2c:100000,etc:110000};
+function preRate(c){return /^ss_b2c/.test(c.id)?PRE_RATE.b2c:PRE_RATE.etc;}
+function preOn(c,o){return c.kind==='land'?o.type==='sbg':!!o.pre||(S.v==='b'&&o.type==='sbg');}
 function remotePart(c,inf){if(c.remote)return {code:c.remote.code.replace(/\/.*$/,''),price:c.remote.price};
   var L=(c.parts||[]).filter(function(p){return p.cat==='remote'&&(inf?p.code==='AR-CH01':p.code!=='AR-CH01');});return L[0]?{code:L[0].code,price:L[0].price}:null;}
 
@@ -318,6 +322,7 @@ function quote(o){o=Object.assign({},o,{set:o.set&&typeof o.set==='object'?o.set
   }else{L.push({k:'prod',t:c.kind==='direct'?'판매가 (기본설치비 + 도배비 포함)':'제안가 (기본설치 + 부분도배 포함)',a:prod});
     if(c.kind==='direct')W.push('직배는 판매가에 기본설치 · 도배가 들어 있어요. 추가설치비는 삼성 추가설치비 조견표(게시판) 확인');
     else W.push('턴키는 비거주 기준가예요. 추가 설치비(선배관 외)는 고객이 시공업체에 직접 지불 · 완불 건만 설치');}
+  if(preOn(c,o))L.push({k:'pre',t:'선배관 작업 · 실내기 '+rooms+'대 × '+man(preRate(c)),a:preRate(c)*rooms});
   if(o.rem>0){var rp=remotePart(c,o.set&&/인피니/.test(o.set.line||''));if(rp&&c.brand!=='cr')L.push({k:'rem',t:'리모컨 추가 '+o.rem+'대 ('+rp.code+')',a:rp.price*o.rem});}
   var pay=L.reduce(function(a,x){return a+x.a;},0),P=o.pay||'lotte',noCB=P==='payco';
   /* B2C 기본 CB (3마력 이하 7만 / 4마력 이상 10만) — B2C 엑셀 공지 · PAYCO 결제는 캐시백 미지급 */
@@ -336,7 +341,7 @@ function quote(o){o=Object.assign({},o,{set:o.set&&typeof o.set==='object'?o.set
 
 /* ================= 상태 ================= */
 var S=lsGet('sacS')||{};if(S.v==='c')S.v='a';
-S=Object.assign({v:'a',br:'ss',ch:'ss_land',mode:'set',set:null,type:'bgj',dobae:true,boy:'lt34',boyOn:false,rem:0,pay:'lotte',lite:false,nw:false,pipe:'all',
+S=Object.assign({v:'a',pre:false,br:'ss',ch:'ss_land',mode:'set',set:null,type:'bgj',dobae:true,boy:'lt34',boyOn:false,rem:0,pay:'lotte',lite:false,nw:false,pipe:'all',
   cb:{line:'일반',pipe:'다',rooms:[{py:18},{py:6},{py:6},{py:6}],hp:0},bview:'ss',bsel:null,cpick:null},S);
 var mv=/[?&]v=([ab])/.exec(location.search);if(mv)S.v=mv[1];
 function save(){lsPut('sacS',S);}
@@ -352,6 +357,8 @@ function condHtml(c,compact){var h='';
     h+='<label class="sw"><input type="checkbox" id="cDobae"'+(S.dobae?' checked':'')+'> 부분도배 '+won((c||CH.ss_land).dobae||330000)+' <small style="color:var(--sub);font-weight:500">(비거주 · 거주는 대부분 넣고, 선배관 · 리뉴얼은 대부분 빼요 · 현장 확인)</small></label>';
     if(S.type==='gj'||S.type==='re'){h+=(S.type==='re'?'<label class="sw"><input type="checkbox" id="cBoyOn"'+(S.boyOn?' checked':'')+'> 보양비 넣기 (리뉴얼은 상황에 따라)</label>':'<div class="lbl">보양비 (거주 중 필수)</div>');
       if(S.type==='gj'||S.boyOn)h+=chipsHtml('cBoy',[['lt34','집 34평 미만',won(D.boyang.lt34)],['ge34','집 34평 이상',won(D.boyang.ge34)]],S.boy,true);}}
+  if(c&&c.kind!=='land')h+='<label class="sw"><input type="checkbox" id="cPre"'+(S.pre?' checked':'')+'> 선배관 시공 (실내기 1대당 '+man(c.pre||110000)+')</label>';
+  if(!c||c.kind==='land')h+='<div class="hint">선배관 고르면 <b>선배관 작업비</b> 실내기 1대당 삼성 B2C 10만 · 그 외 11만이 더해져요</div>';
   if(!c||c.brand!=='cr'){var rp=c?remotePart(c,false):{price:20000};h+='<div class="lbl">리모컨 추가 <small style="font-weight:500;color:var(--sub)">(세트는 1대 포함'+(rp?' · 대당 '+won(rp.price):'')+')</small></div><div class="step" id="cRem"><button data-d="-1">−</button><span>'+S.rem+'대</span><button data-d="1">+</button></div>';}
   return h;}
 function payHtml(){var h='<div class="lbl">결제 수단 <small style="font-weight:500;color:var(--sub)">(삼성 일시불 다품목 계산기와 같은 12월 카드 · PAYCO 표)</small></div>'+chipsHtml('cPay',PAYS.map(function(p){var off=p[0]==='payco'&&!live(LD.payco);return [p[0],p[1],p[0]==='payco'?(live(LD.payco)?'~'+LD.payco.end.slice(5).replace('-','/')+' · 캐시백 X':'기간 아님'):'금액대별 캐시백',off];}),S.pay);
@@ -361,7 +368,7 @@ function payHtml(){var h='<div class="lbl">결제 수단 <small style="font-weig
 function bindCond(after){var on=function(id,fn){var e=document.getElementById(id);if(e)e.onclick=function(ev){var b=ev.target.closest('button');if(b&&!b.disabled){fn(b);save();after();}};};
   on('cType',function(b){setType(b.dataset.v);});on('cBoy',function(b){S.boy=b.dataset.v;});on('cPay',function(b){S.pay=b.dataset.v;});
   on('cRem',function(b){S.rem=Math.max(0,Math.min(10,S.rem+(+b.dataset.d)));});
-  [['cDobae','dobae'],['cBoyOn','boyOn'],['cLite','lite'],['cNew','nw']].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.onchange=function(){S[x[1]]=e.checked;save();after();};});}
+  [['cDobae','dobae'],['cBoyOn','boyOn'],['cLite','lite'],['cNew','nw'],['cPre','pre']].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.onchange=function(){S[x[1]]=e.checked;save();after();};});}
 function sumHtml(q,opt){opt=opt||{};if(!q)return '<div class="card qsum"><h2>견적</h2><div class="hint">세트를 고르거나 방 구성을 넣으면 여기에 금액이 나와요.</div></div>';
   if(q.err)return '<div class="card qsum"><h2>견적</h2>'+q.err.map(function(e){return '<div class="bad">'+esc(e)+'</div>';}).join('')+'</div>';
   var c=q.c,s=q.src,h='<div class="card qsum"><h2>'+(opt.title||'시스템에어컨 견적')+'</h2><div class="hd"><b style="color:'+BRC[c.brand]+'">'+esc(chName(c))+'</b> · '+esc(CHSUB[c.id])+'</div>';
@@ -409,7 +416,7 @@ function viewA(){var c=curCh(),br=S.br,h='<div class="wrap"><main>';
       h+='<button class="set'+(S.set===s.code?' on':'')+'" data-code="'+esc(s.code)+'"><div class="t">'+esc(setTitle(s))+(s.main?'<span class="tag m">주력</span>':'')+(lineOf(s)?'<span class="tag i">'+esc(s.line)+'</span>':'')+(s.extra?'<span class="tag e">추가</span>':'')+'</div><div class="c">'+esc(setCombo(s))+' · '+esc(s.code)+'</div><div class="p">'+won(q.fin)+' <small>실 부담</small></div><div class="c">'+(c.kind==='land'?'상품 '+man(s.price)+' + 설치 · 도배':'설치 포함 '+man(s.price))+'</div></button>';});
     h+='</div>';}
   h+='</section>';
-  h+='<section class="card"><h2><span class="num">3</span>설치 조건</h2>'+(c.kind==='land'?condHtml(c):'<div class="hint">'+(c.kind==='direct'?'직배 판매가에 기본설치비 + 도배비가 들어 있어요. 추가설치비는 삼성 추가설치비 조견표(게시판)를 확인하세요.':'턴키 제안가 = 기본설치비 + 부분도배비 포함 (비거주 기준). 보양 · 도배 · 추가 설치비는 랜드물류 기준과 달라요 — MD 문의.')+'</div>'+condHtml({brand:c.brand,kind:'x',remote:c.remote,parts:[]}))+'</section>';
+  h+='<section class="card"><h2><span class="num">3</span>설치 조건</h2>'+(c.kind==='land'?condHtml(c):'<div class="hint">'+(c.kind==='direct'?'직배 판매가에 기본설치비 + 도배비가 들어 있어요. 추가설치비는 삼성 추가설치비 조견표(게시판)를 확인하세요.':'턴키 제안가 = 기본설치비 + 부분도배비 포함 (비거주 기준). 보양 · 도배 · 추가 설치비는 랜드물류 기준과 달라요 — MD 문의.')+'</div>'+condHtml({brand:c.brand,kind:'x',remote:c.remote,parts:[],pre:preRate(c)}))+'</section>';
   h+='<section class="card"><h2><span class="num">4</span>결제 수단</h2>'+payHtml()+'</section>';
   h+='<section class="card">'+notesHtml(c)+'</section></main><aside class="sticky" id="aSum">'+sumHtml(curQuote())+'</aside></div>';
   $('#app').innerHTML=h;
@@ -450,7 +457,7 @@ function bindSum(sel,getQ){var el=$(sel);if(!el)return;el.onclick=function(e){va
 function viewB(){var grpCh=S.bview==='ss'?CHS.ss:['ss_land','ss_b2c_l','lg_land','cr_land'],h='<div class="wrap"><main>';
   h+='<section class="card"><h2>비교 조건<small>칸을 누르면 오른쪽에 상세 견적</small></h2><div class="seg" id="bView"><button data-v="ss" class="'+(S.bview==='ss'?'on':'')+'">삼성 4가지 방식 비교</button><button data-v="all" class="'+(S.bview==='all'?'on':'')+'">삼성 · LG · 캐리어 비교 (랜드물류)</button></div>';
   h+='<div class="chips" id="aPipe" style="margin-top:12px">'+[['all','전체 배관'],['다','다배관'],['단','단배관']].map(function(x){return '<button class="chip sm'+(S.pipe===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
-  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 24px">'+'<div>'+condHtml(null,true)+'</div><div>'+payHtml()+'</div></div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 24px">'+'<div>'+condHtml(null,true)+(S.type==='sbg'?'':'<label class="sw"><input type="checkbox" id="cPre"'+(S.pre?' checked':'')+'> 직배 · 턴키도 선배관 시공</label>')+'</div><div>'+payHtml()+'</div></div>';
   h+='<div class="hint">금액 = <b>고객 실 부담</b> (결제 금액 − 캐시백 · 할인) · 직배 · 턴키는 설치 포함가라 설치 유형 · 도배 · 보양 조건이 안 붙어요'+(S.bview==='all'?' · <span style="color:#b45309">주황 글씨 = 세트가 없어 개별 단가로 맞춘 금액</span>':'')+'</div></section>';
   /* 행 = 배관 + 평 구성 */
   var rows={},order=[];grpCh.forEach(function(id){CH[id].sets.forEach(function(s){if(lineOf(s)&&S.bview==='all')return;if(S.pipe!=='all'&&s.pipe!==S.pipe)return;var k=setKey(s)+(lineOf(s)?'|'+s.line:'');if(!rows[k]){rows[k]={k:k,pipe:s.pipe,combo:s.combo.slice().sort(function(a,b){return b-a;}),rooms:s.rooms,line:lineOf(s),hp:{} ,cells:{}};order.push(k);}rows[k].cells[id]=s;});});
