@@ -4,47 +4,58 @@
    견적 인쇄 · 캡처 이미지는 @media screen 안이라 바뀌지 않아요. */
 @media screen{
 :root[data-thm=new]{
-  --bg:#eef2f8;--card:#fff;--ink:#0b1220;--sub:#475467;--line:#dfe5ee;--soft:#f2f5fa;
-  --navy:#070b14;--r:20px;
-  --sh:0 1px 2px rgba(7,11,20,.05),0 8px 24px rgba(7,11,20,.06);
-  --sh2:0 14px 40px rgba(7,11,20,.14);
+  --bg:#f5f7fa;--card:#fff;--ink:#0b1220;--sub:#475467;--line:#dfe5ee;--soft:#f2f5fa;
+  --navy:#0a0f1a;--r:20px;
+  --sh:0 1px 2px rgba(10,15,26,.05),0 8px 24px rgba(10,15,26,.06);
+  --sh2:0 14px 40px rgba(10,15,26,.14);
   --glass:rgba(255,255,255,.07);--glass-b:rgba(255,255,255,.13);
-  --night:radial-gradient(640px 320px at 88% -20%,rgba(59,130,246,.34),transparent 62%),radial-gradient(520px 300px at 0% 120%,rgba(20,184,166,.22),transparent 60%),#070b14;
+  --night:radial-gradient(640px 320px at 88% -20%,rgba(20,184,166,.26),transparent 62%),radial-gradient(520px 300px at 0% 120%,rgba(94,234,212,.12),transparent 60%),#0a0f1a;
 }
-/* 삼성(파랑)은 로그인 화면과 같은 파랑으로 — LG · 쿠쿠 · 코웨이는 각 브랜드색 그대로 */
-:root[data-thm=new][data-thb=ss]{--tp:#2563eb;--tp-d:#1d4ed8;--tp-soft:#e8f0ff;--pri:#2563eb;--pri-d:#1d4ed8;--pri-soft:#e8f0ff}
+/* 강조색: 틀(상단바 · 견적 카드 · 번호 · 빛)은 로그인과 같은 민트 한 가지. 삼성은 선택 · 버튼도 민트.
+   LG · 쿠쿠 · 코웨이는 화면 곳곳에 브랜드색이 박혀 있어서 선택 · 버튼만 브랜드색 유지 (섞이면 지저분해 보여서) */
+:root[data-thm=new][data-thb=ss]{--tp:#0d9488;--tp-d:#0f766e;--tp-soft:#e6f7f4;--pri:#0d9488;--pri-d:#0f766e;--pri-soft:#e6f7f4}
 
 /* ── 바탕: 위쪽은 로그인처럼 어두운 밤 하늘, 내려가며 밝은 회청색 ── */
-html[data-thm=new] body{background:linear-gradient(180deg,#070b14 0,#0b1426 150px,#eef2f8 150px)!important;color:var(--ink);letter-spacing:-.15px;line-height:1.55}
-html[data-thm=new] body::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;background:radial-gradient(700px 260px at 80% 0%,rgba(59,130,246,.30),transparent 65%),radial-gradient(500px 220px at 10% 100%,rgba(20,184,166,.18),transparent 65%);pointer-events:none;z-index:0}
+html[data-thm=new] body{background:linear-gradient(180deg,#0a0f1a 0,#0d1424 150px,#f5f7fa 150px)!important;color:var(--ink);letter-spacing:-.15px;line-height:1.55}
+html[data-thm=new] body::before{content:"";position:absolute;left:0;right:0;top:0;height:150px;background:radial-gradient(700px 260px at 80% 0%,rgba(20,184,166,.22),transparent 65%),radial-gradient(500px 220px at 10% 100%,rgba(20,184,166,.18),transparent 65%);pointer-events:none;z-index:0}
 html[data-thm=new] .wrap{position:relative;z-index:1}
 html[data-thm=new] .xm-snow{display:none!important}
 html[data-thm=new] .testbar{position:relative;z-index:2}
 
 /* ── 상단바: 어두운 유리 + 파랑→청록 빛 줄 ── */
-html[data-thm=new] .top{background:rgba(7,11,20,.95)!important;-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none}
-html[data-thm=new] .top::after{content:""!important;position:absolute;left:0;right:0;bottom:-1px!important;height:1px!important;background:linear-gradient(90deg,transparent,rgba(96,165,250,.7) 30%,rgba(94,234,212,.7) 70%,transparent)!important}
+html[data-thm=new] .top{background:rgba(10,15,26,.95)!important;-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none}
+html[data-thm=new] .top::after{content:""!important;position:absolute;left:0;right:0;bottom:-1px!important;height:1px!important;background:linear-gradient(90deg,transparent,rgba(94,234,212,.55) 30%,rgba(20,184,166,.75) 70%,transparent)!important}
 html[data-thm=new] .top h1{color:#fff!important;font-weight:800;letter-spacing:-.4px}
-html[data-thm=new] .top h1::before{content:"ELECTROLAND"!important;display:block;font-size:10px;font-weight:800;letter-spacing:2px;color:#93c5fd;line-height:1.2}
-html[data-thm=new] .top .bsw{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1);border-radius:14px!important;padding:4px!important;gap:4px!important}
-html[data-thm=new] .top .bsw button{background:transparent!important;border:1px solid transparent!important;color:rgba(255,255,255,.7)!important;border-radius:10px!important;box-shadow:none!important;font-weight:800}
-html[data-thm=new] .top .bsw button:hover{color:#fff!important;background:rgba(255,255,255,.08)!important}
-html[data-thm=new] .top .bsw button.on{color:#fff!important}
-html[data-thm=new] .top .bsw button.on[data-b=ss]{background:rgba(37,99,235,.55)!important;border-color:#6d8dff!important}
-html[data-thm=new] .top .bsw button.on[data-b=lg]{background:rgba(165,0,52,.55)!important;border-color:#ff5c8f!important}
-html[data-thm=new] .top .bsw button.on[data-b=ck]{background:rgba(200,16,46,.55)!important;border-color:#ff6b80!important}
-html[data-thm=new] .top .bsw button.on[data-b=cw]{background:rgba(0,120,200,.55)!important;border-color:#5cc2ff!important}
-html[data-thm=new] .top .me,html[data-thm=new] .top .live,html[data-thm=new] .top .rst,html[data-thm=new] .top .per,html[data-thm=new] .top .acct-btn{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;color:rgba(255,255,255,.85)!important}
-html[data-thm=new] .top .me:hover,html[data-thm=new] .top .rst:hover,html[data-thm=new] .top .acct-btn:hover{background:rgba(255,255,255,.13)!important}
-html[data-thm=new] .top .me.fbk{background:rgba(251,191,36,.14)!important;border-color:rgba(251,191,36,.3)!important;color:#fde68a!important}
-html[data-thm=new] .top .ver{background:linear-gradient(135deg,#3b82f6,#14b8a6)!important;color:#fff!important;border:0}
+html[data-thm=new] .top h1::before{content:"ELECTROLAND"!important;display:block;font-size:10px;font-weight:800;letter-spacing:2px;color:#5eead4;line-height:1.2}
+/* 상단 메뉴: 브랜드 버튼 = 밤색 위 진주색 글씨, 고른 브랜드만 민트 테두리 + 민트 밑줄 빛. 브랜드색은 이름 앞 작은 점으로만 */
+html[data-thm=new] .top .bsw{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08);border-radius:16px!important;padding:4px!important;gap:2px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+html[data-thm=new] .top .bsw button{position:relative;background:transparent!important;border:1px solid transparent!important;color:rgba(245,247,250,.62)!important;border-radius:12px!important;box-shadow:none!important;font-weight:700!important;letter-spacing:-.2px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s,border-color .15s}
+html[data-thm=new] .top .bsw button::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:var(--bd,#94a3b8);opacity:.75}
+html[data-thm=new] .top .bsw button[data-b=ss]{--bd:#7b8cff}html[data-thm=new] .top .bsw button[data-b=lg]{--bd:#ff5c8f}html[data-thm=new] .top .bsw button[data-b=ck]{--bd:#ff7a6b}html[data-thm=new] .top .bsw button[data-b=cw]{--bd:#5cc2ff}html[data-thm=new] .top .bsw button[data-b=sac]{--bd:#5eead4}
+html[data-thm=new] .top .bsw button:hover{color:#f5f7fa!important;background:rgba(255,255,255,.06)!important}
+html[data-thm=new] .top .bsw button.on{color:#f5f7fa!important;font-weight:800!important;background:rgba(94,234,212,.1)!important;border-color:rgba(94,234,212,.42)!important;box-shadow:0 0 0 3px rgba(94,234,212,.08),0 6px 18px rgba(20,184,166,.18)!important}
+html[data-thm=new] .top .bsw button.on::before{opacity:1;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+html[data-thm=new] .top .bsw button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#5eead4,#14b8a6)}
+/* 오른쪽 작은 메뉴 (정책 기간 · 접속자 · 개선요청 · 사번): 같은 높이 · 같은 유리 알약 */
+html[data-thm=new] .top .me,html[data-thm=new] .top .live,html[data-thm=new] .top .tx-live,html[data-thm=new] .top .rst,html[data-thm=new] .top .per,html[data-thm=new] .top .acct-btn{align-items:center;gap:6px;min-height:34px;padding:0 13px!important;border-radius:99px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;color:rgba(245,247,250,.82)!important;font-weight:700;font-size:12.5px}
+html[data-thm=new] .top .me:hover,html[data-thm=new] .top .rst:hover,html[data-thm=new] .top .acct-btn:hover,html[data-thm=new] .top .live:hover{background:rgba(255,255,255,.1)!important;color:#f5f7fa!important}
+html[data-thm=new] .top .per{color:rgba(245,247,250,.6)!important;font-weight:600}
+html[data-thm=new] .top .live .ld{background:#5eead4;box-shadow:0 0 0 3px rgba(94,234,212,.18)}html[data-thm=new] .top .live.off .ld{background:#64748b;box-shadow:none}
+html[data-thm=new] .top .live b{color:#f5f7fa}
+html[data-thm=new] .top .tx-fb{align-items:center;gap:6px;min-height:34px;padding:0 13px!important;border:1px solid rgba(94,234,212,.4)!important;border-radius:99px!important;font-weight:700;font-size:12.5px}
+html[data-thm=new] .top .tx-live .ld{background:#5eead4}html[data-thm=new] .top .tx-live.off .ld{background:#64748b}
+html[data-thm=new] .top .me.fbk,html[data-thm=new] .top .tx-fb{background:transparent!important;border-color:rgba(94,234,212,.4)!important;color:#5eead4!important}
+html[data-thm=new] .top .me.fbk:hover,html[data-thm=new] .top .tx-fb:hover{background:rgba(94,234,212,.1)!important}
+html[data-thm=new] .top .acct-btn{background:rgba(245,247,250,.92)!important;color:#0a0f1a!important;border-color:transparent!important}
+html[data-thm=new] .top .acct-btn:hover{background:#fff!important;color:#0a0f1a!important}
+html[data-thm=new] .top .ver{background:transparent!important;color:#5eead4!important;border:1px solid rgba(94,234,212,.35)!important;border-radius:8px!important;letter-spacing:.3px;border:0}
 
 /* ── 카드: 흰 카드 + 얇은 선 + 부드러운 그림자, 크리스마스 초록 띠 없앰 ── */
 html[data-thm=new] .card,html[data-thm=new] .tb{background:#fff;border:1px solid rgba(15,23,42,.06)!important;border-top:1px solid rgba(15,23,42,.06)!important;border-radius:22px;box-shadow:var(--sh)}
 html[data-thm=new] .card{padding:24px;margin-bottom:18px}
 html[data-thm=new] .wrap>main>.card>h2,html[data-thm=new] .wrap>main>section.card>h2{padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid #edf1f6}
 html[data-thm=new] .card h2{font-size:20px;font-weight:800;letter-spacing:-.6px;color:#0b1220}
-html[data-thm=new] .num{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#0b1220,#1e293b)!important;color:#fff!important;font-size:13.5px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 4px 10px rgba(7,11,20,.18)}
+html[data-thm=new] .num{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#0b1220,#1e293b)!important;color:#fff!important;font-size:13.5px;font-weight:800;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 4px 10px rgba(10,15,26,.18)}
 html[data-thm=new] .lbl{font-size:13.5px;font-weight:800;color:#1f2937;letter-spacing:-.2px}
 html[data-thm=new] .card h2 .cnt{color:#475467}
 
@@ -74,10 +85,10 @@ html[data-thm=new] .cx.sel{border-color:var(--tp)!important;box-shadow:0 0 0 3px
 html[data-thm=new] .cx-rec,html[data-thm=new] .loaded{border:1px solid color-mix(in srgb,var(--tp) 22%,transparent)}
 
 /* ── 오른쪽 견적 카드: 로그인 화면 그대로 (밤 하늘 + 유리) ── */
-html[data-thm=new] .sum{background:var(--night)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:24px;box-shadow:0 20px 50px rgba(7,11,20,.28)}
+html[data-thm=new] .sum{background:var(--night)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:24px;box-shadow:0 20px 50px rgba(10,15,26,.28)}
 html[data-thm=new] .sum::before,html[data-thm=new] .sum::after{content:none!important}
 html[data-thm=new] .sum h2{color:#fff}
-html[data-thm=new] .sum .big,html[data-thm=new] #sBig{font-size:40px;font-weight:900;letter-spacing:-1.4px;background:linear-gradient(90deg,#fff 30%,#bfdbfe);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-thm=new] .sum .big,html[data-thm=new] #sBig{font-size:40px;font-weight:900;letter-spacing:-1.4px;background:linear-gradient(90deg,#fff 35%,#99f6e4);-webkit-background-clip:text;background-clip:text;color:transparent}
 html[data-thm=new] .sum .cap{color:rgba(255,255,255,.7);opacity:1}
 html[data-thm=new] .sum-l div{color:rgba(255,255,255,.86)}
 html[data-thm=new] .sgrp,html[data-thm=new] .phase{background:var(--glass)!important;border:1px solid var(--glass-b)!important;border-radius:16px}
@@ -87,18 +98,18 @@ html[data-thm=new] .sum .cap-btn{background:#fff!important;color:#0b1220!importa
 html[data-thm=new] .sum-l .minus{color:#fca5a5}html[data-thm=new] .sum-l .plus{color:#5eead4}
 
 /* ── 휴대폰 아래 고정바: 어두운 유리 ── */
-html[data-thm=new] .bar{background:rgba(7,11,20,.9)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08)!important;color:#fff}
+html[data-thm=new] .bar{background:rgba(10,15,26,.9)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,.08)!important;color:#fff}
 html[data-thm=new] .bar .l small{color:rgba(255,255,255,.62)}
 html[data-thm=new] .bar .l b{color:#fff;font-size:22px}
 html[data-thm=new] .bar .boxb{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important}
 
 /* ── 옆 탭 · 떠 있는 버튼 · 알림: 짙은 남색 유리로 통일 ── */
-html[data-thm=new] .care-tab,html[data-thm=new] .side-tog{background:rgba(11,18,32,.92)!important;color:#fff!important;border:1px solid rgba(255,255,255,.1)!important;border-right:0!important;box-shadow:-6px 6px 18px rgba(7,11,20,.22)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-thm=new] .care-tab,html[data-thm=new] .side-tog{background:rgba(11,18,32,.92)!important;color:#fff!important;border:1px solid rgba(255,255,255,.1)!important;border-right:0!important;box-shadow:-6px 6px 18px rgba(10,15,26,.22)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html[data-thm=new] .care-tab:hover{background:#1e293b!important}
 html[data-thm=new] .fab,html[data-thm=new] .toast,html[data-thm=new] .newver,html[data-thm=new] .instbar{background:rgba(11,18,32,.94)!important;border:1px solid rgba(255,255,255,.1);color:#fff}
 
 /* ── 팝업 · 옆 창: 머리 부분만 어둡게 ── */
-html[data-thm=new] .modal{background:rgba(7,11,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html[data-thm=new] .modal{background:rgba(10,15,26,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html[data-thm=new] .modal-box{border-radius:24px;border:1px solid rgba(15,23,42,.06)}
 html[data-thm=new] .drawer-h{background:var(--night);color:#fff;border-bottom:0}
 html[data-thm=new] .drawer-h h2,html[data-thm=new] .drawer-h h3,html[data-thm=new] .drawer-h b{color:#fff}
@@ -107,12 +118,19 @@ html[data-thm=new] .drawer-h button,html[data-thm=new] .drawer-h .x{background:r
 /* ── 아래 안내 ── */
 html[data-thm=new] .foot{color:#475467}
 
+/* ── 삼성 '구독 계산기 / 다품목 계산기' 메뉴: 파랑 대신 밤색 · 민트 두 가지 ── */
+html[data-thm=new].cx-d .cx-menu button[data-m=sub],html[data-thm=new] .ll-menu button[data-m=sub]{--c:#0a0f1a;--cs:#eef1f5;--cd:#0a0f1a}
+html[data-thm=new].cx-d .cx-menu button[data-m=lump],html[data-thm=new] .ll-menu button[data-m=lump]{--c:#14b8a6;--cs:#e6f7f4;--cd:#0f766e}
+html[data-thm=new].cx-d .cx-dseg button.on{background:#effbf8;box-shadow:0 0 0 3px rgba(20,184,166,.14)}
+
 /* 휴대폰 */
 @media(max-width:600px){
-  html[data-thm=new] body{background:linear-gradient(180deg,#070b14 0,#0b1426 120px,#eef2f8 120px)!important}
+  html[data-thm=new] body{background:linear-gradient(180deg,#0a0f1a 0,#0d1424 120px,#f5f7fa 120px)!important}
   html[data-thm=new] body::before{height:120px}
   html[data-thm=new] .card{padding:18px;border-radius:20px}
   html[data-thm=new] .card h2{font-size:18.5px}
   html[data-thm=new] .top h1::before{display:none}
+  html[data-thm=new] .top .me,html[data-thm=new] .top .live,html[data-thm=new] .top .tx-live,html[data-thm=new] .top .tx-fb,html[data-thm=new] .top .rst,html[data-thm=new] .top .per,html[data-thm=new] .top .acct-btn{min-height:32px;padding:0 9px!important;gap:4px}
+  html[data-thm=new] .top .bsw button::before{display:none}
 }
 }
