@@ -238,7 +238,7 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 <script>
 (function(){var day=new Date().toISOString().slice(0,10);
 var kst=new Date(Date.now()+9*36e5).toISOString().slice(0,10),nx=kst>='2026-12-01'||/[?&]price=next/.test(location.search);/* 삼성 구독 단가표: 구독 계산기와 같은 파일 · 같은 날짜 규칙 */
-document.write('<script src="data/'+(nx?'price-2612.js':'price.js')+'?d='+day+'"><\/script><script src="data/sac.js?d='+day+'&t='+Date.now()+'"><\/script><script src="data/lump.js?d='+day+'&t='+Date.now()+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
+document.write('<script src="data/'+(nx?'price-2612.js':'price.js')+'?d='+day+'"><\/script><script src="data/ss-cards.js?d='+day+'"><\/script><script src="data/sac.js?d='+day+'&t='+Date.now()+'"><\/script><script src="data/lump.js?d='+day+'&t='+Date.now()+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
 </script>
 <script>
 (function(){
@@ -419,22 +419,39 @@ function subMatch(q){if(!q||q.err||q.c.brand!=='ss')return null;var X=subIdx(),s
 function careName(t){var n=String((SUBD.types||[])[t]||'');return n.replace(/주기$/,'');}
 function subRow(r){var rows=r.rows,y=+S.sy||rows[0][0],t=S.st==null?rows[0][1]:+S.st;
   var x=rows.filter(function(a){return a[0]===y&&a[1]===t;})[0]||rows.filter(function(a){return a[0]===y;})[0]||rows[0];return x;}
-function subCalc(q){var M=subMatch(q);if(!M)return null;var x=subRow(M.r),mon=x[2],n=x[0]*12,tot=mon*n;
-  return {M:M,y:x[0],t:x[1],mon:mon,n:n,tot:tot,diff:tot-q.fin};}
+/* 💳 제휴카드 (동욱 12/10 "구독으로 하면에 제휴카드 선택칸"): 삼성 구독 계산기와 같은 카드 표 data/ss-cards.js · 같은 계산 (index cardSchedule)
+   달마다 기본 할인 = min(월 구독료, 구간 할인) · 프로모션 = 프로모션 개월 안 · 최소 결제 조건 맞으면 min(남은 금액, 추가 할인) · once = 1회 캐시백 */
+var SCARDS=window.SS_CARDS||[],SUSE=window.SS_USAGES||[30,50,70,100];
+function scCard(){var id=S.sc||'none';return SCARDS.filter(function(c){return c.id===id;})[0]||null;}
+function scTier(c,u){var t=null;c.tiers.forEach(function(x){if(u>=x[0])t=x;});return t;}
+function scUse(c){var u=+S.su||0;if(!c)return u;if(!scTier(c,u))u=c.tiers[0][0];return u;}
+function cardDisc(c,u,mon,n){var r={b:0,p:0,e:0,first:0,t:null};if(!c)return r;var t=scTier(c,u),promo=S.spr!==false;r.t=t;if(!t)return r;
+  for(var m=1;m<=n;m++){var b=Math.min(mon,t[1]),pp=0;if(promo&&m<=(c.promoM||0)&&t[2]&&(!c.promoMin||mon>=c.promoMin||t[0]===c.minFree))pp=Math.min(mon-b,t[2]);r.b+=b;r.p+=pp;if(m===1)r.first=b+pp;}
+  if(promo&&c.once)r.e+=c.once;return r;}
+function subCalc(q){var M=subMatch(q);if(!M)return null;var x=subRow(M.r),mon=x[2],n=x[0]*12,tot=mon*n,c=scCard(),u=scUse(c),cd=cardDisc(c,u,mon,n),disc=cd.b+cd.p+cd.e,net=tot-disc;
+  return {M:M,y:x[0],t:x[1],mon:mon,n:n,tot:tot,card:c,u:u,cd:cd,disc:disc,net:net,diff:net-q.fin};}
+function scNet(mon,y){var c=scCard(),n=y*12,cd=cardDisc(c,scUse(c),mon,n);return mon*n-cd.b-cd.p-cd.e;}
 function subSpecTxt(r){return (r.line!=='일반'?r.line+' · ':'')+r.hp+'마력 · '+r.rooms+'실 · '+(r.pipe==='단'?'단배관':'다배관')+' · 평 합 '+r.psum;}
 function subHtml(q){var sc=subCalc(q);if(!sc)return q.c.brand==='ss'?'<div class="subcmp nocap"><div class="sc-h">🔁 삼성 구독 비교</div><div class="sc-n">이 구성과 마력 · 배관 · 실내기 수 · 평 합이 같은 구독 모델이 구독 단가표에 없어요.</div></div>':'';
   var r=sc.M.r,ys=[],h='<div class="subcmp"><div class="sc-h"><span>🔁 삼성 구독으로 하면?</span><small>구독 계산기 단가표</small></div>';
   h+='<div class="sc-m"><img class="scimg" data-sc="'+esc(r.code)+'" alt=""><div><b>'+esc(r.code)+'</b><small>'+(sc.M.exact?'✅ 같은 모델 코드':'🔗 같은 사양으로 붙임 · '+esc(subSpecTxt(r)))+'</small><small>'+esc(String(r.sub||'').replace(/^에어컨\|/,''))+'</small></div></div>';
   r.rows.forEach(function(a){if(ys.indexOf(a[0])<0)ys.push(a[0]);});
   h+='<div class="nocap"><div class="chips" data-sub="y">'+ys.map(function(y){return '<button class="chip sm'+(y===sc.y?' on':'')+'" data-sy="'+y+'">'+y+'년</button>';}).join('')+'</div>';
-  h+='<div class="chips" data-sub="t">'+r.rows.filter(function(a){return a[0]===sc.y;}).map(function(a){return '<button class="chip sm'+(a[1]===sc.t?' on':'')+'" data-st="'+a[1]+'">'+esc(careName(a[1]))+'</button>';}).join('')+'</div></div>';
+  h+='<div class="chips" data-sub="t">'+r.rows.filter(function(a){return a[0]===sc.y;}).map(function(a){return '<button class="chip sm'+(a[1]===sc.t?' on':'')+'" data-st="'+a[1]+'">'+esc(careName(a[1]))+'</button>';}).join('')+'</div>';
+  h+='<div class="lbl" style="margin:8px 0 2px;font-size:12.5px">💳 제휴카드</div><div class="chips">'+[{id:'none',name:'카드 없음'}].concat(SCARDS).map(function(c){return '<button class="chip sm'+((S.sc||'none')===c.id?' on':'')+'" data-scard="'+c.id+'">'+esc(c.name)+'</button>';}).join('')+'</div>';
+  if(sc.card)h+='<div class="chips"><span style="font-size:12px;color:#64748b;align-self:center">전월실적</span>'+SUSE.filter(function(u){return u>=sc.card.tiers[0][0];}).map(function(u){var t=scTier(sc.card,u);return '<button class="chip sm'+(u===sc.u?' on':'')+'" data-suse="'+u+'">'+u+'만↑</button>';}).join('')+'<button class="chip sm'+(S.spr!==false?' on':'')+'" data-spr="1">프로모션 할인 포함</button></div>';
+  h+='</div>';
   h+='<div class="sc-r caponly"><span>계약 조건</span><b>'+sc.y+'년 · '+esc(careName(sc.t))+'</b></div>';
   h+='<div class="sc-r"><span>월 구독료 <small style="color:#64748b">('+sc.y+'년 · '+esc(careName(sc.t))+')</small></span><b>'+won(sc.mon)+'</b></div>';
   h+='<div class="sc-r"><span>× '+sc.n+'개월 = 총 구독료</span><b>'+won(sc.tot)+'</b></div>';
-  h+='<div class="sc-vs"><div><small>🧾 일시불 실 부담</small><b>'+won(q.fin)+'</b></div><div><small>🔁 구독 '+sc.y+'년 총액</small><b>'+won(sc.tot)+'</b></div></div>';
-  h+='<div class="sc-d" style="color:'+(sc.diff>0?'#b45309':'#15803d')+'">'+(sc.diff>0?'구독 총액이 일시불보다 '+won(sc.diff)+' 많아요':sc.diff<0?'구독 총액이 일시불보다 '+won(-sc.diff)+' 적어요':'구독 총액과 일시불이 같아요')+'</div>';
-  h+='<details class="nocap"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;margin-top:8px">기간 · 케어별 전체 보기</summary><table><tr><th>기간 · 케어</th><th>월</th><th>총액</th><th>일시불 대비</th></tr>'+r.rows.map(function(a){var t=a[2]*a[0]*12,d=t-q.fin;return '<tr class="'+(a[0]===sc.y&&a[1]===sc.t?'on':'')+'"><td>'+a[0]+'년 · '+esc(careName(a[1]))+'</td><td>'+won(a[2])+'</td><td>'+won(t)+'</td><td>'+(d>0?'+':'−')+won(Math.abs(d))+'</td></tr>';}).join('')+'</table></details>';
-  h+='<div class="sc-n">· 구독료는 제휴카드 할인 · 추가 판촉 전 기본 월 금액이에요 (삼성 구독 계산기에서 확인).<br>· 일시불 실 부담은 위 견적(설치 · 캐시백 포함) 그대로예요.'+(sc.M.exact?'':'<br>· 모델 코드가 달라 사양으로 붙였어요. 계약 전 구독 모델 구성을 꼭 확인하세요.')+'</div></div>';
+  if(sc.card){h+='<div class="sc-r caponly"><span>제휴카드</span><b>'+esc(sc.card.name)+' · 전월 '+sc.u+'만↑'+(S.spr!==false?' · 프로모션 포함':'')+'</b></div>';
+    h+='<div class="sc-r"><span>💳 '+esc(sc.card.name)+' 할인 <small style="color:#64748b">(첫 달 월 '+won(sc.cd.first)+' · 할인 후 월 '+won(sc.mon-sc.cd.first)+')</small></span><b style="color:#e11d48">−'+won(sc.disc)+'</b></div>';
+    if(sc.cd.p||sc.cd.e)h+='<div class="sc-n" style="margin-top:0">기본 '+won(sc.cd.b)+(sc.cd.p?' + 프로모션 '+won(sc.cd.p)+' ('+sc.card.promoM+'개월)':'')+(sc.cd.e?' + 1회 '+won(sc.cd.e):'')+'</div>';
+    h+='<div class="sc-r"><span><b>카드 할인 후 구독 실 납부</b></span><b>'+won(sc.net)+'</b></div>';}
+  h+='<div class="sc-vs"><div><small>🧾 일시불 실 부담</small><b>'+won(q.fin)+'</b></div><div><small>🔁 구독 '+sc.y+'년 '+(sc.card?'실 납부':'총액')+'</small><b>'+won(sc.net)+'</b></div></div>';
+  h+='<div class="sc-d" style="color:'+(sc.diff>0?'#b45309':'#15803d')+'">'+(sc.diff>0?'구독'+(sc.card?'(카드 할인 후)':' 총액')+'이 일시불보다 '+won(sc.diff)+' 많아요':sc.diff<0?'구독'+(sc.card?'(카드 할인 후)':' 총액')+'이 일시불보다 '+won(-sc.diff)+' 적어요':'구독과 일시불이 같아요')+'</div>';
+  h+='<details class="nocap"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;margin-top:8px">기간 · 케어별 전체 보기</summary><table><tr><th>기간 · 케어</th><th>월</th><th>'+(sc.card?'카드 할인 후':'총액')+'</th><th>일시불 대비</th></tr>'+r.rows.map(function(a){var t=scNet(a[2],a[0]),d=t-q.fin;return '<tr class="'+(a[0]===sc.y&&a[1]===sc.t?'on':'')+'"><td>'+a[0]+'년 · '+esc(careName(a[1]))+'</td><td>'+won(a[2])+'</td><td>'+won(t)+'</td><td>'+(d>0?'+':'−')+won(Math.abs(d))+'</td></tr>';}).join('')+'</table></details>';
+  h+='<div class="sc-n">· 월 구독료는 추가 판촉 · 결합 · 선납 할인 전 기본 금액이에요 (삼성 구독 계산기에서 확인).'+(sc.card&&sc.card.note?'<br>· 💳 '+esc(sc.card.note):'')+'<br>· 일시불 실 부담은 위 견적(설치 · 캐시백 포함) 그대로예요.'+(sc.M.exact?'':'<br>· 모델 코드가 달라 사양으로 붙였어요. 계약 전 구독 모델 구성을 꼭 확인하세요.')+'</div></div>';
   return h;}
 /* 📷 사진: 삼성닷컴 검색 (삼성 구독 계산기와 같은 주소) · 하루 동안 이 기기에 기억 */
 var SS_SEARCH='https:\/\/sribsrch.ecom.samsung.com/estoresearch-api/v1/scom/sec/search';
@@ -500,7 +517,7 @@ function sumHtml(q,opt){opt=opt||{};if(!q)return '<div class="card qsum"><h2>견
 function notesHtml(c){return '<details class="fold"><summary>📋 '+esc(chName(c))+' 운영 안내 (엑셀 원문)</summary><div class="notes">'+c.notes.map(esc).join('\n\n')+'\n\n<small>출처: '+esc(c.file)+'</small></div></details>';}
 function quoteText(q){var s=q.src,t='[시스템에어컨 견적] '+chName(q.c)+'\n'+(q.o.set?setTitle(s)+' · '+setCombo(s)+' ('+s.code+')':'개별 조합 '+s.rooms+'실 · 조합율 '+Math.round(s.out.ratio*1000)/10+'%')+'\n';
   q.L.forEach(function(x){t+='- '+x.t+': '+won(x.a)+'\n';});t+='결제 금액: '+won(q.pay)+'\n';q.B.forEach(function(x){if(x.a)t+='- '+x.t+': −'+won(x.a)+'\n';});t+='고객 실 부담: '+won(q.fin)+'\n';
-  var sc=subCalc(q);if(sc)t+='\n[삼성 구독 비교] '+sc.M.r.code+(sc.M.exact?'':' (같은 사양)')+'\n- 월 구독료 '+won(sc.mon)+' ('+sc.y+'년 · '+careName(sc.t)+') × '+sc.n+'개월 = '+won(sc.tot)+'\n- 일시불 실 부담 '+won(q.fin)+' → 구독이 '+(sc.diff>=0?won(sc.diff)+' 많음':won(-sc.diff)+' 적음')+'\n';return t;}
+  var sc=subCalc(q);if(sc)t+='\n[삼성 구독 비교] '+sc.M.r.code+(sc.M.exact?'':' (같은 사양)')+'\n- 월 구독료 '+won(sc.mon)+' ('+sc.y+'년 · '+careName(sc.t)+') × '+sc.n+'개월 = '+won(sc.tot)+(sc.card?'\n- '+sc.card.name+' (전월 '+sc.u+'만↑) 할인 −'+won(sc.disc)+' → 실 납부 '+won(sc.net):'')+'\n- 일시불 실 부담 '+won(q.fin)+' → 구독이 '+(sc.diff>=0?won(sc.diff)+' 많음':won(-sc.diff)+' 적음')+'\n';return t;}
 function addFeeOpen(){var m=$('#afPop');m.classList.add('on');document.body.style.overflow='hidden';try{history.pushState({af:1},'');}catch(e){}}
 function addFeeClose(){var m=$('#afPop');if(!m.classList.contains('on'))return;m.classList.remove('on');document.body.style.overflow='';}
 $('#afPop').onclick=function(e){if(e.target.closest('[data-x]')||e.target.id==='afPop'){addFeeClose();try{if(history.state&&history.state.af)history.back();}catch(x){}}
@@ -522,9 +539,9 @@ function doAct(act,q,box){if(act==='addfee'){addFeeOpen();return;}if(!q||q.err){
     q.L.forEach(function(x){h+='<tr><td>'+esc(x.t)+'</td><td>'+won(x.a)+'</td></tr>';});h+='<tr class="fin"><td>결제 금액</td><td>'+won(q.pay)+'</td></tr>';
     q.B.forEach(function(x){if(x.a)h+='<tr><td>'+esc(x.t)+'</td><td>−'+won(x.a)+'</td></tr>';});h+='<tr class="fin"><td>고객 실 부담 (예상)</td><td>'+won(q.fin)+'</td></tr></table>';
     if(!q.o.set)h+='<table>'+s.parts.map(function(p){return '<tr><td>'+esc(p.name)+' ('+esc(p.code)+')</td><td>'+p.qty+'개</td></tr>';}).join('')+'</table>';
-    var sc=subCalc(q);if(sc){var r=sc.M.r;h+='<h3 style="margin:14px 0 4px;font-size:15px">🔁 삼성 구독과 비교</h3><table><tr><td>구독 모델</td><td>'+esc(r.code)+(sc.M.exact?'':' (같은 사양: '+esc(subSpecTxt(r))+')')+'</td></tr><tr><td>선택 조건</td><td>'+sc.y+'년 · '+esc(careName(sc.t))+' · 월 '+won(sc.mon)+'</td></tr><tr class="fin"><td>일시불 실 부담</td><td>'+won(q.fin)+'</td></tr><tr class="fin"><td>구독 '+sc.y+'년 총액 (월 '+won(sc.mon)+' × '+sc.n+'개월)</td><td>'+won(sc.tot)+'</td></tr><tr><td>차이</td><td>'+(sc.diff>=0?'구독이 '+won(sc.diff)+' 많음':'구독이 '+won(-sc.diff)+' 적음')+'</td></tr></table>';
-      h+='<table class="subt"><tr><th style="text-align:left">기간 · 케어</th><th>월 구독료</th><th>총액</th><th>일시불 대비</th></tr>'+r.rows.map(function(a){var t=a[2]*a[0]*12,d=t-q.fin;return '<tr class="'+(a[0]===sc.y&&a[1]===sc.t?'on':'')+'"><td>'+a[0]+'년 · '+esc(careName(a[1]))+'</td><td>'+won(a[2])+'</td><td>'+won(t)+'</td><td>'+(d>=0?'+':'−')+won(Math.abs(d))+'</td></tr>';}).join('')+'</table>';}
-    h+='<div class="nt">'+(sc?'· 구독료는 제휴카드 할인 · 추가 판촉 전 기본 월 금액이에요.\n':'')+'· 현장 · 고객 요청에 따라 추가 설치비(배관 연장 · 보양 · 도배 등)가 생길 수 있어요.\n· 캐시백 · 할인은 결제 조건 · 행사 기간에 따라 달라질 수 있어요. 계약 전 꼭 확인하세요.</div></div>';
+    var sc=subCalc(q);if(sc){var r=sc.M.r;h+='<h3 style="margin:14px 0 4px;font-size:15px">🔁 삼성 구독과 비교</h3><table><tr><td>구독 모델</td><td>'+esc(r.code)+(sc.M.exact?'':' (같은 사양: '+esc(subSpecTxt(r))+')')+'</td></tr><tr><td>선택 조건</td><td>'+sc.y+'년 · '+esc(careName(sc.t))+' · 월 '+won(sc.mon)+'</td></tr><tr class="fin"><td>일시불 실 부담</td><td>'+won(q.fin)+'</td></tr><tr class="fin"><td>구독 '+sc.y+'년 총액 (월 '+won(sc.mon)+' × '+sc.n+'개월)</td><td>'+won(sc.tot)+'</td></tr>'+(sc.card?'<tr><td>'+esc(sc.card.name)+' 할인 (전월 '+sc.u+'만↑'+(S.spr!==false?' · 프로모션 포함':'')+')</td><td>−'+won(sc.disc)+'</td></tr><tr class="fin"><td>카드 할인 후 구독 실 납부</td><td>'+won(sc.net)+'</td></tr>':'')+'<tr><td>차이</td><td>'+(sc.diff>=0?'구독이 '+won(sc.diff)+' 많음':'구독이 '+won(-sc.diff)+' 적음')+'</td></tr></table>';
+      h+='<table class="subt"><tr><th style="text-align:left">기간 · 케어</th><th>월 구독료</th><th>'+(sc.card?'카드 할인 후':'총액')+'</th><th>일시불 대비</th></tr>'+r.rows.map(function(a){var t=scNet(a[2],a[0]),d=t-q.fin;return '<tr class="'+(a[0]===sc.y&&a[1]===sc.t?'on':'')+'"><td>'+a[0]+'년 · '+esc(careName(a[1]))+'</td><td>'+won(a[2])+'</td><td>'+won(t)+'</td><td>'+(d>=0?'+':'−')+won(Math.abs(d))+'</td></tr>';}).join('')+'</table>';}
+    h+='<div class="nt">'+(sc?'· 월 구독료는 추가 판촉 · 결합 · 선납 할인 전 기본 금액이에요.'+(sc.card&&sc.card.note?'\n· 💳 '+sc.card.note:'')+'\n':'')+'· 현장 · 고객 요청에 따라 추가 설치비(배관 연장 · 보양 · 도배 등)가 생길 수 있어요.\n· 캐시백 · 할인은 결제 조건 · 행사 기간에 따라 달라질 수 있어요. 계약 전 꼭 확인하세요.</div></div>';
     $('#printArea').innerHTML=h;setTimeout(function(){window.print();},50);}}
 
 /* ================= 견적 만들기 (A 단계형 · 동욱 12/10 선택) ================= */
@@ -577,6 +594,9 @@ function bindCombo(c,after){var el=document.getElementById('kRooms');if(!el)retu
   el.onclick=function(e){var b=e.target.closest('[data-del]');if(b){o.rooms.splice(+b.dataset.del,1);o.hp=0;rr();}};}
 function bindSum(sel,getQ){var el=$(sel);if(!el)return;el.onclick=function(e){var y=e.target.closest('[data-sy]'),t=e.target.closest('[data-st]');
     if(y){S.sy=+y.dataset.sy;S.st=null;var sc=subCalc(getQ());if(sc)S.st=sc.t;save();render();return;}if(t){S.st=+t.dataset.st;save();render();return;}
+    var k=e.target.closest('[data-scard]');if(k){S.sc=k.dataset.scard;var cc=scCard();S.su=cc?cc.tiers[0][0]:S.su;save();render();return;}
+    var uu=e.target.closest('[data-suse]');if(uu){S.su=+uu.dataset.suse;save();render();return;}
+    if(e.target.closest('[data-spr]')){S.spr=S.spr===false;save();render();return;}
     var b=e.target.closest('[data-act]');if(b)doAct(b.dataset.act,getQ(),el);};
   var q=getQ();$('#barVal').textContent=q&&!q.err?won(q.fin):'-';$('#barCap').textContent=q&&!q.err?'고객 실 부담 · 결제 '+won(q.pay):'세트를 골라 주세요';$('#barBtn').onclick=function(){el.scrollIntoView({behavior:'smooth'});};}
 
