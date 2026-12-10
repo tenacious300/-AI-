@@ -158,8 +158,17 @@ function polMonth(){var d=new Date(Date.now()+9*36e5),y=d.getUTCFullYear(),m=d.g
 function polMonthApply(){var p=polMonth();Array.prototype.forEach.call(document.querySelectorAll('[data-polm]'),function(el){el.textContent=el.getAttribute('data-polm')==='per'?p.txt+' · '+p.per:p.txt;});}
 polMonthApply();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)polMonthApply();});
+/* 🎨 새 테마 '미드나잇' (로그인 화면 분위기 · 2026-12-10 정식) — 각 페이지 <html data-thm="new"> + theme-new.css 로 켜져 있음
+   테스트 화면에서만: ?theme=0 이면 이 기기에서 예전 모양으로 (비교용), ?theme=new 로 다시 켜기 · 노란 테스트 막대에 바꾸기 버튼 */
+(function(){if(!window.TEST_MODE)return;var K='thmOld',R=document.documentElement,q=/[?&]theme=([^&#]*)/.exec(location.search);
+  try{if(q){if(q[1]==='new')localStorage.removeItem(K);else localStorage.setItem(K,'1');}}catch(e){}
+  var off=false;try{off=localStorage.getItem(K)==='1';}catch(e){}
+  if(off)R.removeAttribute('data-thm');var on=!!R.getAttribute('data-thm');
+  var pg=(location.pathname.split('/').pop()||'index.html').replace('.html','');
+  var bt=function(){var tb=document.querySelector('.testbar');if(!tb||tb.querySelector('.thm-t')||!R.getAttribute('data-thb'))return;var a=document.createElement('a');a.className='thm-t';a.href=location.pathname+'?'+(pg==='index'?'brand=ss&':'')+'theme='+(on?'0':'new');a.textContent=on?' · 🎨 예전 모양 보기':' · 🎨 새 테마로';a.style.cssText='color:inherit;text-decoration:underline;margin-left:4px';tb.appendChild(a);};
+  if(document.body)setTimeout(bt,0);document.addEventListener('DOMContentLoaded',bt);})();
 /* 🎄 크리스마스 꾸미기 (화면만 · 견적 캡처 · 인쇄에는 안 들어감) · 12/1~12/25만 켜짐 */
-(function(){var d=new Date(Date.now()+9*36e5),m=d.getUTCMonth()+1,day=d.getUTCDate();if(m!==12||day>25)return;
+(function(){var d=new Date(Date.now()+9*36e5),m=d.getUTCMonth()+1,day=d.getUTCDate();if(m!==12||day>25||document.documentElement.getAttribute('data-thm'))return;
   var css='@media screen{'
     +'html.xmas .top{background:linear-gradient(90deg,#14532d,#166534 40%,#991b1b)!important}'
     +'html.xmas .top h1{color:#fff!important}html.xmas .top h1::before{content:"🎄 "}'

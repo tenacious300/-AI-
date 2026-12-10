@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-thm="new" data-thb="ss">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,6 +23,7 @@
 <meta name="apple-mobile-web-app-title" content="구독계산기">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
+<link rel="stylesheet" href="theme-new.css?v=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -1752,8 +1753,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.46',VER_DATE='2026.12.10';
+var VERSION='v9.47',VER_DATE='2026.12.10';
 var CHANGELOG=[
+  ['v9.47','12.10',['🎨 새 테마 \'미드나잇\': 로그인 화면처럼 어두운 상단 메뉴 · 민트 포인트 · 흰 카드 (삼성 · LG · 쿠쿠 · 코웨이, 화면 모양만 · 계산 그대로)']],
   ['v9.46','12.10',['✨ 입장 화면 새 디자인 — 왼쪽 제품 사진 · 오른쪽 사번 입력, 브랜드 고르기 없이 \'입장하기\'']],
   ['v9.45','12.10',['시스템에어컨: 입주박람회 LG · 2~3실 판가, 요청 승인 → 직원 명부 추가, 시스템에어컨 기능 사용 기록']],
   ['v9.44','12.10',['🛠 시스템에어컨 B2C 직배 · 턴키 안 눌리던 오류 수정']],
