@@ -243,6 +243,17 @@ body.sl-on{overflow:hidden}
 .cs img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.cs a:hover img{transform:scale(1.04)}
 .cs p{margin:6px 0 0;font-size:12px;color:var(--sub);line-height:1.5}
 .cs-src{font-size:11px;color:#8B95A1;margin-top:8px}
+/* 막힘 · 요청 양식을 로그인 화면 안에 (계산기 안 보이게) */
+.sl-card .gate-box.in-sl{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px;max-width:none;text-align:left;color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:slIn .5s ease both}
+.gate-box.in-sl h2{margin:0 0 6px;font-size:18px;color:#fca5a5}
+.gate-box.in-sl p{margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,.72);line-height:1.6}
+.gate-box.in-sl .sgf input{background:rgba(7,11,20,.55);border-color:rgba(255,255,255,.16);color:#fff;height:48px}
+.gate-box.in-sl .sgf input::placeholder{color:rgba(255,255,255,.35)}
+.gate-box.in-sl .sgf input:focus{border-color:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.18)}
+.gate-box.in-sl .sgm{color:#fca5a5}
+.gate-box.in-sl .btn.pri{height:50px;border:0;border-radius:14px;background:linear-gradient(135deg,#14b8a6,#0f766e);color:#fff;font-weight:800;font-size:15.5px}
+.gate-box.in-sl #sgBack{display:none!important}
+.gate-box.in-sl .sgok{background:rgba(16,185,129,.15);color:#6ee7b7}.gate-box.in-sl .sgok small{color:#a7f3d0}
 </style>
 </head>
 <body class="sl-on">
@@ -262,7 +273,7 @@ body.sl-on{overflow:hidden}
       <div class="sl-m" id="slM"></div>
       <button class="sl-go" id="slGo">로그인</button>
     </div>
-    <div class="sl-ft"><span>🔒 대외비 · 승인된 사번만 입장</span><a href="./">← 다른 계산기</a></div>
+    <div class="sl-ft"><span>🔒 대외비 · 승인된 사번만 입장</span><a href="./?brand=ss" class="toSs">← 다른 계산기</a></div>
   </div></div>
 </div>
 <div class="gate" id="sacGate"><div class="gate-box">
@@ -279,7 +290,7 @@ body.sl-on{overflow:hidden}
     <div class="sgok">✅ 요청했어요<br><small>관리자가 승인하면 들어올 수 있어요.</small></div>
   </div>
   <button class="btn pri" id="sgRe" style="display:none;width:100%">다시 확인</button>
-  <a class="btn" id="sgBack" href="./" style="display:none;text-decoration:none;margin-top:8px">← 다른 계산기로 돌아가기</a>
+  <a class="btn toSs" id="sgBack" href="./?brand=ss" style="display:none;text-decoration:none;margin-top:8px">← 다른 계산기로 돌아가기</a>
 </div></div>
 
 <header class="top"><div class="top-in">
@@ -347,9 +358,9 @@ function sacGateCheck(){var g=$('#sacGate');
   if(!EMP){sacDeny(false);return;}
   g.classList.add('on');sgShow('#sgF',0);sgShow('#sgDone',0);sgShow('#sgRe',0);$('#sgBack').style.display='none';$('#sgT').textContent='입장 확인 중…';$('#sgP').textContent='사번을 확인하고 있어요.';
   var did='';try{did=localStorage.getItem('calcDid')||'';}catch(e){}
-  api('sacCheck',{emp:EMP,did:did},function(r){if(r&&r.ok){g.classList.remove('on');return;}
+  api('sacCheck',{emp:EMP,did:did},function(r){if(r&&r.ok){g.classList.remove('on');if($('#sacLogin').style.display!=='none')slDone();return;}
       if(r&&r.reason==='blocked'){$('#sgT').textContent='🔒 접속 제한';$('#sgP').textContent='이 사번은 접속이 막혀 있어요.';$('#sgBack').style.display='block';return;}
-      sacDeny(!!(r&&r.req));},
+      slDeny(!!(r&&r.req));},
     function(err){if(/unknown function/.test(err)||err==='no api'){g.classList.remove('on');if(window.TEST_MODE)toast('서버 입장 제한은 아직 업데이트 전이에요');return;}
       $('#sgT').textContent='서버에 연결하지 못했어요';$('#sgP').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';$('#sgRe').style.display='block';});}
 $('#sgEmp').oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);};
@@ -365,6 +376,12 @@ $('#sgReq').onclick=function(){var b=this,e=$('#sgEmp').value.trim(),n=$('#sgNam
       sgShow('#sgF',0);sgShow('#sgDone',1);sgShow('#sgRe',1);},
     function(err){b.disabled=false;b.textContent='요청';m.textContent=/unknown function/.test(err)?'서버 업데이트 전이라 아직 요청을 받을 수 없어요.':'서버에 연결하지 못했어요. 다시 눌러 주세요.';});};
 $('#sgRe').onclick=sacGateCheck;
+/* '다른 계산기' = 삼성 계산기로 바로 (마지막 브랜드가 시스템에어컨이라 첫 화면이 다시 여기로 돌려보내던 것 막음) */
+Array.prototype.forEach.call(document.querySelectorAll('a.toSs'),function(a){a.onclick=function(){lsPut('calcBrand','ss');try{if(EMP)sessionStorage.setItem('calcEmpS',EMP);}catch(x){}};});
+/* 승인 안 된 사번: 로그인 화면 안에서 접속 제한 문구 + 요청 양식 (뒤에 계산기 안 보임) */
+function slDeny(pending){var l=$('#sacLogin');if(!l||l.style.display==='none'){sacDeny(pending);return;}
+  var gb=$('#sacGate .gate-box')||$('.gate-box.in-sl');if(gb&&!gb.classList.contains('in-sl')){gb.classList.add('in-sl');$('.sl-f').parentNode.insertBefore(gb,$('.sl-f'));}
+  $('.sl-f').style.display='none';sacDeny(pending);$('#sacGate').classList.remove('on');}
 /* ✨ 입장 로그인: 시스템에어컨 들어올 때마다 사번 다시 입력 (동욱 12/10) → 기존 sacCheck · 요청/승인 흐름 그대로 */
 function slDone(){var l=$('#sacLogin');l.classList.add('out');document.body.classList.remove('sl-on');setTimeout(function(){l.style.display='none';},600);}
 $('#slEmp').oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);$('#slM').textContent='';};
@@ -378,7 +395,7 @@ $('#slGo').onclick=function(){var b=this,e=$('#slEmp').value.trim(),m=$('#slM');
   api('sacCheck',{emp:e,did:did},function(r){b.disabled=false;b.textContent='로그인';
       if(r&&r.ok){slDone();return;}
       if(r&&r.reason==='blocked'){m.textContent='이 사번은 접속이 막혀 있어요.';return;}
-      slDone();sacDeny(!!(r&&r.req));},
+      slDeny(!!(r&&r.req));},
     function(err){b.disabled=false;b.textContent='로그인';
       if(/unknown function/.test(err)||err==='no api'){slDone();if(window.TEST_MODE)toast('서버 입장 제한은 아직 업데이트 전이에요');return;}
       m.textContent='서버에 연결하지 못했어요. 다시 눌러 주세요.';});};
