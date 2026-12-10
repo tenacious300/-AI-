@@ -400,7 +400,7 @@ function slDeny(pending){var l=$('#sacLogin');if(!l||l.style.display==='none'){s
   var gb=$('#sacGate .gate-box')||$('.gate-box.in-sl');if(gb&&!gb.classList.contains('in-sl')){gb.classList.add('in-sl');$('.sl-f').parentNode.insertBefore(gb,$('.sl-f'));}
   $('.sl-f').style.display='none';sacDeny(pending);$('#sacGate').classList.remove('on');}
 /* ✨ 입장 로그인: 시스템에어컨 들어올 때마다 사번 다시 입력 (동욱 12/10) → 기존 sacCheck · 요청/승인 흐름 그대로 */
-function slDone(){var l=$('#sacLogin');l.classList.add('out');document.body.classList.remove('sl-on');setTimeout(function(){l.style.display='none';},600);}
+function slDone(){acStartBeat();var l=$('#sacLogin');l.classList.add('out');document.body.classList.remove('sl-on');setTimeout(function(){l.style.display='none';},600);}
 $('#slEmp').oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);$('#slM').textContent='';};
 $('#slEmp').onkeydown=function(e){if(e.key==='Enter')$('#slGo').click();};
 $('#slGo').onclick=function(){var b=this,e=$('#slEmp').value.trim(),m=$('#slM');
@@ -418,7 +418,39 @@ $('#slGo').onclick=function(){var b=this,e=$('#slEmp').value.trim(),m=$('#slM');
       m.textContent='서버에 연결하지 못했어요. 다시 눌러 주세요.';});};
 setTimeout(function(){try{$('#slEmp').focus();}catch(e){}},300);
 
-window.PG={meGet:function(){var m=lsGet('calcMe');return m&&m.emp===EMP?m:null;},esc:esc,toast:toast,fuLog:function(){},markAct:function(){},emp:function(){return EMP;}};
+window.PG={meGet:function(){var m=lsGet('calcMe');return m&&m.emp===EMP?m:null;},esc:esc,toast:toast,fuLog:function(k){fuLog(k);},markAct:function(){},emp:function(){return EMP;}};
+/* 📊 사용 기록 (동욱 12/10 "시스템에어컨도 기능사용 취합되지?") — 삼성 · LG · 쿠쿠 · 코웨이와 같은 서버 heartbeat · 기능 이름은 'A_' 접두어
+   → 관리자 '접속 현황' · '기능 사용'(시스템에어컨) · 일별이용 '시스템에어컨 기능' 칸. 로그인(slDone) 뒤부터 75초마다. */
+var AC_LASTIN=Date.now(),AC_FIRST=true,AC_FU={},AC_BEAT=false;
+function fuLog(k){if(!k)return;var key='A_'+k;AC_FU[key]=(AC_FU[key]||0)+1;if(k.indexOf(':')<0){var h='A_h:'+('0'+new Date().getHours()).slice(-2);AC_FU[h]=(AC_FU[h]||0)+1;}}
+var AC_SID=(function(){var v=null;try{v=sessionStorage.getItem('calcSid');}catch(e){}if(!v){v=Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{sessionStorage.setItem('calcSid',v);}catch(e){}}return v;})();
+var AC_DID=(function(){var v=null;try{v=localStorage.getItem('calcDid');}catch(e){}if(!v){v=(Math.random().toString(36).slice(2,6)+Date.now().toString(36).slice(-4)).toLowerCase();try{localStorage.setItem('calcDid',v);}catch(e){}}return v;})();
+function acDev(){var u=navigator.userAgent,m=/Mobi|Android|iPhone|iPad/i.test(u)?'모바일':'PC';
+  var b=/SamsungBrowser/.test(u)?'삼성인터넷':/Whale/.test(u)?'웨일':/Edg/.test(u)?'엣지':/KAKAOTALK/i.test(u)?'카카오톡':/NAVER/.test(u)?'네이버앱':/CriOS|Chrome/.test(u)?'크롬':/Safari/.test(u)?'사파리':'기타';return m+' · '+b;}
+['pointerdown','keydown','touchstart','wheel','scroll','input'].forEach(function(e){window.addEventListener(e,function(){AC_LASTIN=Date.now();},{passive:true,capture:true});});
+function acAct(){try{var c=curCh();return '시스템에어컨 · '+chName(c)+(S.v==='b'?' · 비교표':S.mode==='combo'?' · 직접 조합':' · 견적');}catch(e){return '시스템에어컨';}}
+function acBeat(){if(!EMP||!window.API_URL)return;window.__lastBeat=Date.now();var idl=Math.floor((Date.now()-AC_LASTIN)/60000),fu=AC_FU;AC_FU={};
+  if(AC_FIRST){fu['A_dev:'+(/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'모바일':'PC')]=1;fu.A_open=1;}
+  var refu=function(){Object.keys(fu).forEach(function(k){AC_FU[k]=(AC_FU[k]||0)+fu[k];});};
+  var q=null;try{q=curQuote();}catch(e){}
+  var info={fu:fu,act:idl>=5?'idle:'+idl:acAct(),away:!!document.hidden||idl>=5,ev:[],emp:EMP,tok:(function(){var t=lsGet('calcTok');return t&&t.emp===EMP?t.tok:'';})(),sid:AC_SID,did:AC_DID,dev:acDev(),
+    cart:q&&!q.err?1:0,models:q&&!q.err&&q.o&&q.o.set?'SAC '+q.o.set.code:'',ver:window.VERSION||'',first:AC_FIRST,msgAck:lsGet('msgAck')||''};
+  AC_FIRST=false;
+  api('heartbeat',info,function(r){if(!r||r.online===-1)refu();
+    if(r&&r.blocked&&r.reason!=='roster'){lsPut('calcBlocked',1);location.href='./';return;}   /* 명부 밖 사번은 시스템에어컨 승인으로 들어올 수 있어 돌려보내지 않음 */
+    if(r&&r.me)lsPut('calcMe',{emp:EMP,name:r.me.name,br:r.me.br,rank:r.me.rank});},function(){refu();});}
+function acStartBeat(){if(AC_BEAT||!EMP)return;AC_BEAT=true;acBeat();setInterval(acBeat,75000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)AC_LASTIN=Date.now();if(Date.now()-(window.__lastBeat||0)>5000)acBeat();});
+  window.addEventListener('pagehide',function(){if(Object.keys(AC_FU).length)acBeat();});}
+/* 누른 버튼 → 기능 이름 (각 화면 코드를 건드리지 않고 한 곳에서) */
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest('button,.set,.cell,[data-pton],[data-subon],[data-scard],[data-suse]');if(!b)return;
+  var p=function(sel){return b.closest(sel);},k='';
+  if(p('#aBr'))k='sac_brand';else if(p('#aCh'))k='sac_ch';else if(p('#aMode'))k=b.dataset.v==='combo'?'sac_combo':'sac_setmode';else if(p('#aPipe'))k='sac_pipe';else if(p('#aSets'))k='sac_set';
+  else if(p('#kAdd'))k='sac_room';else if(p('#cType'))k='sac_type';else if(p('#cPay'))k='sac_pay';else if(p('#cMu'))k='sac_mu';else if(p('#cRem'))k='sac_rem';
+  else if(b.matches('[data-pton]'))k='sac_pt';else if(b.matches('[data-subon]'))k=b.dataset.subon==='1'?'sac_sub':'';else if(b.matches('[data-scard],[data-suse]'))k='sac_subcard';
+  else if(p('#bView'))k='sac_bview';else if(b.matches('.cell'))k='sac_bcell';
+  else if(p('#vbar')){k=b.dataset.ph?'sac_photo':b.dataset.ipj?(S.ipj?'':'sac_ipj'):b.dataset.v==='b'?'sac_viewB':'';}
+  if(k)fuLog(k);},true);
 
 /* ================= 데이터 · 계산 (견적 만들기 · 비교표 탭이 같이 씀) =================
    data/sac.js = tools/sac_build.py 가 12월 SAC 운영 엑셀 5개에서 만든 값
@@ -710,7 +742,8 @@ function sacCap(box){var el=box&&box.querySelector('.qsum');if(!el||typeof capLi
       Array.prototype.forEach.call(c.querySelectorAll('img'),function(im){if(!im.complete||!im.naturalWidth){var sp=doc.createElement('span');sp.className='scimg';sp.style.cssText='display:flex;align-items:center;justify-content:center;font-size:24px';sp.textContent='❄️';im.replaceWith(sp);}});
       var f=doc.createElement('div');f.className='cap-foot';f.innerHTML='<span>전자랜드'+(me&&me.br?' '+esc(String(me.br).replace(/^전자랜드\s*/,'')):'')+(EMP?' · 담당 '+esc(EMP):'')+' · '+ds+' 견적</span><span>※ 참고용 · 최종 금액은 계약 시 확인</span>';c.appendChild(f);}});})
   .then(function(cv){capSave(cv);},function(){toast('캡처를 못 했어요 · 견적 인쇄를 써 주세요');});}
-function doAct(act,q,box){if(act==='addfee'){addFeeOpen();return;}if(!q||q.err){toast('견적을 먼저 만들어 주세요');return;}
+function doAct(act,q,box){if(act==='addfee'){fuLog('sac_addfee');addFeeOpen();return;}if(!q||q.err){toast('견적을 먼저 만들어 주세요');return;}
+  if(act==='print'||act==='copy')fuLog(act);
   if(act==='cap'){sacCap(box);return;}
   if(act==='copy'){var t=quoteText(q);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('견적을 복사했어요');},function(){toast('복사가 안 됐어요');});}
   if(act==='print'){var me=PG.meGet(),s=q.src,h='<div class="pq"><h1>시스템에어컨 견적서</h1><div class="s">'+esc(todayStr())+' · 전자랜드'+(me&&me.br?' '+esc(String(me.br).replace(/^전자랜드\s*/,'')):'')+(me&&me.name?' · 담당 '+esc(me.name):'')+'</div>';
