@@ -55,6 +55,7 @@ var API_FUNCS = {
   logQuote: logQuote, getPairs: getPairs, recFb: recFb, adminQuoteLog: adminQuoteLog,
   getBanner: getBanner, adminBannerSet: adminBannerSet,
   sendFeedback: sendFeedback, myFeedback: myFeedback, adminFeedback: adminFeedback, adminFeedbackSet: adminFeedbackSet,
+  sacCheck: sacCheck, adminSacGate: adminSacGate,
   getNotice: getNotice, ackNotice: ackNotice, adminNotice: adminNotice, adminPostNotice: adminPostNotice, adminEditNotice: adminEditNotice, adminClearNotice: adminClearNotice
 };
 function doPost(e) {
@@ -1357,6 +1358,37 @@ function adminPinReset(arg) {
   sh.deleteRow(row);
   var c = CacheService.getScriptCache(); c.remove('tok_' + emp); c.remove('pinf_' + emp);
   return { ok: true };
+}
+/* ---------- 시스템에어컨 계산기 입장 (동욱 12/10: 사번 등록된 사람만 · 관리자에서 켜고 끄기) ----------
+   - 스크립트 속성 SAC_ROSTER = 'Y'(기본, 켜짐) / 'N'
+   - 켜짐: 명부(roster)에 있는 사번 + 예외 허용 사번만 입장 (전체 '누구나 입장' 모드와 상관없이)
+   - 꺼짐: 다른 계산기처럼 사번만 있으면 입장 · 차단 사번은 항상 막음 */
+function sacGateOn_() {
+  var cache = CacheService.getScriptCache(), v = cache.get('sacGate');
+  if (v == null) { v = PropertiesService.getScriptProperties().getProperty('SAC_ROSTER') === 'N' ? 'N' : 'Y'; cache.put('sacGate', v, 600); }
+  return v === 'Y';
+}
+function sacCheck(arg) {
+  arg = arg || {};
+  var emp = cleanEmp_(arg.emp), on = sacGateOn_();
+  if (!emp) return { ok: false, on: on, reason: 'emp' };
+  if (isBlocked_(emp, arg.did || '')) return { ok: false, on: on, reason: 'blocked' };
+  if (!on) return { ok: true, on: false };
+  if (rosterMap_()[emp]) return { ok: true, on: true };
+  var e = rosterEx_()[emp];
+  if (e && (!e.until || e.until >= Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'))) return { ok: true, on: true };
+  nrLog_(emp, 'r', { page: 'sac' });
+  return { ok: false, on: true, reason: 'roster' };
+}
+/** 관리자: 시스템에어컨 입장 제한 보기 / 바꾸기 ({pw} = 보기, {pw, on:true|false} = 바꾸기) */
+function adminSacGate(arg) {
+  arg = arg || {};
+  if (!pwOk_(arg.pw)) return { ok: false, msg: '비밀번호가 맞지 않아요.' };
+  if (typeof arg.on === 'boolean') {
+    PropertiesService.getScriptProperties().setProperty('SAC_ROSTER', arg.on ? 'Y' : 'N');
+    CacheService.getScriptCache().put('sacGate', arg.on ? 'Y' : 'N', 600);
+  }
+  return { ok: true, on: sacGateOn_(), n: Object.keys(rosterMap_()).length };
 }
 function checkEmp(arg) {
   var emp = typeof arg === 'object' && arg ? arg.emp : arg, did = typeof arg === 'object' && arg ? arg.did : '';
