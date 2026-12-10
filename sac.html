@@ -531,7 +531,11 @@ function quote(o){o=Object.assign({},o,{set:o.set&&typeof o.set==='object'?o.set
       B.push({k:'card',t:(P==='lotte'?'롯데':'삼성')+'제휴 금액대별'+(t?' ('+man(t[0])+'↑)':' (100만 미만 없음)'),a:t?t[1]:0});
       if(P==='samsung'&&o.lite)B.push({k:'lite',t:'삼성제휴 라이트 할부'+(t&&t[2]?'':' (500만↑만)'),a:t&&t[2]?t[2]:0});
       if(P==='samsung'&&o.nw)B.push({k:'new',t:'삼성카드 신규 발급',a:C.newCB||0});}
-    else W.push('카드 혜택 기간이 아니에요');}
+    else W.push('카드 혜택 기간이 아니에요');
+    /* 💡 결제 금액을 다음 금액대(예: 700만)까지 맞추면 늘어나는 캐시백이 더 낸 돈보다 크면 알려 줌 (동욱 12/10 "700 맞춰서 결제하라는 뜻 · 견적에 뜨게") */
+    if(C&&live(C)&&!noCB){var cbAt=function(amt){var tt=C.tiers.filter(function(t){return amt>=t[0];});if(P==='samsung'&&!o.lite)tt=tt.filter(function(t){return t[0]<15000000;});var t=tt[tt.length-1];if(!t)return 0;return t[1]+(P==='samsung'&&o.lite&&t[2]?t[2]:0);};
+      var nx=C.tiers.filter(function(t){return t[0]>pay&&(P!=='samsung'||o.lite||t[0]<15000000);})[0];
+      if(nx){var gap=nx[0]-pay,gain=cbAt(nx[0])-cbAt(pay);if(gain>gap)W.push('💡 결제 금액을 '+won(nx[0])+'(+'+won(gap)+')에 맞추면 금액대별 캐시백이 '+won(gain)+' 늘어나 '+won(gain-gap)+' 더 싸요. 추가 리모컨 · 부자재 등으로 '+man(nx[0])+' 이상 맞춰 결제하세요.');}}}
   if(P==='payco'){var PC=LD.payco;if(PC&&live(PC)){var pt=(PC.tiers||[]).filter(function(t){return pay>=t[0];});B.push({k:'payco',t:'PAYCO 즉시 할인',a:pt.length?pt[pt.length-1][1]:0});}else B.push({k:'payco',t:'PAYCO 즉시 할인 (행사 기간 아님)',a:0});}
   if(c.id==='ss_land'&&(P==='lotte'||P==='samsung'))W.push('삼성 B2B 랜드 공지: \'CB 정책 적용 불가 (상품 · 다품목 · 금액대 등)\' — 카드사 금액대 캐시백도 빠지는지 확인 필요');
   if(sp){var cbx=B.filter(function(x){return x.k==='cb';})[0];if((cbx?cbx.a:0)!==sp.pcb&&!noCB)W.push('주말 판촉 엑셀의 상품캐시백은 '+won(sp.pcb)+'인데 계산은 '+won(cbx?cbx.a:0)+'이에요');}

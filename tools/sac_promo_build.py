@@ -113,8 +113,10 @@ def main():
                         warn.append('%s %s %s %s마력 %s: 통합단가표 %s vs %s %s' % (name, ch, ln, b['hp'], k, x[k], name, b[k]))
     for x in rows:
         for k, m in (('f30', 384000), ('f70', 576000)):
-            if x[k] is not None and x['price'] - x['pcb'] - x['icb'] - x['amt'] - m != x[k]:
-                warn.append('%s %s %s %s %s마력 %s: 판매가−캐시백−금액대별−%s = %s 인데 엑셀 %s' % (x['src'], x['ch'], x['line'], x['pipe'], x['hp'], k, m, x['price'] - x['pcb'] - x['icb'] - x['amt'] - m, x[k]))
+            calc = x['price'] - x['pcb'] - x['icb'] - x['amt'] - m
+            if x[k] is not None and calc != x[k]:  # 엑셀 오타 → 계산값으로 고침 (동욱 12/10 "응 수정해줘")
+                warn.append('%s %s %s %s %s마력 %s: 판매가−캐시백−금액대별−%s = %s 인데 엑셀 %s → 계산값으로 고침' % (x['src'], x['ch'], x['line'], x['pipe'], x['hp'], k, m, calc, x[k]))
+                x[k] = calc
     data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, m30=384000, m70=576000,
                 file=os.path.basename(sys.argv[1]), rows=rows)
     js = ('/* 시스템에어컨 주말 판촉 — tools/sac_promo_build.py 가 엑셀에서 만든 파일 (손으로 고치지 말고 엑셀로 다시 만들기)\n'
