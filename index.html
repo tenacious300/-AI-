@@ -1265,7 +1265,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 </div></div>
 <header class="top"><div class="top-in">
   <button class="ver" id="verBtn" tabindex="-1"></button>
-  <div class="bsw" id="brandSw" role="group" aria-label="삼성 / LG / 쿠쿠 계산기 전환"><button data-b="ss" class="on" aria-pressed="true">삼성</button><button data-b="lg" title="LG 계산기로 바로 전환">LG</button><button data-b="ck" title="쿠쿠 계산기로 바로 전환">쿠쿠</button><button data-b="cw" title="코웨이 계산기로 바로 전환">코웨이</button></div>
+  <div class="bsw" id="brandSw" role="group" aria-label="삼성 / LG / 쿠쿠 계산기 전환"><button data-b="ss" class="on" aria-pressed="true">삼성</button><button data-b="lg" title="LG 계산기로 바로 전환">LG</button><button data-b="ck" title="쿠쿠 계산기로 바로 전환">쿠쿠</button><button data-b="cw" title="코웨이 계산기로 바로 전환">코웨이</button><button data-b="sac" title="시스템에어컨 계산기로 바로 전환">시스템 에어컨</button></div>
   <h1>AI 구독 계산기</h1>
   <button class="me ib" id="instBtn" title="홈 화면에 앱으로 설치"><span class="ic">📲</span><span class="t"> 앱 설치</span></button>
   <button class="me" id="meBtn" title="사번 변경"></button>
@@ -1751,8 +1751,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.36',VER_DATE='2026.12.10';
+var VERSION='v9.37',VER_DATE='2026.12.10';
 var CHANGELOG=[
+  ['v9.37','12.10',['❄️ 시스템에어컨 계산기 (삼성 랜드물류 · B2C 직배/물류 · 턴키 / LG / 캐리어) · 방식 비교표 · 추가설치비표 · 선배관 작업비','🔁 시스템에어컨: 삼성 구독 vs 일시불 비교 (마력 · 배관 · 실내기 수 · 평 합으로 구독 모델 연결) · 사진 · 견적 인쇄 · 캡처','🔒 시스템에어컨: 2본부 등록 사번만 입장 (관리자 켜고 끄기) · 접속 요청(사번 · 이름 · 지점) → 관리자 승인 후 입장']],
   ['v9.36','12.10',['🎯 삼성 일시불 다품목: 삼.세.판 금액대 캐시백 (전자랜드 단독 12/11~14) — 제외 품목 뺀 일시불 합계 700만↑ 10만 ~ 2,000만↑ 60만 자동 반영 · 다음 구간까지 남은 금액 안내']],
   ['v9.35','12.10',['🔤 글씨체를 더 단정한 원티드 산스로 (배치 · 크기는 그대로)']],
   ['v9.34','12.10',['💡 추천 알림이 열린 창(중도해지 등) 위에 겹쳐 내용을 가리던 문제 — 창이 열려 있으면 숨김','📨 텔레그램 아침 닷컴 요약: 자료가 늦게 와도(9~15시) 20시까지 기다렸다 보냄']],
@@ -3563,7 +3564,7 @@ function enter(){var v=$('#empIn').value.replace(/[^0-9A-Za-z]/g,'').toUpperCase
   var changed=EMP&&EMP!==v;EMP=v;
   try{if($('#empKeep').checked)localStorage.setItem('calcEmp',v);else localStorage.removeItem('calcEmp');}catch(e){}
   lsPut('calcLoginAt',Date.now());try{sessionStorage.setItem('calcEmpS',v);}catch(e){}
-  if((BRAND==='lg'||BRAND==='ck'||BRAND==='cw')&&!STAY){location.replace(brandPage(BRAND));return;}
+  if((BRAND==='lg'||BRAND==='ck'||BRAND==='cw'||BRAND==='sac')&&!STAY){location.replace(brandPage(BRAND));return;}
   if(location.search)try{history.replaceState(null,'',location.pathname+location.hash);}catch(e){}
   $('#gate').classList.remove('on');showMe();
   if(changed){firstBeat=true;beat();}else startBeat();
@@ -3587,15 +3588,15 @@ $('#logoutBtn').onclick=function(){if(!EMP)return;var e=EMP;EMP=null;try{localSt
   BOX=[];boxLoaded=false;boxBadge();showMe();openGate();$('#empErr').innerHTML='<span style="color:#1d4ed8">'+esc(e)+' 님, 로그아웃했어요.</span>';fuLog('logout');};
 showMe();
 if(EMP&&!empOk(EMP)){EMP=null;try{localStorage.removeItem('calcEmp');}catch(e){}}
-var BRAND=(function(){var m=/[?&]brand=(ss|lg|ck|cw)/.exec(location.search);return m?m[1]:(lsGet('calcBrand')||'ss');})();
-function brandSet(b){BRAND=b;lsPut('calcBrand',b);Array.prototype.forEach.call(document.querySelectorAll('#brandPick button'),function(x){x.classList.toggle('on',x.dataset.b===b);});$('#empGo').textContent=b==='lg'?'LG 계산기로 입장하기':b==='ck'?'쿠쿠 계산기로 입장하기':b==='cw'?'코웨이 계산기로 입장하기':'삼성 계산기로 입장하기';}
-function brandPage(b){return b==='lg'?'lg.html':b==='cw'?'coway.html':'cuckoo.html';}
+var BRAND=(function(){var m=/[?&]brand=(ss|lg|ck|cw|sac)/.exec(location.search);return m?m[1]:(lsGet('calcBrand')||'ss');})();
+function brandSet(b){BRAND=b;lsPut('calcBrand',b);Array.prototype.forEach.call(document.querySelectorAll('#brandPick button'),function(x){x.classList.toggle('on',x.dataset.b===b);});$('#empGo').textContent=b==='lg'?'LG 계산기로 입장하기':b==='ck'?'쿠쿠 계산기로 입장하기':b==='cw'?'코웨이 계산기로 입장하기':b==='sac'?'시스템에어컨 계산기로 입장하기':'삼성 계산기로 입장하기';}
+function brandPage(b){return b==='lg'?'lg.html':b==='cw'?'coway.html':b==='sac'?'sac.html':'cuckoo.html';}
 $('#brandPick').onclick=function(e){var b=e.target.closest('button');if(b)brandSet(b.dataset.b);};brandSet(BRAND);
 function cxU(u){return window.TEST_MODE?u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now():u;}
 $('#brandSw').onclick=function(e){var b=e.target.closest('button');if(!b||b.dataset.b==='ss')return;var k=b.dataset.b;if(!EMP){brandSet(k);openGate();return;}lsPut('calcBrand',k);try{sessionStorage.setItem('calcEmpS',EMP);}catch(x){}location.href=cxU(brandPage(k));};
 var FORCE_GATE=/[?&]gate=1/.test(location.search),ADMIN_LG=/[?&]admin=lg/.test(location.search),ADMIN_CK=/[?&]admin=ck/.test(location.search),XCMP=/[?&]xcmp=(1|lg|ss)/.test(location.search),XCMP_ONLY=(/[?&]xcmp=(lg|ss)/.exec(location.search)||[])[1]||null,STAY=ADMIN_LG||ADMIN_CK||XCMP;
-if(EMP&&!CUST&&!FORCE_GATE&&!STAY&&termsOk(EMP)&&(BRAND==='lg'||BRAND==='ck'||BRAND==='cw')&&!lsGet('calcBlocked')){try{sessionStorage.setItem('calcEmpS',EMP);}catch(e){}location.replace(brandPage(BRAND));}
-if(CUST){}else if(EMP&&!FORCE_GATE&&!termsOk(EMP)){var e0=EMP;termsOpen(e0,function(){if(!STAY&&(BRAND==='lg'||BRAND==='ck'||BRAND==='cw')){try{sessionStorage.setItem('calcEmpS',e0);}catch(x){}location.replace(brandPage(BRAND));return;}startBeat();});}
+if(EMP&&!CUST&&!FORCE_GATE&&!STAY&&termsOk(EMP)&&(BRAND==='lg'||BRAND==='ck'||BRAND==='cw'||BRAND==='sac')&&!lsGet('calcBlocked')){try{sessionStorage.setItem('calcEmpS',EMP);}catch(e){}location.replace(brandPage(BRAND));}
+if(CUST){}else if(EMP&&!FORCE_GATE&&!termsOk(EMP)){var e0=EMP;termsOpen(e0,function(){if(!STAY&&(BRAND==='lg'||BRAND==='ck'||BRAND==='cw'||BRAND==='sac')){try{sessionStorage.setItem('calcEmpS',e0);}catch(x){}location.replace(brandPage(BRAND));return;}startBeat();});}
 else if(EMP&&!FORCE_GATE)startBeat();else{if(EMP)startBeat();openGate();}
 var ADM={pw:null,t:null},ADMX=null,ADMQ=null;
 /* ⚙ 관리자 코드는 admin.js에 따로 있어요. 관리자 모드를 처음 열 때 한 번만 불러와 이 계산기 코드 안에서 실행 (직원 화면은 내려받지 않음) */

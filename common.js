@@ -265,17 +265,17 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)polM
    - 원래 #brandSw 버튼 그대로(이동 기능 그대로) 모양만 바꿈 · 통합 화면 안(?embed=1)에서는 안 바꿈 · 12/7 정식 반영 */
 (function(){
   var st=document.createElement('style');
-  st.textContent='.bsw button.on[data-b="cw"]{color:#0b7fd1}.brand-pick button.on[data-b="cw"]{border-color:#0b7fd1;background:#e8f3fc;color:#0b7fd1}@media(max-width:600px){.bsw{max-width:300px}.bsw button{padding:5px 4px;font-size:13px}}';
+  st.textContent='.bsw button.on[data-b="cw"]{color:#0b7fd1}.brand-pick button.on[data-b="cw"]{border-color:#0b7fd1;background:#e8f3fc;color:#0b7fd1}.brand-pick button.on[data-b="sac"]{border-color:#0f766e;background:#e6f4f2;color:#0f766e}@media(max-width:600px){.bsw{max-width:300px}.bsw button{padding:5px 4px;font-size:13px}}';
   (document.head||document.documentElement).appendChild(st);
   if(/[?&]embed=1(&|$)/.test(location.search))return;
-  var Q='.top .top-in #brandSw',C={ss:'#1428a0',lg:'#a50034',ck:'#c8102e',cw:'#0b7fd1'},css='.top .top-in h1{display:none}'
+  var Q='.top .top-in #brandSw',C={ss:'#1428a0',lg:'#a50034',ck:'#c8102e',cw:'#0b7fd1',sac:'#0f766e'},css='.top .top-in h1{display:none}'
     +Q+'{display:flex;flex:0 1 auto;margin-right:auto;background:transparent;box-shadow:none;border-radius:0;padding:0;gap:10px;max-width:none}'
     +Q+' button{display:flex;align-items:center;justify-content:center;width:118px;min-height:54px;padding:8px 10px;border-radius:12px;border:2px solid #fff;background:#fff;font-size:18px;font-weight:800;line-height:1.15;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;transition:transform .12s,box-shadow .12s}'
     +Q+' button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.25)}'
     +Q+' button.on{cursor:default;color:#fff!important;transform:none}';
   for(var k in C)css+=Q+' button[data-b="'+k+'"]{color:'+C[k]+'}'+Q+' button.on[data-b="'+k+'"]{background:'+C[k]+';border-color:#fff}';
   css+='@media(min-width:601px) and (max-width:1000px){'+Q+' button{width:76px;min-height:46px;font-size:15px;padding:6px 4px}'+Q+'{gap:6px}}'
-    +'@media(max-width:600px){.top .top-in{flex-wrap:wrap;row-gap:8px}'+Q+'{order:99;flex:1 1 100%;gap:6px;max-width:none;margin-right:0}'+Q+' button{flex:1;width:auto;min-width:0;min-height:42px;font-size:15px;padding:4px 2px;border-radius:10px}}';
+    +'@media(max-width:600px){.top .top-in{flex-wrap:wrap;row-gap:8px}'+Q+'{order:99;flex:1 1 100%;gap:6px;max-width:none;margin-right:0}'+Q+' button{flex:1;width:auto;min-width:0;min-height:42px;font-size:15px;padding:4px 2px;border-radius:10px}'+Q+' button[data-b="sac"]{flex:1.15;font-size:12.5px;line-height:1.1;white-space:normal;word-break:keep-all}}';
   var s2=document.createElement('style');s2.textContent=css;(document.head||document.documentElement).appendChild(s2);
 })();
 /* 견적 인쇄 '꼭 확인하세요' (불완전판매 방지) 문구는 qnote.js 한 곳에서 관리 */
