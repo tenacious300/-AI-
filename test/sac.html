@@ -658,8 +658,8 @@ function sumHtml(q,opt){opt=opt||{};if(!q)return '<div class="card qsum"><h2>견
   if(q.sp){var m=q.sp;h+='<div class="spb"><div class="spt">🎉 '+esc(m.P.name)+' <small>'+md(m.P.start)+' ~ '+md(m.P.end)+'</small></div>'+
     '<div class="sps">'+esc(chName(q.c))+' · '+(m.pipe==='단'?'단배관':'다배관')+' '+m.hp+'마력 '+m.combo.length+'실 · '+esc(spLabel(m))+'</div>'+
     '<div class="spg"><span>판매가<b>'+won(m.price)+'</b></span><span>상품캐시백<b>'+won(m.pcb)+'</b></span><span>금액대별<b>'+won(m.amt)+'</b></span>'+
-    '<span>최종혜택가 30만↑<b>'+won(m.f30)+'</b></span><span>최종혜택가 70만↑<b>'+won(m.f70)+'</b></span></div>'+
-    '<div class="spn">엑셀 그대로예요. 금액대별 = 삼성제휴 신규 · 라이트카드24 기준, 최종혜택가 = 삼성제휴 24개월 이용 (30만↑ '+won(m.P.m30)+' · 70만↑ '+won(m.P.m70)+')</div>'+
+    '<span>체감가 · 카드 월 30만↑ 사용<b>'+won(m.f30)+'</b></span><span>체감가 · 카드 월 70만↑ 사용<b>'+won(m.f70)+'</b></span></div>'+
+    '<div class="spn">엑셀 그대로예요. 금액대별 = 삼성제휴 신규 · 라이트카드24 기준. 체감가 = 판매가 − 상품캐시백 − 금액대별 − 삼성제휴카드를 매달 30만↑ 쓰면 24개월간 받는 할인 '+won(m.P.m30)+' (월 '+won(m.P.m30/24)+') · 70만↑ '+won(m.P.m70)+' (월 '+won(m.P.m70/24)+'). 결제할 때 빠지는 돈이 아니라 2년간 나눠 받는 혜택이에요.</div>'+
     '<button class="btn nocap" data-spoff="1" style="margin-top:6px;font-size:12.5px;padding:5px 10px">판촉가 빼고 보기</button></div>';}
   else if(S.spOff&&spMatch(Object.assign({},q.o,{spOff:false})))h+='<div class="spb off"><button class="btn nocap" data-spoff="0" style="font-size:12.5px;padding:5px 10px">🎉 주말 판촉가 다시 적용</button></div>';
   q.L.forEach(function(x){h+='<div class="ln"><span>'+esc(x.t)+'</span><span>'+won(x.a)+'</span></div>';});
