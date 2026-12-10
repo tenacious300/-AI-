@@ -55,7 +55,7 @@ var API_FUNCS = {
   logQuote: logQuote, getPairs: getPairs, recFb: recFb, adminQuoteLog: adminQuoteLog,
   getBanner: getBanner, adminBannerSet: adminBannerSet,
   sendFeedback: sendFeedback, myFeedback: myFeedback, adminFeedback: adminFeedback, adminFeedbackSet: adminFeedbackSet,
-  sacCheck: sacCheck, adminSacGate: adminSacGate,
+  sacCheck: sacCheck, adminSacGate: adminSacGate, sacRequest: sacRequest, adminSacApprove: adminSacApprove,
   getNotice: getNotice, ackNotice: ackNotice, adminNotice: adminNotice, adminPostNotice: adminPostNotice, adminEditNotice: adminEditNotice, adminClearNotice: adminClearNotice
 };
 function doPost(e) {
@@ -1377,8 +1377,9 @@ function sacCheck(arg) {
   if (rosterMap_()[emp]) return { ok: true, on: true };
   var e = rosterEx_()[emp];
   if (e && (!e.until || e.until >= Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'))) return { ok: true, on: true };
+  if (sacOkMap_()[emp]) return { ok: true, on: true };
   nrLog_(emp, 'r', { page: 'sac' });
-  return { ok: false, on: true, reason: 'roster' };
+  return { ok: false, on: true, reason: 'roster', req: !!sacReqMap_()[emp] };
 }
 /** 관리자: 시스템에어컨 입장 제한 보기 / 바꾸기 ({pw} = 보기, {pw, on:true|false} = 바꾸기) */
 function adminSacGate(arg) {
@@ -1388,7 +1389,45 @@ function adminSacGate(arg) {
     PropertiesService.getScriptProperties().setProperty('SAC_ROSTER', arg.on ? 'Y' : 'N');
     CacheService.getScriptCache().put('sacGate', arg.on ? 'Y' : 'N', 600);
   }
-  return { ok: true, on: sacGateOn_(), n: Object.keys(rosterMap_()).length };
+  return { ok: true, on: sacGateOn_(), n: Object.keys(rosterMap_()).length, reqs: sacReqMap_(), oks: sacOkMap_() };
+}
+/* 접속 요청 (동욱 12/10: 사번 · 이름 · 지점 입력 → 요청 → 관리자 승인 후 입장)
+   - 스크립트 속성 SAC_REQ = { 사번: {name, br, at} } (대기) / SAC_OK = { 사번: {name, br, at} } (승인) */
+function sacJson_(k) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || '{}') || {}; } catch (e) { return {}; } }
+function sacSave_(k, o) { PropertiesService.getScriptProperties().setProperty(k, JSON.stringify(o)); }
+function sacReqMap_() { return sacJson_('SAC_REQ'); }
+function sacOkMap_() { return sacJson_('SAC_OK'); }
+function sacRequest(arg) {
+  arg = arg || {};
+  var emp = cleanEmp_(arg.emp), name = cleanStr_(arg.name, 20), br = cleanStr_(arg.br, 20);
+  if (!emp) return { ok: false, msg: '사번을 확인해 주세요.' };
+  if (!name || !br) return { ok: false, msg: '이름과 지점을 넣어 주세요.' };
+  if (isBlocked_(emp, arg.did || '')) return { ok: false, msg: '요청할 수 없는 사번이에요.' };
+  if (sacOkMap_()[emp]) return { ok: true, approved: true };
+  var lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try {
+    var m = sacReqMap_(), ks = Object.keys(m);
+    if (!m[emp] && ks.length >= 200) return { ok: false, msg: '요청이 너무 많아요. 잠시 후 다시 해 주세요.' };
+    m[emp] = { name: name, br: br, at: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') };
+    sacSave_('SAC_REQ', m);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+/** 관리자: 요청 승인(ok) · 거절(no) · 승인 해제(del) */
+function adminSacApprove(arg) {
+  arg = arg || {};
+  if (!pwOk_(arg.pw)) return { ok: false, msg: '비밀번호가 맞지 않아요.' };
+  var emp = cleanEmp_(arg.emp); if (!emp) return { ok: false, msg: '사번을 확인해 주세요.' };
+  var lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try {
+    var rq = sacReqMap_(), okm = sacOkMap_();
+    if (arg.op === 'ok') { var r = rq[emp] || {}; okm[emp] = { name: r.name || '', br: r.br || '', at: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') }; delete rq[emp]; }
+    else if (arg.op === 'no') delete rq[emp];
+    else if (arg.op === 'del') delete okm[emp];
+    else return { ok: false, msg: '알 수 없는 작업이에요.' };
+    sacSave_('SAC_REQ', rq); sacSave_('SAC_OK', okm);
+    return { ok: true, reqs: rq, oks: okm };
+  } finally { lock.releaseLock(); }
 }
 function checkEmp(arg) {
   var emp = typeof arg === 'object' && arg ? arg.emp : arg, did = typeof arg === 'object' && arg ? arg.did : '';
