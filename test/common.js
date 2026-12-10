@@ -158,8 +158,18 @@ function polMonth(){var d=new Date(Date.now()+9*36e5),y=d.getUTCFullYear(),m=d.g
 function polMonthApply(){var p=polMonth();Array.prototype.forEach.call(document.querySelectorAll('[data-polm]'),function(el){el.textContent=el.getAttribute('data-polm')==='per'?p.txt+' · '+p.per:p.txt;});}
 polMonthApply();
 document.addEventListener('visibilitychange',function(){if(!document.hidden)polMonthApply();});
+/* 🎨 새 테마 시안 '미드나잇' (test 전용 · 로그인 화면 분위기를 계산기 전체로) — ?theme=new 켜기 · ?theme=0 끄기, 이 기기에 기억
+   화면 모양만: theme-new.css 를 더 불러오고 <html data-thm="new"> 표시만 붙임 (계산 · 동작 그대로). 정식 화면(TEST_MODE 아님)에서는 아무것도 안 함 */
+(function(){if(!window.TEST_MODE)return;var K='thmNew',q=/[?&]theme=([^&#]*)/.exec(location.search);
+  try{if(q){if(q[1]==='new')localStorage.setItem(K,'1');else localStorage.removeItem(K);}}catch(e){}
+  var on=false;try{on=localStorage.getItem(K)==='1';}catch(e){}
+  var pg=(location.pathname.split('/').pop()||'index.html').replace('.html','');
+  var bt=function(){var tb=document.querySelector('.testbar');if(!tb||tb.querySelector('.thm-t'))return;var a=document.createElement('a');a.className='thm-t';a.href=location.pathname+'?'+(pg==='index'?'brand=ss&':'')+'theme='+(on?'0':'new');a.textContent=on?' · 🎨 새 테마 끄기':' · 🎨 새 테마 보기';a.style.cssText='color:inherit;text-decoration:underline;margin-left:4px';tb.appendChild(a);};
+  if(document.body)setTimeout(bt,0);document.addEventListener('DOMContentLoaded',bt);
+  if(!on)return;var R=document.documentElement;R.setAttribute('data-thm','new');R.setAttribute('data-thb',{index:'ss',lg:'lg',cuckoo:'ck',coway:'cw'}[pg]||pg);
+  var l=document.createElement('link');l.rel='stylesheet';l.href='theme-new.css?t='+Date.now();document.head.appendChild(l);})();
 /* 🎄 크리스마스 꾸미기 (화면만 · 견적 캡처 · 인쇄에는 안 들어감) · 12/1~12/25만 켜짐 */
-(function(){var d=new Date(Date.now()+9*36e5),m=d.getUTCMonth()+1,day=d.getUTCDate();if(m!==12||day>25)return;
+(function(){var d=new Date(Date.now()+9*36e5),m=d.getUTCMonth()+1,day=d.getUTCDate();if(m!==12||day>25||document.documentElement.getAttribute('data-thm'))return;
   var css='@media screen{'
     +'html.xmas .top{background:linear-gradient(90deg,#14532d,#166534 40%,#991b1b)!important}'
     +'html.xmas .top h1{color:#fff!important}html.xmas .top h1::before{content:"🎄 "}'
