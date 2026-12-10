@@ -1414,7 +1414,7 @@ function sacRequest(arg) {
   /* 텔레그램 알림 (등록된 관리자 채팅방 · 같은 사번이 같은 내용으로 다시 누르면 안 보냄) */
   if (!old || old.name !== name || old.br !== br) {
     try {
-      if (tgToken_()) tgChats_().forEach(function (c) {
+      if (tgToken_() && tgRateOk_('sac')) tgChats_().forEach(function (c) {
         tgSay_(c, '❄️ 시스템에어컨 접속 요청\n사번 ' + emp + ' · ' + name + ' · ' + br + '\n' + m[emp].at + '\n\n관리자 화면 > 명부 탭에서 승인 · 거절해 주세요.');
       });
     } catch (e) {}
@@ -1703,6 +1703,12 @@ function sendFeedback(arg) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(8000)) return { ok: false, msg: '잠시 후 다시 시도해 주세요.' };
   try { fbSheet_().appendRow(row); } finally { lock.releaseLock(); }
+  /* 텔레그램 알림 (등록된 관리자 채팅방 · 1시간 30건까지) */
+  try {
+    if (tgToken_() && tgRateOk_('fb')) tgChats_().forEach(function (c) {
+      tgSay_(c, '💬 개선 요청' + (row[10] === '테스트' ? ' (테스트)' : '') + ' · ' + kind + '\n' + row[3] + ' · 사번 ' + row[2] + ' · ' + row[1] + '\n\n' + text.slice(0, 1200) + (text.length > 1200 ? '…' : '') + '\n\n관리자 화면 > 개선 요청에서 답변할 수 있어요.');
+    });
+  } catch (e) {}
   return { ok: true, id: row[0] };
 }
 /** 직원: 내가 보낸 요청 (최신순) */
@@ -2047,6 +2053,7 @@ function tgApi_(method, payload) {
   if (!j.ok) throw new Error('텔레그램 ' + method + ': ' + (j.description || res.getResponseCode()));
   return j.result;
 }
+function tgRateOk_(k) { var c = CacheService.getScriptCache(), key = 'tgRate_' + k, n = Number(c.get(key) || 0); if (n >= 30) return false; c.put(key, String(n + 1), 3600); return true; }
 function tgChats_() { return (PropertiesService.getScriptProperties().getProperty('TG_CHAT') || '').split(',').filter(String); }
 function tgSay_(chat, text) { return tgApi_('sendMessage', { chat_id: chat, text: text }); }
 function tgReport_(tag, R) {
