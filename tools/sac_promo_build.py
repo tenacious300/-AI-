@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""시스템에어컨 주말 판촉 엑셀 → test/data/sac-promo.js
+
+  python3 tools/sac_promo_build.py <엑셀.xlsx> [시작 YYYY-MM-DD] [끝 YYYY-MM-DD]
+
+읽는 시트 (영업2본부 '입주대관 시스템에어컨 판가' 양식, 2026-12 2주차 기준):
+  - 통합단가표1-1 : 4마력 4실 · 5마력 5실 × 다/단 × (B2C 메이커배송 세트 · B2C 물류 인피니티/일반 · B2B 인피니티/일반)
+  - 삼성B2C(다) · 삼성B2B(다) · 삼성B2C(단) · 삼성B2B(단) : '혼합'(거실 18평 인피니티 + 나머지 일반) 줄만 추가
+    (같은 시트의 일반/인피니티 줄은 통합단가표1-1과 같은지 대조만 함)
+  - 통합단가표1-2 · LG 시트는 읽지 않음 (동욱 확인 전)
+엑셀에 적힌 줄(채널 · 배관 · 마력 · 실내기 구성 · 라인)에만 적용 — 다른 조합으로 넓히지 않음.
+"""
+import sys, re, json, os
+import openpyxl
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CH = {'메이커': 'ss_b2c_d', '물류': 'ss_b2c_l', 'B2B': 'ss_land'}
+
+
+def num(v):
+    return int(v) if isinstance(v, (int, float)) else (0 if v in (None, '') else None)
+
+
+def hp_of(v):
+    m = re.search(r'(\d+(?:\.\d)?)\s*마력', str(v or ''))
+    return float(m.group(1)) if m else None
+
+
+def combo_of(v):
+    return [int(x) for x in re.findall(r'(\d+)\s*평', str(v or ''))]
+
+
+def norm(x):
+    return int(x) if isinstance(x, float) and x.is_integer() else x
+
+
+def read_main(ws, warn):
+    rows, cur = [], {}
+    op = ''
+    for r in ws.iter_rows(min_row=1, values_only=True):
+        r = list(r) + [None] * 17
+        B, C, F, G, H, I, J, K = r[1], r[2], r[5], r[6], r[7], r[8], r[9], r[10]
+        if isinstance(B, str) and 'LINE' in B:
+            cur = {'pipe': '다' if '다배관' in B else '단'}
+            continue
+        if isinstance(B, str) and B.strip() in ('삼성B2C', 'B2B'):
+            op = B.strip()
+        if not isinstance(K, (int, float)) or not F:
+            continue
+        if G:
+            cur['pipe'] = '다' if '다' in str(G) else '단'
+        if H:
+            cur['hp'] = hp_of(H)
+        if J:
+            cur['combo'] = combo_of(J)
+        f = str(F)
+        if op == 'B2B':
+            ch = 'ss_land'
+        else:
+            ch = 'ss_b2c_d' if '메이커' in str(C or '') else 'ss_b2c_l'
+        code = f.strip() if re.match(r'^A[JNS]\d', f.strip()) else None
+        line = '인피니티' if '인피니티' in f else '일반'
+        pcb, icb, amt, f30, f70 = num(r[11]), num(r[12]), num(r[13]), num(r[14]), num(r[15])
+        rows.append(dict(ch=ch, line=line, code=code, pipe=cur['pipe'], hp=norm(cur['hp']), combo=cur['combo'],
+                         price=int(K), pcb=pcb or 0, icb=icb or 0, amt=amt or 0, f30=f30, f70=f70, src=ws.title))
+    return rows
+
+
+def read_detail(ws, ch, warn):
+    out, blk = [], None
+    for r in ws.iter_rows(min_row=1, values_only=True):
+        r = list(r) + [None] * 16
+        E, F, G, H, I, K = r[4], r[5], r[6], r[7], r[8], r[10]
+        if isinstance(K, (int, float)) and E:
+            blk = dict(kind=str(E), pipe='다' if '다' in str(G or '') else '단', hp=norm(hp_of(H)), price=int(K),
+                       pcb=num(r[11]) or 0, amt=num(r[12]) or 0, f30=num(r[13]), f70=num(r[14]), rooms=[], src=ws.title)
+            out.append(blk)
+            continue
+        if blk and H and re.search(r'\d+평형', str(H)) and isinstance(I, (int, float)):
+            py = int(re.search(r'(\d+)평형', str(H)).group(1))
+            ln = '인피니티' if '(인)' in str(F or '') else ('일반' if '(일)' in str(F or '') else None)
+            blk['rooms'] += [(py, ln)] * int(I)
+    rows = []
+    for b in out:
+        if '혼합' not in b['kind']:
+            continue
+        rooms = sorted(b['rooms'], key=lambda x: -x[0])
+        rows.append(dict(ch=ch, line='혼합', code=None, pipe=b['pipe'], hp=b['hp'], combo=[p for p, _ in rooms],
+                         lines=[l for _, l in rooms], price=b['price'], pcb=b['pcb'], icb=0, amt=b['amt'], f30=b['f30'], f70=b['f70'], src=b['src']))
+    return rows, out
+
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        sys.exit(1)
+    wb = openpyxl.load_workbook(sys.argv[1], data_only=True)
+    start = sys.argv[2] if len(sys.argv) > 2 else '2026-12-11'
+    end = sys.argv[3] if len(sys.argv) > 3 else '2026-12-13'
+    warn = []
+    rows = read_main(wb['통합단가표1-1'], warn)
+    for name, ch in [('삼성B2C(다)', 'ss_b2c_l'), ('삼성B2B(다)', 'ss_land'), ('삼성B2C(단)', 'ss_b2c_l'), ('삼성B2B(단)', 'ss_land')]:
+        mixed, allb = read_detail(wb[name], ch, warn)
+        rows += mixed
+        for b in allb:  # 대조: 같은 줄이 통합단가표에 있으면 금액이 같은지
+            if '혼합' in b['kind']:
+                continue
+            ln = '인피니티' if '인피니티' in b['kind'] else '일반'
+            m = [x for x in rows if x['ch'] == ch and x['line'] == ln and x['pipe'] == b['pipe'] and x['hp'] == b['hp'] and x['src'] == '통합단가표1-1']
+            for x in m:
+                for k in ('price', 'pcb', 'amt', 'f30', 'f70'):
+                    if x[k] != b[k] and x['combo'][0] == 18 and len(x['combo']) == 4:
+                        warn.append('%s %s %s %s마력 %s: 통합단가표 %s vs %s %s' % (name, ch, ln, b['hp'], k, x[k], name, b[k]))
+    for x in rows:
+        for k, m in (('f30', 384000), ('f70', 576000)):
+            if x[k] is not None and x['price'] - x['pcb'] - x['icb'] - x['amt'] - m != x[k]:
+                warn.append('%s %s %s %s %s마력 %s: 판매가−캐시백−금액대별−%s = %s 인데 엑셀 %s' % (x['src'], x['ch'], x['line'], x['pipe'], x['hp'], k, m, x['price'] - x['pcb'] - x['icb'] - x['amt'] - m, x[k]))
+    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, m30=384000, m70=576000,
+                file=os.path.basename(sys.argv[1]), rows=rows)
+    js = ('/* 시스템에어컨 주말 판촉 — tools/sac_promo_build.py 가 엑셀에서 만든 파일 (손으로 고치지 말고 엑셀로 다시 만들기)\n'
+          '   판매가 = 비거주 기준 기본설치비 + 도배비 포함. rows 에 있는 줄(채널 · 배관 · 마력 · 실내기 구성 · 라인)에만 적용. */\n'
+          'window.SAC_PROMO=' + json.dumps(data, ensure_ascii=False) + ';\n')
+    open(os.path.join(ROOT, 'test/data/sac-promo.js'), 'w', encoding='utf-8').write(js)
+    print('rows', len(rows))
+    for w in warn:
+        print('⚠️', w)
+
+
+if __name__ == '__main__':
+    main()
