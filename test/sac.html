@@ -146,6 +146,18 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 .gate.on{display:flex}
 .gate-box{background:#fff;border-radius:20px;padding:26px;max-width:380px;text-align:center;line-height:1.6}.gate-box .btn{display:block}
 #printArea{display:none}
+.btn.addfee{grid-column:1/-1;background:#fff7e6;color:#92400e;border:1px solid #fcd9a6;text-align:left;padding:11px 14px}
+.btn.addfee small{display:block;font-size:11.5px;font-weight:600;color:#b45309;margin-top:2px}
+.af{display:none;position:fixed;inset:0;background:rgba(17,24,39,.6);z-index:90;align-items:center;justify-content:center;padding:16px}
+.af.on{display:flex}
+.af-box{background:#fff;border-radius:18px;width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.af-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.af-h b{flex:1;font-size:16px}
+.af-x{border:0;background:#F2F4F6;border-radius:99px;width:34px;height:34px;font-weight:900;cursor:pointer}
+.af-n{font-size:12.5px;color:#4E5968;padding:8px 16px;background:#F9FAFB}.af-n small{color:var(--sub)}
+.af-sc{overflow:auto;flex:1;-webkit-overflow-scrolling:touch}
+.af-img{display:block;width:100%;height:auto;cursor:zoom-in}.af-img.zoom{width:200%;max-width:none;cursor:zoom-out}
+.af-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font-size:13px}.af-f a{color:var(--pri);font-weight:700}
+@media(max-width:600px){.af{padding:0}.af-box{border-radius:0;height:100%}}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff;padding:0}}
 .pq{font-size:13px;color:#111;padding:8mm}
 .pq h1{font-size:20px;margin:0 0 4px}.pq .s{color:#555;font-size:12px;margin-bottom:10px}
@@ -182,6 +194,12 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 <div id="app"></div>
 
 <div class="bar" id="bar"><div class="l"><small id="barCap">고객 부담 (예상)</small><b id="barVal">-</b></div><button class="btn pri" id="barBtn">견적 보기</button></div>
+<div class="af" id="afPop" role="dialog" aria-label="삼성 추가설치비표"><div class="af-box">
+  <div class="af-h"><b>🔧 삼성 가정용 무풍 시스템에어컨 추가설치비표</b><button class="af-x" data-x="1" aria-label="닫기">✕</button></div>
+  <div class="af-n">기본 설치 외 추가 작업 비용 · VAT 포함 · <b>고객이 설치 협력사에 직접 지불</b> · 상업용은 해당 없음 · 실제 금액은 시공업체와 현장 확인<br><small>표를 누르면 크게 · 다시 누르면 원래대로</small></div>
+  <div class="af-sc"><img class="af-img" src="../sacimg/ss-addfee.jpg" alt="삼성 가정용 무풍 시스템에어컨 추가설치비표" loading="lazy"></div>
+  <div class="af-f"><a href="../sacimg/ss-addfee.jpg" target="_blank" rel="noopener">새 창에서 원본 크기로 보기 ↗</a><button class="btn" data-x="1">닫기</button></div>
+</div></div>
 <div class="toast" id="toast"></div>
 <div id="printArea"></div>
 
@@ -358,12 +376,17 @@ function sumHtml(q,opt){opt=opt||{};if(!q)return '<div class="card qsum"><h2>견
   else if(s.parts&&s.parts.length)h+='<details class="fold parts"><summary>세트 구성 (참고 시트)</summary><table>'+s.parts.map(function(p){return '<tr><td>'+esc(p[2])+'</td><td>'+esc(p[0])+(p[1]>1?' × '+p[1]:'')+'</td></tr>';}).join('')+'</table></details>';
   q.W.forEach(function(w){h+='<div class="warn">'+esc(w)+'</div>';});
   if(c.id==='cr_land')h+='<div class="hint">🏆 캐리어 멀티S 판매 시상금 10만 (직원 · 설치완료 기준 익월 급여일)</div>';
-  h+='<div class="btns"><button class="btn pri" data-act="print">🖨 견적 인쇄</button><button class="btn" data-act="copy">견적 복사</button></div></div>';
+  h+='<div class="btns">'+(c.brand==='ss'?'<button class="btn addfee" data-act="addfee">🔧 추가설치비표 보기<small>삼성 가정용 무풍 · 실외기 받침대 · 배관 · 타공 · 철거 등</small></button>':'')+'<button class="btn pri" data-act="print">🖨 견적 인쇄</button><button class="btn" data-act="copy">견적 복사</button></div></div>';
   return h;}
 function notesHtml(c){return '<details class="fold"><summary>📋 '+esc(chName(c))+' 운영 안내 (엑셀 원문)</summary><div class="notes">'+c.notes.map(esc).join('\n\n')+'\n\n<small>출처: '+esc(c.file)+'</small></div></details>';}
 function quoteText(q){var s=q.src,t='[시스템에어컨 견적] '+chName(q.c)+'\n'+(q.o.set?setTitle(s)+' · '+setCombo(s)+' ('+s.code+')':'개별 조합 '+s.rooms+'실 · 조합율 '+Math.round(s.out.ratio*1000)/10+'%')+'\n';
   q.L.forEach(function(x){t+='- '+x.t+': '+won(x.a)+'\n';});t+='결제 금액: '+won(q.pay)+'\n';q.B.forEach(function(x){if(x.a)t+='- '+x.t+': −'+won(x.a)+'\n';});t+='고객 실 부담: '+won(q.fin)+'\n';return t;}
-function doAct(act,q){if(!q||q.err){toast('견적을 먼저 만들어 주세요');return;}
+function addFeeOpen(){var m=$('#afPop');m.classList.add('on');document.body.style.overflow='hidden';try{history.pushState({af:1},'');}catch(e){}}
+function addFeeClose(){var m=$('#afPop');if(!m.classList.contains('on'))return;m.classList.remove('on');document.body.style.overflow='';}
+$('#afPop').onclick=function(e){if(e.target.closest('[data-x]')||e.target.id==='afPop'){addFeeClose();try{if(history.state&&history.state.af)history.back();}catch(x){}}
+  var im=e.target.closest('.af-img');if(im)im.classList.toggle('zoom');};
+window.addEventListener('popstate',addFeeClose);
+function doAct(act,q){if(act==='addfee'){addFeeOpen();return;}if(!q||q.err){toast('견적을 먼저 만들어 주세요');return;}
   if(act==='copy'){var t=quoteText(q);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast('견적을 복사했어요');},function(){toast('복사가 안 됐어요');});}
   if(act==='print'){var me=PG.meGet(),s=q.src,h='<div class="pq"><h1>시스템에어컨 견적서</h1><div class="s">'+esc(todayStr())+' · 전자랜드'+(me&&me.br?' '+esc(String(me.br).replace(/^전자랜드\s*/,'')):'')+(me&&me.name?' · 담당 '+esc(me.name):'')+'</div>';
     h+='<table><tr><th style="text-align:left">구분</th><th>내용</th></tr><tr><td>브랜드 · 방식</td><td>'+esc(chName(q.c))+'</td></tr><tr><td>제품</td><td>'+esc(q.o.set?setTitle(s)+' · '+setCombo(s)+' ('+s.code+')':'개별 조합 '+s.rooms+'실')+'</td></tr></table><table>';

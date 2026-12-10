@@ -25,7 +25,8 @@ SW_TEST = "Promise.reject().catch(function(){});"
 # (정식, 테스트) 경로 쌍
 PATHS = [('href="manifest.webmanifest"', 'href="../manifest.webmanifest"'),
          ('href="icons/icon-192.png"', 'href="../icons/icon-192.png"'),
-         ("var u='care/care_", "var u='../care/care_")]
+         ("var u='care/care_", "var u='../care/care_"),
+         ('"sacimg/', '"../sacimg/')]   # 시스템에어컨 추가설치비표 이미지
 
 
 def read(p):
