@@ -1,24 +1,32 @@
 /* ✨ 입장(사번) 화면 새 디자인 — 시스템에어컨 로그인처럼 왼쪽(휴대폰은 위) 천천히 움직이는 제품 사진 + 오른쪽 사번 입력
-   화면 모양만 바꿔요: #gate 안의 입력칸 · 버튼 · PIN · 브랜드 고르기 등은 그대로 두고 (같은 id · 같은 동작) 감싸는 틀과 CSS만 더해요.
-   삼성(index) · LG · 쿠쿠 · 코웨이 페이지에서 #gate 바로 뒤에 불러와요. 사진은 저장소에 있는 파일만 씀 (외부 주소 안 씀). */
+   화면 모양만 바꿔요 (브랜드 고르기 버튼은 숨김 — 마지막에 쓴 브랜드로 입장, 안에서 위쪽 메뉴로 바꿈 · 동욱 12/10): #gate 안의 입력칸 · 버튼 · PIN · 브랜드 고르기 등은 그대로 두고 (같은 id · 같은 동작) 감싸는 틀과 CSS만 더해요.
+   삼성(index) · LG · 쿠쿠 · 코웨이 페이지에서 #gate 바로 뒤에 불러와요. 사진은 저장소에 있는 파일만 씀 (외부 주소 안 씀). loginimg/ = 삼성닷컴 · LG전자 · 쿠쿠 공식 사이트 제품 사진 (12/10 동욱 브라우저로 받음). */
 (function(){
 var g=document.getElementById('gate');if(!g||g.getAttribute('data-gl'))return;g.setAttribute('data-gl','1');
 var box=g.querySelector('.gate-box');if(!box)return;
 var R=/\/test\//.test(location.pathname)?'../':'';
 /* 사진 목록: [파일, 브랜드, 이름, 'p'(실사 사진) | 없으면 제품 누끼] — 제품 사진이 생기면 여기만 늘리면 돼요 */
 var P=[
-  ['sacimg/ss-inf-1.jpg','SAMSUNG','무풍 시스템에어컨','p'],
+  ['loginimg/ss-1.webp','SAMSUNG','BESPOKE AI 냉장고'],
+  ['loginimg/lg-1.webp','LG','디오스 오브제컬렉션 냉장고'],
+  ['loginimg/ck-1.webp','CUCKOO','정수기'],
   ['cwimg/CHPI-7430N.webp','COWAY','아이콘 얼음정수기'],
+  ['sacimg/ss-inf-1.jpg','SAMSUNG','무풍 시스템에어컨','p'],
+  ['loginimg/lg-2.webp','LG','퓨리케어 얼음정수기'],
+  ['loginimg/ss-2.webp','SAMSUNG','BESPOKE AI 세탁기'],
+  ['loginimg/ck-2.webp','CUCKOO','전기밥솥'],
   ['cwimg/AP-1726J.webp','COWAY','노블 공기청정기'],
+  ['loginimg/lg-5.webp','LG','스타일러 오브제컬렉션'],
+  ['loginimg/ss-3.webp','SAMSUNG','BESPOKE AI 에어드레서'],
   ['sacimg/lg-1.jpg','LG','휘센 시스템에어컨','p'],
+  ['loginimg/ck-3.webp','CUCKOO','무선청소기'],
+  ['loginimg/ss-4.webp','SAMSUNG','무풍 에어컨'],
+  ['loginimg/lg-4.webp','LG','스탠바이미 2'],
   ['cwimg/BA52-A.webp','COWAY','비데'],
-  ['cwimg/CHP-7220N.webp','COWAY','정수기'],
-  ['sacimg/ss-inf-2.jpg','SAMSUNG','인피니트 라인','p'],
-  ['cwimg/AD-2026C.webp','COWAY','제습기'],
-  ['cwimg/AP-2023K.webp','COWAY','공기청정기'],
-  ['sacimg/ss-gen-2.jpg','SAMSUNG','시스템에어컨','p'],
-  ['cwimg/CIP-31W.webp','COWAY','인덕션'],
-  ['cwimg/BAS51-A.webp','COWAY','비데']
+  ['loginimg/ss-5.webp','SAMSUNG','BESPOKE AI 로봇청소기'],
+  ['loginimg/lg-3.webp','LG','휘센 오브제컬렉션 에어컨'],
+  ['loginimg/ck-4.webp','CUCKOO','비데'],
+  ['cwimg/AD-2026C.webp','COWAY','제습기']
 ];
 var css='\
 #gate.gl{display:none;padding:0;background:#070b14;color:#fff;grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);align-items:stretch;justify-content:stretch;overflow:hidden}\
@@ -67,6 +75,7 @@ var css='\
 #gate .gl-f .emp-warn{background:rgba(251,191,36,.1);color:#fcd34d;border:0}\
 #gate .gl-f .emp-chrome{background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);border:0}\
 #gate .gl-f .emp-chrome b{color:#fff}\
+#gate .brand-pick{display:none}\
 #gate .brand-pick button{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.14);color:rgba(255,255,255,.75);border-radius:14px;transition:background .15s,border-color .15s,color .15s}\
 #gate .brand-pick button small{color:rgba(255,255,255,.5)}\
 #gate .brand-pick button:hover{background:rgba(255,255,255,.1)}\
@@ -93,8 +102,8 @@ var st=document.createElement('style');st.id='glCss';st.textContent=css;document
 function tile(p){return '<figure class="gl-t'+(p[3]?' p':'')+'"><img src="'+R+p[0]+'" alt="'+p[1]+' '+p[2]+'" loading="lazy" decoding="async"><figcaption><b>'+p[1]+'</b>'+p[2]+'</figcaption></figure>';}
 var cols=['','','',''];P.forEach(function(p,i){cols[i%4]+=tile(p);});
 var pics=document.createElement('div');pics.className='gl-pics';pics.setAttribute('aria-hidden','true');
-/* 같은 사진을 네 번 이어 붙여 (절반만큼 올라가면 처음과 같은 모양) 끊김 없이 천천히 흐르게 */
-pics.innerHTML=cols.map(function(c,i){return '<div class="gl-col c'+(i+1)+'">'+c+c+c+c+'</div>';}).join('');
+/* 같은 사진을 두 번 이어 붙여 (절반만큼 올라가면 처음과 같은 모양) 끊김 없이 천천히 흐르게 */
+pics.innerHTML=cols.map(function(c,i){return '<div class="gl-col c'+(i+1)+'">'+c+c+'</div>';}).join('');
 var side=document.createElement('div');side.className='gl-side';
 g.insertBefore(pics,box);g.insertBefore(side,box);side.appendChild(box);
 g.classList.add('gl');
@@ -102,8 +111,8 @@ g.classList.add('gl');
 var h=box.querySelector('h2');if(h&&/AI 구독 계산기/.test(h.textContent)){h.innerHTML='AI 구독<br><em>견적 계산기</em>';
   var k=document.createElement('div');k.className='gl-kick';k.innerHTML='<i></i>ELECTROLAND';h.parentNode.insertBefore(k,h);}
 var p0=box.querySelector(':scope>p');
-var br=document.createElement('div');br.className='gl-brands';br.innerHTML='<span>SAMSUNG</span><span>LG</span><span>CUCKOO</span><span>COWAY</span>';
-if(p0)p0.parentNode.insertBefore(br,p0.nextSibling);
+/* 첫 화면에서 브랜드를 고르지 않으니 안내 문구만 맞춤 */
+if(p0&&/계산기를 골라/.test(p0.textContent))p0.textContent='사번을 입력하고 입장해 주세요';
 /* 입력 · 버튼 묶음을 반투명 카드로 (요소는 그대로 옮기기만) */
 var f=document.createElement('div');f.className='gl-f';
 var first=box.querySelector('#empIn')||box.querySelector('a.btn');
