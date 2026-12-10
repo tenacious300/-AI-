@@ -146,6 +146,12 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 .gate{display:none;position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:80;align-items:center;justify-content:center;padding:20px}
 .gate.on{display:flex}
 .gate-box{background:#fff;border-radius:20px;padding:26px;max-width:380px;text-align:center;line-height:1.6}.gate-box .btn{display:block}
+.gate-box{width:100%}
+.sgf{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}
+.sgf input{font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid #d1d6db;border-radius:12px;text-align:left;width:100%;box-sizing:border-box}
+.sgf input:focus{outline:none;border-color:#0f766e}
+.sgm{font-size:13px;color:#dc2626;min-height:0}
+.sgok{background:#ecfdf5;color:#065f46;border-radius:12px;padding:12px;margin:4px 0 10px;font-weight:700}.sgok small{font-weight:500;color:#047857}
 #printArea{display:none}
 .btn.addfee{grid-column:1/-1;background:#fff7e6;color:#92400e;border:1px solid #fcd9a6;text-align:left;padding:11px 14px}
 .btn.addfee small{display:block;font-size:11.5px;font-weight:600;color:#b45309;margin-top:2px}
@@ -171,14 +177,18 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 <div class="gate" id="sacGate"><div class="gate-box">
   <h2 id="sgT">입장 확인 중…</h2>
   <p id="sgP">사번을 확인하고 있어요.</p>
+  <div id="sgF" class="sgf" style="display:none">
+    <input id="sgEmp" inputmode="numeric" maxlength="6" placeholder="사번 6자리" autocomplete="off">
+    <input id="sgName" maxlength="20" placeholder="이름" autocomplete="off">
+    <input id="sgBr" maxlength="20" placeholder="지점 (예: 여수본점)" autocomplete="off">
+    <div class="sgm" id="sgM"></div>
+    <button class="btn pri" id="sgReq" style="width:100%">요청</button>
+  </div>
+  <div id="sgDone" style="display:none">
+    <div class="sgok">✅ 요청했어요<br><small>관리자가 승인하면 들어올 수 있어요.</small></div>
+  </div>
   <button class="btn pri" id="sgRe" style="display:none;width:100%">다시 확인</button>
   <a class="btn" id="sgBack" href="./" style="display:none;text-decoration:none;margin-top:8px">← 다른 계산기로 돌아가기</a>
-</div></div>
-<div class="gate" id="gate"><div class="gate-box">
-  <h2>🔒 접속 제한</h2>
-  <p>대외비 문제로 2본부사원만 접속 가능합니다.<br>접속하시고 싶으시면 여수본점 김동욱D 연락 바랍니다.</p>
-  <p style="font-size:13px;color:#6B7684">2본부 직원은 첫 화면에서 사번을 넣고 들어와 주세요.</p>
-  <a class="btn pri" href="./" style="text-decoration:none;display:block">사번 입력하러 가기 →</a>
 </div></div>
 
 <header class="top"><div class="top-in">
@@ -223,7 +233,9 @@ function live(o){var t=todayStr();return !!o&&(!o.start||t>=o.start)&&(!o.end||t
 
 /* ---------- 사번 (다른 계산기와 같은 사번) ---------- */
 var EMP=null;try{EMP=localStorage.getItem('calcEmp')||sessionStorage.getItem('calcEmpS');}catch(e){}
-if(!EMP||!/^[0-9]{6}$/.test(EMP)||lsGet('calcBlocked'))$('#gate').classList.add('on');
+if(EMP&&!/^[0-9]{6}$/.test(EMP))EMP=null;
+/* 사번 로그인이 없는 사람: 시스템에어컨 접속 요청 때 넣은 사번 (승인되면 그 사번으로 입장) */
+if(!EMP){try{var se=localStorage.getItem('sacEmp');if(se&&/^[0-9]{6}$/.test(se))EMP=se;}catch(e){}}
 $('#meBtn').textContent='👤 '+(EMP||'사번');$('#meBtn').onclick=function(){location.href='./?gate=1';};
 function cxU(u){return u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now();}
 $('#brandSw').onclick=function(e){var b=e.target.closest('button');if(!b||b.dataset.b==='sac')return;lsPut('calcBrand',b.dataset.b);try{if(EMP)sessionStorage.setItem('calcEmpS',EMP);}catch(x){}
@@ -232,14 +244,34 @@ $('#brandSw').onclick=function(e){var b=e.target.closest('button');if(!b||b.data
 function api(fn,arg,ok,fail){if(!window.API_URL){if(fail)fail('no api');return;}
   fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg===undefined?null:arg})})
   .then(function(r){return r.json();}).then(function(j){if(j&&j.__err){if(fail)fail(j.__err);return;}if(ok)ok(j?j.r:null);}).catch(function(e){if(fail)fail(String(e));});}
-var SAC_DENY='대외비 문제로 2본부사원만 접속 가능합니다.<br>접속하시고 싶으시면 여수본점 김동욱D 연락 바랍니다.';  /* 동욱 12/10 문구 그대로 */
-function sacGateCheck(){if(!EMP||$('#gate').classList.contains('on'))return;var g=$('#sacGate');g.classList.add('on');$('#sgRe').style.display='none';$('#sgT').textContent='입장 확인 중…';$('#sgP').textContent='사번을 확인하고 있어요.';
+var SAC_DENY='대외비 문제로 2본부사원만 접속 가능합니다.<br>접속하시고 싶으시면 사번, 이름, 지점 입력 후 요청을 누르면 승인 후 입장 가능합니다.';  /* 동욱 12/10 문구 */
+function sgShow(id,on){$(id).style.display=on?'':'none';}
+/* 🔒 막힘 → 요청 양식 (사번 · 이름 · 지점 → 요청) · 이미 요청했으면 '요청했어요' + 다시 확인 */
+function sacDeny(pending){var g=$('#sacGate');g.classList.add('on');$('#sgT').textContent='🔒 접속 제한';$('#sgP').innerHTML=SAC_DENY;
+  sgShow('#sgF',!pending);sgShow('#sgDone',!!pending);sgShow('#sgRe',!!pending);$('#sgBack').style.display='block';$('#sgM').textContent='';
+  var r=lsGet('sacReq')||{};if(!$('#sgEmp').value)$('#sgEmp').value=EMP||r.emp||'';if(!$('#sgName').value)$('#sgName').value=r.name||'';if(!$('#sgBr').value)$('#sgBr').value=r.br||'';}
+function sacGateCheck(){var g=$('#sacGate');
+  if(lsGet('calcBlocked')){g.classList.add('on');$('#sgT').textContent='🔒 접속 제한';$('#sgP').textContent='이 기기 또는 사번은 접속이 막혀 있어요.';sgShow('#sgF',0);sgShow('#sgDone',0);sgShow('#sgRe',0);$('#sgBack').style.display='block';return;}
+  if(!EMP){sacDeny(false);return;}
+  g.classList.add('on');sgShow('#sgF',0);sgShow('#sgDone',0);sgShow('#sgRe',0);$('#sgBack').style.display='none';$('#sgT').textContent='입장 확인 중…';$('#sgP').textContent='사번을 확인하고 있어요.';
   var did='';try{did=localStorage.getItem('calcDid')||'';}catch(e){}
   api('sacCheck',{emp:EMP,did:did},function(r){if(r&&r.ok){g.classList.remove('on');return;}
-      $('#sgT').textContent='🔒 접속 제한';
-      $('#sgP').innerHTML=SAC_DENY+'<br><small style="color:#94a3b8">사번 '+esc(EMP)+'</small>';$('#sgBack').style.display='block';},
+      if(r&&r.reason==='blocked'){$('#sgT').textContent='🔒 접속 제한';$('#sgP').textContent='이 사번은 접속이 막혀 있어요.';$('#sgBack').style.display='block';return;}
+      sacDeny(!!(r&&r.req));},
     function(err){if(/unknown function/.test(err)||err==='no api'){g.classList.remove('on');if(window.TEST_MODE)toast('서버 입장 제한은 아직 업데이트 전이에요');return;}
       $('#sgT').textContent='서버에 연결하지 못했어요';$('#sgP').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';$('#sgRe').style.display='block';});}
+$('#sgEmp').oninput=function(){this.value=this.value.replace(/[^0-9]/g,'').slice(0,6);};
+$('#sgReq').onclick=function(){var b=this,e=$('#sgEmp').value.trim(),n=$('#sgName').value.trim(),br=$('#sgBr').value.trim(),m=$('#sgM');
+  if(!/^[0-9]{6}$/.test(e)){m.textContent='사번 6자리를 넣어 주세요.';return;}
+  if(!n){m.textContent='이름을 넣어 주세요.';return;}
+  if(!br){m.textContent='지점을 넣어 주세요.';return;}
+  m.textContent='';b.disabled=true;b.textContent='요청 중…';var did='';try{did=localStorage.getItem('calcDid')||'';}catch(x){}
+  api('sacRequest',{emp:e,name:n,br:br,did:did},function(r){b.disabled=false;b.textContent='요청';
+      if(!r||!r.ok){m.textContent=(r&&r.msg)||'요청하지 못했어요. 다시 눌러 주세요.';return;}
+      lsPut('sacReq',{emp:e,name:n,br:br});if(!localStorage.getItem('calcEmp')){try{localStorage.setItem('sacEmp',e);}catch(x){}EMP=e;$('#meBtn').textContent='👤 '+e;}
+      if(r.approved){sacGateCheck();return;}
+      sgShow('#sgF',0);sgShow('#sgDone',1);sgShow('#sgRe',1);},
+    function(err){b.disabled=false;b.textContent='요청';m.textContent=/unknown function/.test(err)?'서버 업데이트 전이라 아직 요청을 받을 수 없어요.':'서버에 연결하지 못했어요. 다시 눌러 주세요.';});};
 $('#sgRe').onclick=sacGateCheck;setTimeout(sacGateCheck,0);
 window.PG={meGet:function(){var m=lsGet('calcMe');return m&&m.emp===EMP?m:null;},esc:esc,toast:toast,fuLog:function(){},markAct:function(){},emp:function(){return EMP;}};
 
