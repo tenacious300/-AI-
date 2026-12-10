@@ -129,6 +129,7 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 .ctbl td.best b{color:var(--ok)}
 .ctbl td.best b::before{content:'최저 ';font-size:10.5px;background:var(--ok-soft);color:var(--ok);border-radius:5px;padding:1px 4px;margin-right:3px;vertical-align:2px}
 .ctbl td.ind small{color:#b45309}
+.ctbl.all6 th,.ctbl.all6 td{padding:8px 5px}.ctbl.all6 td.cell b{font-size:14px}.ctbl.all6 td.best b::before{display:block;width:max-content;margin:0 0 2px auto}
 .ctbl td.none{color:#c0c6cc}
 .ctbl tr.grp td{background:#F9FAFB;font-weight:800;font-size:13px;color:#4E5968;text-align:left;padding:8px}
 .tblw{overflow-x:auto;margin:0 -6px;padding:0 6px}
@@ -454,8 +455,8 @@ function bindSum(sel,getQ){var el=$(sel);if(!el)return;el.onclick=function(e){va
   var q=getQ();$('#barVal').textContent=q&&!q.err?won(q.fin):'-';$('#barCap').textContent=q&&!q.err?'고객 실 부담 · 결제 '+won(q.pay):'세트를 골라 주세요';$('#barBtn').onclick=function(){el.scrollIntoView({behavior:'smooth'});};}
 
 /* ================= 방식 비교표 탭 (B) ================= */
-function viewB(){var grpCh=S.bview==='ss'?CHS.ss:['ss_land','ss_b2c_l','lg_land','cr_land'],h='<div class="wrap"><main>';
-  h+='<section class="card"><h2>비교 조건<small>칸을 누르면 오른쪽에 상세 견적</small></h2><div class="seg" id="bView"><button data-v="ss" class="'+(S.bview==='ss'?'on':'')+'">삼성 4가지 방식 비교</button><button data-v="all" class="'+(S.bview==='all'?'on':'')+'">삼성 · LG · 캐리어 비교 (랜드물류)</button></div>';
+function viewB(){var grpCh=S.bview==='ss'?CHS.ss:['ss_land','ss_b2c_l','ss_b2c_d','ss_tk','lg_land','cr_land'],h='<div class="wrap"><main>';
+  h+='<section class="card"><h2>비교 조건<small>칸을 누르면 오른쪽에 상세 견적</small></h2><div class="seg" id="bView"><button data-v="ss" class="'+(S.bview==='ss'?'on':'')+'">삼성 4가지 방식 비교</button><button data-v="all" class="'+(S.bview==='all'?'on':'')+'">삼성 · LG · 캐리어 전체 비교</button></div>';
   h+='<div class="chips" id="aPipe" style="margin-top:12px">'+[['all','전체 배관'],['다','다배관'],['단','단배관']].map(function(x){return '<button class="chip sm'+(S.pipe===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';
   h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 24px">'+'<div>'+condHtml(null,true)+(S.type==='sbg'?'':'<label class="sw"><input type="checkbox" id="cPre"'+(S.pre?' checked':'')+'> 직배 · 턴키도 선배관 시공</label>')+'</div><div>'+payHtml()+'</div></div>';
   h+='<div class="hint">금액 = <b>고객 실 부담</b> (결제 금액 − 캐시백 · 할인) · 직배 · 턴키는 설치 포함가라 설치 유형 · 도배 · 보양 조건이 안 붙어요'+(S.bview==='all'?' · <span style="color:#b45309">주황 글씨 = 세트가 없어 개별 단가로 맞춘 금액</span>':'')+'</div></section>';
@@ -463,7 +464,7 @@ function viewB(){var grpCh=S.bview==='ss'?CHS.ss:['ss_land','ss_b2c_l','lg_land'
   var rows={},order=[];grpCh.forEach(function(id){CH[id].sets.forEach(function(s){if(lineOf(s)&&S.bview==='all')return;if(S.pipe!=='all'&&s.pipe!==S.pipe)return;var k=setKey(s)+(lineOf(s)?'|'+s.line:'');if(!rows[k]){rows[k]={k:k,pipe:s.pipe,combo:s.combo.slice().sort(function(a,b){return b-a;}),rooms:s.rooms,line:lineOf(s),hp:{} ,cells:{}};order.push(k);}rows[k].cells[id]=s;});});
   order.sort(function(a,b){var A=rows[a],B=rows[b];return (A.line||'').localeCompare(B.line||'')||(A.pipe===B.pipe?0:A.pipe==='다'?-1:1)||A.rooms-B.rooms||A.combo.reduce(function(x,y){return x+y;},0)-B.combo.reduce(function(x,y){return x+y;},0);});
   var MOB=innerWidth<700;
-  if(MOB)h+='<section class="card" id="bMob">';else h+='<section class="card"><div class="tblw"><table class="ctbl"><thead><tr><th>구성</th>'+grpCh.map(function(id){return '<th style="color:'+BRC[CH[id].brand]+'">'+esc(S.bview==='ss'?CH[id].name:BR[CH[id].brand])+'<small>'+esc(S.bview==='ss'?CHSUB[id].split(' · ')[0]:CH[id].name)+'</small></th>';}).join('')+'</tr></thead><tbody>';
+  if(MOB)h+='<section class="card" id="bMob">';else h+='<section class="card"><div class="tblw"><table class="ctbl"><thead><tr><th>구성</th>'+grpCh.map(function(id){return '<th style="color:'+BRC[CH[id].brand]+'">'+(S.bview==='ss'?esc(CH[id].name):esc(BR[CH[id].brand])+'<br>'+esc(CH[id].name))+'<small>'+esc(S.bview==='ss'?CHSUB[id].split(' · ')[0]:'')+'</small></th>';}).join('')+'</tr></thead><tbody>';
   if(MOB)h=h.slice(0,h.lastIndexOf('<section class="card" id="bMob">')+33);
   var lastG='';
   order.forEach(function(k){var r=rows[k],g=(r.line?r.line+' · ':'')+(r.pipe==='단'?'단배관':'다배관');if(g!==lastG){h+=MOB?'<div class="mgrp">'+esc(g)+'</div>':'<tr class="grp"><td colspan="'+(grpCh.length+1)+'">'+esc(g)+'</td></tr>';lastG=g;}
@@ -474,16 +475,16 @@ function viewB(){var grpCh=S.bview==='ss'?CHS.ss:['ss_land','ss_b2c_l','lg_land'
     var any=grpCh.map(function(id){return vals[id].s;}).filter(Boolean)[0]||{};
     if(MOB){var any2=grpCh.map(function(id){return vals[id].s;}).filter(Boolean)[0]||{};h+='<div class="mrow"><div class="mt"><b>'+r.rooms+'실 · '+r.combo.join('/')+'평</b> <small>'+(any2.hp?any2.hp+'HP':'')+'</small>'+(any2.main?'<span class="tag m">주력</span>':'')+'</div><div class="mc">';
       grpCh.forEach(function(id){var v=vals[id];if(!v.q)return;var cnt=grpCh.filter(function(x){return vals[x].q;}).length,sel=S.bsel&&S.bsel.k===k&&S.bsel.ch===id;
-        h+='<div class="cell'+(v.q.fin===best&&cnt>1?' best':'')+(v.ind?' ind':'')+(sel?' on':'')+'" data-k="'+esc(k)+'" data-ch="'+id+'"><small>'+esc(S.bview==='ss'?CH[id].name:BR[CH[id].brand])+'</small><b>'+man(v.q.fin)+'</b></div>';});
+        h+='<div class="cell'+(v.q.fin===best&&cnt>1?' best':'')+(v.ind?' ind':'')+(sel?' on':'')+'" data-k="'+esc(k)+'" data-ch="'+id+'"><small>'+esc(S.bview==='ss'?CH[id].name:BR[CH[id].brand]+' '+CH[id].name)+'</small><b>'+man(v.q.fin)+'</b></div>';});
       h+='</div></div>';return;}
     h+='<tr><td><b>'+r.rooms+'실 · '+r.combo.join('/')+'평</b><br><small style="color:var(--sub)">'+(any.hp?any.hp+'HP':'')+(any.main?' <span class="tag m">주력</span>':'')+(r.line?' <span class="tag i">'+esc(r.line)+'</span>':'')+'</small></td>';
     grpCh.forEach(function(id){var v=vals[id];if(!v.q){h+='<td class="none">—</td>';return;}var cnt=grpCh.filter(function(x){return vals[x].q;}).length;
       var sel=S.bsel&&S.bsel.k===k&&S.bsel.ch===id;
-      h+='<td class="cell'+(v.q.fin===best&&cnt>1?' best':'')+(v.ind?' ind':'')+(sel?' on':'')+'" data-k="'+esc(k)+'" data-ch="'+id+'"><b>'+man(v.q.fin)+'</b><small>'+(v.ind?'개별 단가 '+(v.q.src.out?v.q.src.out.p.hp+'HP':''):'결제 '+man(v.q.pay)+(v.q.ben?' · 혜택 '+man(v.q.ben):''))+'</small></td>';});
+      h+='<td class="cell'+(v.q.fin===best&&cnt>1?' best':'')+(v.ind?' ind':'')+(sel?' on':'')+'" data-k="'+esc(k)+'" data-ch="'+id+'"><b>'+man(v.q.fin)+'</b><small>'+(v.ind?'개별 단가 '+(v.q.src.out?v.q.src.out.p.hp+'HP':''):S.bview==='all'?'결제 '+man(v.q.pay):'결제 '+man(v.q.pay)+(v.q.ben?' · 혜택 '+man(v.q.ben):''))+'</small></td>';});
     h+='</tr>';});
   h+=MOB?'</section>':'</tbody></table></div></section>';
   h+='</main><aside class="sticky" id="bSum">'+sumHtml(bQuote())+'</aside></div>';
-  $('#app').innerHTML=h;B_ROWS=rows;
+  $('#app').innerHTML=h;B_ROWS=rows;var ct=$('.ctbl');if(ct)ct.classList.toggle('all6',S.bview==='all');
   $('#bView').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.bview=b.dataset.v;S.bsel=null;save();render();};
   $('#aPipe').onclick=function(e){var b=e.target.closest('button');if(!b)return;S.pipe=b.dataset.v;save();render();};
   ($('.ctbl')||$('#bMob')).onclick=function(e){var td=e.target.closest('.cell');if(!td)return;S.bsel={k:td.dataset.k,ch:td.dataset.ch};save();render();if(innerWidth<960)$('#bSum').scrollIntoView({behavior:'smooth'});};
