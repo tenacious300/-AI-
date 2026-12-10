@@ -2344,7 +2344,7 @@ var SAM3AMT={name:'삼.세.판 금액대 캐시백 (전자랜드 단독)',start:
   rules:['판매월 포함 4개월 내 인도 (26.12월 판매 → 27.3월까지 인도 必)','12, 27.1월 인도 → 27.2월 반영 / 2, 3월 인도 → 4월 반영','5대카드(삼성, 롯데, 신한, 우리, 농협) · 우편번호 1개 이상 구매전표 제외','사운드바(단품), B/T 음향기기, 모니터, 신발관리기, 정수기 품목 제외 (금액 합산 제외)']};
 function s3aOut(i){var t=[i.g,i.s,i.cat,i.sub].join(' '),c=String(i.code||'').toUpperCase();
   if(/사운드바/.test(t)||/^HW-/.test(c))return '사운드바';if(/오디오|블루투스|B\/T|스피커|이어폰|버즈/i.test(t))return 'B/T 음향기기';
-  if(/모니터/.test(t)||/^LS\d/.test(c))return '모니터';if(/신발|슈드레서|슈케어/.test(t)||/^DF\d/.test(c))return '신발관리기';if(/정수기/.test(t)&&!/냉장고/.test(t)||/^RWP/.test(c))return '정수기';return '';}
+  if(/모니터/.test(t)||/^LS\d/.test(c))return '모니터';if(/신발|슈드레서|슈케어/.test(t))return '신발관리기';/* 코드 DF…는 에어드레서(DF80H24R1D 등 삼세판 대상)와 겹쳐서 품목 이름으로만 */if(/정수기/.test(t)&&!/냉장고/.test(t)||/^RWP/.test(c))return '정수기';return '';}
 function lRow(code){var x=LBY[code];if(x)return x;var l=LLITE[code];if(l)return {g:l[0],s:l[1],b:'삼성',m:code,p:0,lite:1};var e=LEXTRA[code];if(e)return {g:/^HW-/.test(code)?'오디오':'TV',s:/^HW-/.test(code)?'사운드바':'TV',b:'삼성',m:code,p:e.p,mu:1,ex:1};return null;}
 function lSearch(q){q=srchNorm(q);if(q.length<2)return [];var o=[],seen={};
   (LD.items||[]).concat(Object.keys(LLITE).map(lRow),Object.keys(LEXTRA).map(lRow),Object.keys(LSP).map(function(c){var x=LSP[c];return LBY[c]||LEXTRA[c]?null:{g:x[0],s:x[1],b:'삼성',m:c,p:0,sp:1};})).forEach(function(x){if(!x||x.b!=='삼성'||seen[x.m])return;if((srchNorm(x.m)+'|'+srchNorm(x.g+x.s)).indexOf(q)>=0){seen[x.m]=1;o.push(x);}});
