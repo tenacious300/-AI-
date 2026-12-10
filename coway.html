@@ -1031,7 +1031,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--tp)}
 
 <script>
 (function(){var day=new Date().toISOString().slice(0,10);
-document.write('<script src="data/cw.js?d='+day+(window.TEST_MODE?'&t='+Date.now():'')+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script>');})();
+document.write('<script src="data/cw.js?d='+day+(window.TEST_MODE?'&t='+Date.now():'')+'"><\/script><script src="config.js?t='+Date.now()+'"><\/script><script src="common.js?t='+Date.now()+'"><\/script><script src="top-extra.js?b=cw&t='+Date.now()+'"><\/script>');})();
 </script>
 <script>
 (function(){
@@ -1313,7 +1313,7 @@ renderCats();render();if(document.readyState==='loading')document.addEventListen
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.42';
+var VERSION='v9.43';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
