@@ -579,7 +579,7 @@ function admRender(){
   else if(t==='quote')h+=admQuoteHtml();
   else h+=admVerHtml();
   $('#admBody').innerHTML=h;
-  onChip($('#admTabs'),function(v){ADM.tab=v;if(v==='quote')ADM.quotes=null;if(v==='notice')admNoticeLoad();if(v==='best')admBestLoad();if(v==='feat')admFeatLoad();if(v==='emp')admEmpLoad();if(v==='terms')admTmLoad();if(v==='plog')admPlogLoad();if(v==='luse')admLuseLoad();if(v==='fb')admFbLoad();if(v==='bn')admBnLoad();if(v==='dot')admDotLoad();if(v==='roster'){RS.data=null;rsLoad();}admRender();if(v==='stat')admRefresh();else if(v!=='quote'&&v!=='ver')admInfo();});
+  onChip($('#admTabs'),function(v){ADM.tab=v;if(v==='ssev'&&SEV.fail)SEV.rows=null;if(v==='quote')ADM.quotes=null;if(v==='notice')admNoticeLoad();if(v==='best')admBestLoad();if(v==='feat')admFeatLoad();if(v==='emp')admEmpLoad();if(v==='terms')admTmLoad();if(v==='plog')admPlogLoad();if(v==='luse')admLuseLoad();if(v==='fb')admFbLoad();if(v==='bn')admBnLoad();if(v==='dot')admDotLoad();if(v==='roster'){RS.data=null;rsLoad();}admRender();if(v==='stat')admRefresh();else if(v!=='quote'&&v!=='ver')admInfo();});
   if(t==='dot')admDotBind();
   var r=$('#admRef');if(r)r.onclick=admRefresh;
   var o=$('#admOut');if(o)o.onclick=function(){ADM.pw=null;ADM.stat=null;ADM.tab='stat';clearInterval(ADM.t);admLogin();renderVer();};
@@ -770,7 +770,7 @@ function ckMd(s){var p=String(s||'').split('-');return p.length<3?s:(+p[1])+'/'+
 /* 🏷 삼성 모델 정책 (동욱 2026-12-11): 관리자가 모델명 · 판매가 · 캐시백 · 기간을 직접 넣으면 삼성 일시불 계산기에 바로 반영 (kind 'ssev')
    · 판매가 = 일시불 판매가를 덮어씀 (빈칸이면 기존 판매가) · 캐시백 = '월·행사 C/B' 칸 (빈칸이면 기존 값) · 기간 밖이면 안 씀 · 같은 모델이 행사표에도 있으면 여기 값이 이김 */
 var SEV={rows:null,meta:null,err:'',busy:false};
-function ssevLoad(){SEV.err='';gsr('getData','ssev',function(x){SEV.rows=(x&&x.rows)||[];SEV.meta=x||null;if(ADM.tab==='ssev')admRender();},function(){SEV.rows=[];SEV.err='서버에서 불러오지 못했어요 (테스트 버전은 빈 표로 시작하고 저장은 안 돼요)';if(ADM.tab==='ssev')admRender();});}
+function ssevLoad(){SEV.err='';SEV.fail=false;gsr('getData','ssev',function(x){SEV.rows=(x&&x.rows)||[];SEV.meta=x||null;if(ADM.tab==='ssev')admRender();},function(){SEV.rows=[];SEV.fail=true;SEV.err='서버에서 지금 정책을 불러오지 못했어요. 이대로 저장하면 이미 넣어 둔 정책이 지워질 수 있어서 저장을 막았어요 · 탭을 다시 눌러 불러온 뒤 저장해 주세요';if(ADM.tab==='ssev')admRender();});}
 function ssevRowHtml(r){var n=function(v){return v===''||v==null?'':(+v).toLocaleString();};
   return '<tr><td><input class="sv-m" value="'+esc(r.m||'')+'" placeholder="모델명" autocapitalize="characters" spellcheck="false" style="width:150px"></td>'
     +'<td><input class="sv-g" value="'+esc(r.g||'')+'" placeholder="품목 (새 모델만)" list="lxG" style="width:110px"></td>'
@@ -794,13 +794,14 @@ function ssevRead(){var o=[],bad=[],seen={};[].forEach.call(document.querySelect
     if(!r.m)bad.push('모델명이 빈 줄이 있어요');else if(r.p===''&&r.cb==='')bad.push(r.m+': 판매가나 캐시백 중 하나는 넣어 주세요');
     else if(r.start&&r.end&&r.start>r.end)bad.push(r.m+': 시작이 끝보다 늦어요');else if(r.p!==''&&r.cb!==''&&r.cb>r.p)bad.push(r.m+': 캐시백이 판매가보다 커요');
     else if(seen[r.m])bad.push(r.m+': 같은 모델이 두 줄이에요');
+    else if(r.p===''&&!(typeof LBY!=='undefined'&&LBY[r.m]&&(LBY[r.m].p0||LBY[r.m].p)))bad.push(r.m+': 계산기에 없는 모델이라 판매가를 꼭 넣어 주세요');
     seen[r.m]=1;Object.keys(r).forEach(function(k){if(r[k]==='')delete r[k];});o.push(r);});
   return {rows:o,bad:bad};}
 function admSsevBind(){var tb=$('#svTbl');if(!tb)return;
   $('#svAdd').onclick=function(){SEV.rows=ssevRead().rows;SEV.rows.push({});admRender();var l=document.querySelectorAll('#svTbl .sv-m');if(l.length)l[l.length-1].focus();};
   tb.addEventListener('click',function(e){var b=e.target.closest('.sv-x');if(b)b.closest('tr').remove();});
   tb.addEventListener('input',function(e){var t=e.target;if(t.classList.contains('sv-p')||t.classList.contains('sv-c')){var v=t.value.replace(/[^0-9]/g,'');t.value=v?(+v).toLocaleString():'';}});
-  $('#svSave').onclick=function(){var R=ssevRead();if(R.bad.length){toast(R.bad[0]);return;}var d={rows:R.rows,at:ckNow(),by:EMP||''};SEV.busy=true;SEV.rows=R.rows;admRender();
+  $('#svSave').onclick=function(){if(SEV.fail){toast('지금 정책을 못 불러와서 저장을 막았어요 · 탭을 다시 눌러 주세요');return;}var R=ssevRead();if(R.bad.length){toast(R.bad[0]);return;}var d={rows:R.rows,at:ckNow(),by:EMP||''};SEV.busy=true;SEV.rows=R.rows;admRender();
     gsr('adminSaveData',{pw:ADM.pw,kind:'ssev',payload:JSON.stringify(d)},function(x){SEV.busy=false;if(!x||!x.ok){toast((x&&x.msg)||'저장하지 못했어요');admRender();return;}SEV.meta=d;toast('삼성 모델 정책 '+d.rows.length+'줄을 적용했어요');admRender();},
       function(){SEV.busy=false;toast('저장하지 못했어요 (서버 연결 · 테스트 버전은 저장 안 됨)');admRender();});};}
 /* 🛒 삼성 일시불: 엑셀 여러 개를 한 번에 올리면 시트 내용으로 종류를 알아서 읽어요 (lump-parse.js) → 지금 정책에 덮어써서 저장 (kind 'lump') */
