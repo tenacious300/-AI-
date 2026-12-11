@@ -23,32 +23,32 @@ html[data-thm=new] .xm-snow{display:none!important}
 html[data-thm=new] .testbar{position:relative;z-index:2}
 
 /* ── 상단바: 어두운 유리 + 파랑→청록 빛 줄 ── */
-html[data-thm=new] .top{background:rgba(10,15,26,.95)!important;-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none}
-html[data-thm=new] .top::after{content:""!important;position:absolute;left:0;right:0;bottom:-1px!important;height:1px!important;background:linear-gradient(90deg,transparent,rgba(94,234,212,.55) 30%,rgba(20,184,166,.75) 70%,transparent)!important}
-html[data-thm=new] .top h1{color:#fff!important;font-weight:800;letter-spacing:-.4px}
-html[data-thm=new] .top h1::before{content:"ELECTROLAND"!important;display:block;font-size:10px;font-weight:800;letter-spacing:2px;color:#5eead4;line-height:1.2}
+html[data-thm] .top{background:rgba(10,15,26,.95)!important;-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)!important;box-shadow:none}
+html[data-thm] .top::after{content:""!important;position:absolute;left:0;right:0;bottom:-1px!important;height:1px!important;background:linear-gradient(90deg,transparent,rgba(94,234,212,.55) 30%,rgba(20,184,166,.75) 70%,transparent)!important}
+html[data-thm] .top h1{color:#fff!important;font-weight:800;letter-spacing:-.4px}
+html[data-thm] .top h1::before{content:"ELECTROLAND"!important;display:block;font-size:10px;font-weight:800;letter-spacing:2px;color:#5eead4;line-height:1.2}
 /* 상단 메뉴: 브랜드 버튼 = 밤색 위 진주색 글씨, 고른 브랜드만 민트 테두리 + 민트 밑줄 빛. 브랜드색은 이름 앞 작은 점으로만 */
-html[data-thm=new] .top .bsw{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08);border-radius:16px!important;padding:4px!important;gap:2px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
-html[data-thm=new] .top .bsw button{position:relative;background:transparent!important;border:1px solid transparent!important;color:rgba(245,247,250,.62)!important;border-radius:12px!important;box-shadow:none!important;font-weight:700!important;letter-spacing:-.2px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s,border-color .15s}
-html[data-thm=new] .top .bsw button::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:var(--bd,#94a3b8);opacity:.75}
-html[data-thm=new] .top .bsw button[data-b=ss]{--bd:#7b8cff}html[data-thm=new] .top .bsw button[data-b=lg]{--bd:#ff5c8f}html[data-thm=new] .top .bsw button[data-b=ck]{--bd:#ff7a6b}html[data-thm=new] .top .bsw button[data-b=cw]{--bd:#5cc2ff}html[data-thm=new] .top .bsw button[data-b=sac]{--bd:#5eead4}
-html[data-thm=new] .top .bsw button:hover{color:#f5f7fa!important;background:rgba(255,255,255,.06)!important}
-html[data-thm=new] .top .bsw button.on{color:#f5f7fa!important;font-weight:800!important;background:rgba(94,234,212,.1)!important;border-color:rgba(94,234,212,.42)!important;box-shadow:0 0 0 3px rgba(94,234,212,.08),0 6px 18px rgba(20,184,166,.18)!important}
-html[data-thm=new] .top .bsw button.on::before{opacity:1;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
-html[data-thm=new] .top .bsw button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#5eead4,#14b8a6)}
+html[data-thm] .top .bsw{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08);border-radius:16px!important;padding:4px!important;gap:2px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+html[data-thm] .top .bsw button{position:relative;background:transparent!important;border:1px solid transparent!important;color:rgba(245,247,250,.62)!important;border-radius:12px!important;box-shadow:none!important;font-weight:700!important;letter-spacing:-.2px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s,border-color .15s}
+html[data-thm] .top .bsw button::before{content:"";width:7px;height:7px;border-radius:50%;flex:none;background:var(--bd,#94a3b8);opacity:.75}
+html[data-thm] .top .bsw button[data-b=ss]{--bd:#7b8cff}html[data-thm] .top .bsw button[data-b=lg]{--bd:#ff5c8f}html[data-thm] .top .bsw button[data-b=ck]{--bd:#ff7a6b}html[data-thm] .top .bsw button[data-b=cw]{--bd:#5cc2ff}html[data-thm] .top .bsw button[data-b=sac]{--bd:#5eead4}
+html[data-thm] .top .bsw button:hover{color:#f5f7fa!important;background:rgba(255,255,255,.06)!important}
+html[data-thm] .top .bsw button.on{color:#f5f7fa!important;font-weight:800!important;background:rgba(94,234,212,.1)!important;border-color:rgba(94,234,212,.42)!important;box-shadow:0 0 0 3px rgba(94,234,212,.08),0 6px 18px rgba(20,184,166,.18)!important}
+html[data-thm] .top .bsw button.on::before{opacity:1;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+html[data-thm] .top .bsw button.on::after{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,#5eead4,#14b8a6)}
 /* 오른쪽 작은 메뉴 (정책 기간 · 접속자 · 개선요청 · 사번): 같은 높이 · 같은 유리 알약 */
-html[data-thm=new] .top .me,html[data-thm=new] .top .live,html[data-thm=new] .top .tx-live,html[data-thm=new] .top .rst,html[data-thm=new] .top .per,html[data-thm=new] .top .acct-btn{align-items:center;gap:6px;min-height:34px;padding:0 13px!important;border-radius:99px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;color:rgba(245,247,250,.82)!important;font-weight:700;font-size:12.5px}
-html[data-thm=new] .top .me:hover,html[data-thm=new] .top .rst:hover,html[data-thm=new] .top .acct-btn:hover,html[data-thm=new] .top .live:hover{background:rgba(255,255,255,.1)!important;color:#f5f7fa!important}
-html[data-thm=new] .top .per{color:rgba(245,247,250,.6)!important;font-weight:600}
-html[data-thm=new] .top .live .ld{background:#5eead4;box-shadow:0 0 0 3px rgba(94,234,212,.18)}html[data-thm=new] .top .live.off .ld{background:#64748b;box-shadow:none}
-html[data-thm=new] .top .live b{color:#f5f7fa}
-html[data-thm=new] .top .tx-fb{align-items:center;gap:6px;min-height:34px;padding:0 13px!important;border:1px solid rgba(94,234,212,.4)!important;border-radius:99px!important;font-weight:700;font-size:12.5px}
-html[data-thm=new] .top .tx-live .ld{background:#5eead4}html[data-thm=new] .top .tx-live.off .ld{background:#64748b}
-html[data-thm=new] .top .me.fbk,html[data-thm=new] .top .tx-fb{background:transparent!important;border-color:rgba(94,234,212,.4)!important;color:#5eead4!important}
-html[data-thm=new] .top .me.fbk:hover,html[data-thm=new] .top .tx-fb:hover{background:rgba(94,234,212,.1)!important}
-html[data-thm=new] .top .acct-btn{background:rgba(245,247,250,.92)!important;color:#0a0f1a!important;border-color:transparent!important}
-html[data-thm=new] .top .acct-btn:hover{background:#fff!important;color:#0a0f1a!important}
-html[data-thm=new] .top .ver{background:transparent!important;color:#5eead4!important;border:1px solid rgba(94,234,212,.35)!important;border-radius:8px!important;letter-spacing:.3px;border:0}
+html[data-thm] .top .me,html[data-thm] .top .live,html[data-thm] .top .tx-live,html[data-thm] .top .rst,html[data-thm] .top .per,html[data-thm] .top .acct-btn{align-items:center;gap:6px;min-height:34px;padding:0 13px!important;border-radius:99px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;color:rgba(245,247,250,.82)!important;font-weight:700;font-size:12.5px}
+html[data-thm] .top .me:hover,html[data-thm] .top .rst:hover,html[data-thm] .top .acct-btn:hover,html[data-thm] .top .live:hover{background:rgba(255,255,255,.1)!important;color:#f5f7fa!important}
+html[data-thm] .top .per{color:rgba(245,247,250,.6)!important;font-weight:600}
+html[data-thm] .top .live .ld{background:#5eead4;box-shadow:0 0 0 3px rgba(94,234,212,.18)}html[data-thm] .top .live.off .ld{background:#64748b;box-shadow:none}
+html[data-thm] .top .live b{color:#f5f7fa}
+html[data-thm] .top .tx-fb{align-items:center;gap:6px;min-height:34px;padding:0 13px!important;border:1px solid rgba(94,234,212,.4)!important;border-radius:99px!important;font-weight:700;font-size:12.5px}
+html[data-thm] .top .tx-live .ld{background:#5eead4}html[data-thm] .top .tx-live.off .ld{background:#64748b}
+html[data-thm] .top .me.fbk,html[data-thm] .top .tx-fb{background:transparent!important;border-color:rgba(94,234,212,.4)!important;color:#5eead4!important}
+html[data-thm] .top .me.fbk:hover,html[data-thm] .top .tx-fb:hover{background:rgba(94,234,212,.1)!important}
+html[data-thm] .top .acct-btn{background:rgba(245,247,250,.92)!important;color:#0a0f1a!important;border-color:transparent!important}
+html[data-thm] .top .acct-btn:hover{background:#fff!important;color:#0a0f1a!important}
+html[data-thm] .top .ver{background:transparent!important;color:#5eead4!important;border:1px solid rgba(94,234,212,.35)!important;border-radius:8px!important;letter-spacing:.3px;border:0}
 
 /* ── 카드: 흰 카드 + 얇은 선 + 부드러운 그림자, 크리스마스 초록 띠 없앰 ── */
 html[data-thm=new] .card,html[data-thm=new] .tb{background:#fff;border:1px solid rgba(15,23,42,.06)!important;border-top:1px solid rgba(15,23,42,.06)!important;border-radius:22px;box-shadow:var(--sh)}
@@ -129,8 +129,8 @@ html[data-thm=new].cx-d .cx-dseg button.on{background:#effbf8;box-shadow:0 0 0 3
   html[data-thm=new] body::before{height:120px}
   html[data-thm=new] .card{padding:18px;border-radius:20px}
   html[data-thm=new] .card h2{font-size:18.5px}
-  html[data-thm=new] .top h1::before{display:none}
-  html[data-thm=new] .top .me,html[data-thm=new] .top .live,html[data-thm=new] .top .tx-live,html[data-thm=new] .top .tx-fb,html[data-thm=new] .top .rst,html[data-thm=new] .top .per,html[data-thm=new] .top .acct-btn{min-height:32px;padding:0 9px!important;gap:4px}
-  html[data-thm=new] .top .bsw button::before{display:none}
+  html[data-thm] .top h1::before{display:none}
+  html[data-thm] .top .me,html[data-thm] .top .live,html[data-thm] .top .tx-live,html[data-thm] .top .tx-fb,html[data-thm] .top .rst,html[data-thm] .top .per,html[data-thm] .top .acct-btn{min-height:32px;padding:0 9px!important;gap:4px}
+  html[data-thm] .top .bsw button::before{display:none}
 }
 }
