@@ -181,6 +181,7 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 #printArea{display:none}
 .btn.addfee{grid-column:1/-1;background:#fff7e6;color:#92400e;border:1px solid #fcd9a6;text-align:left;padding:11px 14px}
 .btn.addfee small{display:block;font-size:11.5px;font-weight:600;color:#b45309;margin-top:2px}
+.lft{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}.lft th,.lft td{border:1px solid var(--line);padding:7px 8px;text-align:center;vertical-align:middle}.lft th:first-child{text-align:left;background:#f8fafc;font-weight:600}.lft tr:first-child th{background:#374151;color:#fff;text-align:center}.lft td.cd{font-size:12px;color:#374151}.lft tr.df td,.lft tr.df th:first-child{background:#fffbeb}.lfn{display:inline-block;background:#ec4899;color:#fff;border-radius:6px;font-size:10px;padding:1px 6px;font-weight:700}.lfo{font-size:11px;font-weight:500;opacity:.8}@media(max-width:600px){.lft{min-width:0;font-size:11.5px}.lft th,.lft td{padding:5px 3px}.lft td.cd{font-size:9.5px;word-break:break-all}.lft th:first-child{width:34%}}
 .af{display:none;position:fixed;inset:0;background:rgba(17,24,39,.6);z-index:90;align-items:center;justify-content:center;padding:16px}
 .af.on{display:flex}
 .af-box{background:#fff;border-radius:18px;width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
@@ -316,6 +317,11 @@ body.sl-on{overflow:hidden}
   <button data-ipj="1" class="ipjbtn" id="ipjBtn" style="display:none">🏢 입주박람회<small id="ipjSub">끔 · 누르면 전용 판가</small></button>
   <button data-ph="1" class="phbtn">📷 샘플사진<small>삼성 인피니티 · 일반 · LG · 캐리어</small></button>
 </div>
+<div class="af" id="lfPop" role="dialog" aria-label="LG 실내기 기능 비교"><div class="af-box">
+  <div class="af-h"><b>📋 LG 1way 카세트 기능 비교</b><button class="af-x" data-x="1" aria-label="닫기">✕</button></div>
+  <div class="af-sc" id="lfBody" style="padding:14px 16px"></div>
+  <div class="af-f"><span style="font-size:12px;color:var(--sub)">LG 제품 전개표 이미지 그대로 옮겼어요 (12/11)</span><button class="btn" data-x="1">닫기</button></div>
+</div></div>
 <div class="af" id="phPop" role="dialog" aria-label="샘플사진"><div class="af-box">
   <div class="af-h"><b>📷 브랜드별 샘플사진</b><button class="af-x" data-x="1" aria-label="닫기">✕</button></div>
   <div class="af-sc" id="phBody" style="padding:14px 16px"></div>
@@ -774,7 +780,7 @@ function casesHtml(br){var C=CASES[br];if(!C)return '';
 function viewA(){var c=curCh(),br=S.br,h='<div class="wrap"><main>';
   h+='<section class="card"><h2><span class="num">1</span>브랜드 · 판매 방식</h2><div class="bt" id="aBr">'+['ss','lg','cr'].map(function(b){return '<button data-b="'+b+'" class="'+(br===b?'on':'')+'">'+BR[b]+'<small>'+(b==='ss'?'랜드물류 · B2C · 턴키':b==='lg'?'랜드물류 (한강)':'멀티S 랜드물류')+'</small></button>';}).join('')+'</div>';
   if(br==='ss')h+='<div class="lbl">판매 방식</div>'+chipsHtml('aCh',CHS.ss.map(function(id){return [id,CH[id].name,CHSUB[id].split(' · ').slice(-1)[0]];}),S.ch);
-  h+='<div class="hint">'+esc(CHSUB[c.id])+(c.cb?' · <b style="color:var(--ok)">B2C 기본 CB '+man(c.cb.le3)+' / '+man(c.cb.ge4)+'</b>':'')+(c.id==='ss_land'?' · 발주서 필수 · 배송 10일 이상':'')+'</div>'+casesHtml(br)+'</section>';
+  h+='<div class="hint">'+esc(CHSUB[c.id])+(c.cb?' · <b style="color:var(--ok)">B2C 기본 CB '+man(c.cb.le3)+' / '+man(c.cb.ge4)+'</b>':'')+(c.id==='ss_land'?' · 발주서 필수 · 배송 10일 이상':'')+'</div>'+casesHtml(br)+(br==='lg'?'<button class="btn line sm" data-lf="1" style="margin-top:8px">📋 LG 실내기 기능 비교 (프리미엄 · UV · 레이더센서)</button>':'')+'</section>';
   h+='<section class="card"><h2><span class="num">2</span>제품</h2>';
   if(c.kind==='land')h+='<div class="seg" id="aMode" style="margin-bottom:12px"><button data-v="set" class="'+(S.mode==='set'?'on':'')+'">세트 모델</button><button data-v="combo" class="'+(S.mode==='combo'?'on':'')+'">직접 조합 (개별 단가)</button></div>';
   if(S.mode==='combo'&&c.kind==='land')h+=comboHtml(c);
@@ -799,6 +805,7 @@ function viewA(){var c=curCh(),br=S.br,h='<div class="wrap"><main>';
   bindCombo(c,render);bindCond(render);bindSum('#aSum',curQuote);}
 function comboHtml(c){var o=S.cb,h='';
   h+='<div class="lbl">라인'+(c.brand==='ss'?' <small style="font-weight:500;color:var(--sub)">(누르면 모든 방에 적용 · 방마다 따로 바꿀 수 있어요)</small>':'')+'</div>'+chipsHtml('kLine',linesOf(c).map(function(x){return [x[0],x[1]];}),o.line,true);
+  if(c.brand==='lg')h+='<div style="margin:6px 0 2px"><button class="btn line sm" data-lf="1">📋 라인별 기능 차이 보기</button>'+(o.line==='UVN'?' <small style="color:#b45309">AI스마트케어 · 전력 확인 · 에너지 맞춤 제어는 AI 실외기일 때만 돼요</small>':'')+'</div>';
   h+='<div class="lbl">배관</div>'+chipsHtml('kPipe',[['다','다배관','실내기마다 배관'],['단','단배관','분기관 자동 · '+(c.brand==='cr'?'자료 없음':'17kW 기준')]].map(function(x){return [x[0],x[1],x[2],c.brand==='cr'&&x[0]==='단'];}),o.pipe,true);
   h+='<div class="lbl">방 (실내기) · 평형</div><div id="kRooms">';
   o.rooms.forEach(function(r,i){var ln=rmLine(c,o,r),avail=PY.filter(function(py){return inPart(c,ln,o.pipe,py);});
@@ -876,10 +883,28 @@ function render(){Array.prototype.forEach.call(document.querySelectorAll('#vbar 
   var ib=$('#ipjBtn'),P0=spOn();if(ib){ib.style.display=P0?'':'none';ib.classList.toggle('ion',!!S.ipj);$('#ipjSub').textContent=S.ipj?'켜짐 · 전용 판가 적용 중':'끔 · '+(P0?md(P0.start)+'~'+md(P0.end)+' ':'')+'전용 판가';}
   var y=scrollY;(S.v==='b'?viewB:viewA)();window.scrollTo(0,y);fillImgs();}
 $('#vbar').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.ph){phOpen();return;}if(b.dataset.ipj){S.ipj=!S.ipj;save();render();toast(S.ipj?'입주박람회 전용 판가를 적용해요':'입주박람회 전용 판가를 껐어요');return;}S.v=b.dataset.v;save();render();};
+/* 📋 LG 1way 카세트 기능 비교 (동욱 12/11 "LG에 이거 넣어서 차이점 비교되게") — LG 제품 전개표 이미지 그대로 (금액 아님)
+   값: 1 = ● · g = 회색 ● · o = ○ · x = X, 뒤 글자는 괄호 설명 */
+var LGF={cols:[['프리미엄 + 레이더센서','NEW','MNV0**1C(K)2S(U)','PFP-X*1RW'],['프리미엄','기존','MNQ0**1C(K)2S(U)','PFP-X*0UW'],['프리미엄','NEW','MNV0**1C(K)2S(U)','PFP-X*1UW']],
+  rows:[['AI바람',1,['1','x','o재실자 미감지']],['AI쾌적수면바람',1,['1','o쾌적수면바람','o쾌적수면바람']],['외출절전',1,['1무선 디럭스 리모컨','x','x']],
+   ['AI스마트케어*',1,['1','x','1']],['편리한 전력 확인*',1,['1','x','1']],['에너지 맞춤 제어*',1,['1','x','1']],
+   ['소프트바람 / 아이스쿨파워',1,['1','x','1']],['롱파워바람 / 매너바람 / 스터디바람 / 숲속바람 / 자동온도바람',0,['1','g','1']],
+   ['UVnano 팬살균',0,['1UVnano형 실내기','gUVnano형 실내기','1UVnano형 실내기']],['(옵션) 공기청정',0,['1','o탈취필터 별도','1']],
+   ['항균처리단열재 / 항균처리드레인팬',0,['1','g','1']],['AI건조',0,['1','g','1']],['열교환기세척',1,['1','x','1']],
+   ['리모컨 음성인식',1,['1무선 디럭스 리모컨','x','o무선 디럭스 리모컨']],['LG ThinQ',0,['1','g','1']],['UP가전',1,['1','x','1']]],
+  note:'* AI스마트케어 · 편리한 전력 확인 · 에너지 맞춤 제어는 \'AI스마트 실외기\' 적용 시 사용 가능한 기능이에요. 그래서 \'일반 실외기 + UV 실내기\'로 하면 이 3가지는 안 돼요.'};
+function lfOpen(){var mk=function(v){var k=v.charAt(0),t=v.slice(1),sym=k==='1'?'<b style="font-size:17px">●</b>':k==='g'?'<b style="font-size:17px;color:#9ca3af">●</b>':k==='o'?'<b style="font-size:17px">○</b>':'<span style="color:#9ca3af">X</span>';return sym+(t?'<br><small style="color:var(--sub)">('+esc(t)+')</small>':'');};
+  var h='<div style="overflow-x:auto"><table class="lft"><tr><th>구분</th>'+LGF.cols.map(function(c){return '<th>'+esc(c[0])+'<br><span class="'+(c[1]==='NEW'?'lfn':'lfo')+'">'+esc(c[1])+'</span></th>';}).join('')+'</tr>'
+   +'<tr><th>본체</th>'+LGF.cols.map(function(c){return '<td class="cd">'+esc(c[2])+'</td>';}).join('')+'</tr><tr><th>판넬</th>'+LGF.cols.map(function(c){return '<td class="cd">'+esc(c[3])+'</td>';}).join('')+'</tr>'
+   +LGF.rows.map(function(r){var dif=r[2][0].charAt(0)!==r[2][2].charAt(0);return '<tr'+(dif?' class="df"':'')+'><th>'+esc(r[0])+(r[1]?' <span class="lfn">NEW</span>':'')+'</th>'+r[2].map(function(v){return '<td>'+mk(v)+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>'
+   +'<div class="hint" style="margin-top:10px">'+esc(LGF.note)+'</div><div class="hint">노란 줄 = 새 제품 2가지(레이더센서 판넬 vs 기본 UV 판넬)끼리 다른 기능 · 회색 ● 는 이미지 표기 그대로예요.</div>';
+  $('#lfBody').innerHTML=h;$('#lfPop').classList.add('on');document.body.style.overflow='hidden';fuLog('sac_lgfeat');}
 /* 📷 샘플사진 창 (동욱 12/10 "페이지 안에 샘플사진 보는 메뉴가 없네") — 브랜드 3개 모두 · 삼성은 인피니티 vs 일반 */
 function phOpen(){var h='';['ss','lg','cr'].forEach(function(br){var C=CASES[br];h+='<h3 style="margin:6px 0 8px;font-size:16px;color:'+BRC[br]+'">'+BR[br]+(br==='ss'?' <small style="font-weight:600;color:var(--sub);font-size:12.5px">인피니티 vs 일반</small>':'')+'</h3><div class="cs'+(C.g.length>1?' two':'')+'" style="margin:0 0 6px">'+
     C.g.map(function(g){return '<div><h4>'+esc(g.t)+(g.k?' <span class="inf">INFINITE</span>':'')+'</h4><div class="ph">'+g.im.map(function(n){return '<a href="../sacimg/'+n+'.jpg" target="_blank" rel="noopener"><img src="../sacimg/'+n+'.jpg" alt="'+esc(g.t)+' 샘플사진" loading="lazy"></a>';}).join('')+'</div><p>'+esc(g.d)+'</p></div>';}).join('')+'</div><div class="cs-src" style="margin-bottom:16px">출처: '+esc(C.src)+'</div>';});
   $('#phBody').innerHTML=h;$('#phPop').classList.add('on');document.body.style.overflow='hidden';}
+$('#lfPop').onclick=function(e){if(e.target.closest('[data-x]')||e.target.id==='lfPop'){this.classList.remove('on');document.body.style.overflow='';}};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lf]');if(b){e.preventDefault();lfOpen();}});
 $('#phPop').onclick=function(e){if(e.target.closest('[data-x]')||e.target.id==='phPop'){this.classList.remove('on');document.body.style.overflow='';}};
 if(!S.set){var f=curCh().sets.filter(function(s){return s.main;})[0]||curCh().sets[0];S.set=f&&f.code;}
 render();
