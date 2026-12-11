@@ -1756,8 +1756,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.53',VER_DATE='2026.12.11';
+var VERSION='v9.54',VER_DATE='2026.12.11';
 var CHANGELOG=[
+  ['v9.54','12.11',['행사 모델: 행사 캐시백 · 주말 카드 CB 뺌 (판매가만 행사가, 캐시백은 12월 단가표 그대로)']],
   ['v9.53','12.11',['🗓 삼성 일시불 12월 2주차 행사 모델 87개 (행사 기간 안에만 판매가 · 행사 C/B, 끝나면 12월 단가)','PC · 태블릿 · 모니터 · 프린터 품목 추가 · KU75MH80 주말 5대카드 CB 15만']],
   ['v9.52','12.11',['삼성 일반 vs 인피니트 기능 비교']],
   ['v9.51','12.11',['LG 실내기 기능 비교표']],
@@ -2343,10 +2344,10 @@ var LD=(function(){var o=!window.TEST_MODE&&lsGet('ovr_lump');if(o&&o.x&&o.x.ite
 /* 삼성 행사 모델 (data/ss-event.js · tools/ss_event_build.py) — 행사 기간 안에만 일시불 판매가 · 행사 C/B 덮어씀, 기간 끝나면 12월 단가표 값 그대로 */
 (function(){var E=window.SS_EVENT;if(!E||!E.rows)return;var t=todayStr(),kt=(LD.kimchiSC||{}).tiers||[];LD.items=LD.items||[];
   E.rows.forEach(function(r){if((r.start&&t<r.start)||(r.end&&t>r.end))return;var x=LBY[r.m];if(!x){x={g:r.g,s:r.s,b:'삼성',m:r.m};LD.items.push(x);LBY[r.m]=x;}
-    x.p0=x.p;x.p=r.p;x.mcb=r.cb||0;if(r.ccb)x.acb=r.ccb;/* 주말 5대카드 CB (행사표에 금액 적힌 모델만) — 결제 수단이 모두 5대카드 · PAYCO는 캐시백 전부 미지급 */
+    x.p0=x.p;x.p=r.p;/* 동욱 2026-12-11: 행사 캐시백 · 주말 카드 CB 는 전부 뺌 → 판매가만 바꾸고 캐시백은 12월 단가표 값 그대로 (data/ss-event.js 의 cb · ccb 는 참고용) */
     if(x.sc){var v=0;kt.forEach(function(k){if(r.p>=k[0])v=k[1];});x.sc=v;}/* 김치냉장고 스마트체인지 = 결제가 구간 (100만↑ 10만 · 200만↑ 20만 · 300만↑ 30만) */
     x.ben=(x.mcb||0)+(x.acb||0)+(x.scb||0)+(x.sc||0);x.fin=x.p-x.ben;x.ev={start:r.start,end:r.end,name:E.label};
-    x.note='🗓 행사 '+r.start.slice(5).replace('-','/')+'~'+r.end.slice(5).replace('-','/')+(r.ccb?' · 주말 5대카드 CB '+(r.ccb/10000)+'만 (추가 C/B)':'')+(r.note?' · '+r.note:'')+(x.note?' / '+x.note:'');});})();
+    x.note='🗓 행사 '+r.start.slice(5).replace('-','/')+'~'+r.end.slice(5).replace('-','/')+(r.note?' · '+r.note:'')+(x.note?' / '+x.note:'');});})();
 var LLITE={};((LD.smartPkg||{}).lite||{models:[]}).models.forEach(function(x){LLITE[x[2]]=x;});
 var LEXTRA=(LD.tvPremium||{}).extraModels||{};
 var LPAY=[['lotte','롯데제휴카드'],['samsung','삼성제휴카드'],['nh','NH농협카드'],['shw','신한 · 우리카드'],['payco','PAYCO']];
