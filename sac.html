@@ -244,6 +244,7 @@ body.sl-on{overflow:hidden}
 .cs .ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
 .cs a{display:block;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:4/3}
 .cs img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.cs a:hover img{transform:scale(1.04)}
+.cs a.pc{background:#F1F3F6}.cs a.pc img{object-fit:contain}.cs .csbig .ph{grid-template-columns:repeat(var(--n,4),1fr)}.cs .csbig .ph a:first-child{grid-column:1/-1;aspect-ratio:16/9}@media(max-width:600px){.cs .csbig .ph{grid-template-columns:1fr 1fr}}
 .cs p{margin:6px 0 0;font-size:12px;color:var(--sub);line-height:1.5}
 .cs-src{font-size:11px;color:#8B95A1;margin-top:8px}
 /* 막힘 · 요청 양식을 로그인 화면 안에 (계산기 안 보이게) */
@@ -765,14 +766,14 @@ function doAct(act,q,box){if(act==='addfee'){fuLog('sac_addfee');addFeeOpen();re
 
 /* ================= 견적 만들기 (A 단계형 · 동욱 12/10 선택) ================= */
 /* 📷 브랜드별 샘플사진 (사진: 각 제조사 공식 사이트 · 삼성은 인피니티 vs 일반) */
-var CASES={ss:{src:'삼성전자 시스템에어컨 구매 가이드',g:[
-    {t:'인피니티',k:'inf',im:['ss-inf-1','ss-inf-2'],d:'천장에 길게 매립되는 슬림 라인 디자인 · 인피니티 전용 판넬'},
-    {t:'일반 (1Way · 4Way)',k:'',im:['ss-gen-1','ss-gen-2'],d:'천장 매립 사각 판넬 · 공용 판넬'}]},
-  lg:{src:'LG전자 시스템에어컨 제품 페이지',g:[{t:'LG 시스템에어컨',k:'',im:['lg-1'],d:'거실 천장 매립형 시공'}]},
+var CASES={ss:{src:'삼성닷컴 제품 페이지 (인피니트 AN40CSU4P38SSY · AJ020CN1UBC1, 일반 AJ30CSS4P36SSY) · 삼성전자 시스템에어컨 구매 가이드',g:[
+    {t:'인피니티',k:'inf',big:1,im:['ss-inf-p1','ss-inf-r1','ss-inf-r2','ss-inf-p2','ss-inf-p3'],d:'천장에 길게 매립되는 슬림 라인 디자인 · 인피니티 전용 판넬 (사진 눌러 원본 고화질 보기)'},
+    {t:'일반 (1Way · 4Way)',k:'',big:1,im:['ss-gen-r1','ss-gen-p1','ss-gen-p2','ss-gen-p3'],d:'천장 매립 사각 판넬 · 공용 판넬 (사진은 무풍 1Way)'}]},
+  lg:{src:'LG전자 시스템에어컨 구매 가이드 (lge.co.kr)',g:[{t:'LG 휘센 시스템에어컨 (1Way)',k:'',big:1,im:['lg-r1','lg-r2','lg-r3','lg-r4','lg-r5'],d:'거실 천장 매립형 1Way 실내기 (사진 눌러 원본 고화질 보기)'}]},
   cr:{src:'캐리어에어컨 다배관 MULTI S 제품 페이지',g:[{t:'캐리어 다배관 MULTI S',k:'',im:['cr-1'],d:'거실 · 주방 천장 매립형 시공'}]}};
 function casesHtml(br){var C=CASES[br];if(!C)return '';
   return '<details class="fold" id="aCase"'+(S.csOpen?' open':'')+'><summary>📷 샘플사진 보기 '+(br==='ss'?'<small style="font-weight:600;color:var(--sub)">인피니티 vs 일반</small>':'')+'</summary><div class="cs'+(C.g.length>1?' two':'')+'">'+
-    C.g.map(function(g){return '<div><h4>'+esc(g.t)+(g.k?' <span class="inf">INFINITE</span>':'')+'</h4><div class="ph">'+g.im.map(function(n){return '<a href="sacimg/'+n+'.jpg" target="_blank" rel="noopener"><img src="sacimg/'+n+'.jpg" alt="'+esc(g.t)+' 샘플사진" loading="lazy"></a>';}).join('')+'</div><p>'+esc(g.d)+'</p></div>';}).join('')+
+    C.g.map(function(g){return '<div'+(g.big?' class="csbig" style="--n:'+Math.min(4,g.im.length-1)+'"':'')+'><h4>'+esc(g.t)+(g.k?' <span class="inf">INFINITE</span>':'')+'</h4><div class="ph">'+g.im.map(function(n){return '<a href="sacimg/'+n+'.jpg" target="_blank" rel="noopener"'+(/-p\d$/.test(n)?' class="pc"':'')+'><img src="sacimg/'+n+'.jpg" alt="'+esc(g.t)+' 샘플사진" loading="lazy"></a>';}).join('')+'</div><p>'+esc(g.d)+'</p></div>';}).join('')+
     '</div><div class="cs-src">사진 출처: '+esc(C.src)+' · 실제 현장 사진이 아닌 제조사 연출 이미지예요.</div></details>';}
 function viewA(){var c=curCh(),br=S.br,h='<div class="wrap"><main>';
   h+='<section class="card"><h2><span class="num">1</span>브랜드 · 판매 방식</h2><div class="bt" id="aBr">'+['ss','lg','cr'].map(function(b){return '<button data-b="'+b+'" class="'+(br===b?'on':'')+'">'+BR[b]+'<small>'+(b==='ss'?'랜드물류 · B2C · 턴키':b==='lg'?'랜드물류 (한강)':'멀티S 랜드물류')+'</small></button>';}).join('')+'</div>';
@@ -922,7 +923,7 @@ function lfOpen(T){T=T||LGF;var mk=function(v){var k=v.charAt(0),t=v.slice(1);if
   $('#lfTitle').textContent=T.title;$('#lfFoot').textContent=T.foot;$('#lfBody').innerHTML=h;$('#lfPop').classList.add('on');document.body.style.overflow='hidden';fuLog(T.log);}
 /* 📷 샘플사진 창 (동욱 12/10 "페이지 안에 샘플사진 보는 메뉴가 없네") — 브랜드 3개 모두 · 삼성은 인피니티 vs 일반 */
 function phOpen(){var h='';['ss','lg','cr'].forEach(function(br){var C=CASES[br];h+='<h3 style="margin:6px 0 8px;font-size:16px;color:'+BRC[br]+'">'+BR[br]+(br==='ss'?' <small style="font-weight:600;color:var(--sub);font-size:12.5px">인피니티 vs 일반</small>':'')+'</h3><div class="cs'+(C.g.length>1?' two':'')+'" style="margin:0 0 6px">'+
-    C.g.map(function(g){return '<div><h4>'+esc(g.t)+(g.k?' <span class="inf">INFINITE</span>':'')+'</h4><div class="ph">'+g.im.map(function(n){return '<a href="sacimg/'+n+'.jpg" target="_blank" rel="noopener"><img src="sacimg/'+n+'.jpg" alt="'+esc(g.t)+' 샘플사진" loading="lazy"></a>';}).join('')+'</div><p>'+esc(g.d)+'</p></div>';}).join('')+'</div><div class="cs-src" style="margin-bottom:16px">출처: '+esc(C.src)+'</div>';});
+    C.g.map(function(g){return '<div'+(g.big?' class="csbig" style="--n:'+Math.min(4,g.im.length-1)+'"':'')+'><h4>'+esc(g.t)+(g.k?' <span class="inf">INFINITE</span>':'')+'</h4><div class="ph">'+g.im.map(function(n){return '<a href="sacimg/'+n+'.jpg" target="_blank" rel="noopener"'+(/-p\d$/.test(n)?' class="pc"':'')+'><img src="sacimg/'+n+'.jpg" alt="'+esc(g.t)+' 샘플사진" loading="lazy"></a>';}).join('')+'</div><p>'+esc(g.d)+'</p></div>';}).join('')+'</div><div class="cs-src" style="margin-bottom:16px">출처: '+esc(C.src)+'</div>';});
   $('#phBody').innerHTML=h;$('#phPop').classList.add('on');document.body.style.overflow='hidden';}
 $('#lfPop').onclick=function(e){if(e.target.closest('[data-x]')||e.target.id==='lfPop'){this.classList.remove('on');document.body.style.overflow='';}};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lf]');if(b){e.preventDefault();lfOpen(b.dataset.lf==='ss'?SSF:LGF);}});
