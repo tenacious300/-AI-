@@ -72,7 +72,7 @@ function doPost(e) {
 }
 
 /** 업로드된 단가표/판촉 원본 (깃허브 화면이 받아감) */
-var DATA_KINDS = ['price', 'promo', 'lg', 'ck', 'ckm', 'lump'];   // lg = LG 가전구독 단가표+활성화 · ck = 쿠쿠 구독 단가+카드 · ckm = 쿠쿠 다품목 캐시백 가이드 · lump = 삼성 일시불 (판매가 · 캐시백 · 삼스패 · 삼세판 · BESPOKE · 카드 특별CB)
+var DATA_KINDS = ['price', 'promo', 'lg', 'ck', 'ckm', 'lump', 'ssev'];   // lg = LG 가전구독 단가표+활성화 · ck = 쿠쿠 구독 단가+카드 · ckm = 쿠쿠 다품목 캐시백 가이드 · lump = 삼성 일시불 (판매가 · 캐시백 · 삼스패 · 삼세판 · BESPOKE · 카드 특별CB) · ssev = 삼성 모델 정책 (관리자가 모델별 판매가 · 캐시백 · 기간 직접 입력)
 function kindOf_(k) { return DATA_KINDS.indexOf(k) >= 0 ? k : 'price'; }
 function getData(kind) {
   kind = kindOf_(kind);
