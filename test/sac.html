@@ -567,7 +567,7 @@ function quote(o){o=Object.assign({},o,{set:o.set&&typeof o.set==='object'?o.set
   var prod=o.set?o.set.price:o.combo.total,sp=spMatch(o);
   if(sp&&o.type!=='bgj'){W.push('🎉 주말 판촉가('+md(sp.P.start)+'~'+md(sp.P.end)+')는 비거주 설치 기준이라 이 설치 유형엔 안 들어가요');sp=null;}
   if(sp&&!o.ipj)sp=null;   /* 입주박람회 전용 판가 (동욱 12/10) — 상단 '입주박람회'를 켰을 때만 */
-  if(sp){L.push({k:'prod',t:'🎉 주말 판촉가 '+md(sp.P.start)+'~'+md(sp.P.end)+' (비거주 설치비 + 도배비 포함)',a:sp.price});
+  if(sp){var spd=ipjDobae(c,{ipj:true},rooms);L.push({k:'prod',t:'🎉 주말 판촉가 '+md(sp.P.start)+'~'+md(sp.P.end)+' (비거주 설치비 + 도배비'+(spd!=null?' '+man(spd):'')+' 포함 · 도배비 33만 → '+(spd!=null?man(spd):'할인')+')',a:sp.price});
     if(sp.P.pre)W.push('test 미리보기: 주말 판촉은 '+md(sp.P.start)+'부터 정식에서 적용돼요');}
   else if(c.kind==='land'){L.push({k:'prod',t:o.set?'상품가 (세트)':'상품가 (개별 합)',a:prod});
     var ia=instAmt(c,o.type,rooms);if(ia){L.push({k:'inst',t:'설치 · '+TYN[o.type]+' '+rooms+'실'+(ia.add?' (6실 + '+(rooms-6)+'실 추가)':''),a:ia.amt});if(ia.fb)W.push('캐리어 시트엔 비거주 2~4실 설치비만 있어서, \'기존 SAC 기준과 동일\' 문구대로 삼성 · LG 랜드 시공비 표를 썼어요');if(ia.add)W.push('7실 = 6실 시공비 + 1실 추가(SAC_ADD/HOME) — 엑셀의 거주 · 선배관 · 리뉴얼 추가 칸이 마이너스(-55만)로 적혀 있어 확인이 필요해요');}
