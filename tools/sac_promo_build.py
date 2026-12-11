@@ -160,7 +160,21 @@ def main():
             elif calc != x[k]:  # 엑셀 오타 → 계산값으로 고침 (동욱 12/10 "응 수정해줘")
                 warn.append('%s %s %s %s %s마력 %s: 판매가−캐시백−금액대별−%s = %s 인데 엑셀 %s → 계산값으로 고침' % (x['src'], x['ch'], x['line'], x['pipe'], x['hp'], k, m, calc, x[k]))
                 x[k] = calc
-    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, open=opn, m30=384000, m70=576000,
+    # 입주박람회 도배비 (동욱 12/11 "삼성 B2B 기준 도배비 13만원"): 삼성 상세 시트의 SAC_ADD/HOME 단가 — 시트끼리 다르면 경고하고 B2B(다) 값
+    dv = {}
+    for name in ('삼성B2B(다)', '삼성B2B(단)', '삼성B2C(다)', '삼성B2C(단)'):
+        ws = wb[name]
+        for row in ws.iter_rows(min_row=1, max_row=ws.max_row):
+            for cell in row:
+                if str(cell.value or '').strip() == 'SAC_ADD/HOME':
+                    v = ws.cell(cell.row, cell.column + 4).value
+                    if isinstance(v, (int, float)):
+                        dv.setdefault(name, set()).add(int(v))
+    allv = set().union(*dv.values()) if dv else set()
+    if len(allv) != 1:
+        warn.append('삼성 도배비(SAC_ADD/HOME)가 시트마다 달라요: %s → 삼성B2B(다) 값 사용' % {k: sorted(v) for k, v in dv.items()})
+    dobae = min(dv.get('삼성B2B(다)', allv)) if allv else None
+    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, open=opn, m30=384000, m70=576000, dobae={'ss': dobae} if dobae else {},
                 file=os.path.basename(sys.argv[1]), rows=rows)
     js = ('/* 시스템에어컨 주말 판촉 — tools/sac_promo_build.py 가 엑셀에서 만든 파일 (손으로 고치지 말고 엑셀로 다시 만들기)\n'
           '   판매가 = 비거주 기준 기본설치비 + 도배비 포함. rows 에 있는 줄(채널 · 배관 · 마력 · 실내기 구성 · 라인)에만 적용. */\n'
