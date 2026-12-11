@@ -174,7 +174,20 @@ def main():
     if len(allv) != 1:
         warn.append('삼성 도배비(SAC_ADD/HOME)가 시트마다 달라요: %s → 삼성B2B(다) 값 사용' % {k: sorted(v) for k, v in dv.items()})
     dobae = min(dv.get('삼성B2B(다)', allv)) if allv else None
-    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, open=opn, m30=384000, m70=576000, dobae={'ss': dobae} if dobae else {},
+    # LG 입주박람회 도배비 (동욱 12/11 "엑셀기준으로"): LG 시트 예시 글 '▶ N마력M실 … 도배비 : SAC_ADD/HOME = X만원' → 실 수별. 적힌 실 수만 (없는 실 수는 33만 그대로)
+    lgd = {}
+    for name in ('LG시스템(한강)', 'LG AI UV nano'):
+        ws = wb[name]
+        for row in ws.iter_rows():
+            for cell in row:
+                t = str(cell.value or '')
+                m1 = re.search(r'(\d)\s*실', t); m2 = re.search(r'도배비\s*:\s*SAC_ADD/HOME\s*=\s*([\d,]+)\s*만원', t)
+                if m1 and m2:
+                    n, v = m1.group(1), int(m2.group(1).replace(',', '')) * 10000
+                    if n in lgd and lgd[n] != v:
+                        warn.append('LG 도배비 %s실이 예시마다 달라요: %s vs %s → 먼저 것 사용' % (n, lgd[n], v))
+                    lgd.setdefault(n, v)
+    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, open=opn, m30=384000, m70=576000, dobae=dict(([('ss', dobae)] if dobae else []) + ([('lg', lgd)] if lgd else [])),
                 file=os.path.basename(sys.argv[1]), rows=rows)
     js = ('/* 시스템에어컨 주말 판촉 — tools/sac_promo_build.py 가 엑셀에서 만든 파일 (손으로 고치지 말고 엑셀로 다시 만들기)\n'
           '   판매가 = 비거주 기준 기본설치비 + 도배비 포함. rows 에 있는 줄(채널 · 배관 · 마력 · 실내기 구성 · 라인)에만 적용. */\n'
