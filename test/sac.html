@@ -554,7 +554,7 @@ function muPer(t){return t.slice(1).reduce(function(a,x){return a+(+x||0);},0);}
 function md(d){return +d.slice(5,7)+'/'+ +d.slice(8,10);}
 /* 추가 리모컨도 기본 리모컨과 같은 종류 (인피니티 실내기 있으면 인피니티 전용 AR-CH01 · 엑셀 단가) */
 function remInf(o){if(o.set)return /인피니/.test(o.set.line||'');return !!(o.combo&&o.combo.parts&&o.combo.parts.some(function(p){return p.cat==='remote'&&p.code==='AR-CH01';}));}
-/* 입주박람회 도배비 (동욱 12/11 "삼성 B2B 기준 도배비 13만"): 입주박람회를 켜면 엑셀에 없는 조합도 삼성 도배비 = 엑셀 SAC_ADD/HOME 단가 */
+/* 입주박람회 도배비: 입주박람회를 켜면 엑셀에 없는 조합도 아래 규칙 (엑셀 SAC_ADD/HOME 4실 13만 · LG 5실 8만과 일치) */
 function ipjDobae(c,o,rooms){var P=spOn();if(!o.ipj||!P||!P.dobae||!P.dobae.per||(P.dobae.brands||[]).indexOf(c.brand)<0||!rooms)return null;
   return Math.max(0,(c.dobae||330000)-P.dobae.per*rooms);}   /* 동욱 12/11 "기본 33에서 실내기 대수당 5만원씩 할인" (삼성 · LG, 캐리어는 기본) — 엑셀 4실 13만 · 5실 8만과 같음 */
 function quote(o){o=Object.assign({},o,{set:o.set&&typeof o.set==='object'?o.set:null});var c=CH[o.ch],L=[],B=[],W=[],src=o.set||o.combo,rooms=src.rooms,hp=o.set?o.set.hp:(o.combo.out?o.combo.out.p.hp:0);
