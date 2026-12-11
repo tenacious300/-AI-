@@ -289,8 +289,8 @@ a.link{color:var(--pri);font-size:13px;font-weight:700;text-decoration:none;whit
 .cx-go{display:block;width:100%;margin-top:10px}
 @media(max-width:480px){.cx-stats b{font-size:15px}.cx-q{grid-template-columns:1fr 1fr}.cx-q div:last-child{grid-column:span 2}
 .cx-h{flex-wrap:wrap;gap:10px}.cx-h .im{transform:scale(.86);transform-origin:left center;margin-right:-8px}.cx-h>div:nth-child(2){flex:1;min-width:0}
-.cx-r{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px;text-align:left;border-top:1px dashed var(--line);padding-top:8px;margin-left:0}.cx-r small{display:inline}.cx-r b{font-size:16px}
-.cx-t th,.cx-t td{padding:7px 6px;font-size:12px;white-space:nowrap}.cx-b{padding:10px}}
+.cx-r{width:100%;box-sizing:border-box;display:flex;justify-content:space-between;align-items:baseline;gap:8px;text-align:left;border-top:1px dashed var(--line);padding-top:8px;padding-left:14px;margin-left:0}.cx-r small{display:inline}.cx-r b{font-size:16px}
+.cx-t th,.cx-t td{padding:7px 4px;font-size:12px;white-space:nowrap}.cx-t th{white-space:normal;word-break:keep-all;line-height:1.25}.cx-b{padding:10px;overflow-x:auto}}
 .cx-nr{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
 .cx-ap{flex:none;border:0;background:var(--pri);color:#fff;font-weight:800;font-size:12.5px;border-radius:99px;padding:5px 14px;cursor:pointer;white-space:nowrap}.cx-ap:hover{filter:brightness(1.1)}
 .cx-ap.on{background:var(--ok-soft,#dcfce7);color:var(--ok,#047857);border:1px solid currentColor;display:inline-block}
@@ -1753,8 +1753,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.61',VER_DATE='2026.12.11';
+var VERSION='v9.62',VER_DATE='2026.12.12';
 var CHANGELOG=[
+  ['v9.62','12.12',['📱 시스템에어컨 사진 · 기능 비교 창: 휴대폰 뒤로가기는 창만 닫기 · 썸네일 첫 장 잘림 고침','삼성 카드 혜택 비교 금액대 표 휴대폰에서 잘리던 것 고침','관리자 \'삼성 모델 정책\': 불러오기 실패 시 저장 막기 · 새 모델은 판매가 필수']],
   ['v9.61','12.11',['시스템에어컨 샘플사진 크게 보기에서 좌우로 넘기기']],
   ['v9.60','12.11',['시스템에어컨 샘플사진 고화질 (삼성 인피니트·일반, LG 공식 원본)']],
   ['v9.59','12.11',['쿠쿠 동시구매 세트 인덕션 CIR-KS302FB 행사가 129만 (동욱)']],

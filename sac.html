@@ -188,7 +188,7 @@ details.fold summary{cursor:pointer;font-weight:800;font-size:14px}
 #pvw .pv-st img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#F1F3F6}
 #pvw .pv-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;line-height:48px;cursor:pointer}
 #pvw .pv-nav:hover{background:rgba(255,255,255,.28)}#pvw .pv-p{left:10px}#pvw .pv-n{right:10px}
-#pvw .pv-th{display:flex;gap:6px;justify-content:center;padding:8px 12px 16px;overflow-x:auto}
+#pvw .pv-th{display:flex;gap:6px;justify-content:flex-start;padding:8px 12px 16px;overflow-x:auto}#pvw .pv-th>:first-child{margin-left:auto}#pvw .pv-th>:last-child{margin-right:auto}
 #pvw .pv-th img{width:64px;height:44px;object-fit:cover;border-radius:6px;opacity:.45;cursor:pointer;border:2px solid transparent;background:#F1F3F6;flex:none}
 #pvw .pv-th img.on{opacity:1;border-color:#5eead4}
 @media(max-width:600px){#pvw .pv-st{padding:0 6px 8px}#pvw .pv-nav{width:40px;height:40px;line-height:40px;font-size:22px;background:rgba(0,0,0,.35)}#pvw .pv-p{left:6px}#pvw .pv-n{right:6px}}
@@ -964,7 +964,13 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   pvOpen(as.map(function(x){return x.href;}),as.indexOf(a),as.map(function(x){var g=x.closest('.cs > div'),h=g&&g.querySelector('h4');return (br.trim()+' · '+(h&&h.firstChild?h.firstChild.textContent:'').trim());}));});
 document.addEventListener('keydown',function(e){var d=$('#pvw');if(!d||!d.classList.contains('on'))return;
   if(e.key==='ArrowRight'){e.preventDefault();pvGo(PV.i+1);}else if(e.key==='ArrowLeft'){e.preventDefault();pvGo(PV.i-1);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();pvClose();}},true);
-if(!S.set){var f=curCh().sets.filter(function(s){return s.main;})[0]||curCh().sets[0];S.set=f&&f.code;}
+/* 📱 휴대폰 뒤로가기 = 열린 창만 닫기 (사진 크게 보기 · 샘플사진 · 기능 비교) — 전에는 계산기를 나가 버려 사번을 다시 넣어야 했음 (12/12 점검) */
+(function(){var IDS=['pvw','lfPop','phPop'],depth=0,skip=false;
+  var opened=function(){return IDS.map(function(i){return document.getElementById(i);}).filter(function(d){return d&&d.classList.contains('on');});};
+  var sync=function(){var n=opened().length;while(depth<n){try{history.pushState({sacPop:depth+1},'');}catch(e){}depth++;}if(depth>n){skip=true;try{history.go(n-depth);}catch(e){skip=false;}depth=n;}};
+  new MutationObserver(function(){setTimeout(sync,0);}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('popstate',function(){if(skip){skip=false;return;}if(!depth)return;depth--;var d=opened()[0];if(!d)return;
+    if(d.id==='pvw')pvClose();else{d.classList.remove('on');document.body.style.overflow='';}});})();if(!S.set){var f=curCh().sets.filter(function(s){return s.main;})[0]||curCh().sets[0];S.set=f&&f.code;}
 render();
 window.SACX={subMatch:subMatch,subCalc:subCalc,subIdx:subIdx,D:D,CH:CH,quote:quote,buildCombo:buildCombo,instAmt:instAmt,S:S};
 })();
