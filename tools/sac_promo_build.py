@@ -174,8 +174,25 @@ def main():
     if len(allv) != 1:
         warn.append('삼성 도배비(SAC_ADD/HOME)가 시트마다 달라요: %s → 삼성B2B(다) 값 사용' % {k: sorted(v) for k, v in dv.items()})
     dobae = min(dv.get('삼성B2B(다)', allv)) if allv else None
-    # LG 입주박람회 도배비: 동욱 12/11 "LG 도배비도 삼성과 같아" → 삼성 SAC_ADD/HOME 값 그대로 (실 수 상관없이)
-    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, open=opn, m30=384000, m70=576000, dobae={'ss': dobae, 'lg': dobae} if dobae else {},
+    # 입주박람회 도배비 규칙 (동욱 12/11 "기본 33에서 실내기 대수당 5만원씩 할인", 삼성 · LG 같음): 33만 − 5만 × 실 수 (0 밑으로 X)
+    #   엑셀 대조: 삼성 상세 시트 SAC_ADD/HOME (모두 4실) · LG 예시 글 'N실 … 도배비 = X만원'
+    PER, BASE = 50000, 330000
+    chk = {}
+    if dobae:
+        chk.setdefault('4', set()).add(dobae)
+    for name in ('LG시스템(한강)', 'LG AI UV nano'):
+        for row in wb[name].iter_rows():
+            for cell in row:
+                t = str(cell.value or '')
+                m1 = re.search(r'(\d)\s*실', t); m2 = re.search(r'도배비\s*:\s*SAC_ADD/HOME\s*=\s*([\d,]+)\s*만원', t)
+                if m1 and m2:
+                    chk.setdefault(m1.group(1), set()).add(int(m2.group(1).replace(',', '')) * 10000)
+    for n, vs in sorted(chk.items()):
+        for v in vs:
+            if v != max(0, BASE - PER * int(n)):
+                warn.append('도배비 규칙과 엑셀이 달라요: %s실 엑셀 %s vs 규칙 %s' % (n, v, max(0, BASE - PER * int(n))))
+    print('도배비 대조 (엑셀):', {k: sorted(v) for k, v in chk.items()})
+    data = dict(id='sac-w' + start.replace('-', ''), name='입주대관 주말 판촉', start=start, end=end, open=opn, m30=384000, m70=576000, dobae={'per': PER, 'brands': ['ss', 'lg']},
                 file=os.path.basename(sys.argv[1]), rows=rows)
     js = ('/* 시스템에어컨 주말 판촉 — tools/sac_promo_build.py 가 엑셀에서 만든 파일 (손으로 고치지 말고 엑셀로 다시 만들기)\n'
           '   판매가 = 비거주 기준 기본설치비 + 도배비 포함. rows 에 있는 줄(채널 · 배관 · 마력 · 실내기 구성 · 라인)에만 적용. */\n'
