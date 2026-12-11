@@ -1178,7 +1178,7 @@ var CK_SETS={from:'2026-12-01',to:'2026-12-31',alt:{'CFD-EFF301DCGW':499000},lis
   {name:'김치냉장고 + 믹서기',it:[['CKR-DFFD1830MGW',65000,1140000],['CFM-P250G',40000,149000]]},
   {name:'김치냉장고 + 음식물처리기',it:[['CKR-DFFD1830MGW',60000,1140000],['CFD-FFF301DCGW',40000,539000]]},
   {name:'냉장고 + 음식물처리기 + 밥솥',it:[['CRG-CR4810MS',50000,1190000],['CFD-FFF301DCGW',40000,539000],['CRP-QHLRFF0610FW',30000,688000]]},
-  {name:'식기세척기 + 인덕션 + 밥솥',it:[['CDW-BSGL14BGIE',40000,1590000],['CIR-KS302FB',50000,2190000],['CRP-QHLRFF0610FW',30000,688000]]},
+  {name:'식기세척기 + 인덕션 + 밥솥',it:[['CDW-BSGL14BGIE',40000,1590000],['CIR-KS302FB',50000,1290000],['CRP-QHLRFF0610FW',30000,688000]]},
   {name:'정수기 + 비데 + 무선청소기',it:[['CP-AMS100(D)',50000,1256400],['CBT-RFF1321W',20000,229000],['CVC-JE10NW',20000,399000]]}]};
 function setLive(){var t=todayStr();return t>=CK_SETS.from&&t<=CK_SETS.to;}
 function setHit(pat,n){if(pat==='CP-AMS100(D)')return n.indexOf('CP-AMS100')===0&&/\(D\)$/.test(n);if(pat==='CFD-FFF301DCGW')return n===pat||n==='CFD-EFF301DCGW';return n===pat;}
@@ -1880,7 +1880,7 @@ renderAll();syncData();if(document.readyState==='loading')document.addEventListe
 </script>
 <script>
 /* ===== 버전 표시 · 새 버전 자동 업데이트 (삼성 계산기와 같은 방식) ===== */
-var VERSION='v9.58';
+var VERSION='v9.59';
 (function(){
   var $=function(q){return document.querySelector(q);},top=$('.top .top-in');if(!top||$('#verBtn'))return;
   var v=document.createElement('button');v.className='ver';v.id='verBtn';v.tabIndex=-1;v.textContent=VERSION;top.insertBefore(v,top.firstChild);
