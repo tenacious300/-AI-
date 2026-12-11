@@ -485,10 +485,10 @@ function remotePart(c,inf){if(c.remote)return {code:c.remote.code.replace(/\/.*$
 
 /* 개별 조합: 방 평수 목록 → 실내기 · 판넬 · 분기관 · 리모컨 + 조합율 맞는 실외기 */
 function linesOf(c){if(c.brand==='ss')return c.id==='ss_land'?[['일반','무풍 (일반)'],['인피니티','인피니티'],['UV','인피니티 UV']]:[['일반','무풍 (일반)'],['인피니티','인피니티'],['UV','인피니티 UV']];
-  if(c.brand==='lg')return [['일반','일반 (V · Q 실내기)'],['UV','AI 실외기 + UV 실내기']];return [['일반','멀티S']];}
+  if(c.brand==='lg')return [['일반','일반 (V · Q 실내기)'],['UV','AI 실외기 + UV 실내기'],['UVN','일반 실외기 + UV 실내기']];   /* UVN: 동욱 12/11 "AI 실외기 안 쓰고 UV나노 실내기만도 가능" — 단가는 엑셀 개별단가 (일반 실외기 + UV 실내기) */return [['일반','멀티S']];}
 function inPart(c,line,pipe,py){return (c.parts||[]).filter(function(p){if(p.cat!=='in'||p.py!==py)return false;var g=p.grp||'';
   if(c.brand==='ss'){if(line==='UV')return /UV/.test(g);if(line==='인피니티')return /^인피니/.test(g)&&!/UV/.test(g);return g==='공용';}
-  if(c.brand==='lg'){if(line==='UV')return g==='UV'&&p.pipe===pipe;return g!=='UV'&&p.pipe===pipe;}
+  if(c.brand==='lg'){if(line==='UV'||line==='UVN')return g==='UV'&&p.pipe===pipe;return g!=='UV'&&p.pipe===pipe;}
   return true;})[0]||null;}
 function outParts(c,line,pipe){return (c.parts||[]).filter(function(p){if(p.cat!=='out')return false;
   if(c.brand==='lg')return p.pipe===pipe&&((line==='UV')===(p.grp==='AI'));
@@ -801,7 +801,7 @@ function comboHtml(c){var o=S.cb,h='';
   o.rooms.forEach(function(r,i){var ln=rmLine(c,o,r),avail=PY.filter(function(py){return inPart(c,ln,o.pipe,py);});
     h+='<div class="room"><span class="nm">'+(i===0?'거실':'방 '+i)+'</span>'+(c.brand==='ss'?'<select data-ln="'+i+'" title="이 방 실내기 라인">'+linesOf(c).map(function(x){return '<option value="'+x[0]+'"'+(x[0]===ln?' selected':'')+'>'+(x[0]==='일반'?'일반':x[0]==='UV'?'UV':'인피니티')+'</option>';}).join('')+'</select>':'')+'<select data-i="'+i+'">'+avail.map(function(py){var ip=inPart(c,ln,o.pipe,py);return '<option value="'+py+'"'+(py===r.py?' selected':'')+'>'+py+'평 · '+ip.kw+'kW · '+man(ip.price)+'</option>';}).join('')+(avail.indexOf(r.py)<0?'<option selected>'+r.py+'평 (없음)</option>':'')+'</select>';
     if(c.brand==='ss')h+='<label class="sw" style="margin:0"><input type="checkbox" data-air="'+i+'"'+(r.air?' checked':'')+'> '+(ln==='일반'?'공청 판넬':'공청+인감지 판넬')+'</label>';
-    if(c.brand==='lg'&&o.line==='UV')h+='<select data-opt="'+i+'">'+[['base','기본'],['radar','레이더 센서'],['air','공청'],['both','레이더+공청']].map(function(x){return '<option value="'+x[0]+'"'+((r.opt||'base')===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>';
+    if(c.brand==='lg'&&(o.line==='UV'||o.line==='UVN'))h+='<select data-opt="'+i+'">'+[['base','기본'],['radar','레이더 센서'],['air','공청'],['both','레이더+공청']].map(function(x){return '<option value="'+x[0]+'"'+((r.opt||'base')===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>';
     h+=(o.rooms.length>1?'<button class="x" data-del="'+i+'">✕</button>':'')+'</div>';});
   h+='</div><button class="chip sm" id="kAdd" style="margin-top:8px"'+(o.rooms.length>=7?' disabled':'')+'>+ 방 추가</button>';
   var R=buildCombo(c,o);
