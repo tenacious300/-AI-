@@ -1756,8 +1756,9 @@ var $=function(s){return document.querySelector(s);};
 var won=function(n){return Math.round(n).toLocaleString('ko-KR')+'원';};
 var r10=function(n){return Math.round(n/10)*10;};
 var pct=function(r){return (Math.round(r*1000)/10)+'%';};
-var VERSION='v9.55',VER_DATE='2026.12.11';
+var VERSION='v9.56',VER_DATE='2026.12.11';
 var CHANGELOG=[
+  ['v9.56','12.11',['AP90H10198UDD 일시불 판매가 128만']],
   ['v9.55','12.11',['📺 삼성 TV 프리미엄 패키지 다시 켬 (월중 정책 · 12/31까지)']],
   ['v9.54','12.11',['행사 모델: 행사 캐시백 · 주말 카드 CB 뺌 (판매가만 행사가, 캐시백은 12월 단가표 그대로)']],
   ['v9.53','12.11',['🗓 삼성 일시불 12월 2주차 행사 모델 87개 (행사 기간 안에만 판매가 · 행사 C/B, 끝나면 12월 단가)','PC · 태블릿 · 모니터 · 프린터 품목 추가 · KU75MH80 주말 5대카드 CB 15만']],
@@ -2343,12 +2344,14 @@ function renderPicked(){
 /* 관리자 '🛒 삼성 일시불' 탭에서 올린 정책이 있으면 그걸 먼저 써요 (저장소 기본값은 data/lump.js) */
 var LD=(function(){var o=!window.TEST_MODE&&lsGet('ovr_lump');if(o&&o.x&&o.x.items)window.LUMP_DATA=o.x;return window.LUMP_DATA||{items:[]};})(),LBY={};(LD.items||[]).forEach(function(x){LBY[x.m]=x;});
 /* 삼성 행사 모델 (data/ss-event.js · tools/ss_event_build.py) — 행사 기간 안에만 일시불 판매가 · 행사 C/B 덮어씀, 기간 끝나면 12월 단가표 값 그대로 */
-(function(){var E=window.SS_EVENT;if(!E||!E.rows)return;var t=todayStr(),kt=(LD.kimchiSC||{}).tiers||[];LD.items=LD.items||[];
-  E.rows.forEach(function(r){if((r.start&&t<r.start)||(r.end&&t>r.end))return;var x=LBY[r.m];if(!x){x={g:r.g,s:r.s,b:'삼성',m:r.m};LD.items.push(x);LBY[r.m]=x;}
-    x.p0=x.p;x.p=r.p;/* 동욱 2026-12-11: 행사 캐시백 · 주말 카드 CB 는 전부 뺌 → 판매가만 바꾸고 캐시백은 12월 단가표 값 그대로 (data/ss-event.js 의 cb · ccb 는 참고용) */
+/* + 관리자 '🏷 삼성 모델 정책' 탭에서 넣은 줄 (kind 'ssev' → ovr_ssev) — 모델별 판매가 · 캐시백 · 기간, 같은 모델이면 관리자 값이 이김 · 관리자 캐시백은 '행사 C/B'로 들어감 */
+var SSEV_ADM=(function(){var o=lsGet('ovr_ssev');return o&&o.x&&o.x.rows?o.x.rows:[];})();
+(function(){var E=window.SS_EVENT||{rows:[]},t=todayStr(),kt=(LD.kimchiSC||{}).tiers||[];LD.items=LD.items||[];
+  (E.rows||[]).concat(SSEV_ADM.map(function(r){var o={};for(var k in r)o[k]=r[k];o.adm=1;return o;})).forEach(function(r){if(!r||!r.m)return;r.m=String(r.m).toUpperCase().trim();if((r.start&&t<r.start)||(r.end&&t>r.end))return;var x=LBY[r.m];if(!x){x={g:r.g||'기타',s:r.s||r.g||'기타',b:'삼성',m:r.m};LD.items.push(x);LBY[r.m]=x;}
+    if(x.p0==null)x.p0=x.p;if(r.p>0)x.p=r.p;/* 동욱 2026-12-11: 행사표(data/ss-event.js) 캐시백 · 주말 카드 CB 는 전부 뺌 → 판매가만. 관리자 탭에서 넣은 캐시백만 행사 C/B 로 */if(r.adm&&r.cb!=null&&r.cb!=='')x.mcb=+r.cb||0;
     if(x.sc){var v=0;kt.forEach(function(k){if(r.p>=k[0])v=k[1];});x.sc=v;}/* 김치냉장고 스마트체인지 = 결제가 구간 (100만↑ 10만 · 200만↑ 20만 · 300만↑ 30만) */
-    x.ben=(x.mcb||0)+(x.acb||0)+(x.scb||0)+(x.sc||0);x.fin=x.p-x.ben;x.ev={start:r.start,end:r.end,name:E.label};
-    x.note='🗓 행사 '+r.start.slice(5).replace('-','/')+'~'+r.end.slice(5).replace('-','/')+(r.note?' · '+r.note:'')+(x.note?' / '+x.note:'');});})();
+    x.ben=(x.mcb||0)+(x.acb||0)+(x.scb||0)+(x.sc||0);x.fin=x.p-x.ben;x.ev={start:r.start||'',end:r.end||'',name:r.adm?'관리자 정책':E.label};
+    x.note=(r.adm?'🏷 관리자 정책 ':'🗓 행사 ')+(r.start||'').slice(5).replace('-','/')+'~'+(r.end||'').slice(5).replace('-','/')+(r.note?' · '+r.note:'')+(x.note?' / '+x.note:'');});})();
 var LLITE={};((LD.smartPkg||{}).lite||{models:[]}).models.forEach(function(x){LLITE[x[2]]=x;});
 var LEXTRA=(LD.tvPremium||{}).extraModels||{};
 var LPAY=[['lotte','롯데제휴카드'],['samsung','삼성제휴카드'],['nh','NH농협카드'],['shw','신한 · 우리카드'],['payco','PAYCO']];
@@ -2481,7 +2484,7 @@ function renderLumpCats(){var el=$('#lCats');if(!el)return;var C=lCatItems(),cs=
   var S3=LD.sam3||{},BS=LD.bespoke||{};
   L.innerHTML=ord.map(function(k){return (ord.length>1||k!==S.lcat?'<div class="lgh">'+esc(k)+'</div>':'')+'<div class="lgrid"><div class="lrow lhd"><span class="lr-m">모델</span><span class="lr-t">혜택</span><span class="lr-p">판매가</span><span class="lr-f">혜택가</span><span class="lr-a"></span></div>'+by[k].map(function(x){
       var sp=lSpOf(x.m),s3=lMatch(S3.models,x.m),bs=lMatch(BS.models,x.m),cb=(x.mcb||0)+(x.acb||0)+(x.scb||0)+(x.sc||0),tg=[],n=inCart[x.m]||0;
-      if(sp)tg.push('<i class="t mu">다품목</i>');if(x.lite)tg.push('<i class="t mu">라이트 3만</i>');if(x.ev)tg.push('<i class="t so" style="background:#fef3c7;color:#92400e">행사 ~'+x.ev.end.slice(5).replace('-','/')+'</i>');if(x.mcb)tg.push('<i class="t cb">'+(x.ev?'행사':'월')+' '+(x.mcb/10000)+'만</i>');if(x.acb)tg.push('<i class="t cb">추가 '+(x.acb/10000)+'만</i>');if(x.scb)tg.push('<i class="t cb">동시 '+(x.scb/10000)+'만</i>');if(x.sc)tg.push('<i class="t cb">스마트체인지 '+(x.sc/10000)+'만</i>');if(s3)tg.push('<i class="t s3">삼세판 '+(s3[2]/10000)+'만</i>');if(bs)tg.push('<i class="t bs">BESPOKE '+(bs[2]/10000)+'만</i>');
+      if(sp)tg.push('<i class="t mu">다품목</i>');if(x.lite)tg.push('<i class="t mu">라이트 3만</i>');if(x.ev)tg.push('<i class="t so" style="background:#fef3c7;color:#92400e">'+(x.ev.name==='관리자 정책'?'정책':'행사')+(x.ev.end?' ~'+x.ev.end.slice(5).replace('-','/'):'')+'</i>');if(x.mcb)tg.push('<i class="t cb">'+(x.ev?'행사':'월')+' '+(x.mcb/10000)+'만</i>');if(x.acb)tg.push('<i class="t cb">추가 '+(x.acb/10000)+'만</i>');if(x.scb)tg.push('<i class="t cb">동시 '+(x.scb/10000)+'만</i>');if(x.sc)tg.push('<i class="t cb">스마트체인지 '+(x.sc/10000)+'만</i>');if(s3)tg.push('<i class="t s3">삼세판 '+(s3[2]/10000)+'만</i>');if(bs)tg.push('<i class="t bs">BESPOKE '+(bs[2]/10000)+'만</i>');
       return '<div class="lrow'+(n?' on':'')+(x.sold?' sold':'')+'" data-ladd="'+esc(x.m)+'" title="'+esc(x.note||'')+'"><span class="lr-m">'+(x.hot?'⚡':'')+esc(x.m)+'</span><span class="lr-t">'+tg.join('')+(x.sold?'<i class="t so">소진</i>':'')+'</span><span class="lr-p">'+(x.p?won(x.p):'직접 입력')+'</span><span class="lr-f">'+(x.fin&&x.fin<x.p?won(x.fin):'')+'</span>'
         +(n?'<span class="lr-n"><button data-lminus="'+esc(x.m)+'" aria-label="빼기">−</button><b>'+n+'</b><button data-ladd="'+esc(x.m)+'" aria-label="더 담기">+</button></span>':'<span class="lr-a"><b class="lr-btn">담기</b></span>')+'</div>';}).join('')+'</div>';}).join('');
   L.style.display='block';}
@@ -3488,6 +3491,9 @@ function syncData(dv){
       else if(x.cleared)applyData(null,{},null);else applyData(null,x.data,x.meta);
       toast(kind==='price'?'새 단가표가 적용됐어요':'판촉 정보가 업데이트됐어요');});
   });
+  (function(){var sv=dv.ssev||'',oc=lsGet('ovr_ssev'),lv=oc?oc.ver:'';if(sv===lv)return;
+    if(!sv){lsPut('ovr_ssev',null);if(SSEV_ADM.length)toast('삼성 모델 정책이 바뀌었어요 · 새로고침하면 반영돼요');return;}
+    gsr('getData','ssev',function(x){if(!x||!x.rows)return;lsPut('ovr_ssev',{ver:sv,x:x});if(!(S.lumps||[]).length&&!S.cart.length){toast('새 삼성 모델 정책을 불러왔어요');setTimeout(function(){location.reload();},900);}else toast('새 삼성 모델 정책이 올라왔어요 · 새로고침하면 반영돼요');});})();
   if(!window.TEST_MODE){var sl=dv.lump||'',ol=lsGet('ovr_lump'),vl=ol?ol.ver:'';
     if(sl!==vl){if(!sl){lsPut('ovr_lump',null);toast('일시불 정책이 기본값으로 바뀌었어요 · 새로고침하면 반영돼요');}
       else gsr('getData','lump',function(x){if(!x||!x.items)return;lsPut('ovr_lump',{ver:sl,x:x});if(!(S.lumps||[]).length&&!S.cart.length){toast('새 일시불 정책을 불러왔어요');setTimeout(function(){location.reload();},900);}else toast('새 일시불 정책이 올라왔어요 · 새로고침하면 반영돼요');});}}

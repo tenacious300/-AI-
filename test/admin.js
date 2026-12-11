@@ -486,7 +486,7 @@ function admLuseBind(){var b=$('#admBody');if(!b)return;
   b.querySelectorAll('[data-luv]').forEach(function(x){x.onclick=function(){LUSE.view=x.dataset.luv;admRender();};});
   b.querySelectorAll('[data-lus]').forEach(function(x){x.onclick=function(){LUSE.src=x.dataset.lus;admRender();};});
   var qi=$('#luQ');if(qi)qi.oninput=function(){LUSE.q=qi.value;var p=qi.selectionStart;admRender();var n=$('#luQ');if(n){n.focus();try{n.setSelectionRange(p,p);}catch(e){}}};}
-function admTabsHtml(){var t=ADM.tab||'stat';return '<div class="adm-tabs" id="admTabs">'+[['stat','📊 접속 현황'],['roster','👥 직원 명부'],['best','🔥 베스트 모델'],['feat','📈 기능 사용'],['emp','🧾 사번별 이용'],['terms','✅ 약관 · PIN'],['plog','🖨 인쇄 기록'],['luse','🛒 일시불 사용'],['fb','💡 개선 요청'],['bn','📣 상단 배너'],['price','💰 단가표'],['dot','🛒 닷컴 대조'],['promo','🏆 추가 판촉'],['lg','🅻 LG 단가 · 카드정책'],['ck','🅲 쿠쿠 단가 · 프로모션'],['lump','🛒 삼성 일시불'],['notice','📢 공지'],['quote','📁 견적 관리'],['ver','📝 수정 내역']].map(function(x){return '<button class="chip sm '+(t===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
+function admTabsHtml(){var t=ADM.tab||'stat';return '<div class="adm-tabs" id="admTabs">'+[['stat','📊 접속 현황'],['roster','👥 직원 명부'],['best','🔥 베스트 모델'],['feat','📈 기능 사용'],['emp','🧾 사번별 이용'],['terms','✅ 약관 · PIN'],['plog','🖨 인쇄 기록'],['luse','🛒 일시불 사용'],['fb','💡 개선 요청'],['bn','📣 상단 배너'],['price','💰 단가표'],['dot','🛒 닷컴 대조'],['promo','🏆 추가 판촉'],['lg','🅻 LG 단가 · 카드정책'],['ck','🅲 쿠쿠 단가 · 프로모션'],['lump','🛒 삼성 일시불'],['ssev','🏷 삼성 모델 정책'],['notice','📢 공지'],['quote','📁 견적 관리'],['ver','📝 수정 내역']].map(function(x){return '<button class="chip sm '+(t===x[0]?'on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function admNoticeLoad(){NT.load=true;gsr('adminNotice',ADM.pw,function(r){NT.load=false;NT.info=r&&r.ok?r:{ok:false};if(ADM.tab==='notice')admRender();},function(){NT.load=false;NT.info={ok:false};if(ADM.tab==='notice')admRender();});
   if(!ADM.stat)gsr('adminStats',ADM.pw,function(r){if(r&&r.ok){ADM.stat=r;if(ADM.tab==='notice')admRender();}});}
 function ntPicked(){var out=[],d=NT.draft;if(NT.edit&&d.extra)d.extra.forEach(function(x,j){if(d.exOn[j]!==false)out.push(x);});CHANGELOG.forEach(function(v,k){v[2].forEach(function(x,j){if(NT.draft.pick[k+'_'+j])out.push(x);});});return out;}
@@ -565,6 +565,7 @@ function admRender(){
   else if(t==='lg')h+=admLgHtml();
   else if(t==='ck')h+=admCkHtml();
   else if(t==='lump')h+=admLumpHtml();
+  else if(t==='ssev')h+=admSsevHtml();
   else if(t==='roster')h+=admRosterHtml();
   else if(t==='best')h+=admBestHtml();
   else if(t==='feat')h+=admFeatHtml();
@@ -586,6 +587,7 @@ function admRender(){
   if(t==='lg'){admLgBind();cpaBind();}
   if(t==='ck')admCkBind();
   if(t==='lump')admLumpBind();
+  if(t==='ssev')admSsevBind();
   if(t==='emp')admEmpBind();
   if(t==='terms')admTmBind();
   if(t==='plog')admPlogBind();
@@ -765,6 +767,42 @@ function admPromoHtml(){
 var LGA={wb:null,file:'',res:null,err:'',ps:'',as:'',cur:null};
 /* ---------- 🅲 쿠쿠 단가 · 프로모션 (관리자) : 구독 단가 엑셀(ck) · 다품목 캐시백 가이드(ckm) ---------- */
 function ckMd(s){var p=String(s||'').split('-');return p.length<3?s:(+p[1])+'/'+(+p[2]);}
+/* 🏷 삼성 모델 정책 (동욱 2026-12-11): 관리자가 모델명 · 판매가 · 캐시백 · 기간을 직접 넣으면 삼성 일시불 계산기에 바로 반영 (kind 'ssev')
+   · 판매가 = 일시불 판매가를 덮어씀 (빈칸이면 기존 판매가) · 캐시백 = '월·행사 C/B' 칸 (빈칸이면 기존 값) · 기간 밖이면 안 씀 · 같은 모델이 행사표에도 있으면 여기 값이 이김 */
+var SEV={rows:null,meta:null,err:'',busy:false};
+function ssevLoad(){SEV.err='';gsr('getData','ssev',function(x){SEV.rows=(x&&x.rows)||[];SEV.meta=x||null;if(ADM.tab==='ssev')admRender();},function(){SEV.rows=[];SEV.err='서버에서 불러오지 못했어요 (테스트 버전은 빈 표로 시작하고 저장은 안 돼요)';if(ADM.tab==='ssev')admRender();});}
+function ssevRowHtml(r){var n=function(v){return v===''||v==null?'':(+v).toLocaleString();};
+  return '<tr><td><input class="sv-m" value="'+esc(r.m||'')+'" placeholder="모델명" autocapitalize="characters" spellcheck="false" style="width:150px"></td>'
+    +'<td><input class="sv-g" value="'+esc(r.g||'')+'" placeholder="품목 (새 모델만)" list="lxG" style="width:110px"></td>'
+    +'<td><input class="sv-p" value="'+n(r.p)+'" inputmode="numeric" placeholder="판매가" style="width:100px;text-align:right"></td>'
+    +'<td><input class="sv-c" value="'+n(r.cb)+'" inputmode="numeric" placeholder="캐시백" style="width:90px;text-align:right"></td>'
+    +'<td><input class="sv-s" type="date" value="'+esc(r.start||'')+'"></td><td><input class="sv-e" type="date" value="'+esc(r.end||'')+'"></td>'
+    +'<td><input class="sv-n" value="'+esc(r.note||'')+'" placeholder="메모 (선택)" style="width:160px"></td>'
+    +'<td><button class="btn line sm sv-x" type="button" aria-label="줄 지우기">✕</button></td></tr>';}
+function admSsevHtml(){if(SEV.rows==null){ssevLoad();return '<div class="empty" style="margin-top:12px">불러오는 중…</div>';}
+  var m=SEV.meta||{},h='<div class="adm-sec" style="margin-top:12px">🏷 삼성 모델 정책 <small>모델명 · 판매가 · 캐시백 · 기간을 넣으면 삼성 일시불 계산기에 바로 반영돼요</small></div>';
+  h+='<div class="adm-card">지금 적용: <b>'+(m.at?(m.rows||[]).length+'줄 · '+esc(m.at)+(m.by?' · '+esc(m.by):'')+' 저장':'없음')+'</b></div>';
+  if(SEV.err)h+='<div class="warn">'+esc(SEV.err)+'</div>';
+  h+='<div class="hint" style="margin:8px 0">· <b>판매가</b>: 일시불 판매가를 이 값으로 바꿔요 (빈칸이면 원래 판매가 그대로)<br>· <b>캐시백</b>: 모델 캐시백 (담은 모델 표 \'월·행사 C/B\' 칸) · 0이면 캐시백 없음 · 빈칸이면 원래 값 그대로<br>· <b>기간</b>: 시작~끝 날짜 안에만 적용 (빈칸이면 계속) · 계산기에 없는 모델은 \'품목\'도 넣어 주세요 · 다품목 · 삼세판 · BESPOKE 대상 여부는 원래 정책표 기준</div>';
+  h+='<div style="overflow-x:auto"><table class="tbl" id="svTbl"><thead><tr><th>모델명</th><th>품목</th><th>판매가</th><th>캐시백</th><th>시작</th><th>끝</th><th>메모</th><th></th></tr></thead><tbody>'+(SEV.rows.length?SEV.rows:[{}]).map(ssevRowHtml).join('')+'</tbody></table></div>';
+  h+='<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn line sm" id="svAdd" type="button">+ 줄 추가</button><button class="btn pri" id="svSave" type="button"'+(SEV.busy?' disabled':'')+'>'+(SEV.busy?'저장 중… (20초쯤 걸릴 수 있어요)':'저장하고 적용하기')+'</button></div>';
+  h+='<div class="note">저장하면 직원 화면은 1~2분 안에 새 정책을 불러와요. 이전 내용은 드라이브 \'삼성AI구독_데이터\' 폴더에 백업돼요. 줄을 다 지우고 저장하면 정책이 모두 꺼져요.</div>';
+  return h;}
+function ssevRead(){var o=[],bad=[],seen={};[].forEach.call(document.querySelectorAll('#svTbl tbody tr'),function(tr){var q=function(c){return tr.querySelector(c).value.trim();},num=function(c){var v=q(c).replace(/[^0-9]/g,'');return v===''?'':+v;};
+    var r={m:q('.sv-m').toUpperCase().replace(/\s+/g,''),g:q('.sv-g'),p:num('.sv-p'),cb:num('.sv-c'),start:q('.sv-s'),end:q('.sv-e'),note:q('.sv-n')};
+    if(!r.m&&r.p===''&&r.cb==='')return;
+    if(!r.m)bad.push('모델명이 빈 줄이 있어요');else if(r.p===''&&r.cb==='')bad.push(r.m+': 판매가나 캐시백 중 하나는 넣어 주세요');
+    else if(r.start&&r.end&&r.start>r.end)bad.push(r.m+': 시작이 끝보다 늦어요');else if(r.p!==''&&r.cb!==''&&r.cb>r.p)bad.push(r.m+': 캐시백이 판매가보다 커요');
+    else if(seen[r.m])bad.push(r.m+': 같은 모델이 두 줄이에요');
+    seen[r.m]=1;Object.keys(r).forEach(function(k){if(r[k]==='')delete r[k];});o.push(r);});
+  return {rows:o,bad:bad};}
+function admSsevBind(){var tb=$('#svTbl');if(!tb)return;
+  $('#svAdd').onclick=function(){SEV.rows=ssevRead().rows;SEV.rows.push({});admRender();var l=document.querySelectorAll('#svTbl .sv-m');if(l.length)l[l.length-1].focus();};
+  tb.addEventListener('click',function(e){var b=e.target.closest('.sv-x');if(b)b.closest('tr').remove();});
+  tb.addEventListener('input',function(e){var t=e.target;if(t.classList.contains('sv-p')||t.classList.contains('sv-c')){var v=t.value.replace(/[^0-9]/g,'');t.value=v?(+v).toLocaleString():'';}});
+  $('#svSave').onclick=function(){var R=ssevRead();if(R.bad.length){toast(R.bad[0]);return;}var d={rows:R.rows,at:ckNow(),by:EMP||''};SEV.busy=true;SEV.rows=R.rows;admRender();
+    gsr('adminSaveData',{pw:ADM.pw,kind:'ssev',payload:JSON.stringify(d)},function(x){SEV.busy=false;if(!x||!x.ok){toast((x&&x.msg)||'저장하지 못했어요');admRender();return;}SEV.meta=d;toast('삼성 모델 정책 '+d.rows.length+'줄을 적용했어요');admRender();},
+      function(){SEV.busy=false;toast('저장하지 못했어요 (서버 연결 · 테스트 버전은 저장 안 됨)');admRender();});};}
 /* 🛒 삼성 일시불: 엑셀 여러 개를 한 번에 올리면 시트 내용으로 종류를 알아서 읽어요 (lump-parse.js) → 지금 정책에 덮어써서 저장 (kind 'lump') */
 var LUA={files:[],res:null,merged:null,err:''};
 function lumpLoadLibs(cb){if(window.LumpParse){loadXLSX(cb);return;}var sc=document.createElement('script');sc.src='lump-parse.js?d='+Date.now();sc.onload=function(){loadXLSX(cb);};sc.onerror=function(){toast('일시불 엑셀 읽기 도구를 불러오지 못했어요');};document.head.appendChild(sc);}
