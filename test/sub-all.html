@@ -110,7 +110,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .sim{padding:20px;display:grid;gap:12px}.simh{display:flex;align-items:center;justify-content:space-between}.simh h3{margin:0;font-size:15.5px;font-weight:800}.simh span{font-size:13.5px;font-weight:600;color:var(--s400)}
 .bb{padding:14px;border-radius:12px;background:var(--s50);border:1px solid #e2e8f0cc;display:grid;gap:8px}
 .bbh{display:flex;align-items:center;justify-content:space-between;gap:8px}.bbh .r{font-size:14.5px;font-weight:800;color:var(--em)}
-.fl2{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:8px}.fl2 label{font-size:14px;font-weight:700;color:var(--s600)}
+.fl2{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px}.fl2 label{white-space:nowrap;font-size:14px;font-weight:700;color:var(--s600)}
 .sel{width:100%;font-size:14.5px;font-weight:600;color:var(--s800);background:#fff;border:1px solid var(--s200);border-radius:8px;padding:7px 8px;outline:none}.sel:focus{border-color:var(--s900)}
 .ck2{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--s600)}
 .bbn{font-size:13.5px;color:var(--s500);line-height:1.5}
@@ -503,6 +503,7 @@ function sideHTML(){var T=tot(),h='<div class="box sim"><div class="simh"><h3>�
     var cardOff=u.first-u.net;
     h+='<div class="bb"><div class="bbh"><span>'+bd(b)+' <b style="font-size:12.5px;margin-left:4px">'+u.n+'대</b></span><span class="r tn">첫 달 '+won(u.net)+'</span></div>'
       +(c.cust?'<div class="fl2"><label>'+(b==='cw'?'다품목 혜택':b==='ck'?'패키지':'고객 유형')+'</label>'+sel('cust',c.cust.o,c.cust.v)+'</div>':'')
+      +(c.wed?'<div class="fl2"><label>혼수 패키지</label>'+sel('wed',c.wed.o,c.wed.v)+'</div>'+(c.wed.v&&!c.wed.ok?'<div class="bbn" style="color:#b45309">플랜 모델이 빠져서 캐시백은 안 나와요 · 할인율만 남아 있어요</div>':c.wed.v?'<div class="bbn">혼수(웨딩계약서) 고객만 · 신규 결합 · 홈 패키지와 중복 안 됨</div>':''):'')
       +(cardOff>0?'<div class="bbn">카드 할인 첫 달 −'+won(cardOff)+(u.card?' · '+esc(u.card):'')+'</div>':'')
       +(noteOf(x.note)?'<div class="bbn">'+esc(noteOf(x.note))+'</div>':'')
       +'<button type="button" class="dt" data-det="'+b+'">'+esc(BN[b].nm)+' 계산기에서 자세히 보기 ›</button></div>';});
@@ -521,6 +522,7 @@ function onSide(e){var t=e.target.closest('[data-det]');if(t){detail(t.dataset.d
   if(e.target.closest('[data-save]')){saveCmp();return;}
   var md=e.target.closest('[data-mode]');if(md){mode(+md.dataset.mode);sheet(false);}}
 function onSel(e){var t=e.target;if(!t.dataset.cs)return;var a=t.dataset.cs.split('|'),b=a[0],k=a[1];
+  if(k==='wed'){var miss=[];act(b,function(m){miss=m.wedSet(t.value)||[];});toast(miss.length?'플랜 구성에 '+miss.join(' · ')+' 모델이 없어요':t.value?'💍 '+t.options[t.selectedIndex].text.replace(/ · .*$/,'')+' 적용했어요':'혼수 패키지를 껐어요');return;}
   act(b,function(m){m.set(k,t.value);if(k==='card'){var tr=((SN[b].cond.card.tiers||{})[t.value]||[])[0];if(tr&&+SN[b].cond.usage.v<tr[0])m.set('usage',tr[0]);}});
   var lb=t.options[t.selectedIndex].text.replace(/\s*\(.*$/,'');toast((lb.indexOf(BN[b].nm)===0?'':BN[b].nm+' ')+lb+'(으)로 바꿨어요');}
 ['#side','#msb'].forEach(function(s){$(s).addEventListener('click',onSide);$(s).addEventListener('change',onSel);});

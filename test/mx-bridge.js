@@ -123,14 +123,23 @@ var MB=(function(){
       cust:{v:S.cust,o:[['single','신규 (단건)'],['combo','신규 결합'],['exist','기존 구독'],['sb','소상공인']]},
       pay:{v:L.pay,o:A.pays.slice()},
       card:{v:S.multi?'none':S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
-      usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi};};
+      usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi,wed:wedCond()};};
+    /* 💍 혼수(웨딩) 패키지 (통합 견적 · 동욱 12/12): LG 계산기 PKG · BP 그대로. 담은 LG 모델이 플랜 구성(칸마다 1대)에 맞으면 그 모델들에 pk · pkRate · pkName (LG '패키지 모델 한 번에 담기'와 같은 값) */
+    var wedSlots=function(p){return (p.best?BP.map(function(x){return [x[0],x[1].filter(function(c){return !(p.noSbm&&c==='32LX6BKGA');})];}):[]).concat(p.slots);};
+    var wedFit=function(p){var used={},got=[],miss=[];wedSlots(p).forEach(function(x){var cs=pkCodes(x[1]),i=-1;S.cart.forEach(function(it,k){if(i<0&&!used[k]&&cs.indexOf(it.code)>=0)i=k;});if(i<0)miss.push(x[0]);else{used[i]=1;got.push(i);}});return {got:got,miss:miss};};
+    var wedCond=function(){if(typeof PKG==='undefined'||LPK_OFF||!S.cart.length)return null;var cur=(S.cart.filter(function(it){return it.pk&&it.pkName;})[0]||{}).pkName||'',v='',fit={};
+      var o=[['','선택 안 함']].concat(PKG.map(function(p){var f=wedFit(p);fit[p.id]=f.miss;if(p.name===cur)v=p.id;return [p.id,p.name+' · +'+(p.cb/10000)+'만 캐시백'+(f.miss.length?' (모자람: '+f.miss.join('·')+')':' ✓ 구성 맞음')];}));
+      var on=PKG.filter(function(p){return p.id===v;})[0],n=on?S.cart.filter(function(it){return it.pk&&it.pkName===on.name;}).length:0;
+      return {v:v,o:o,fit:fit,ok:on?n>=wedSlots(on).length:false};};
+    api.wedSet=function(id){S.cart.forEach(function(it){if(it.pk){delete it.pk;delete it.pkRate;delete it.pkName;}});var p=PKG.filter(function(x){return x.id===id;})[0];
+      if(p){var f=wedFit(p);if(f.miss.length){go();return f.miss;}f.got.forEach(function(k){var it=S.cart[k];it.pk=1;it.pkRate=p.rate||0;it.pkName=p.name;});S.cust='combo';}go();return [];};
     /* 통합 견적: 품목 카드 안에서 제휴카드 고르기 — LG 계산기 itemCard 그대로 (카드 여러 장은 결합 고객만 · multiOk) */
     api.cards=function(){return CARDS.map(function(c){var X=CARD_X[c.id]||{};return {id:c.id,name:c.name,full:X.full||'',tiers:c.tiers,promoM:c.promoM||0,baseM:c.baseM||0,note:c.note||'',fee:X.fee||'',ars:X.ars||'',
       img:X.img?LGCARD_IMG+X.img+'.png':'',qr:LG_QR[c.id]?LGCARD_IMG+'qr-'+c.id+'.png':''};});};
     api.icur=function(id){var i=at(S.cart,id);if(i<0)return null;var MU=multiOn(),v=MU?(S.cart[i].pc||'none'):(S.card||'none');return {v:v,u:v==='none'?0:(MU?(S.mu[v]||70):S.usage),multi:MU,n:MU?S.mc.length:(v==='none'?0:1),per:multiOk()?1:0};};
     api.icard=function(id,v){var i=at(S.cart,id);if(i<0)return;itemCard(i,v);go();};
     api.iuse=function(id,cid,u){if(multiOn())S.mu[cid]=+u;else S.usage=+u;go();};
-    api.set=function(k,v){if(k==='cust')S.cust=v;else if(k==='pay')L.pay=v;else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
+    api.set=function(k,v){if(k==='wed'){api.wedSet(v);return;}if(k==='cust')S.cust=v;else if(k==='pay')L.pay=v;else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
     api.dump=function(){return {cart:S.cart,lumps:L.lumps,cust:S.cust,sbN:S.sbN,pay:L.pay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu,add:L.add};};
     api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart;if(Array.isArray(d.lumps))L.lumps=d.lumps;['cust','sbN','card','usage','mc','mu'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});S.multi=!!d.multi;if(d.pay)L.pay=d.pay;L.add=+d.add||0;fix(S.cart);fix(L.lumps);go();};
     api.whatIf=function(){if(!S.cart.length)return null;var c0=S.cart,l0=L.lumps,b0=L.buy;
@@ -145,7 +154,7 @@ var MB=(function(){
             mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.preK,fx:it.fxr&&it.fxr[0]?it.fxr:null,pres:it.po.map(function(o){return [o[0],o[0]==='0'?'안 함':o[1]+(o[2]?' ('+won(o[2])+')':'')];}),tags:it.parts.map(function(p){return p[0];}),lp:w?w.p:0,lpSrc:w?w.src:''};}),
           mon:t.sumMon,mon2:t.sumMon2,first:t.first,net:t.net,pre:t.sumP,feelM:t.feelM,feelT:t.feelT,feelN:t.feelN,card:t.card?t.card.name:'',pts:0,
           pcb:{live:!!(S.promo&&preCbLive()),cards:CARDS.filter(function(c){return c.preCb;}).map(function(c){return c.id;}),sum:t.sumP,amt:t.extra||0,tiers:PRE_CB},
-          perks:[t.pkCb?['구독 패키지 캐시백',t.pkCb,'원']:null,t.extra?['선납 캐시백 (제휴카드)',t.extra,'원']:null,t.gifts?['사은품',t.gifts,'원']:null].filter(Boolean)};}
+          perks:(t.cbs||[]).map(function(x){return ['💍 '+x.n+' 캐시백',x.won,'원'];}).concat([t.extra?['선납 캐시백 (제휴카드)',t.extra,'원']:null,t.gifts?['사은품',t.gifts,'원']:null]).filter(Boolean)};}
       if(L.buy!=='sub'&&L.lumps.length){var C=A.calc();
         var lines=[['제품 캐시백'+(C.noCB?' (PAYCO 적용 불가)':''),C.cb],['김치냉장고 스마트체인지',C.sc],[(CN[KO[L.pay]]||'')+' 모델별 추가 캐시백',C.card],[(KO[L.pay]||'')+'제휴 금액대별'+(C.cardTxt?' ('+C.cardTxt+')':''),C.cardTier],['삼성제휴 라이트 할부',C.lite6],['삼성카드 신규 발급',C.newCB],['PAYCO 즉시 할인',C.payco]]
           .concat(C.pols.map(function(x){return [x.P.name+(x.txt?' · '+x.txt:''),x.amt];}),[['추가 캐시백 (직접 입력)',C.add]]).filter(function(x){return x[1];});
