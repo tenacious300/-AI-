@@ -86,7 +86,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .qty{display:inline-flex;align-items:center;border:1px solid var(--s200);border-radius:12px;background:var(--s50);padding:2px}.qty button{width:28px;height:28px;border-radius:8px;font-weight:800;color:var(--s700)}.qty button:hover{background:#fff}.qty b{width:26px;text-align:center;font-size:14.5px}
 /* 동욱 12/12: 담은 품목 카드 길이 줄이기 — 항목 이름은 왼쪽, 고르는 칸은 같은 줄 · 케어 금액도 한 줄 · 빈칸 줄임 */
 .items{gap:10px}.it{padding:12px 14px;gap:7px}
-.ith{gap:9px}.ith .th{width:44px;height:44px;border-radius:10px}.ith .th .ic svg{width:24px;height:24px}.ith .bg{margin-bottom:3px}.ith .nm{display:inline}.ith .cd{display:inline;margin-right:6px}.dxr{margin-top:5px}
+.ith{gap:9px}.ith .th{width:44px;height:44px;border-radius:10px}.ith .th .ic svg{width:24px;height:24px}.ith .bg{margin-bottom:3px}.cn2{display:flex;align-items:baseline;gap:6px;min-width:0}.cn2 .cd{flex:none;white-space:nowrap}.cn2 .nm{min-width:0;flex:1}.dxr{margin-top:5px}
 .og{border:0;padding:0;display:flex;align-items:flex-start;gap:8px}.og .k{flex:0 0 54px;margin:0;padding-top:6px;font-size:13px;white-space:nowrap}
 .ops{gap:4px}.ops button{min-width:0;padding:4px 9px;font-size:13.5px;border-radius:7px}.ops button small{display:inline;margin-left:4px;font-size:12px}
 .itf{padding-top:8px;align-items:center}.itf .k{display:none}.itf .v{font-size:19px}.itf .v2{font-size:13px}
@@ -393,7 +393,7 @@ function card(g){var b=g.b,it=g.it,m=F[b]&&F[b].mb,opts=[];try{opts=m?m.opts(it.
   var cares=opts.filter(function(o){return o.y===cur.y;}),gid=b+'|'+g.ids.join(','),n=g.ids.length;
   var h='<article class="box it'+(UI.flash&&g.ids.some(function(id){return UI.flash===b+'|'+id;})?' fl':'')+'" data-g="'+esc(gid)+'">'
     +'<div class="ith"><div class="th">'+thumb(it.img,it.cat)+'</div><div class="mi"><div class="bg">'+bd(b)+'<span class="cat">'+esc(it.cat)+'</span>'+(it.tags||[]).slice(0,3).map(function(t){return '<span class="tg">'+esc(plain(t))+'</span>';}).join('')+'</div>'
-    +'<div class="cd">'+esc(it.code)+'</div>'+(it.name&&it.name!==it.cat?'<div class="nm">'+esc(it.name)+'</div>':'')+xRow(b,it)+'</div>'
+    +'<div class="cn2"><span class="cd">'+esc(it.code)+'</span>'+(it.name&&it.name!==it.cat?'<span class="nm">'+esc(it.name)+'</span>':'')+'</div>'+xRow(b,it)+'</div>'
     +'<button class="del" type="button" data-del="'+esc(gid)+'" title="품목 삭제"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>';
   if(ys.length)h+='<div class="og"><div class="k">계약 기간</div><div class="ops">'+ys.map(function(y){var best=opts.filter(function(o){return o.y===y;}).filter(function(o){return o.care===cur.care;})[0]||opts.filter(function(o){return o.y===y;}).sort(function(a,c){return a.mon-c.mon;})[0];return '<button type="button" class="'+(y===cur.y?'on':'')+'" data-k="'+esc(best.k)+'">'+esc(y)+'</button>';}).join('')+'</div></div>';
   if(cares.length>2)h+='<div class="og"><div class="k">케어 서비스</div><select class="osel" data-ksel="1">'+cares.map(function(o){return '<option value="'+esc(o.k)+'"'+(o.k===it.k?' selected':'')+'>'+esc(o.care)+' · 월 '+won(o.mon)+'</option>';}).join('')+'</select></div>';
