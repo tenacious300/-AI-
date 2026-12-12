@@ -240,6 +240,10 @@ body.un:not(.unb) .vbar{display:none}
 .un .hint{font-size:13.5px;color:var(--s600);font-weight:500}.un .lbl{font-size:14.5px;color:var(--s800);font-weight:800}.un .chip{font-size:15px;color:var(--s800)}.un .chip.sm{font-size:14px}.un .chip small{opacity:.85}
 .un .card{border:1px solid var(--s200);box-shadow:0 1px 2px rgba(15,23,42,.04);border-radius:16px}
 .un .chip.on{background:var(--s900);border-color:var(--s900);color:#fff}
+.un .n3{max-width:1440px;margin:0 auto;padding:20px 24px 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}.un .n3>.nbox{margin-bottom:0}.un .n3+.nmain{padding-top:16px}
+.un .nn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:var(--s900);color:#fff;font-size:13px;font-weight:800;margin-right:8px;vertical-align:2px}
+@media(max-width:1199px){.un .n3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.un .n3>.nbox:first-child{grid-column:1/-1}}
+@media(max-width:959px){.un .n3{grid-template-columns:minmax(0,1fr);padding:12px 12px 0;gap:12px}.un .n3+.nmain{padding-top:12px}}
 @media(max-width:959px){.un .nmain{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}.un .nside{position:static}.un .nhdi{padding:10px 12px}.un .nha .nhb.hm{display:none}}
 @media(max-width:600px){.un #aSets.sets{grid-template-columns:1fr}.un .nbox{padding:16px}.un .nhero .big2 b{font-size:26px}}
 #printArea{display:none}
@@ -925,13 +929,15 @@ function heroHtml(q){if(!q||q.err)return '<div class="nhero"><div class="r"><spa
   h+='<div class="acts"><button class="w" data-act="cv">고객 제시용 화면 보기</button><button data-act="print">인쇄 / PDF</button><button data-act="cap">견적 캡처</button><button data-act="copy">카톡/문자 복사</button>'+(q.c.brand==='ss'?'<button data-act="addfee">추가설치비표</button>':'<button data-act="copy" style="visibility:hidden"></button>')+'</div></div>';
   return h;}
 function viewN(){var c=curCh(),br=S.br,P0=spOn(),h='<div class="nhd"><div class="nhdi"><div class="nlg"><i>SAC</i><div><h1>시스템에어컨 견적 <em>삼성 · LG · 캐리어</em></h1><p>금액은 기존 시스템에어컨 계산기 그대로 · 엑셀 기준</p></div></div>';
-  h+='<div class="nha"><div class="nmode"><button class="on" data-nm="0">상담 입력</button><button data-nm="1">고객 제시용</button></div>'+(P0?'<button class="nhb'+(S.ipj?' ion':'')+'" data-nh="ipj">입주박람회 '+(S.ipj?'켜짐':'끔')+'</button>':'')+'<button class="nhb hm" data-nh="ph">샘플사진</button><button class="nhb hm" data-nh="b">방식 비교표</button><button class="nhb dk" data-nh="print">인쇄/PDF</button></div></div></div>';
-  h+='<div class="nmain"><section>';
-  h+='<div class="nbox"><h2>제품 고르기<small>'+esc(CHSUB[c.id])+'</small></h2><div class="nbts" id="aBr">'+['ss','lg','cr'].map(function(b){var on=br===b;return '<button data-b="'+b+'" class="'+(on?'on':'')+'" style="'+(on?'background:'+BRC2[b]:'')+'"><i style="background:'+(on?'#fff':BRC2[b])+'"></i>'+BR[b]+'</button>';}).join('')+'</div>';
+  h+='<div class="nha"><div class="nmode"><button class="on" data-nm="0">상담 입력</button><button data-nm="1">고객 제시용</button></div>'+(P0?'<button class="nhb'+(S.ipj?' ion':'')+'" data-nh="ipj">입주박람회 '+(S.ipj?'켜짐':'끔')+'</button>':'')+'<button class="nhb" data-nh="ph">샘플사진</button><button class="nhb" data-lf="ss">삼성 스펙</button><button class="nhb" data-lf="1">LG 스펙</button><button class="nhb hm" data-nh="b">방식 비교표</button><button class="nhb dk" data-nh="print">인쇄/PDF</button></div></div></div>';
+  h+='<div class="n3"><div class="nbox"><h2><b class="nn">1</b>제품 고르기<small>'+esc(CHSUB[c.id])+'</small></h2><div class="nbts" id="aBr">'+['ss','lg','cr'].map(function(b){var on=br===b;return '<button data-b="'+b+'" class="'+(on?'on':'')+'" style="'+(on?'background:'+BRC2[b]:'')+'"><i style="background:'+(on?'#fff':BRC2[b])+'"></i>'+BR[b]+'</button>';}).join('')+'</div>';
   if(br==='ss')h+='<div class="nbts" id="aCh" style="margin-top:10px">'+CHS.ss.map(function(id){var on=S.ch===id;return '<button data-v="'+id+'" class="'+(on?'on':'')+'">'+esc(CH[id].name)+'<small>'+esc(CHSUB[id].split(' · ').slice(-1)[0])+'</small></button>';}).join('')+'</div>';
   h+='<div class="nrow">'+(c.kind==='land'?'<div class="seg" id="aMode"><button data-v="set" class="'+(S.mode==='set'?'on':'')+'">세트 모델</button><button data-v="combo" class="'+(S.mode==='combo'?'on':'')+'">직접 조합</button></div>':'')+
     (S.mode==='combo'&&c.kind==='land'?'':'<div class="chips" id="aPipe">'+[['all','전체'],['다','다배관'],['단','단배관']].map(function(x){return '<button class="chip sm'+(S.pipe===x[0]?' on':'')+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>')+
-    '<span style="margin-left:auto;display:flex;gap:12px"><button class="nlink" data-nh="ph">샘플사진 보기</button>'+(br==='lg'?'<button class="nlink" data-lf="1">실내기 기능 비교</button>':br==='ss'?'<button class="nlink" data-lf="ss">일반 vs 인피니트 비교</button>':'')+'</span></div>'+(c.cb?'<div class="hint">B2C 기본 CB '+man(c.cb.le3)+' / '+man(c.cb.ge4)+'</div>':'')+(c.id==='ss_land'?'<div class="hint">발주서 필수 · 배송 10일 이상</div>':'')+'</div>';
+    '</div>'+(c.cb?'<div class="hint">B2C 기본 CB '+man(c.cb.le3)+' / '+man(c.cb.ge4)+'</div>':'')+(c.id==='ss_land'?'<div class="hint">발주서 필수 · 배송 10일 이상</div>':'')+'</div>';
+  h+='<div class="nbox"><h2><b class="nn">2</b>설치 조건</h2>'+(c.kind==='land'?condHtml(c):'<div class="hint" style="margin-top:0">'+(c.kind==='direct'?'직배 판매가에 기본설치비 + 도배비가 들어 있어요. 추가설치비는 삼성 추가설치비 조견표(게시판)를 확인하세요.':'턴키 제안가 = 기본설치비 + 부분도배비 포함 (비거주 기준). 보양 · 도배 · 추가 설치비는 랜드물류 기준과 달라요 — MD 문의.')+'</div>'+condHtml({brand:c.brand,kind:'x',remote:c.remote,parts:[],pre:preRate(c)}))+'</div>';
+  h+='<div class="nbox"><h2><b class="nn">3</b>결제 수단 · 제휴카드 조건</h2>'+payHtml()+'</div></div>';
+  h+='<div class="nmain"><section>';
   if(S.mode==='combo'&&c.kind==='land')h+='<div class="nbox"><h2>직접 조합 (개별 단가)</h2>'+comboHtml(c)+'</div>';
   else{var L=c.sets.filter(function(s){return S.pipe==='all'||s.pipe===S.pipe;});
     h+='<div class="nlh"><h3>세트 모델 <span class="c">'+L.length+'개</span></h3><span style="font-size:12px;color:var(--s500)">카드를 누르면 오른쪽 견적에 바로 반영돼요</span></div><div class="sets" id="aSets">';
@@ -939,10 +945,7 @@ function viewN(){var c=curCh(),br=S.br,P0=spOn(),h='<div class="nhd"><div class=
       h+='<button class="set'+(S.set===s.code?' on':'')+'" data-code="'+esc(s.code)+'">'+setThumb(c,s)+'<span class="nck">✓</span><div class="t">'+esc(setTitle(s))+(s.main?'<span class="tag m">주력</span>':'')+(lineOf(s)?'<span class="tag i">'+esc(s.line)+'</span>':'')+(s.extra?'<span class="tag e">추가</span>':'')+'</div><div class="c">'+esc(setCombo(s))+' · '+esc(s.code)+'</div><div class="p">'+won(q.fin)+' <small>실 부담</small></div><div class="c">'+(c.kind==='land'?'상품 '+man(s.price)+' + 설치 · 도배':'설치 포함 '+man(s.price))+'</div></button>';});
     h+='</div>';}
   h+='<div class="nbox">'+notesHtml(c)+'</div></section>';
-  var q=curQuote();h+='<aside class="nside" id="aSum">'+heroHtml(q&&!q.err?q:null)+'<div id="nCond">';
-  h+='<div class="nbox"><h2>설치 조건</h2>'+(c.kind==='land'?condHtml(c):'<div class="hint" style="margin-top:0">'+(c.kind==='direct'?'직배 판매가에 기본설치비 + 도배비가 들어 있어요. 추가설치비는 삼성 추가설치비 조견표(게시판)를 확인하세요.':'턴키 제안가 = 기본설치비 + 부분도배비 포함 (비거주 기준). 보양 · 도배 · 추가 설치비는 랜드물류 기준과 달라요 — MD 문의.')+'</div>'+condHtml({brand:c.brand,kind:'x',remote:c.remote,parts:[],pre:preRate(c)}))+'</div>';
-  h+='<div class="nbox"><h2>결제 수단 · 카드 혜택</h2>'+payHtml()+'</div>';
-  h+='</div>'+sumHtml(q)+'</aside></div>';
+  var q=curQuote();h+='<aside class="nside" id="aSum">'+heroHtml(q&&!q.err?q:null)+sumHtml(q)+'</aside></div>';
   $('#app').innerHTML=h;bindA(c);}
 if(UIN)$('#app').addEventListener('click',function(e){if(S.v==='b')return;var b=e.target.closest('[data-nh],[data-nm]');if(!b)return;
     if(b.dataset.nm==='1'){var q=curQuote();if(!q||q.err){toast('견적을 먼저 만들어 주세요');return;}fuLog('sac_cview');cvOpen(q);return;}
