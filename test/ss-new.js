@@ -9,12 +9,13 @@
   var T=function(e){return e?e.textContent.replace(/\s+/g,' ').trim():'';};
   var vis=function(e){for(;e&&e!==document.body;e=e.parentElement){if(e.style&&e.style.display==='none')return false;}return !!e;};
   var qs=new URLSearchParams(location.search).get('ui');
-  try{if(qs==='0'||qs==='new')localStorage.setItem('ssNew',qs);}catch(e){}
+  try{if(qs==='0'||qs==='new')localStorage.setItem('ssNew',qs);else if(qs==='one')localStorage.setItem('ssNew','0');}catch(e){}
   var on=false;try{on=localStorage.getItem('ssNew')==='new';}catch(e){}
   var X=window.SSX;
   var css=document.createElement('style');css.textContent=CSS();document.head.appendChild(css);
   var sw=document.createElement('div');sw.className='nx-sw';
-  sw.innerHTML='<span>화면</span><a href="?ui=new" class="'+(on?'on':'')+'">새 시안</a><a href="?ui=0" class="'+(on?'':'on')+'">지금 화면</a>';
+  var one=false;try{one=localStorage.getItem('oneUi')==='1'||qs==='one';}catch(e){}if(qs==='0'||qs==='new')one=false;
+  sw.innerHTML='<span>화면</span><a href="?ui=one" class="'+(one&&!on?'on':'')+'">한 화면</a><a href="?ui=new" class="'+(on?'on':'')+'">새 시안</a><a href="?ui=0" class="'+(on||one?'':'on')+'">지금 화면</a>';
   document.body.appendChild(sw);
   if(!on||!X)return;
   var H=document.documentElement;H.classList.add('nx');
