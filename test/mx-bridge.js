@@ -137,7 +137,7 @@ var MB=(function(){
     api.snap=function(){setBuy();render();var items=calcItems(),sub=null,lump=null,W=api.whatIf();
       if(items.length){var t=totals(items);
         sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],w=W&&W.per[c.mxid],f=infoOf(it.code)||{};return {id:c.mxid,code:it.code,cat:it.cat,name:f.name||'',img:f.img||'',label:(it.N%12?it.N+'개월':it.y+'년')+' · '+it.type,k:[c.term,c.ct,c.cs,c.cy].join('|'),
-            mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.preK,pres:it.po.map(function(o){return [o[0],o[0]==='0'?'안 함':o[1]+(o[2]?' ('+won(o[2])+')':'')];}),tags:it.parts.map(function(p){return p[0];}),lp:w?w.p:0,lpSrc:w?w.src:''};}),
+            mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.preK,fx:it.fxr&&it.fxr[0]?it.fxr:null,pres:it.po.map(function(o){return [o[0],o[0]==='0'?'안 함':o[1]+(o[2]?' ('+won(o[2])+')':'')];}),tags:it.parts.map(function(p){return p[0];}),lp:w?w.p:0,lpSrc:w?w.src:''};}),
           mon:t.sumMon,mon2:t.sumMon2,first:t.first,net:t.net,pre:t.sumP,feelM:t.feelM,feelT:t.feelT,feelN:t.feelN,card:t.card?t.card.name:'',pts:0,
           perks:[t.pkCb?['구독 패키지 캐시백',t.pkCb,'원']:null,t.gifts?['사은품',t.gifts,'원']:null].filter(Boolean)};}
       if(L.buy!=='sub'&&L.lumps.length){var C=A.calc();
