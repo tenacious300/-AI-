@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="apple-touch-icon" href="../icons/icon-192.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/wanted-sans@1.0.3/fonts/webfonts/variable/split/WantedSansVariable.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <!-- 가전구독 통합 견적 (test 전용 시안 · 동욱 2026-12-12)
      - 화면 틀: 동욱이 보내 준 '가전구독 통합 견적 매니저' 레이아웃 (위 검색 · 왼쪽 담은 품목 카드 2줄 · 오른쪽 혜택 계산 · 고객 제시용 화면 · 비교함 · 휴대폰 아래 막대)
      - 숫자: 여기서 계산하지 않음. 삼성(index.html) · LG(lg.html) · 쿠쿠(cuckoo.html) · 코웨이(coway.html) 계산기를 화면 뒤에서 그대로 열고(iframe ?embed=1)
@@ -20,7 +20,7 @@
   --ss:#1428a0;--ss-bg:#eef2ff;--lg:#a50034;--lg-bg:#fff1f2;--ck:#d9381e;--ck-bg:#fef2f2;--cw:#0095da;--cw-bg:#f0f9ff}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#f4f6f9;color:var(--s900);font-family:"Wanted Sans Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15.5px;line-height:1.45;letter-spacing:-.2px;-webkit-font-smoothing:antialiased}
+body{margin:0;background:#f4f6f9;color:var(--s900);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:15.5px;line-height:1.45;letter-spacing:-.2px;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 .tn{font-variant-numeric:tabular-nums}
 .testbar{background:#facc15;color:#422006;text-align:center;font-size:14.5px;font-weight:800;padding:5px 10px}
@@ -71,7 +71,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .ith{display:flex;align-items:flex-start;gap:10px}
 .ith .th{width:52px;height:52px;border-radius:12px;background:var(--s100);flex:none;overflow:hidden;display:grid;place-items:center;font-size:22px;color:var(--s400)}.ith .th img{width:100%;height:100%;object-fit:contain}.th .ic{display:grid;place-items:center;color:var(--s400)}.ith .th .ic svg{width:28px;height:28px}.ddi .th .ic svg{width:20px;height:20px}
 .ith .mi{flex:1;min-width:0}.ith .bg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
-.ith .cd{font:700 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--s900);word-break:break-all}
+.ith .cd{font-weight:700;font-size:15px;color:var(--s900);word-break:break-all}
 .ith .nm{font-size:14.5px;color:var(--s500);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dxr{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.xb{display:inline-flex;align-items:center;gap:3px;font-size:13.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--s100);color:var(--s600);white-space:nowrap}.xb.rv{background:#fffbeb;color:#b45309}.xb.ok{background:#ecfdf5;color:#047857}.xb.no{background:#fef2f2;color:#b91c1c}.xb.dn{background:#eff6ff;color:#1d4ed8}.xb.up{background:#fff7ed;color:#c2410c}.xb s{color:var(--s400);font-weight:400}
 .alt{margin-top:8px;border:1px solid #fecaca;background:#fef2f2;border-radius:10px;padding:8px 10px;font-size:14px;color:#7f1d1d}.alt b{font-weight:700}.alt .al{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.alt button{border:1px solid #fca5a5;background:#fff;border-radius:8px;padding:4px 9px;font-size:14px;font-weight:700;color:var(--s900);text-align:left}.alt button small{font-weight:500;color:var(--s500);margin-left:4px}.alt button:hover{border-color:#ef4444}
@@ -131,7 +131,7 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
 .qi .no{font-size:16.5px;font-weight:700;color:var(--s500);text-align:center}
 .qi .tg3{font-size:13.5px;font-weight:800;color:#fff;border-radius:4px;padding:3px 0;text-align:center}
 .qi .im{width:64px;height:56px;display:grid;place-items:center}.qi .im img{max-width:64px;max-height:56px;object-fit:contain}.qi .im .ic{color:var(--s300)}.qi .im .ic svg{width:34px;height:34px}
-.qi .cd{font-size:13.5px;color:var(--s500);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.qi .nm{font-size:16px;font-weight:700;margin-top:2px}.qi .op{font-size:14px;color:var(--s500);margin-top:2px}
+.qi .cd{font-size:13.5px;color:var(--s500);font-family:inherit}.qi .nm{font-size:16px;font-weight:700;margin-top:2px}.qi .op{font-size:14px;color:var(--s500);margin-top:2px}
 .qi .pr{text-align:right}.qi .pr s{display:block;font-size:14.5px;color:var(--s400)}.qi .pr small{display:block;font-size:13px;color:var(--s500);margin-top:2px}.qi .pr b{font-size:17px;font-weight:800}
 .qn{margin-top:14px;font-size:13.5px;color:var(--s500);line-height:1.65}
 .qft{margin-top:14px;display:grid;gap:8px}.qs .qft,.qs .qft *{white-space:normal}
@@ -184,9 +184,9 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
 .pd{background:#fff;border:1px solid var(--s200);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;text-align:left;transition:border-color .15s,box-shadow .15s}.pd:hover{border-color:var(--s400);box-shadow:0 4px 14px rgba(15,23,42,.08)}
 .pd.in{border-color:var(--s900);box-shadow:0 0 0 1px var(--s900)}
 .pd .im{height:132px;background:#fff;border-bottom:1px solid var(--s100);display:grid;place-items:center;position:relative}.pd .im img{max-width:82%;max-height:116px;object-fit:contain}.pd .im .ic{color:var(--s300)}.pd .im .ic svg{width:44px;height:44px}
-.pd .im .bd{position:absolute;left:10px;top:10px}.pd .im .ck{position:absolute;right:10px;top:10px;background:var(--s900);color:#fff;font-size:13.5px;font-weight:800;border-radius:99px;padding:2px 8px}
+.pd .im .bd{position:absolute;left:10px;top:10px}.pd .im .got{position:absolute;right:10px;top:10px;background:var(--s900);color:#fff;font-size:13.5px;font-weight:800;border-radius:99px;padding:2px 8px}
 .pd .bo{padding:12px;display:flex;flex-direction:column;gap:3px;flex:1}
-.pd .cd{font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}.pd .nm{font-size:14.5px;color:var(--s600);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.pd .cd{font-weight:700;font-size:14px;word-break:break-all}.pd .nm{font-size:14.5px;color:var(--s600);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
 .pd .sc{font-size:13.5px;color:var(--s400)}
 .pd .pr{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.pd .pr b{font-size:16px;font-weight:800}.pd .pr b small{font-size:13.5px;font-weight:600;color:var(--s500)}
 .pd .pr span{font-size:14px;font-weight:800;color:var(--s900);border:1px solid var(--s300);border-radius:8px;padding:5px 10px}.pd:hover .pr span{background:var(--s900);color:#fff;border-color:var(--s900)}
@@ -333,7 +333,7 @@ function pkPaint(){var A=pkData(),q=PK.q,cnt=function(f){return A.filter(f).leng
   $('#pkG').innerHTML=['<button type="button" data-pg="" class="'+(!PK.g?'on':'')+'">전체 품목 <small class="tn">'+cnt(inB)+'</small></button>'].concat(GRP.map(function(g){var n=cnt(function(x){return x.g===g&&inB(x);});return n?'<button type="button" data-pg="'+esc(g)+'" class="'+(PK.g===g?'on':'')+'">'+esc(g)+' <small class="tn">'+n+'</small></button>':'';})).join('');
   var R=pkRows(),V=R.slice(0,PK.lim);
   $('#pkL').innerHTML='<div class="pkn"><span>'+(PK.g||'전체 품목')+(PK.b?' · '+BN[PK.b].nm:'')+(q?' · ‘'+esc(q)+'’':'')+' <b class="tn">'+R.length.toLocaleString()+'</b>개</span><span>월 구독료는 가장 싼 조건 기준 · 담은 뒤 카드에서 기간 · 케어를 바꿔요</span></div>'
-    +(V.length?'<div class="pkgr">'+V.map(function(x){var n=inCart(x.b,x.code);return '<button type="button" class="pd'+(n?' in':'')+'" data-pk="'+x.b+'|'+esc(x.code)+'"><div class="im" data-im="'+x.b+'|'+esc(x.code)+'">'+thumb(x.img,x.cat)+bd(x.b)+(n?'<span class="ck">담음 '+n+'</span>':'')+'</div>'
+    +(V.length?'<div class="pkgr">'+V.map(function(x){var n=inCart(x.b,x.code);return '<button type="button" class="pd'+(n?' in':'')+'" data-pk="'+x.b+'|'+esc(x.code)+'"><div class="im" data-im="'+x.b+'|'+esc(x.code)+'">'+thumb(x.img,x.cat)+bd(x.b)+(n?'<span class="got">담음 '+n+'</span>':'')+'</div>'
       +'<div class="bo"><span class="cd">'+esc(x.code)+'</span><span class="nm">'+esc(x.name||x.sub||x.cat)+'</span><span class="sc">'+esc(x.cat)+'</span>'+(x.dx&&(x.dx.sold||x.dx.rev)?'<span class="dxm">'+xStk(x.dx,1)+xRev(x.dx)+'</span>':'')+'<div class="pr"><b class="tn"><small>월 </small>'+num(x.mon)+'<small>원~</small></b><span>'+(n?'하나 더':'담기')+'</span></div></div></button>';}).join('')+'</div>'
       :'<div class="bbn" style="padding:40px;text-align:center">맞는 모델이 없어요</div>')
     +(R.length>PK.lim?'<button type="button" class="pkmore" data-pmore="1">더 보기 ('+(R.length-PK.lim).toLocaleString()+'개 더)</button>':'');
