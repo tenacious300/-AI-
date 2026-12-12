@@ -786,7 +786,7 @@ function sacCap(box){var el=box&&box.querySelector('.qsum');if(!el||typeof capLi
   .then(function(cv){capSave(cv);},function(){toast('캡처를 못 했어요 · 견적 인쇄를 써 주세요');});}
 /* 견적 대표 샘플사진 1장 (인쇄 · 상담 화면) */
 function qPhoto(q){var b=q.c.brand,n=b==='ss'?(remInf(q.o)?'ss-inf-p1':'ss-gen-r1'):b==='lg'?'lg-r1':'cr-1',C=CASES[b]||{};
-  return {u:'../sacimg/'+n+'.jpg',pc:/-p\d$/.test(n),src:(b==='ss'?'삼성전자':b==='lg'?'LG전자':'캐리어에어컨')+' 공식 사이트 샘플사진 (실제 시공 사진 아님)',t:b==='ss'?(remInf(q.o)?'무풍 인피니트':'무풍 시스템에어컨'):b==='lg'?'휘센 시스템에어컨':'다배관 MULTI S'};}
+  return {u:(window.TEST_MODE?'../':'')+'sacimg/'+n+'.jpg',pc:/-p\d$/.test(n),src:(b==='ss'?'삼성전자':b==='lg'?'LG전자':'캐리어에어컨')+' 공식 사이트 샘플사진 (실제 시공 사진 아님)',t:b==='ss'?(remInf(q.o)?'무풍 인피니트':'무풍 시스템에어컨'):b==='lg'?'휘센 시스템에어컨':'다배관 MULTI S'};}
 function cvOpen(q){var d=$('#csv');if(!d){d=document.createElement('div');d.id='csv';d.setAttribute('role','dialog');document.body.appendChild(d);
     d.addEventListener('click',function(e){if(e.target.closest('[data-cvx]'))cvClose();});}
   var P=qPhoto(q),s=q.src,ben=q.pay-(q.feel!=null?q.feel:q.fin);
