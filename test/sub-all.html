@@ -505,6 +505,7 @@ function sideHTML(){var T=tot(),h='<div class="box sim"><div class="simh"><h3>�
       +(c.cust?'<div class="fl2"><label>'+(b==='cw'?'다품목 혜택':b==='ck'?'패키지':'고객 유형')+'</label>'+sel('cust',c.cust.o,c.cust.v)+'</div>':'')
       +(c.cust&&c.cust.one?'<div class="bbn" style="color:#b45309">품목이 1개라 단품(신규 단건) 금액으로 계산 · 2개부터 신규 결합</div>':'')
       +(c.wed?'<div class="fl2"><label>혼수 패키지</label>'+sel('wed',c.wed.o,c.wed.v)+'</div>'+(c.wed.v&&!c.wed.ok?'<div class="bbn" style="color:#b45309">플랜 모델이 빠져서 캐시백은 안 나와요 · 할인율만 남아 있어요</div>':c.wed.v?'<div class="bbn">혼수(웨딩계약서) 고객만 · 신규 결합 · 홈 패키지와 중복 안 됨</div>':''):'')
+      +(c.hp?'<div class="fl2"><label>홈 패키지</label>'+sel('hp',c.hp.o,c.hp.v)+'</div><div class="bbn">'+(c.hp.got.length?'🏠 '+esc(c.hp.got.join(' · '))+' 적용 중':'한 패키지 제품군 3품목부터 1% · 4품목 1.5% · 5품목↑ 2%')+'</div>':'')
       +(cardOff>0?'<div class="bbn">카드 할인 첫 달 −'+won(cardOff)+(u.card?' · '+esc(u.card):'')+'</div>':'')
       +(noteOf(x.note)?'<div class="bbn">'+esc(noteOf(x.note))+'</div>':'')
       +'<button type="button" class="dt" data-det="'+b+'">'+esc(BN[b].nm)+' 계산기에서 자세히 보기 ›</button></div>';});

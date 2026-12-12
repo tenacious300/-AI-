@@ -127,7 +127,10 @@ var MB=(function(){
       cust:{one:S._one?1:0,v:S._one?'combo':S.cust,o:[['single','신규 (단건)'],['combo','신규 결합'],['exist','기존 구독'],['sb','소상공인']]},
       pay:{v:L.pay,o:A.pays.slice()},
       card:{v:S.multi?'none':S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
-      usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi,wed:wedCond()};};
+      usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi,wed:wedCond(),hp:hpCond()};};
+    /* 🏠 홈 패키지 (리빙룸 · 키친 · 런드리룸) 고르기 — LG 계산기 S.hp 그대로 (자동 = 할인 큰 쪽) */
+    var hpCond=function(){if(typeof HPK==='undefined'||LPK_OFF||!S.cart.length)return null;var have=hpHave(),got=window.LP_GOT||[];
+      return {v:S.hp||'',o:[['','자동 (할인 큰 쪽)']].concat(HPK.map(function(P){var g=got.filter(function(x){return x.id===P.id;})[0];return [P.id,P.n+' · '+P.g.filter(function(k){return have[k];}).length+'/6'+(g?' · '+g.cnt+'품목 '+g.r+'% 적용':'')];})),got:got.map(function(g){return g.n+' '+g.cnt+'품목 '+g.r+'%';})};};
     /* 💍 혼수(웨딩) 패키지 (통합 견적 · 동욱 12/12): LG 계산기 PKG · BP 그대로. 담은 LG 모델이 플랜 구성(칸마다 1대)에 맞으면 그 모델들에 pk · pkRate · pkName (LG '패키지 모델 한 번에 담기'와 같은 값) */
     var wedSlots=function(p){return (p.best?BP.map(function(x){return [x[0],x[1].filter(function(c){return !(p.noSbm&&c==='32LX6BKGA');})];}):[]).concat(p.slots);};
     var wedFit=function(p){var used={},got=[],miss=[];wedSlots(p).forEach(function(x){var cs=pkCodes(x[1]),i=-1;S.cart.forEach(function(it,k){if(i<0&&!used[k]&&cs.indexOf(it.code)>=0)i=k;});if(i<0)miss.push(x[0]);else{used[i]=1;got.push(i);}});return {got:got,miss:miss};};
@@ -143,9 +146,9 @@ var MB=(function(){
     api.icur=function(id){var i=at(S.cart,id);if(i<0)return null;var MU=multiOn(),v=MU?(S.cart[i].pc||'none'):(S.card||'none');return {v:v,u:v==='none'?0:(MU?(S.mu[v]||70):S.usage),multi:MU,n:MU?S.mc.length:(v==='none'?0:1),per:multiOk()?1:0};};
     api.icard=function(id,v){var i=at(S.cart,id);if(i<0)return;itemCard(i,v);go();};
     api.iuse=function(id,cid,u){if(multiOn())S.mu[cid]=+u;else S.usage=+u;go();};
-    api.set=function(k,v){if(k==='wed'){api.wedSet(v);return;}if(k==='cust'){S.cust=v;S._one=0;}else if(k==='pay')L.pay=v;else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
-    api.dump=function(){return {cart:S.cart,lumps:L.lumps,cust:S._one?'combo':S.cust,sbN:S.sbN,pay:L.pay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu,add:L.add};};
-    api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart;if(Array.isArray(d.lumps))L.lumps=d.lumps;['cust','sbN','card','usage','mc','mu'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});S.multi=!!d.multi;if(d.pay)L.pay=d.pay;L.add=+d.add||0;fix(S.cart);fix(L.lumps);go();};
+    api.set=function(k,v){if(k==='wed'){api.wedSet(v);return;}if(k==='hp'){S.hp=v||'';go();return;}if(k==='cust'){S.cust=v;S._one=0;}else if(k==='pay')L.pay=v;else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
+    api.dump=function(){return {cart:S.cart,lumps:L.lumps,cust:S._one?'combo':S.cust,sbN:S.sbN,hp:S.hp||'',pay:L.pay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu,add:L.add};};
+    api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart;if(Array.isArray(d.lumps))L.lumps=d.lumps;['cust','sbN','card','usage','mc','mu','hp'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});S.multi=!!d.multi;if(d.pay)L.pay=d.pay;L.add=+d.add||0;fix(S.cart);fix(L.lumps);go();};
     api.whatIf=function(){if(!S.cart.length)return null;var c0=S.cart,l0=L.lumps,b0=L.buy;
       try{L.lumps=l0.concat(c0.map(function(c){return mkLump(c.code,c.mxLp||0,c.mxid);}));L.buy='lump';S.cart=[];var C=A.calc(),per={};
         C.I.forEach(function(x,k){var e=L.lumps[k];if(e&&e.mxid)per[e.mxid]={p:x.p||0,src:x.pOv?'직접 입력':x.inDb?'12월 판매가':''};});
