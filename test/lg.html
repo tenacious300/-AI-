@@ -1984,7 +1984,7 @@ function specRender(){
       Array.prototype.forEach.call(g.querySelectorAll('[data-spa]'),function(b){b.onclick=function(){SPC.sel.push(b.dataset.spa);SPC.q='';specRender();};});};
     if(SPC.q)q.oninput();}
   var B=$('#specBody');
-  if(SPC.sel.length<2){B.innerHTML='<div class="empty" style="margin:16px">비교할 모델을 2~3개 골라 주세요.<br><small>담은 모델이 2개 이상이면 자동으로 들어와요.</small></div>';return;}
+  if(SPC.sel.length<1){B.innerHTML='<div class="empty" style="margin:16px">스펙을 볼 모델을 골라 주세요 (2~3개면 비교).<br><small>담은 모델이 2개 이상이면 자동으로 들어와요.</small></div>';return;}
   var wait=SPC.sel.filter(function(c){return SPC.data[c]===undefined||SPC.data[c]===null;});
   if(wait.length){B.innerHTML='<div class="empty" style="margin:16px">LG닷컴 스펙을 불러오는 중…</div>';wait.forEach(function(c){if(SPC.data[c]===undefined)specLoad(c,function(){if($('#specDrawer').classList.contains('on'))specRender();});});return;}
   var D=SPC.sel.map(function(c){return SPC.data[c];}),keys=[],seen={};

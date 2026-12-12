@@ -53,6 +53,10 @@ var MB=(function(){
     api.del=function(id){var i=at(S.cart,id);if(i>=0)S.cart.splice(i,1);else{i=at(S.lumps,id);if(i>=0){S.lumps.splice(i,1);S.lov={};}}go();};
     api.clear=function(){S.cart=[];S.lumps=[];S.lov={};go();};
     var cardTiers=function(){var o={};CARDS.forEach(function(c){o[c.id]=c.tiers.map(function(t){return [t[0],t[1]+(S.promo?t[2]||0:0)];});});return o;};
+    /* 통합 견적 (동욱 12/12): 품목 카드 '스펙' · '중도해지 예상' → 이 계산기 창을 그대로 띄움 */
+    api.spec=function(code){SPC.sel=[code];SPC.q='';drawerOpen('#specDrawer');specRender();};
+    api.uiOpen=function(){return !!document.querySelector('#specDrawer.on,#cxModal.on');};
+    api.cxl=function(id){var i=at(S.cart,id);if(i<0||!document.getElementById('cxModal'))return false;var a=document.createElement('a');a.dataset.cxl=i;a.href='#';document.body.appendChild(a);a.click();a.remove();return true;};
     api.cond=function(){return {
       cust:{one:S._one?1:0,v:S._one?'combo':S.cust,o:[['single','신규 (단건)'],['combo','신규 결합'],['exist','기존 구독']]},
       pay:{v:S.lpay,o:LPAY.slice()},
@@ -123,6 +127,9 @@ var MB=(function(){
     api.del=function(id){var i=at(S.cart,id);if(i>=0)S.cart.splice(i,1);else{i=at(L.lumps,id);if(i>=0)L.lumps.splice(i,1);}go();};
     api.clear=function(){S.cart=[];L.lumps=[];L.add=0;go();};
     var cardTiers=function(){var o={};CARDS.forEach(function(c){o[c.id]=c.tiers.map(function(t){return [t[0],t[1]+(S.promo?t[2]||0:0)];});});return o;};
+    /* 통합 견적 (동욱 12/12): 품목 카드 '스펙' · '중도해지 예상' → 이 계산기 창을 그대로 띄움 */
+    api.spec=function(code){SPC.sel=[code];SPC.q='';drawerOpen('#specDrawer');specRender();};
+    api.uiOpen=function(){return !!document.querySelector('#specDrawer.on,#cxModal.on');};
     api.cond=function(){return {
       cust:{one:S._one?1:0,v:S._one?'combo':S.cust,o:[['single','신규 (단건)'],['combo','신규 결합'],['exist','기존 구독'],['sb','소상공인']]},
       pay:{v:L.pay,o:A.pays.slice()},
