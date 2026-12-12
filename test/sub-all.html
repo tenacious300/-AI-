@@ -163,6 +163,12 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);opacity:0;z-index:90;background:var(--s900);color:#fff;font-size:15px;font-weight:700;padding:10px 16px;border-radius:12px;pointer-events:none;transition:all .2s}.toast.on{opacity:1;transform:translate(-50%,0)}
 .gate{position:fixed;inset:0;z-index:95;background:#f4f6f9;display:none;align-items:center;justify-content:center;padding:20px}.gate.on{display:flex}.gate div{background:#fff;border:1px solid var(--s200);border-radius:20px;padding:28px;text-align:center;max-width:360px}.gate button{margin-top:14px;padding:11px 18px;border-radius:12px;background:var(--s900);color:#fff;font-weight:800}
 /* 전체 품목에서 고르기 창 (동욱 12/12: 모델명을 모를 때) */
+.cf{position:fixed;inset:0;z-index:80;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:20px}.cf.on{display:flex}
+.cfc{background:#fff;border-radius:20px;width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,.3)}
+.cfh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--s200)}.cfh h3{margin:0;font-size:19px;font-weight:800}.cfh button{width:34px;height:34px;border-radius:8px;color:var(--s500);font-size:18px}
+.cfb{padding:6px 20px 10px;overflow:auto}.cfb .it{border:0;box-shadow:none;padding:12px 0;border-radius:0}.cfb .it+.it{border-top:1px solid var(--s200)}.cfb .it .del{display:none}
+.cff{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--s200);background:var(--s50)}.cff button{height:52px;border-radius:12px;font-size:16.5px;font-weight:800}.cff .no{flex:0 0 110px;border:1px solid var(--s300);background:#fff;color:var(--s700)}.cff .ok{flex:1;background:var(--s900);color:#fff}
+@media (max-width:640px){.cf{padding:0;align-items:flex-end}.cfc{border-radius:20px 20px 0 0;max-height:94vh}}
 .pk{position:fixed;inset:0;z-index:65;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:24px}.pk.on{display:flex}
 .pkc{background:#fff;border-radius:20px;width:min(1240px,100%);height:min(860px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px rgba(15,23,42,.25)}
 .pkh{display:flex;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--s200)}.pkh h3{margin:0;font-size:19px;font-weight:800;white-space:nowrap}
@@ -246,6 +252,7 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
 <div class="pv" id="pv"><div class="pvbar"><button type="button" data-mode="0">← 상담 입력으로</button><div><span class="sw" id="pvHide" role="switch" tabindex="0"><i></i>모델명 보이기</span><button type="button" class="dk" id="pvPrint">인쇄 / PDF 저장</button></div></div><div class="qs" id="pvc"></div></div>
 
 <div class="md" id="cmpMd"><div class="mdc"><div class="mdh"><h3>견적 비교함</h3><button type="button" id="cmpX" aria-label="닫기">✕</button></div><div class="mdb" id="cmpB"></div></div></div>
+<div class="cf" id="cf" role="dialog" aria-modal="true" aria-labelledby="cfT"><div class="cfc"><div class="cfh"><h3 id="cfT">조건 고르고 담기</h3><button type="button" id="cfX" aria-label="닫기">✕</button></div><div class="cfb" id="cfB"></div><div class="cff"><button type="button" class="no" id="cfNo">취소</button><button type="button" class="ok" id="cfOk">담기</button></div></div></div>
 <div class="pk" id="pk"><div class="pkc">
   <div class="pkh"><h3>전체 품목에서 고르기</h3><div class="sbx"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg><input id="pkQ" type="text" autocomplete="off" placeholder="이 안에서 모델코드 · 이름 찾기"></div><button class="x2" type="button" id="pkX" aria-label="닫기">✕</button></div>
   <div class="pkb"><div class="bts ns" id="pkB"></div></div>
@@ -300,9 +307,7 @@ function find(){var q=UI.q,dd=$('#dd');$('#qx').classList.toggle('on',!!q);if(St
     :'<div class="ddn">‘'+esc(q)+'’ 구독 모델을 찾지 못했어요'+(UI.bf?' · 위 브랜드를 ‘전체’로 바꿔 보세요':'')+'</div>';
   dd.classList.add('on');}
 function addHit(i){var h=UI.hits[i];if(!h)return;var b=h.b,code=h.x.code;
-  var id=act(b,function(m){var o=m.opts(code)[0];return o?m.addSub(code,o.k):0;});
-  if(id){UI.flash=b+'|'+id;toast(BN[b].nm+' '+code+' 담았어요');paint();}else toast('담지 못했어요');
-  $('#q').value='';UI.q='';find();}
+  $('#q').value='';UI.q='';find();addCfg(b,code,'q');}
 var qT;$('#q').addEventListener('input',function(){clearTimeout(qT);qT=setTimeout(function(){UI.q=$('#q').value.trim();find();},120);});
 $('#q').addEventListener('focus',function(){if(UI.q)find();});
 $('#q').addEventListener('keydown',function(e){var n=UI.hits.length;if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!n)return;e.preventDefault();UI.ac=(UI.ac+(e.key==='ArrowDown'?1:n-1))%n;$$('#dd .ddi').forEach(function(x,i){x.classList.toggle('hl',i===UI.ac);if(i===UI.ac)x.scrollIntoView({block:'nearest'});});}
@@ -332,7 +337,7 @@ function pkPaint(){var A=pkData(),q=PK.q,cnt=function(f){return A.filter(f).leng
       +'<div class="bo"><span class="cd">'+esc(x.code)+'</span><span class="nm">'+esc(x.name||x.sub||x.cat)+'</span><span class="sc">'+esc(x.cat)+'</span>'+(x.dx&&(x.dx.sold||x.dx.rev)?'<span class="dxm">'+xStk(x.dx,1)+xRev(x.dx)+'</span>':'')+'<div class="pr"><b class="tn"><small>월 </small>'+num(x.mon)+'<small>원~</small></b><span>'+(n?'하나 더':'담기')+'</span></div></div></button>';}).join('')+'</div>'
       :'<div class="bbn" style="padding:40px;text-align:center">맞는 모델이 없어요</div>')
     +(R.length>PK.lim?'<button type="button" class="pkmore" data-pmore="1">더 보기 ('+(R.length-PK.lim).toLocaleString()+'개 더)</button>':'');
-  $('#pkS').innerHTML=PK.n?'<b>'+PK.n+'개</b> 담았어요 · 계속 골라도 돼요':'카드를 누르면 바로 담겨요';
+  $('#pkS').innerHTML=PK.n?'<b>'+PK.n+'개</b> 담았어요 · 계속 골라도 돼요':'카드를 누르면 조건을 고르고 담아요';
   pkPics();}
 /* 사진 없는 삼성 모델은 화면에 보이는 것만 삼성닷컴에서 (2개씩) */
 var PQ=[],PL=0,PIO=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;PIO.unobserve(e.target);PQ.push(e.target.dataset.im);pPump();});},{root:null,rootMargin:'200px'}):null;
@@ -346,7 +351,7 @@ var pkT;$('#pkQ').addEventListener('input',function(){clearTimeout(pkT);var v=th
 $('#pkB').addEventListener('click',function(e){var t=e.target.closest('[data-pb]');if(!t)return;PK.b=t.dataset.pb;PK.lim=48;pkPaint();$('#pkL').scrollTop=0;});
 $('#pkG').addEventListener('click',function(e){var t=e.target.closest('[data-pg]');if(!t)return;PK.g=t.dataset.pg;PK.lim=48;pkPaint();$('#pkL').scrollTop=0;});
 $('#pkL').addEventListener('click',function(e){var t=e.target.closest('[data-pk]');if(t){var k=t.dataset.pk.split('|'),b=k[0],code=k.slice(1).join('|');
-    var id=act(b,function(m){var o=m.opts(code)[0];return o?m.addSub(code,o.k):0;});if(id){PK.n++;UI.flash=b+'|'+id;toast(BN[b].nm+' '+code+' 담았어요');var sc=$('#pkL').scrollTop;pkPaint();$('#pkL').scrollTop=sc;}else toast('담지 못했어요');return;}
+    addCfg(b,code,'pk');return;}
   if(e.target.closest('[data-pmore]')){PK.lim+=48;var sc2=$('#pkL').scrollTop;pkPaint();$('#pkL').scrollTop=sc2;}});
 
 /* ===== 담은 품목 (같은 모델 · 같은 조건은 한 카드에 수량으로) ===== */
@@ -381,17 +386,35 @@ function paint(){var G=groups(),n=G.reduce(function(a,g){return a+g.ids.length;}
   var sv=sideHTML();$('#side').innerHTML=sv;if($('#ms').classList.contains('on'))$('#msb').innerHTML=sv;
   var T=tot();$('#mbN').textContent=T.n;$('#mbV').textContent=won(T.net);
   if(document.body.classList.contains('pv-on'))pvPaint();
-  $('#cmpN').textContent=(lsGet('saCmp')||[]).length;xLive();}
-$('#items').addEventListener('click',function(e){var g=e.target.closest('[data-g]');if(!g)return;var p=g.dataset.g.split('|'),b=p[0],ids=p[1].split(',').map(Number),t;
+  $('#cmpN').textContent=(lsGet('saCmp')||[]).length;xLive();if(CF)cfPaint();}
+function itemClick(e){var g=e.target.closest('[data-g]');if(!g)return;var p=g.dataset.g.split('|'),b=p[0],ids=p[1].split(',').map(Number),t;
   if((t=e.target.closest('[data-alt]'))){var ac=t.dataset.alt,nid=act(b,function(m){var o=m.opts(ac)[0];if(!o)return 0;var r=0;ids.forEach(function(){r=m.addSub(ac,o.k)||r;});if(r)ids.forEach(function(id){m.del(id);});return r;});
     if(nid){UI.flash=b+'|'+nid;paint();toast(ac+' 모델로 바꿨어요 · 기간 · 케어를 확인해 주세요');}else toast('바꾸지 못했어요');return;}
+  if(CF&&e.currentTarget.id==='cfB'){if(e.target.closest('[data-del]'))return cfCancel();if((t=e.target.closest('[data-q]'))&&+t.dataset.q<0&&cfIds().length<2)return;}
   if((t=e.target.closest('[data-del]'))){act(b,function(m){ids.forEach(function(id){m.del(id);});});toast('품목을 뺐어요');return;}
   if((t=e.target.closest('[data-k]'))){var k=t.dataset.k;act(b,function(m){ids.forEach(function(id){m.setOpt(id,k);});});return;}
   if((t=e.target.closest('[data-pre]'))){var v=t.dataset.pre;act(b,function(m){ids.forEach(function(id){m.setPre(id,v);});});return;}
   if((t=e.target.closest('[data-ex]'))){var x=t.dataset.ex.split('|');act(b,function(m){ids.forEach(function(id){if(m.setEx)m.setEx(id,x[0],x[1]);});});return;}
   if((t=e.target.closest('[data-q]'))){if(+t.dataset.q<0){act(b,function(m){m.del(ids[ids.length-1]);});return;}
     var it=null;(SN[b].sub.items||[]).forEach(function(x){if(x.id===ids[0])it=x;});if(!it)return;
-    act(b,function(m){var id=m.addSub(it.code,it.k);if(id&&it.pre!=null&&String(it.pre)!=='0')m.setPre(id,it.pre);if(id&&m.setEx)(it.ex||[]).forEach(function(e){m.setEx(id,e.k,e.v);});});}});
+    act(b,function(m){var id=m.addSub(it.code,it.k);if(id&&it.pre!=null&&String(it.pre)!=='0')m.setPre(id,it.pre);if(id&&m.setEx)(it.ex||[]).forEach(function(e){m.setEx(id,e.k,e.v);});});}}
+$('#items').addEventListener('click',itemClick);$('#cfB').addEventListener('click',itemClick);
+/* ===== 담기 → 조건 고르기 창 (동욱 12/12): 먼저 1대를 계산기에 넣고, 창에서 기간 · 케어 · 선납 · 수량을 바꾸면 계산기 금액이 바로 보여요. 취소하면 빼요 ===== */
+var CF=null;
+function idsOf(b){var s=SN[b];return s&&s.sub?s.sub.items.map(function(i){return i.id;}):[];}
+function cfIds(){if(!CF)return [];return idsOf(CF.b).filter(function(id){return CF.pre.indexOf(id)<0;});}
+function addCfg(b,code,src){var pre=idsOf(b),id=act(b,function(m){var o=m.opts(code)[0];return o?m.addSub(code,o.k):0;});
+  if(!id){toast('담지 못했어요');return 0;}CF={b:b,pre:pre,code:code,src:src||''};cfPaint();$('#cf').classList.add('on');document.documentElement.style.overflow='hidden';setTimeout(function(){$('#cfOk').focus();},30);return id;}
+function cfPaint(){if(!CF)return;var ids=cfIds();if(!ids.length){cfShut();return;}
+  var G=groups().map(function(g){return {b:g.b,key:g.key,it:g.it,ids:g.ids.filter(function(id){return g.b===CF.b&&ids.indexOf(id)>=0;})};}).filter(function(g){return g.ids.length;});
+  $('#cfB').innerHTML=G.map(card).join('');var n=ids.length,m=0;G.forEach(function(g){m+=(g.it.mon2||0)*g.ids.length;});
+  $('#cfT').textContent=BN[CF.b].nm+' · 조건 고르고 담기';$('#cfOk').textContent=n+'대 담기 · 월 '+won(m);}
+function cfShut(){CF=null;$('#cf').classList.remove('on');if(!$('#pk').classList.contains('on'))document.documentElement.style.overflow='';}
+function cfCancel(){if(!CF)return;var b=CF.b,ids=cfIds();act(b,function(m){ids.forEach(function(id){m.del(id);});});cfShut();paint();if($('#pk').classList.contains('on'))pkPaint();toast('담지 않았어요');}
+function cfOk(){if(!CF)return;var b=CF.b,ids=cfIds(),src=CF.src;cfShut();UI.flash=b+'|'+ids[0];paint();toast(BN[b].nm+' '+ids.length+'대 담았어요');
+  if(src==='pk'){PK.n+=ids.length;var sc=$('#pkL').scrollTop;pkPaint();$('#pkL').scrollTop=sc;}}
+$('#cfOk').onclick=cfOk;$('#cfNo').onclick=cfCancel;$('#cfX').onclick=cfCancel;$('#cf').addEventListener('click',function(e){if(e.target.id==='cf')cfCancel();});
+document.addEventListener('keydown',function(e){if(!CF)return;if(e.key==='Escape'){e.stopPropagation();e.preventDefault();cfCancel();}else if(e.key==='Enter'&&!e.target.closest('#cfB button')){e.preventDefault();cfOk();}},true);
 var rsT=0;$('#clr').onclick=function(){var b=this;if(Date.now()-rsT>2500){rsT=Date.now();b.textContent='한 번 더 누르면 비워요';setTimeout(function(){b.textContent='전체 비우기';},2500);return;}
   b.textContent='전체 비우기';BR.forEach(function(x){if(F[x.id]&&F[x.id].mb)act(x.id,function(m){m.clear();});});toast('담은 품목을 모두 비웠어요');};
 
