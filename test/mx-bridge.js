@@ -22,6 +22,10 @@ var MB=(function(){
       var subs=smartSearch(q)||[];subs.slice(0,80).forEach(function(m){seen[m[0]]=o.length;o.push({code:m[0],cat:catOf(m),sub:subOf(m),mon:minPrice(m),canSub:1,canLump:1,lp:0});});
       lSearch(q).forEach(function(x){var i=seen[x.m];if(i!=null){o[i].lp=x.p||0;return;}seen[x.m]=o.length;o.push({code:x.m,cat:x.g,sub:x.s,mon:0,canSub:0,canLump:1,lp:x.p||0,lite:!!x.lite});});
       return o;};
+    /* 통합 구독 견적 '전체 품목 보기' 창: 구독 모델 전체 (닷컴 판매순) · 사진은 이 기기에 기억된 것 먼저, 없으면 pic()으로 삼성닷컴에서 */
+    api.list=function(){var R={};try{R=ssRankMap();}catch(e){}var o=MODELS.map(function(m,i){var c=m[0],f=INFO[c],r=R[c];return {code:c,cat:catOf(m),sub:subOf(m),name:(typeof ssName==='function'&&ssName(c))||(f&&f.name)||'',img:f&&f.st==='ok'&&f.img||(IC.m[c]&&IC.m[c].img)||'',mon:minPrice(m),rk:r?r[0]:9999,i:i};});
+      o.sort(function(a,b){return a.rk-b.rk||a.i-b.i;});return o;};
+    api.pic=function(code){var p=fetchInfo(code);return (p&&p.then?p:Promise.resolve(INFO[code])).then(function(){var f=INFO[code];return f&&f.st==='ok'?{img:f.img||'',name:f.name||''}:null;});};
     api.canSub=function(code){return !!byCode[code];};
     api.opts=function(code){var m=byCode[code];if(!m)return [];var mx=maxYears(catOf(m));
       return m[3].map(function(p){return {k:p[0]+'|'+p[1],y:p[0]+'년',care:D.types[p[1]],label:p[0]+'년 · '+D.types[p[1]],mon:p[2],best:p[0]===mx};}).sort(function(a,b){return (b.best-a.best)||(a.mon-b.mon);});};
@@ -80,6 +84,7 @@ var MB=(function(){
       /* 단가표에 없는 LG 행사 대상 모델 (LG 계산기와 같음: 담고 판매가 직접 · 닷컴가는 참고) */
       A.searchX(q).forEach(function(c){var f=A.inf(c)||[],i=seen[c];if(i!=null)return;seen[c]=o.length;o.push({code:c,cat:A.catAny(c),sub:f[1]||'',img:f[0]?'https://static.lge.co.kr'+f[0]:'',mon:0,canSub:0,canLump:1,lp:0,dot:A.dotP(c),nx:1});});
       return o;};
+    api.list=function(){return D.m.map(function(m){var f=infoOf(m[0]);return {code:m[0],cat:D.cats[m[1]],sub:'',name:f?f.name:'',img:f?f.img:'',mon:minMon(m)};});};
     api.canSub=function(code){return !!BY[code];};
     api.opts=function(code){var m=BY[code];if(!m)return [];var rows=candRows(m),mx=Math.max.apply(null,rows.map(function(r){return r[R.term];}));
       return rows.map(function(r){return {k:[r[R.term],r[R.ct],r[R.cs],r[R.cy]].join('|'),y:r[R.term]%12?r[R.term]+'개월':(r[R.term]/12)+'년',care:typeName(r),label:label(r),mon:monOf(code,r),best:r[R.term]===mx};}).sort(function(a,b){return (b.best-a.best)||(a.mon-b.mon);});};
@@ -143,6 +148,7 @@ var MB=(function(){
       D.m.forEach(function(m){if(o.length>=80)return;var f=infoOf(m[0]),c=D.cats[m[1]];if((n&&m[0].replace(/[^A-Z0-9]/g,'').indexOf(n)>=0)||(kw&&(c.replace(/\s/g,'').indexOf(kw)>=0||(f&&f.name.replace(/\s/g,'').indexOf(kw)>=0)))){seen[m[0]]=1;o.push({code:m[0],cat:c,sub:f?f.name:'',img:f?f.img:'',mon:minMon(m),canSub:1,canLump:0,lp:f?f.lump:0});}});
       (MU.lump||[]).forEach(function(x){if(seen['L:'+x[1]])return;if((n&&nz(x[1]).indexOf(n)>=0)||(kw&&(kz(x[0]).indexOf(kw)>=0||kz(x[1]).indexOf(kw)>=0))){seen['L:'+x[1]]=1;o.push({code:x[1],cat:x[0],sub:'다품목 캐시백 일시불 품목',mon:0,canSub:0,canLump:1,lp:0,ckLump:x[2]});}});
       return o;};
+    api.list=function(){return D.m.map(function(m){var f=infoOf(m[0]);return {code:m[0],cat:D.cats[m[1]],sub:'',name:f?f.name:'',img:f?f.img:'',mon:minMon(m)};});};
     api.canSub=function(code){return !!BY[code];};
     api.opts=function(code){var m=BY[code];if(!m)return [];var mx=Math.max.apply(null,m[2].map(function(r){return r[R.term];}));
       return m[2].map(function(r){return {k:r[R.term]+'|'+r[R.care],y:termTxt(r[R.term]),care:D.cares[r[R.care]],label:lab(r),mon:r[R.fee],best:r[R.term]===mx};}).sort(function(a,b){return (b.best-a.best)||(a.mon-b.mon);});};
@@ -186,6 +192,46 @@ var MB=(function(){
         /* '모두 일시불로 구매' 비교: 구독 모델 일시불가 합 + 일시불로 담은 모델 최종가 (쿠쿠 계산기 비교와 같은 기준 · 구독을 일시불로 옮겼을 때 캐시백 변화는 안 넣음) */
         if(all){all.pay+=lpay;all.net+=lump.net;all.ben+=lben;}}
       return {sub:sub,lump:lump,all:all,cond:api.cond(),note:$('#autoMsg')?$('#autoMsg').innerText:''};};
+  }
+  /* ================= 코웨이 (구독 통합 계산기 · 동욱 12/12) ================= */
+  if(MBR==='cw'){
+    save=function(){};/* 통합 화면에서 담은 것은 코웨이 계산기(따로 연 창) 담은 목록에 저장하지 않음 */
+    S.cart=[];
+    var go=function(){render();};
+    var rowK=function(m,ri){return String(ri);};
+    var img=function(m){return PIMG+encodeURIComponent(m.id)+'.webp';};
+    var cwLab=function(r){return r.t+'년 · '+r.care;};
+    api.search=function(q){var o=[];if(norm(q).length<2)return o;search(q).slice(0,80).forEach(function(m){o.push({code:m.id,cat:m.cat,sub:m.name,img:img(m),mon:minMon(m),canSub:1,canLump:0,lp:0});});return o;};
+    api.list=function(){return MODELS.map(function(m){return {code:m.id,cat:m.cat,sub:'',name:m.name,img:img(m),mon:minMon(m)};});};
+    api.canSub=function(code){return !!mById(code);};
+    api.opts=function(code){var m=mById(code);if(!m)return [];var mx=Math.max.apply(null,m.rows.map(function(r){return r.t;}));
+      return m.rows.map(function(r,ri){return {k:rowK(m,ri),y:r.t+'년',care:r.care,label:cwLab(r),mon:r.p,best:r.t===mx};}).sort(function(a,b){return (b.best-a.best)||(a.mon-b.mon);});};
+    api.addSub=function(code,k){var m=mById(code),ri=+k;if(!m||!m.rows[ri])return 0;fuLog('add');var it={id:code,ri:ri,promo:m.promo&&canNew(m,m.rows[ri])?'new':'none',mxid:uid()};S.cart.push(it);go();return it.mxid;};
+    api.setOpt=function(id,k){var it=S.cart[at(S.cart,id)];if(!it)return;var m=mById(it.id),ri=+k;if(!m.rows[ri])return;it.ri=ri;if(it.promo==='new'&&!canNew(m,m.rows[ri]))it.promo=m.promo?'none':'none';if(it.pre&&it.pre*12>m.rows[ri].t*12)it.pre=0;go();};
+    api.setPre=function(id,v){var it=S.cart[at(S.cart,id)];if(it){it.pre=+v||0;go();}};
+    /* 코웨이 행사: 반값 · 월 1만원 / 타사보상 / 없음 (코웨이 계산기 담은 모델 버튼과 같음) */
+    api.setEx=function(id,k,v){var it=S.cart[at(S.cart,id)];if(it&&k==='promo'){it.promo=v;go();}};
+    api.toLump=function(){return false;};api.toSub=function(){return false;};api.addLump=function(){return 0;};api.setLumpP=function(){};
+    api.del=function(id){var i=at(S.cart,id);if(i>=0)S.cart.splice(i,1);go();};
+    api.clear=function(){S.cart=[];go();};
+    var cardTiers=function(){var o={};CARDS.forEach(function(c){o[c.id]=c.tiers.map(function(t){return [t[0],t[1]+(S.promo&&c.promoM?t[2]||0:0)];});});return o;};
+    api.cond=function(){var items=S.cart.map(function(c){return {m:mById(c.id)};}),U=items.length?cardUnion(items):CARDS.map(function(c){return c.id;});
+      return {cust:{v:S.sim,o:[['auto','동시구매 10% 할인'],['off','다품목 상품권']]},pay:null,
+        card:{v:S.card,o:[['none','카드 없음']].concat(CARDS.filter(function(c){return U.indexOf(c.id)>=0;}).map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
+        usage:{v:S.usage,o:[30,70,150].map(function(u){return [u,u+'만원 이상'];})},promo:!!S.promo};};
+    api.set=function(k,v){if(k==='cust')S.sim=v;else if(k==='card'){S.card=v;var c=cardById(v);if(c&&!c.tiers.some(function(t){return t[0]===S.usage;}))S.usage=c.tiers[0][0];}else if(k==='usage')S.usage=+v;else if(k==='promo')S.promo=!!v&&v!=='0';go();};
+    api.dump=function(){return {cart:S.cart,sim:S.sim,card:S.card,usage:S.usage,promo:S.promo};};
+    api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart.filter(function(c){var m=mById(c.id);return m&&m.rows[c.ri];});['sim','card','usage','promo'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});fix(S.cart);go();};
+    api.snap=function(){go();var T=totals(),items=T.items,sub=null;
+      if(items.length){var G=gift(items.length,T.sim);
+        sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],m=it.m,r=it.r,P=[];if(canNew(m,r))P.push(['new',PROMO_NAME[m.promo]+' ('+promoLabel(m,r)+')']);if(canTasa(m))P.push(['tasa',TASA[m.tasaKind]]);P.push(['none','행사 없음']);
+            var tags=[];if(T.sim)tags.push('동시구매 10%');if(it.pr==='new')tags.push(promoLabel(m,r));if(it.pr==='tasa')tags.push(TASA[m.tasaKind]);if(r.flag)tags.push('단가표 확인 필요');
+            return {id:c.mxid,code:m.id,cat:m.cat,name:m.name,img:img(m),label:cwLab(r),k:String(c.ri),mon:r.p,mon2:it.first,after:it.after,P:it.preAmt,N:it.N,pre:it.pre,
+              pres:[[0,'안 함']].concat(PRE.filter(function(x){return x[0]*12<=it.N;}).map(function(x){return [x[0],x[0]+'년 '+Math.round(x[1]*100)+'%'];})),
+              ex:P.length>1?[{k:'promo',lb:'코웨이 행사',v:it.pr,o:P}]:[],tags:tags,lp:0,lpSrc:''};}),
+          mon:items.reduce(function(a,i){return a+i.r.p;},0),mon2:T.firstPay,first:T.firstPay,net:T.first,pre:T.preT,feelM:Math.round(T.netT/T.N),feelT:T.netT,feelN:T.N,card:T.card&&T.tier?T.card.name:'',pts:0,
+          perks:[['모바일 상품권'+(G.multi?' (기본 + 다품목)':' (기본)'),G.base+G.multi,'원']]};}
+      return {sub:sub,lump:null,all:null,cond:api.cond(),note:T.items.length?$('#autoMsg').innerText:''};};
   }
   return api;
 })();

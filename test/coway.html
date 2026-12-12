@@ -1314,6 +1314,8 @@ function logQuote(){if(!window.API_URL||!S.cart.length)return;var T=totals();
 
 window.CW_TEST={buildPrint:buildPrint,gift:gift,totals:totals,S:S,calcItem:calcItem,render:render};  /* 점검용 */
 renderCats();render();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startBeat);else startBeat();   /* 버전(VERSION)은 아래 스크립트에서 정해져서 다 읽은 뒤 첫 접속 기록 */
+/* 🧪 통합 구독 계산기(sub-all.html) 연결 (test 전용 · 주소에 ?embed=1): 이 계산기의 계산 코드를 그대로 쓰도록 mx-bridge.js를 이 안에서 실행 */
+if(window.TEST_MODE&&/[?&]embed=1(&|$)/.test(location.search)){window.MB_BRAND='cw';fetch('mx-bridge.js?t='+Date.now(),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){eval(t);}).catch(function(e){console.error('mx-bridge',e);});}
 })();
 </script>
 <script>
