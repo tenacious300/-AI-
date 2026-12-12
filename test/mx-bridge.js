@@ -19,12 +19,20 @@ var MB=(function(){
     var setBuy=function(){var b=S.cart.length&&S.lumps.length?'both':S.lumps.length?'lump':'sub';if(S.buy!==b){var c=document.querySelector('#buyType .chip[data-v="'+b+'"]');if(c)c.click();else S.buy=b;}};
     var go=function(){setBuy();render();};
     api.search=function(q){var o=[],seen={},n=nz(q);if(n.length<2&&kz(q).length<2)return o;
-      var subs=smartSearch(q)||[];subs.slice(0,80).forEach(function(m){seen[m[0]]=o.length;o.push({code:m[0],cat:catOf(m),sub:subOf(m),mon:minPrice(m),canSub:1,canLump:1,lp:0});});
+      var subs=smartSearch(q)||[];subs.slice(0,80).forEach(function(m){seen[m[0]]=o.length;o.push({code:m[0],cat:catOf(m),sub:subOf(m),mon:minPrice(m),canSub:1,canLump:1,lp:0,name:(typeof ssName==='function'&&ssName(m[0]))||'',dx:dxOf(m[0])});});
       lSearch(q).forEach(function(x){var i=seen[x.m];if(i!=null){o[i].lp=x.p||0;return;}seen[x.m]=o.length;o.push({code:x.m,cat:x.g,sub:x.s,mon:0,canSub:0,canLump:1,lp:x.p||0,lite:!!x.lite});});
       return o;};
     /* 통합 구독 견적 '전체 품목 보기' 창: 구독 모델 전체 (닷컴 판매순) · 사진은 이 기기에 기억된 것 먼저, 없으면 pic()으로 삼성닷컴에서 */
-    api.list=function(){var R={};try{R=ssRankMap();}catch(e){}var o=MODELS.map(function(m,i){var c=m[0],f=INFO[c],r=R[c];return {code:c,cat:catOf(m),sub:subOf(m),name:(typeof ssName==='function'&&ssName(c))||(f&&f.name)||'',img:f&&f.st==='ok'&&f.img||(IC.m[c]&&IC.m[c].img)||'',mon:minPrice(m),rk:r?r[0]:9999,i:i};});
+    /* 통합 구독 견적: 삼성닷컴 연동 정보 (재고 · 품절 대체 · 리뷰 · 가격 변동 · 닷컴 상품명 · 닷컴 기준가). 계산 금액은 바꾸지 않아요 */
+    var dxOf=function(c,full){var o={};try{if(typeof ssStockQ==='function'){var q=ssStockQ(c);if(q!=null)o.q=q;}if(typeof ssSold==='function'&&ssSold(c))o.sold=1;
+        if(typeof ssRev==='function'){var r=ssRev(c);if(r)o.rev=[+r[0],+r[1]];}
+        if(full){var w=window.SS_WATCH&&SS_WATCH.rc&&SS_WATCH.rc[c];if(w)o.chg={d:w[0],m:[w[1],w[2]],s:[w[3],w[4]]};
+          if(typeof infoLp==='function'){var lp=infoLp(c);if(lp)o.lp=lp;}
+          if(o.sold&&typeof ssAlt==='function')o.alt=ssAlt(c).map(function(r){return {code:r[0][0],mon:r[1],sub:subOf(r[0]),cat:catOf(r[0])};});}}catch(e){}return o;};
+    api.dx=function(c){return dxOf(c,1);};
+    api.list=function(){var R={};try{R=ssRankMap();}catch(e){}var o=MODELS.map(function(m,i){var c=m[0],f=INFO[c],r=R[c];return {code:c,cat:catOf(m),sub:subOf(m),name:(typeof ssName==='function'&&ssName(c))||(f&&f.name)||'',img:f&&f.st==='ok'&&f.img||(IC.m[c]&&IC.m[c].img)||'',mon:minPrice(m),rk:r?r[0]:9999,i:i,dx:dxOf(c)};});
       o.sort(function(a,b){return a.rk-b.rk||a.i-b.i;});return o;};
+    api.instFee=function(){return typeof instFeeHtml==='function'?instFeeHtml():'';};
     api.pic=function(code){var p=fetchInfo(code);return (p&&p.then?p:Promise.resolve(INFO[code])).then(function(){var f=INFO[code];return f&&f.st==='ok'?{img:f.img||'',name:f.name||''}:null;});};
     api.canSub=function(code){return !!byCode[code];};
     api.opts=function(code){var m=byCode[code];if(!m)return [];var mx=maxYears(catOf(m));
@@ -58,7 +66,7 @@ var MB=(function(){
     api.snap=function(){render();var items=calcItems(),F=S._feel||{},sub=null,lump=null,W=api.whatIf();
       if(items.length){var PK=pkgCalc(items);
         sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],w=W&&W.per[c.mxid];return {id:c.mxid,code:it.code,cat:it.cat,name:it.sub,label:it.y+'년 · '+it.type,k:it.y+'|'+D.types.indexOf(it.type),mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.pre,
-            pres:preOpts(it.cat).map(function(v){return [v,v?v+'% (할인 '+PRE_RATE[v]*100+'%)':'안 함'];}),tags:it.parts.map(function(p){return p[0]+' '+pct(p[1]);}),lp:w?w.p:0,lpSrc:c.mxLp?'직접 입력':w?w.src:''};}),
+            pres:preOpts(it.cat).map(function(v){return [v,v?v+'% (할인 '+PRE_RATE[v]*100+'%)':'안 함'];}),tags:it.parts.map(function(p){return p[0]+' '+pct(p[1]);}),lp:w?w.p:0,lpSrc:c.mxLp?'직접 입력':w?w.src:'',dx:dxOf(it.code,1)};}),
           mon:F.mon,mon2:F.mon2,first:F.mon2,net:F.net,pre:F.pre,feelM:F.M,feelT:F.T,feelN:F.N,card:F.card,pts:F.pts,
           perks:[PK.on&&PK.pts?[PKG.name+' ('+PK.n+'품목)',PK.pts,'P']:null,F.pts?['포인트 · 구독료지원 합',F.pts,'P']:null].filter(Boolean)};}
       if(S.buy!=='sub'&&S.lumps.length){var LC=lumpCalcAll();

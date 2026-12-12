@@ -73,6 +73,9 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .ith .mi{flex:1;min-width:0}.ith .bg{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
 .ith .cd{font:700 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--s900);word-break:break-all}
 .ith .nm{font-size:12.5px;color:var(--s500);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dxr{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}.xb{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--s100);color:var(--s600);white-space:nowrap}.xb.rv{background:#fffbeb;color:#b45309}.xb.ok{background:#ecfdf5;color:#047857}.xb.no{background:#fef2f2;color:#b91c1c}.xb.dn{background:#eff6ff;color:#1d4ed8}.xb.up{background:#fff7ed;color:#c2410c}.xb s{color:var(--s400);font-weight:400}
+.alt{margin-top:8px;border:1px solid #fecaca;background:#fef2f2;border-radius:10px;padding:8px 10px;font-size:12px;color:#7f1d1d}.alt b{font-weight:700}.alt .al{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.alt button{border:1px solid #fca5a5;background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;color:var(--s900);text-align:left}.alt button small{font-weight:500;color:var(--s500);margin-left:4px}.alt button:hover{border-color:#ef4444}
+.ddi .xb{font-size:10.5px;padding:1px 5px;margin-left:4px;vertical-align:1px}.pd .dxm{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}.pd .xb{font-size:10.5px;padding:1px 5px}
 .ith .del{width:30px;height:30px;border-radius:8px;color:var(--s400);flex:none;display:grid;place-items:center}.ith .del:hover{color:#e11d48;background:#fff1f2}.ith .del svg{width:16px;height:16px}
 .og{border-top:1px solid var(--s100);padding-top:10px}.og .k{font-size:11px;font-weight:700;color:var(--s500);margin-bottom:6px}
 .ops{display:flex;flex-wrap:wrap;gap:4px}.ops button{min-width:48px;padding:6px 8px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid var(--s200);background:#fff;color:var(--s600);text-align:center;line-height:1.25}
@@ -131,6 +134,14 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
 .qi .cd{font-size:11.5px;color:var(--s500);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.qi .nm{font-size:14.5px;font-weight:700;margin-top:2px}.qi .op{font-size:12px;color:var(--s500);margin-top:2px}
 .qi .pr{text-align:right}.qi .pr s{display:block;font-size:12.5px;color:var(--s400)}.qi .pr small{display:block;font-size:11px;color:var(--s500);margin-top:2px}.qi .pr b{font-size:15.5px;font-weight:800}
 .qn{margin-top:14px;font-size:11.5px;color:var(--s500);line-height:1.65}
+.qft{margin-top:14px;display:grid;gap:8px}.qs .qft,.qs .qft *{white-space:normal}
+.qft .ifee{padding:7px 10px;border:1px solid var(--s300);color:var(--s700);font-size:11px;line-height:1.6}.qft .ifee span{color:var(--s500)}
+.qft .qn-box{margin-top:0}
+/* 동욱 12/12: 견적서 글씨는 밀리지 않게 전부 한 줄 (아래 설치비 · 꼭 확인하세요 안내문만 줄바꿈) */
+.qs,.qs *{white-space:nowrap}.qsh .l,.qsh .r,.qr span,.qbig small,.qi .cd,.qi .nm,.qi .op,.qn div,.qsr h3,.qst span{overflow:hidden;text-overflow:ellipsis}
+.qr span{min-width:0;flex:1 1 auto}.qr b{flex:none}.qsh .l{min-width:0}.qsh .r{flex:none}
+.qsl h2 small{display:block;font-size:13.5px;font-weight:700;color:var(--s600);margin-top:2px;letter-spacing:-.2px}
+.qst{display:flex;flex-direction:column;gap:3px}.qst .bv{display:flex;flex-wrap:nowrap;gap:12px;justify-content:flex-end}.qst .bv b{flex:none}
 .qst{margin-top:14px;font-size:12px;color:var(--s600);display:flex;justify-content:space-between;gap:10px}
 @media (max-width:860px){.qs{padding:18px}.qsb{grid-template-columns:1fr}.qi{grid-template-columns:24px 48px 1fr 110px}.qi .im{display:none}.qsh .l{font-size:16px}}
 /* 비교함 */
@@ -192,7 +203,7 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
 @media print{
   body{background:#fff}.hd,.main,.mb,.ms,.md,.pvbar,.testbar,#frames,.toast{display:none!important}
   .pv{display:block!important;margin:0;padding:0;max-width:none}.qs{box-shadow:none;border:0;padding:0}.qsl,.qbar,.qi .tg3{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}
-  .qsb{grid-template-columns:250px 1fr!important;gap:16px;margin-top:12px}.qsl{padding:12px}.qi{grid-template-columns:18px 40px 40px 1fr 104px!important;gap:8px;padding:7px 2px}.qi .im{display:grid!important;width:40px;height:36px}.qi .im img{max-width:40px;max-height:36px}.qi .im .ic svg{width:24px;height:24px}.qi .nm{font-size:12.5px}.qi .op,.qi .cd{font-size:10.5px}.qi .pr b{font-size:13px}.qi .pr s,.qi .pr small{font-size:10px}.qsh .l{font-size:17px!important}
+  .qsb{grid-template-columns:250px 1fr!important;gap:16px;margin-top:12px}.qsl{padding:12px}.qi{grid-template-columns:18px 40px 40px 1fr 104px!important;gap:8px;padding:7px 2px}.qi .im{display:grid!important;width:40px;height:36px}.qi .im img{max-width:40px;max-height:36px}.qi .im .ic svg{width:24px;height:24px}.qi .nm{font-size:12.5px}.qi .op,.qi .cd{font-size:10.5px}.qi .pr b{font-size:13px}.qi .pr s,.qi .pr small{font-size:10px}.qsh .l{font-size:17px!important}.qft{margin-top:8px;gap:5px}.qft .ifee{font-size:8.5px;padding:4px 8px;line-height:1.45}.qft .qn-box{font-size:9.5px;padding:3px 9px;line-height:1.4}.qft .qn-box b{font-size:10.5px}.qr{font-size:11.5px}.qr.s{font-size:11px;padding-left:6px}.qsl h2{font-size:15px}.qsl h2 small{font-size:12px}.qbig small{font-size:11px}.qst{font-size:11px}.qn{font-size:10.5px}
 }
 </style>
 </head>
@@ -274,6 +285,8 @@ function boot(){var w=$('#frames');BR.forEach(function(b){var f=document.createE
 function stPaint(){var n=BR.filter(function(b){return F[b.id]&&F[b.id].mb;}).length;$('#st').textContent=n===4?'삼성 · LG · 쿠쿠 · 코웨이 계산기 연결됨 · 모델을 고르면 가장 긴 기간 · 기본 케어로 담기고, 카드에서 바로 바꿀 수 있어요':'계산기 불러오는 중 ('+n+'/4)';}
 window.MXready=function(b){var x=F[b];if(!x)return;x.mb=x.f.contentWindow.MB;try{x.mb.load(ST[b]);}catch(e){console.error(e);}stPaint();snap(b);paint();if(UI.q)find();};
 function snap(b){var m=F[b]&&F[b].mb;if(!m)return;try{SN[b]=m.snap();ST[b]=JSON.parse(JSON.stringify(m.dump()));lsPut(SK,ST);}catch(e){console.error(e);}}
+var XCK={};function xLive(){var m=F.ss&&F.ss.mb,s=SN.ss;if(!m||!m.pic||!s||!s.sub)return;var L=s.sub.items.map(function(i){return i.code;}).filter(function(c,i,a){return !XCK[c]&&a.indexOf(c)===i;});if(!L.length)return;
+  L.forEach(function(c){XCK[c]=1;});Promise.all(L.map(function(c){return m.pic(c).catch(function(){});})).then(function(){snap('ss');paint();});}
 function act(b,fn){var m=F[b]&&F[b].mb;if(!m){toast(BN[b].nm+' 계산기를 불러오는 중이에요');return;}var r;try{r=fn(m);}catch(e){console.error(e);toast('처리하지 못했어요');}snap(b);paint();return r;}
 
 /* ===== 검색 · 담기 ===== */
@@ -282,7 +295,7 @@ function find(){var q=UI.q,dd=$('#dd');$('#qx').classList.toggle('on',!!q);if(St
   var H=[];BR.forEach(function(b){if(UI.bf&&UI.bf!==b.id)return;var m=F[b.id]&&F[b.id].mb;if(!m)return;var r=[];try{r=m.search(q)||[];}catch(e){}
     r.filter(function(x){return x.canSub;}).slice(0,UI.bf?30:8).forEach(function(x){H.push({b:b.id,x:x});});});
   UI.hits=H;UI.ac=0;
-  dd.innerHTML=H.length?H.map(function(h,i){var x=h.x;return '<button type="button" class="ddi'+(i===0?' hl':'')+'" data-hit="'+i+'"><span class="th">'+thumb(x.img,x.cat)+'</span><span class="t"><b>'+bd(h.b)+' '+esc(x.code)+'</b><small>'+esc([x.cat,x.sub].filter(Boolean).join(' · '))+'</small></span><em class="tn">월 '+won(x.mon)+'~</em></button>';}).join('')
+  dd.innerHTML=H.length?H.map(function(h,i){var x=h.x;return '<button type="button" class="ddi'+(i===0?' hl':'')+'" data-hit="'+i+'"><span class="th">'+thumb(x.img,x.cat)+'</span><span class="t"><b>'+bd(h.b)+' '+esc(x.code)+xStk(x.dx,1)+xRev(x.dx)+'</b><small>'+esc([x.cat,x.name||x.sub].filter(Boolean).join(' · '))+'</small></span><em class="tn">월 '+won(x.mon)+'~</em></button>';}).join('')
     :'<div class="ddn">‘'+esc(q)+'’ 구독 모델을 찾지 못했어요'+(UI.bf?' · 위 브랜드를 ‘전체’로 바꿔 보세요':'')+'</div>';
   dd.classList.add('on');}
 function addHit(i){var h=UI.hits[i];if(!h)return;var b=h.b,code=h.x.code;
@@ -315,7 +328,7 @@ function pkPaint(){var A=pkData(),q=PK.q,cnt=function(f){return A.filter(f).leng
   var R=pkRows(),V=R.slice(0,PK.lim);
   $('#pkL').innerHTML='<div class="pkn"><span>'+(PK.g||'전체 품목')+(PK.b?' · '+BN[PK.b].nm:'')+(q?' · ‘'+esc(q)+'’':'')+' <b class="tn">'+R.length.toLocaleString()+'</b>개</span><span>월 구독료는 가장 싼 조건 기준 · 담은 뒤 카드에서 기간 · 케어를 바꿔요</span></div>'
     +(V.length?'<div class="pkgr">'+V.map(function(x){var n=inCart(x.b,x.code);return '<button type="button" class="pd'+(n?' in':'')+'" data-pk="'+x.b+'|'+esc(x.code)+'"><div class="im" data-im="'+x.b+'|'+esc(x.code)+'">'+thumb(x.img,x.cat)+bd(x.b)+(n?'<span class="ck">담음 '+n+'</span>':'')+'</div>'
-      +'<div class="bo"><span class="cd">'+esc(x.code)+'</span><span class="nm">'+esc(x.name||x.sub||x.cat)+'</span><span class="sc">'+esc(x.cat)+'</span><div class="pr"><b class="tn"><small>월 </small>'+num(x.mon)+'<small>원~</small></b><span>'+(n?'하나 더':'담기')+'</span></div></div></button>';}).join('')+'</div>'
+      +'<div class="bo"><span class="cd">'+esc(x.code)+'</span><span class="nm">'+esc(x.name||x.sub||x.cat)+'</span><span class="sc">'+esc(x.cat)+'</span>'+(x.dx&&(x.dx.sold||x.dx.rev)?'<span class="dxm">'+xStk(x.dx,1)+xRev(x.dx)+'</span>':'')+'<div class="pr"><b class="tn"><small>월 </small>'+num(x.mon)+'<small>원~</small></b><span>'+(n?'하나 더':'담기')+'</span></div></div></button>';}).join('')+'</div>'
       :'<div class="bbn" style="padding:40px;text-align:center">맞는 모델이 없어요</div>')
     +(R.length>PK.lim?'<button type="button" class="pkmore" data-pmore="1">더 보기 ('+(R.length-PK.lim).toLocaleString()+'개 더)</button>':'');
   $('#pkS').innerHTML=PK.n?'<b>'+PK.n+'개</b> 담았어요 · 계속 골라도 돼요':'카드를 누르면 바로 담겨요';
@@ -338,12 +351,19 @@ $('#pkL').addEventListener('click',function(e){var t=e.target.closest('[data-pk]
 /* ===== 담은 품목 (같은 모델 · 같은 조건은 한 카드에 수량으로) ===== */
 function groups(){var G=[],idx={};BR.forEach(function(b){var s=SN[b.id];if(!s||!s.sub)return;s.sub.items.forEach(function(it){var key=b.id+'|'+it.code+'|'+it.k+'|'+(it.pre==null?'':it.pre)+'|'+(it.ex||[]).map(function(e){return e.v;}).join(',');
   if(idx[key]==null){idx[key]=G.length;G.push({b:b.id,key:key,it:it,ids:[it.id]});}else G[idx[key]].ids.push(it.id);});});return G;}
+/* 삼성닷컴 연동 표시 (삼성 계산기와 같은 자료: 매일 닷컴 재고 · 리뷰 · 가격 변동 + 실시간 재고) */
+function xRev(d){return d&&d.rev?'<span class="xb rv">★ '+d.rev[0].toFixed(1)+' <small>('+d.rev[1].toLocaleString()+')</small></span>':'';}
+function xStk(d,lite){if(!d)return '';if(d.sold)return '<span class="xb no">닷컴 품절</span>';if(lite||d.q==null)return '';return d.q>=9999?'<span class="xb ok">닷컴 재고 많음</span>':d.q>0?'<span class="xb ok">닷컴 재고 '+d.q+'</span>':'';}
+function xChg(d){var c=d&&d.chg;if(!c)return '';var dt=String(c.d).slice(5).replace('-','/'),one=function(lb,a,b){if(!a||!b||a===b)return '';var dn=b<a;return '<span class="xb '+(dn?'dn':'up')+'">닷컴 '+lb+' '+dt+' '+(dn?'인하':'인상')+' <s>'+won(a)+'</s> → '+won(b)+'</span>';};return one('월',c.m[0],c.m[1])+one('판매가',c.s[0],c.s[1]);}
+function xRow(b,it){var d=it.dx;if(b!=='ss'||!d)return '';var h=xStk(d)+xRev(d)+xChg(d)+(d.lp?'<span class="xb">닷컴 기준가 '+won(d.lp)+'</span>':'');
+  var a=d.sold?'<div class="alt"><b>삼성닷컴 품절</b> · '+(d.alt&&d.alt.length?'비슷한 금액의 재고 있는 모델로 바꿀 수 있어요<div class="al">'+d.alt.map(function(x){return '<button type="button" data-alt="'+esc(x.code)+'">'+esc(x.code)+'<small>월 '+won(x.mon)+'~'+(x.sub&&x.sub!==it.name?' · '+esc(x.sub):'')+'</small></button>';}).join('')+'</div>':'같은 품목 ±20% 안에 재고 있는 모델이 없어요')+'</div>':'';
+  return (h?'<div class="dxr">'+h+'</div>':'')+a;}
 function card(g){var b=g.b,it=g.it,m=F[b]&&F[b].mb,opts=[];try{opts=m?m.opts(it.code):[];}catch(e){}
   var cur=opts.filter(function(o){return o.k===it.k;})[0]||opts[0]||{y:'',care:''},ys=[];opts.forEach(function(o){if(ys.indexOf(o.y)<0)ys.push(o.y);});
   var cares=opts.filter(function(o){return o.y===cur.y;}),gid=b+'|'+g.ids.join(','),n=g.ids.length;
   var h='<article class="box it'+(UI.flash&&g.ids.some(function(id){return UI.flash===b+'|'+id;})?' fl':'')+'" data-g="'+esc(gid)+'">'
     +'<div class="ith"><div class="th">'+thumb(it.img,it.cat)+'</div><div class="mi"><div class="bg">'+bd(b)+'<span class="cat">'+esc(it.cat)+'</span>'+(it.tags||[]).slice(0,3).map(function(t){return '<span class="tg">'+esc(plain(t))+'</span>';}).join('')+'</div>'
-    +'<div class="cd">'+esc(it.code)+'</div>'+(it.name&&it.name!==it.cat?'<div class="nm">'+esc(it.name)+'</div>':'')+'</div>'
+    +'<div class="cd">'+esc(it.code)+'</div>'+(it.name&&it.name!==it.cat?'<div class="nm">'+esc(it.name)+'</div>':'')+xRow(b,it)+'</div>'
     +'<button class="del" type="button" data-del="'+esc(gid)+'" title="품목 삭제"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>';
   if(ys.length)h+='<div class="og"><div class="k">계약 기간</div><div class="ops">'+ys.map(function(y){var best=opts.filter(function(o){return o.y===y;}).filter(function(o){return o.care===cur.care;})[0]||opts.filter(function(o){return o.y===y;}).sort(function(a,c){return a.mon-c.mon;})[0];return '<button type="button" class="'+(y===cur.y?'on':'')+'" data-k="'+esc(best.k)+'">'+esc(y)+'</button>';}).join('')+'</div></div>';
   if(cares.length>1)h+='<div class="og"><div class="k">케어 서비스</div><div class="ops">'+cares.map(function(o){return '<button type="button" class="'+(o.k===it.k?'on':'')+'" data-k="'+esc(o.k)+'">'+esc(o.care)+'<small class="tn">월 '+won(o.mon)+'</small></button>';}).join('')+'</div></div>';
@@ -360,8 +380,10 @@ function paint(){var G=groups(),n=G.reduce(function(a,g){return a+g.ids.length;}
   var sv=sideHTML();$('#side').innerHTML=sv;if($('#ms').classList.contains('on'))$('#msb').innerHTML=sv;
   var T=tot();$('#mbN').textContent=T.n;$('#mbV').textContent=won(T.net);
   if(document.body.classList.contains('pv-on'))pvPaint();
-  $('#cmpN').textContent=(lsGet('saCmp')||[]).length;}
+  $('#cmpN').textContent=(lsGet('saCmp')||[]).length;xLive();}
 $('#items').addEventListener('click',function(e){var g=e.target.closest('[data-g]');if(!g)return;var p=g.dataset.g.split('|'),b=p[0],ids=p[1].split(',').map(Number),t;
+  if((t=e.target.closest('[data-alt]'))){var ac=t.dataset.alt,nid=act(b,function(m){var o=m.opts(ac)[0];if(!o)return 0;var r=0;ids.forEach(function(){r=m.addSub(ac,o.k)||r;});if(r)ids.forEach(function(id){m.del(id);});return r;});
+    if(nid){UI.flash=b+'|'+nid;paint();toast(ac+' 모델로 바꿨어요 · 기간 · 케어를 확인해 주세요');}else toast('바꾸지 못했어요');return;}
   if((t=e.target.closest('[data-del]'))){act(b,function(m){ids.forEach(function(id){m.del(id);});});toast('품목을 뺐어요');return;}
   if((t=e.target.closest('[data-k]'))){var k=t.dataset.k;act(b,function(m){ids.forEach(function(id){m.setOpt(id,k);});});return;}
   if((t=e.target.closest('[data-pre]'))){var v=t.dataset.pre;act(b,function(m){ids.forEach(function(id){m.setPre(id,v);});});return;}
@@ -425,7 +447,7 @@ function pvPaint(){var T=tot(),d=new Date(),nm=$('#cName').value.trim(),G=groups
   var nT=0;G.forEach(function(g){nT+=(g.it.mon||0)*(g.it.N||0)*g.ids.length;});
   var dc=Math.max(0,T.mon-T.first),card=T.first-T.net,ben=Math.max(0,nT-T.feelT),ds=d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.';
   var R=function(l,v,c){return '<div class="qr'+(c||'')+'"><span>'+l+'</span><b class="tn">'+v+'</b></div>';};
-  var left='<div class="qsl"><h2>'+(nm?esc(nm)+'께':'고객님께')+' 전자랜드가 드리는<br>구독 혜택 내역입니다.</h2>'
+  var left='<div class="qsl"><h2>'+(nm?esc(nm)+'께':'고객님께')+'<small>전자랜드가 드리는 구독 혜택 내역입니다</small></h2>'
     +R('상담 매니저',esc(me.name||'-'))+R('상담 일자',ds)
     +'<div class="qbar">가전구독 혜택 (월)</div>'
     +R('정상 구독료 (월 · '+T.n+'대)',won(T.mon))
@@ -446,8 +468,12 @@ function pvPaint(){var T=tot(),d=new Date(),nm=$('#cName').value.trim(),G=groups
       +'<div class="pr">'+(it.mon>it.mon2?'<s class="tn">월 '+num(it.mon*n)+'</s>':'')+'<small>고객 혜택가 (월)</small><b class="tn">'+won(it.mon2*n)+'</b></div></div>';}).join('');
   $('#pvc').innerHTML='<div class="qsh"><div class="l">전자랜드<i></i><span>가전구독</span><i></i><span>고객맞춤 견적서</span></div><div class="r">'+esc('전자랜드'+(br?' '+br:''))+'<br>'+ds+'</div></div>'
     +'<div class="qsb">'+left+'<div class="qsr"><h3>선택하신 제품 목록</h3><div class="ql">'+(rows||'<div class="qn" style="padding:30px 0;text-align:center">담은 구독 품목이 없어요</div>')+'</div>'
-    +'<div class="qst"><span>브랜드별 첫 달 월 납부 (카드 적용)</span><b class="tn">'+T.brands.map(function(x){return BN[x.b].nm+' '+won(x.u.net);}).join(' · ')+'</b></div>'
-    +'<div class="qn">· 고객 혜택가는 다품목 · 결합 · 선납 · 행사 할인이 들어간 월 구독료예요. 제휴카드 할인은 전월 카드 이용 실적을 채웠을 때 따로 빠져요.<br>· 할인 · 혜택은 브랜드별 정책 기준이며 브랜드끼리 합쳐서 계산하지 않아요. 금액은 '+d.getFullYear()+'년 '+(d.getMonth()+1)+'월 정책 기준이며 계약 시점에 따라 달라질 수 있어요.</div></div></div>';}
+    +'<div class="qst"><span>브랜드별 첫 달 월 납부 (카드 적용)</span><div class="bv">'+T.brands.map(function(x){return '<b class="tn">'+BN[x.b].nm+' '+won(x.u.net)+'</b>';}).join('')+'</div></div>'
+    +'<div class="qn"><div>· 고객 혜택가 = 다품목 · 결합 · 선납 · 행사 할인이 들어간 월 구독료</div><div>· 제휴카드 할인은 전월 카드 실적을 채웠을 때 따로 빠져요</div><div>· 할인 · 혜택은 브랜드별 정책 기준 (브랜드끼리 합산 안 함)</div><div>· '+d.getFullYear()+'년 '+(d.getMonth()+1)+'월 정책 기준 · 계약 시점에 따라 달라질 수 있어요</div></div></div></div>'
+    +qFoot();}
+/* 견적서 아래: 삼성 설치 시 고객 부담 비용 (양중비 · 스카이 · 사다리차, 삼성 계산기 instFeeHtml 그대로) + 꼭 확인하세요 (qnote.js) */
+function qFoot(){var h='',m=F.ss&&F.ss.mb;if(m&&m.instFee&&SN.ss&&SN.ss.sub&&SN.ss.sub.items.length){try{h+=String(m.instFee()).replace('[설치 시 고객 부담 비용 안내]','[삼성 설치 시 고객 부담 비용 안내]');}catch(e){}}
+  if(window.QN_HTML)h+=QN_HTML;return h?'<div class="qft">'+h+'</div>':'';}
 $('#pvHide').onclick=function(){SHOW=!SHOW;lsPut('saShow',SHOW);pvPaint();};
 $('#pvHide').onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();this.click();}};
 $('#printBtn').onclick=function(){if(!tot().n){toast('담은 품목이 없어요');return;}mode(1);setTimeout(function(){window.print();},80);};
@@ -493,5 +519,6 @@ paint();
 window.SA={F:F,SN:SN,tot:tot,groups:groups};/* 점검용 */
 })();
 </script>
+<script>(function(){if(window.QN_HTML)return;var s=document.createElement('script');s.src='qnote.js?t='+Date.now();document.head.appendChild(s);})();</script>
 </body>
 </html>
