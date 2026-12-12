@@ -1437,13 +1437,14 @@ function lpPop(got){var m=document.getElementById('lpModal');if(!m){m=document.c
    +'<div style="font-size:11.5px;color:#64748b;margin:6px 0 12px">※ 정상 구독료 × 할인율 (100원 단위) · 계약기간 · 서비스 · 주기 · 선납 무관</div><button class="btn pri" data-lpx="1" style="width:100%">확인</button></div>';m.style.display='flex';}
 function calcItems(){var out=[];window.LP_GOT=lpAssign();if(window.LGL&&LGL.lumpOnly())return out;/* 다품목 계산기 '일시불만': 구독 모델은 계산에서 뺌 (담은 구독 모델은 그대로 둠 · 삼성과 같음) */S.cart=S.cart.filter(function(it){var m=BY[it.code];if(!m)return false;
     var r=(it.pk?pkRows(it.code):candRows(m)).filter(function(r){return r[R.term]===it.term&&r[R.ct]===it.ct&&r[R.cs]===it.cs&&r[R.cy]===it.cy;})[0];if(!r)return false;
-    var po=preOptsOf(r);if(it.preK&&it.preK[0]==='p'){var pa=+it.preK.slice(1);po=po.concat([[it.preK,'패키지 '+(pa/10000)+'만원',pa]]);}var o=po.filter(function(x){return x[0]===it.preK;})[0]||po[0],c=calc(it.code,r.slice(),o[2]);var lpR=it.pkRate||(it._lp?it._lp.r:0);if(it._lp&&!it.pkRate){it.pkName=it._lp.n;}if(lpR){var pd=Math.round(r[R.base]*lpR/100/100)*100;c.monP-=pd;c.halfP=Math.max(0,c.halfP-pd);c.preCut+=pd;c.total=c.pre+(c.hm?c.halfP*c.hm+c.monP*(c.term-c.hm):c.monP*c.term);c.pkd=pd;}var a=actInfo(it.code),bdn=D.bd[r[R.bd]],parts=[];
+    var po=preOptsOf(r);if(it.preK&&it.preK[0]==='p'){var pa=+it.preK.slice(1);po=po.concat([[it.preK,'패키지 '+(pa/10000)+'만원',pa]]);}
+    /* 정액 선납 직접 입력 (통합 견적 · 동욱 12/12): 단가표 최소~최대 안의 금액만 받음 (10만원 단위가 아닌 금액) */else if(it.preK&&it.preK[0]==='f'&&!po.some(function(x){return x[0]===it.preK;})){var fa=+it.preK.slice(1);if(r[R.pmin]&&fa>=r[R.pmin]&&fa<=r[R.pmax])po=po.concat([[it.preK,'정액 '+won(fa),fa]]);}var o=po.filter(function(x){return x[0]===it.preK;})[0]||po[0],c=calc(it.code,r.slice(),o[2]);var lpR=it.pkRate||(it._lp?it._lp.r:0);if(it._lp&&!it.pkRate){it.pkName=it._lp.n;}if(lpR){var pd=Math.round(r[R.base]*lpR/100/100)*100;c.monP-=pd;c.halfP=Math.max(0,c.halfP-pd);c.preCut+=pd;c.total=c.pre+(c.hm?c.halfP*c.hm+c.monP*(c.term-c.hm):c.monP*c.term);c.pkd=pd;}var a=actInfo(it.code),bdn=D.bd[r[R.bd]],parts=[];
     if(isSb(r))parts.push(['소상공인 '+D.sb[r[R.sb]]+' '+r[R.rate]+'%','']);else if(bdn!=='결합없음')parts.push([bdn+' '+r[R.rate]+'%','']);else if(S.cust!=='single')parts.push(['기본요금','gr']);
     var promo=(isSb(r)?0:r[R.act])+c.extra;if(promo)parts.push(['활성화 −'+won(promo),'o']);
     if(c.pre)parts.push(['선납 '+o[1]+' −'+won(c.preCut-(c.pkd||0)),'o']);if(c.pkd)parts.push([(it.pkRate?'💍 ':'🏠 ')+(it.pkName||'패키지')+' '+(it.pkRate||it._lp.r)+'% −'+won(c.pkd),'o']);
     if(!it.lumpManual)it.lump=m[3]||0;
     out.push({it:it,cmp:it.cmp,code:it.code,cat:D.cats[m[1]],y:r[R.term]/12,N:r[R.term],type:typeName(r),bd:isSb(r)?'소상공인 '+D.sb[r[R.sb]]:(bdn==='결합없음'?'기본요금':bdn),
-      mon:r[R.base],mon1:c.mon,mon2:c.monP,P:c.pre,preK:o[0],preLab:o[1],po:po,hm:c.hm,halfP:c.halfP,parts:parts,rate:r[R.base]?1-c.monP/r[R.base]:0,
+      mon:r[R.base],mon1:c.mon,mon2:c.monP,P:c.pre,preK:o[0],preLab:o[1],po:po,fxr:[r[R.pmin]||0,r[R.pmax]||0],hm:c.hm,halfP:c.halfP,parts:parts,rate:r[R.base]?1-c.monP/r[R.base]:0,
       T:r[R.base]*r[R.term],pay:c.total,disc:r[R.base]*r[R.term]-c.total,gift:giftOf(it.code),lump:it.lump||0,lp:m[3]||0});
     return true;});
   return out;}
