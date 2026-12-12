@@ -19,7 +19,7 @@ var MB=(function(){
     var setBuy=function(){var b=S.cart.length&&S.lumps.length?'both':S.lumps.length?'lump':'sub';if(S.buy!==b){var c=document.querySelector('#buyType .chip[data-v="'+b+'"]');if(c)c.click();else S.buy=b;}};
     var go=function(){setBuy();render();};
     api.search=function(q){var o=[],seen={},n=nz(q);if(n.length<2&&kz(q).length<2)return o;
-      var subs=smartSearch(q)||[];subs.slice(0,80).forEach(function(m){seen[m[0]]=o.length;o.push({code:m[0],cat:catOf(m),sub:subOf(m),mon:minPrice(m),canSub:1,canLump:1,lp:0,name:(typeof ssName==='function'&&ssName(m[0]))||'',dx:dxOf(m[0])});});
+      var subs=smartSearch(q)||[];subs.slice(0,80).forEach(function(m){seen[m[0]]=o.length;o.push({code:m[0],cat:catOf(m),sub:subOf(m),img:ssImg(m[0]),mon:minPrice(m),canSub:1,canLump:1,lp:0,name:(typeof ssName==='function'&&ssName(m[0]))||'',dx:dxOf(m[0])});});
       lSearch(q).forEach(function(x){var i=seen[x.m];if(i!=null){o[i].lp=x.p||0;return;}seen[x.m]=o.length;o.push({code:x.m,cat:x.g,sub:x.s,mon:0,canSub:0,canLump:1,lp:x.p||0,lite:!!x.lite});});
       return o;};
     /* 통합 구독 견적 '전체 품목 보기' 창: 구독 모델 전체 (닷컴 판매순) · 사진은 이 기기에 기억된 것 먼저, 없으면 pic()으로 삼성닷컴에서 */
@@ -30,6 +30,8 @@ var MB=(function(){
           if(typeof infoLp==='function'){var lp=infoLp(c);if(lp)o.lp=lp;}
           if(o.sold&&typeof ssAlt==='function')o.alt=ssAlt(c).map(function(r){return {code:r[0][0],mon:r[1],sub:subOf(r[0]),cat:catOf(r[0])};});}}catch(e){}return o;};
     api.dx=function(c){return dxOf(c,1);};
+    var ssImg=function(c){var f=INFO[c];return f&&f.st==='ok'&&f.img||(IC.m[c]&&IC.m[c].img)||'';};
+    api.img=function(c){return ssImg(c);};
     api.list=function(){var R={};try{R=ssRankMap();}catch(e){}var o=MODELS.map(function(m,i){var c=m[0],f=INFO[c],r=R[c];return {code:c,cat:catOf(m),sub:subOf(m),name:(typeof ssName==='function'&&ssName(c))||(f&&f.name)||'',img:f&&f.st==='ok'&&f.img||(IC.m[c]&&IC.m[c].img)||'',mon:minPrice(m),rk:r?r[0]:9999,i:i,dx:dxOf(c)};});
       o.sort(function(a,b){return a.rk-b.rk||a.i-b.i;});return o;};
     api.instFee=function(){return typeof instFeeHtml==='function'?instFeeHtml():'';};
@@ -65,7 +67,7 @@ var MB=(function(){
       finally{S.cart=c0;S.lumps=l0;S.buy=b0;}};
     api.snap=function(){render();var items=calcItems(),F=S._feel||{},sub=null,lump=null,W=api.whatIf();
       if(items.length){var PK=pkgCalc(items);
-        sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],w=W&&W.per[c.mxid];return {id:c.mxid,code:it.code,cat:it.cat,name:it.sub,label:it.y+'년 · '+it.type,k:it.y+'|'+D.types.indexOf(it.type),mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.pre,
+        sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],w=W&&W.per[c.mxid];return {id:c.mxid,code:it.code,cat:it.cat,name:it.sub,img:ssImg(it.code),label:it.y+'년 · '+it.type,k:it.y+'|'+D.types.indexOf(it.type),mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.pre,
             pres:preOpts(it.cat).map(function(v){return [v,v?v+'% (할인 '+PRE_RATE[v]*100+'%)':'안 함'];}),tags:it.parts.map(function(p){return p[0]+' '+pct(p[1]);}),lp:w?w.p:0,lpSrc:c.mxLp?'직접 입력':w?w.src:'',dx:dxOf(it.code,1)};}),
           mon:F.mon,mon2:F.mon2,first:F.mon2,net:F.net,pre:F.pre,feelM:F.M,feelT:F.T,feelN:F.N,card:F.card,pts:F.pts,
           perks:[PK.on&&PK.pts?[PKG.name+' ('+PK.n+'품목)',PK.pts,'P']:null,F.pts?['포인트 · 구독료지원 합',F.pts,'P']:null].filter(Boolean)};}
@@ -93,6 +95,7 @@ var MB=(function(){
       A.searchX(q).forEach(function(c){var f=A.inf(c)||[],i=seen[c];if(i!=null)return;seen[c]=o.length;o.push({code:c,cat:A.catAny(c),sub:f[1]||'',img:f[0]?'https://static.lge.co.kr'+f[0]:'',mon:0,canSub:0,canLump:1,lp:0,dot:A.dotP(c),nx:1});});
       return o;};
     api.list=function(){return D.m.map(function(m){var f=infoOf(m[0]);return {code:m[0],cat:D.cats[m[1]],sub:'',name:f?f.name:'',img:f?f.img:'',mon:minMon(m)};});};
+    api.img=function(c){var f=infoOf(c);return f&&f.img||'';};
     api.canSub=function(code){return !!BY[code];};
     api.opts=function(code){var m=BY[code];if(!m)return [];var rows=candRows(m),mx=Math.max.apply(null,rows.map(function(r){return r[R.term];}));
       return rows.map(function(r){return {k:[r[R.term],r[R.ct],r[R.cs],r[R.cy]].join('|'),y:r[R.term]%12?r[R.term]+'개월':(r[R.term]/12)+'년',care:typeName(r),label:label(r),mon:monOf(code,r),best:r[R.term]===mx};}).sort(function(a,b){return (b.best-a.best)||(a.mon-b.mon);});};
@@ -157,6 +160,7 @@ var MB=(function(){
       (MU.lump||[]).forEach(function(x){if(seen['L:'+x[1]])return;if((n&&nz(x[1]).indexOf(n)>=0)||(kw&&(kz(x[0]).indexOf(kw)>=0||kz(x[1]).indexOf(kw)>=0))){seen['L:'+x[1]]=1;o.push({code:x[1],cat:x[0],sub:'다품목 캐시백 일시불 품목',mon:0,canSub:0,canLump:1,lp:0,ckLump:x[2]});}});
       return o;};
     api.list=function(){return D.m.map(function(m){var f=infoOf(m[0]);return {code:m[0],cat:D.cats[m[1]],sub:'',name:f?f.name:'',img:f?f.img:'',mon:minMon(m)};});};
+    api.img=function(c){var f=infoOf(c);return f&&f.img||'';};
     api.canSub=function(code){return !!BY[code];};
     api.opts=function(code){var m=BY[code];if(!m)return [];var mx=Math.max.apply(null,m[2].map(function(r){return r[R.term];}));
       return m[2].map(function(r){return {k:r[R.term]+'|'+r[R.care],y:termTxt(r[R.term]),care:D.cares[r[R.care]],label:lab(r),mon:r[R.fee],best:r[R.term]===mx};}).sort(function(a,b){return (b.best-a.best)||(a.mon-b.mon);});};
@@ -211,6 +215,7 @@ var MB=(function(){
     var cwLab=function(r){return r.t+'년 · '+r.care;};
     api.search=function(q){var o=[];if(norm(q).length<2)return o;search(q).slice(0,80).forEach(function(m){o.push({code:m.id,cat:m.cat,sub:m.name,img:img(m),mon:minMon(m),canSub:1,canLump:0,lp:0});});return o;};
     api.list=function(){return MODELS.map(function(m){return {code:m.id,cat:m.cat,sub:'',name:m.name,img:img(m),mon:minMon(m)};});};
+    api.img=function(c){var m=mById(c);return m?img(m):'';};
     api.canSub=function(code){return !!mById(code);};
     api.opts=function(code){var m=mById(code);if(!m)return [];var mx=Math.max.apply(null,m.rows.map(function(r){return r.t;}));
       return m.rows.map(function(r,ri){return {k:rowK(m,ri),y:r.t+'년',care:r.care,label:cwLab(r),mon:r.p,best:r.t===mx};}).sort(function(a,b){return (b.best-a.best)||(a.mon-b.mon);});};
