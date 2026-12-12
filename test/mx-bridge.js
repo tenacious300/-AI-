@@ -17,7 +17,9 @@ var MB=(function(){
   if(MBR==='ss'){
     S.cart=[];S.lumps=[];S.lov={};
     var setBuy=function(){var b=S.cart.length&&S.lumps.length?'both':S.lumps.length?'lump':'sub';if(S.buy!==b){var c=document.querySelector('#buyType .chip[data-v="'+b+'"]');if(c)c.click();else S.buy=b;}};
-    var go=function(){setBuy();render();};
+    /* 통합 견적 (동욱 12/12): '신규 결합'이어도 이 브랜드 품목이 1개면 단품(신규 단건) 금액 · 2개 이상 되면 다시 결합 */
+    var one=function(){if(S.cust==='combo'&&S.cart.length<2){S._one=1;S.cust='single';}else if(S._one&&S.cart.length>=2){S.cust='combo';S._one=0;}else if(S._one&&S.cust!=='single')S._one=0;};
+    var go=function(){one();setBuy();render();};
     api.search=function(q){var o=[],seen={},n=nz(q);if(n.length<2&&kz(q).length<2)return o;
       var subs=smartSearch(q)||[];subs.slice(0,80).forEach(function(m){seen[m[0]]=o.length;o.push({code:m[0],cat:catOf(m),sub:subOf(m),img:ssImg(m[0]),mon:minPrice(m),canSub:1,canLump:1,lp:0,name:(typeof ssName==='function'&&ssName(m[0]))||'',dx:dxOf(m[0])});});
       lSearch(q).forEach(function(x){var i=seen[x.m];if(i!=null){o[i].lp=x.p||0;return;}seen[x.m]=o.length;o.push({code:x.m,cat:x.g,sub:x.s,mon:0,canSub:0,canLump:1,lp:x.p||0,lite:!!x.lite});});
@@ -52,7 +54,7 @@ var MB=(function(){
     api.clear=function(){S.cart=[];S.lumps=[];S.lov={};go();};
     var cardTiers=function(){var o={};CARDS.forEach(function(c){o[c.id]=c.tiers.map(function(t){return [t[0],t[1]+(S.promo?t[2]||0:0)];});});return o;};
     api.cond=function(){return {
-      cust:{v:S.cust,o:[['single','신규 (단건)'],['combo','신규 결합'],['exist','기존 구독']]},
+      cust:{one:S._one?1:0,v:S._one?'combo':S.cust,o:[['single','신규 (단건)'],['combo','신규 결합'],['exist','기존 구독']]},
       pay:{v:S.lpay,o:LPAY.slice()},
       card:{v:S.multi?'none':S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
       usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi};};
@@ -63,8 +65,8 @@ var MB=(function(){
     api.icur=function(id){var i=at(S.cart,id);if(i<0)return null;var v=S.multi?(S.cart[i].pc||'none'):(S.card||'none');return {v:v,u:v==='none'?0:(S.multi?(S.mu[v]||100):S.usage),multi:!!S.multi,n:S.multi?S.mc.length:(v==='none'?0:1),per:1};};
     api.icard=function(id,v){var i=at(S.cart,id);if(i<0)return;itemCard(i,v);go();};
     api.iuse=function(id,cid,u){if(S.multi)S.mu[cid]=+u;else S.usage=+u;go();};
-    api.set=function(k,v){if(k==='cust'){S.cust=v;setOn($('#custType'),v);}else if(k==='pay'){S.lpay=v;S.lov={};}else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
-    api.dump=function(){return {cart:S.cart,lumps:S.lumps,cust:S.cust,lpay:S.lpay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu};};
+    api.set=function(k,v){if(k==='cust'){S.cust=v;S._one=0;setOn($('#custType'),v);}else if(k==='pay'){S.lpay=v;S.lov={};}else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
+    api.dump=function(){return {cart:S.cart,lumps:S.lumps,cust:S._one?'combo':S.cust,lpay:S.lpay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu};};
     api.load=function(d){if(!d)return;['cart','lumps'].forEach(function(k){if(Array.isArray(d[k]))S[k]=d[k];});['cust','lpay','card','usage','mc','mu'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});S.multi=!!d.multi;fix(S.cart);fix(S.lumps);setOn($('#custType'),S.cust);go();};
     /* 모두 일시불로 샀다면: 구독 모델도 일시불 목록에 잠깐 넣고 일시불 계산 그대로 → 되돌림 */
     api.whatIf=function(){if(!S.cart.length)return null;var c0=S.cart,l0=S.lumps,b0=S.buy;
@@ -72,7 +74,7 @@ var MB=(function(){
         LC.items.forEach(function(x,k){var e=S.lumps[k];if(e&&e.mxid)per[e.mxid]={p:x.lump||0,src:x.src};});
         return {pay:LC.tot,ben:LC.ben,net:LC.net,miss:LC.items.filter(function(x){return !x.lump;}).length,per:per};}
       finally{S.cart=c0;S.lumps=l0;S.buy=b0;}};
-    api.snap=function(){render();var items=calcItems(),F=S._feel||{},sub=null,lump=null,W=api.whatIf();
+    api.snap=function(){one();render();var items=calcItems(),F=S._feel||{},sub=null,lump=null,W=api.whatIf();
       if(items.length){var PK=pkgCalc(items);
         sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],w=W&&W.per[c.mxid];return {id:c.mxid,code:it.code,cat:it.cat,name:it.sub,img:ssImg(it.code),label:it.y+'년 · '+it.type,k:it.y+'|'+D.types.indexOf(it.type),mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.pre,
             pres:preOpts(it.cat).map(function(v){return [v,v?v+'% (할인 '+PRE_RATE[v]*100+'%)':'안 함'];}),tags:it.parts.map(function(p){return p[0]+' '+pct(p[1]);}),lp:w?w.p:0,lpSrc:c.mxLp?'직접 입력':w?w.src:'',dx:dxOf(it.code,1)};}),
@@ -93,7 +95,9 @@ var MB=(function(){
     window.LGX.lsPut=lsPut;
     S.cart=[];L.lumps=[];L.add=0;
     var setBuy=function(){L.buy=L.lumps.length?(S.cart.length?'both':'lump'):'sub';};
-    var go=function(){setBuy();A.save();render();};
+    /* 통합 견적 (동욱 12/12): '신규 결합'이어도 이 브랜드 품목이 1개면 단품(신규 단건) 금액 · 2개 이상 되면 다시 결합 */
+    var one=function(){if(S.cust==='combo'&&S.cart.length<2){S._one=1;S.cust='single';}else if(S._one&&S.cart.length>=2){S.cust='combo';S._one=0;}else if(S._one&&S.cust!=='single')S._one=0;};
+    var go=function(){one();setBuy();A.save();render();};
     var label=function(r){return (r[R.term]%12?r[R.term]+'개월':(r[R.term]/12)+'년')+' · '+typeName(r);};
     api.search=function(q){var o=[],seen={},n=nz(q).replace(/[^A-Z0-9]/g,''),kw=kz(q);if(n.length<2&&kw.length<2)return o;
       D.m.forEach(function(m){if(o.length>=80)return;var c=D.cats[m[1]];if((n&&m[0].replace(/[^A-Z0-9]/g,'').indexOf(n)>=0)||(kw&&c.replace(/\s/g,'').indexOf(kw)>=0)){var f=infoOf(m[0]),r=A.row(m[0]);seen[m[0]]=o.length;o.push({code:m[0],cat:c,sub:f?f.name:'',img:f?f.img:'',mon:minMon(m),canSub:1,canLump:1,lp:r?r.p||0:0});}});
@@ -120,7 +124,7 @@ var MB=(function(){
     api.clear=function(){S.cart=[];L.lumps=[];L.add=0;go();};
     var cardTiers=function(){var o={};CARDS.forEach(function(c){o[c.id]=c.tiers.map(function(t){return [t[0],t[1]+(S.promo?t[2]||0:0)];});});return o;};
     api.cond=function(){return {
-      cust:{v:S.cust,o:[['single','신규 (단건)'],['combo','신규 결합'],['exist','기존 구독'],['sb','소상공인']]},
+      cust:{one:S._one?1:0,v:S._one?'combo':S.cust,o:[['single','신규 (단건)'],['combo','신규 결합'],['exist','기존 구독'],['sb','소상공인']]},
       pay:{v:L.pay,o:A.pays.slice()},
       card:{v:S.multi?'none':S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
       usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi,wed:wedCond()};};
@@ -139,8 +143,8 @@ var MB=(function(){
     api.icur=function(id){var i=at(S.cart,id);if(i<0)return null;var MU=multiOn(),v=MU?(S.cart[i].pc||'none'):(S.card||'none');return {v:v,u:v==='none'?0:(MU?(S.mu[v]||70):S.usage),multi:MU,n:MU?S.mc.length:(v==='none'?0:1),per:multiOk()?1:0};};
     api.icard=function(id,v){var i=at(S.cart,id);if(i<0)return;itemCard(i,v);go();};
     api.iuse=function(id,cid,u){if(multiOn())S.mu[cid]=+u;else S.usage=+u;go();};
-    api.set=function(k,v){if(k==='wed'){api.wedSet(v);return;}if(k==='cust')S.cust=v;else if(k==='pay')L.pay=v;else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
-    api.dump=function(){return {cart:S.cart,lumps:L.lumps,cust:S.cust,sbN:S.sbN,pay:L.pay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu,add:L.add};};
+    api.set=function(k,v){if(k==='wed'){api.wedSet(v);return;}if(k==='cust'){S.cust=v;S._one=0;}else if(k==='pay')L.pay=v;else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
+    api.dump=function(){return {cart:S.cart,lumps:L.lumps,cust:S._one?'combo':S.cust,sbN:S.sbN,pay:L.pay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu,add:L.add};};
     api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart;if(Array.isArray(d.lumps))L.lumps=d.lumps;['cust','sbN','card','usage','mc','mu'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});S.multi=!!d.multi;if(d.pay)L.pay=d.pay;L.add=+d.add||0;fix(S.cart);fix(L.lumps);go();};
     api.whatIf=function(){if(!S.cart.length)return null;var c0=S.cart,l0=L.lumps,b0=L.buy;
       try{L.lumps=l0.concat(c0.map(function(c){return mkLump(c.code,c.mxLp||0,c.mxid);}));L.buy='lump';S.cart=[];var C=A.calc(),per={};
@@ -148,7 +152,7 @@ var MB=(function(){
         return {pay:C.pay,ben:C.ben,net:C.fin,miss:C.I.filter(function(x){return !x.p;}).length,per:per};}
       finally{S.cart=c0;L.lumps=l0;L.buy=b0;}};
     var CN={'삼성':'삼성제휴카드','롯데':'롯데제휴카드','NH':'NH농협카드'},KO={samsung:'삼성',lotte:'롯데',nh:'NH'};
-    api.snap=function(){setBuy();render();var items=calcItems(),sub=null,lump=null,W=api.whatIf();
+    api.snap=function(){one();setBuy();render();var items=calcItems(),sub=null,lump=null,W=api.whatIf();
       if(items.length){var t=totals(items);
         sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],w=W&&W.per[c.mxid],f=infoOf(it.code)||{};return {id:c.mxid,code:it.code,cat:it.cat,name:f.name||'',img:f.img||'',label:(it.N%12?it.N+'개월':it.y+'년')+' · '+it.type,k:[c.term,c.ct,c.cs,c.cy].join('|'),
             mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.preK,fx:it.fxr&&it.fxr[0]?it.fxr:null,pres:it.po.map(function(o){return [o[0],o[0]==='0'?'안 함':o[1]+(o[2]?' ('+won(o[2])+')':'')];}),tags:it.parts.map(function(p){return p[0];}),lp:w?w.p:0,lpSrc:w?w.src:''};}),
