@@ -57,6 +57,9 @@ var MB=(function(){
       card:{v:S.multi?'none':S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
       usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi};};
     /* 통합 견적: 품목 카드 안에서 제휴카드 고르기 — 삼성 계산기의 '담은 모델에서 카드 고르기'(itemCard) 그대로. 카드가 다르면 '카드 여러 장 나눠 결제' */
+    /* 통합 견적 '카드 정책' 창: 삼성 계산기 카드 표 (data/ss-cards.js) + 카드 이미지 · 신청 QR 그대로 */
+    api.cards=function(){return CARDS.map(function(c){var X=SSCARD_X[c.id]||{};return {id:c.id,name:c.name,full:X.full||'',tiers:c.tiers,promoM:c.promoM||0,baseM:c.baseM||0,note:c.note||'',fee:c.fee||'',ars:c.ars||'',
+      img:X.img?SSCARD_IMG+X.img+'.png':'',qr:SS_QR[c.id]?SSCARD_IMG+'qr-'+c.id+'.png':''};});};
     api.icur=function(id){var i=at(S.cart,id);if(i<0)return null;var v=S.multi?(S.cart[i].pc||'none'):(S.card||'none');return {v:v,u:v==='none'?0:(S.multi?(S.mu[v]||100):S.usage),multi:!!S.multi,n:S.multi?S.mc.length:(v==='none'?0:1),per:1};};
     api.icard=function(id,v){var i=at(S.cart,id);if(i<0)return;itemCard(i,v);go();};
     api.iuse=function(id,cid,u){if(S.multi)S.mu[cid]=+u;else S.usage=+u;go();};
@@ -122,6 +125,8 @@ var MB=(function(){
       card:{v:S.multi?'none':S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
       usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi};};
     /* 통합 견적: 품목 카드 안에서 제휴카드 고르기 — LG 계산기 itemCard 그대로 (카드 여러 장은 결합 고객만 · multiOk) */
+    api.cards=function(){return CARDS.map(function(c){var X=CARD_X[c.id]||{};return {id:c.id,name:c.name,full:X.full||'',tiers:c.tiers,promoM:c.promoM||0,baseM:c.baseM||0,note:c.note||'',fee:X.fee||'',ars:X.ars||'',
+      img:X.img?LGCARD_IMG+X.img+'.png':'',qr:LG_QR[c.id]?LGCARD_IMG+'qr-'+c.id+'.png':''};});};
     api.icur=function(id){var i=at(S.cart,id);if(i<0)return null;var MU=multiOn(),v=MU?(S.cart[i].pc||'none'):(S.card||'none');return {v:v,u:v==='none'?0:(MU?(S.mu[v]||70):S.usage),multi:MU,n:MU?S.mc.length:(v==='none'?0:1),per:multiOk()?1:0};};
     api.icard=function(id,v){var i=at(S.cart,id);if(i<0)return;itemCard(i,v);go();};
     api.iuse=function(id,cid,u){if(multiOn())S.mu[cid]=+u;else S.usage=+u;go();};
@@ -139,7 +144,8 @@ var MB=(function(){
         sub={n:items.length,items:items.map(function(it,i){var c=S.cart[i],w=W&&W.per[c.mxid],f=infoOf(it.code)||{};return {id:c.mxid,code:it.code,cat:it.cat,name:f.name||'',img:f.img||'',label:(it.N%12?it.N+'개월':it.y+'년')+' · '+it.type,k:[c.term,c.ct,c.cs,c.cy].join('|'),
             mon:it.mon,mon2:it.mon2,P:it.P,N:it.N,pre:it.preK,fx:it.fxr&&it.fxr[0]?it.fxr:null,pres:it.po.map(function(o){return [o[0],o[0]==='0'?'안 함':o[1]+(o[2]?' ('+won(o[2])+')':'')];}),tags:it.parts.map(function(p){return p[0];}),lp:w?w.p:0,lpSrc:w?w.src:''};}),
           mon:t.sumMon,mon2:t.sumMon2,first:t.first,net:t.net,pre:t.sumP,feelM:t.feelM,feelT:t.feelT,feelN:t.feelN,card:t.card?t.card.name:'',pts:0,
-          perks:[t.pkCb?['구독 패키지 캐시백',t.pkCb,'원']:null,t.gifts?['사은품',t.gifts,'원']:null].filter(Boolean)};}
+          pcb:{live:!!(S.promo&&preCbLive()),cards:CARDS.filter(function(c){return c.preCb;}).map(function(c){return c.id;}),sum:t.sumP,amt:t.extra||0,tiers:PRE_CB},
+          perks:[t.pkCb?['구독 패키지 캐시백',t.pkCb,'원']:null,t.extra?['선납 캐시백 (제휴카드)',t.extra,'원']:null,t.gifts?['사은품',t.gifts,'원']:null].filter(Boolean)};}
       if(L.buy!=='sub'&&L.lumps.length){var C=A.calc();
         var lines=[['제품 캐시백'+(C.noCB?' (PAYCO 적용 불가)':''),C.cb],['김치냉장고 스마트체인지',C.sc],[(CN[KO[L.pay]]||'')+' 모델별 추가 캐시백',C.card],[(KO[L.pay]||'')+'제휴 금액대별'+(C.cardTxt?' ('+C.cardTxt+')':''),C.cardTier],['삼성제휴 라이트 할부',C.lite6],['삼성카드 신규 발급',C.newCB],['PAYCO 즉시 할인',C.payco]]
           .concat(C.pols.map(function(x){return [x.P.name+(x.txt?' · '+x.txt:''),x.amt];}),[['추가 캐시백 (직접 입력)',C.add]]).filter(function(x){return x[1];});
@@ -192,6 +198,8 @@ var MB=(function(){
       card:{v:S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
       usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})}};};
     api.set=function(k,v){if(k==='cust')S.cust=v;else if(k==='card')S.card=v;else if(k==='usage')S.usage=+v;go();};
+    api.cards=function(){return CARDS.map(function(c){return {id:c.id,name:c.name,full:'',tiers:c.tiers,promoM:c.promoM||0,baseM:c.baseM||0,note:c.note||'',fee:c.fee||'',ars:c.ars||'',
+      img:c.img?CARD_IMG+c.img+'.png':'',qr:CK_QR[c.id]?CARD_IMG+'qr-'+c.id+'.png':''};});};
     api.dump=function(){syncL();return {cart:S.cart,lumps:S.lumps,mxl:MXL,mxe:MXE,cust:S.cust,card:S.card,usage:S.usage,dbl:S.dbl};};
     api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart;if(Array.isArray(d.lumps))S.lumps=d.lumps;MXL=Array.isArray(d.mxl)?d.mxl:[];MXE=Array.isArray(d.mxe)?d.mxe:[];syncL();['cust','card','usage','dbl'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});fix(S.cart);go();};
     api.snap=function(){go();var items=calcItems(),t=totals(items),MC=t.MC,sub=null,lump=null,all=null;
@@ -240,6 +248,7 @@ var MB=(function(){
       return {cust:{v:S.sim,o:[['auto','동시구매 10% 할인'],['off','다품목 상품권']]},pay:null,
         card:{v:S.card,o:[['none','카드 없음']].concat(CARDS.filter(function(c){return U.indexOf(c.id)>=0;}).map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
         usage:{v:S.usage,o:[30,70,150].map(function(u){return [u,u+'만원 이상'];})},promo:!!S.promo};};
+    api.cards=function(){return CARDS.map(function(c){return {id:c.id,name:c.name,full:'',tiers:c.tiers,promoM:c.promoM||0,baseM:0,note:c.extra||'',fee:c.fee||'',ars:c.ars||'',img:'',qr:c.qr?QR_IMG+'qr-'+c.id+'.png':'',link:c.qr||''};});};
     api.set=function(k,v){if(k==='cust')S.sim=v;else if(k==='card'){S.card=v;var c=cardById(v);if(c&&!c.tiers.some(function(t){return t[0]===S.usage;}))S.usage=c.tiers[0][0];}else if(k==='usage')S.usage=+v;else if(k==='promo')S.promo=!!v&&v!=='0';go();};
     api.dump=function(){return {cart:S.cart,sim:S.sim,card:S.card,usage:S.usage,promo:S.promo};};
     api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart.filter(function(c){var m=mById(c.id);return m&&m.rows[c.ri];});['sim','card','usage','promo'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});fix(S.cart);go();};
