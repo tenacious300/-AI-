@@ -10,7 +10,7 @@
   var qs=new URLSearchParams(location.search).get('ui');
   try{if(qs==='one')localStorage.setItem('oneUi','1');else if(qs==='0'||qs==='new'||qs==='t')localStorage.setItem('oneUi','0');}catch(e){}
   var on=false;try{on=localStorage.getItem('oneUi')==='1';}catch(e){}
-  if(!on||/[?&]embed=1(&|$)/.test(location.search)||/[?&]ui=t(&|$)/.test(location.search))return;
+  if(!on||/[?&]embed=1(&|$)/.test(location.search)||/[?&]ui=(t|pro)(&|$)/.test(location.search))return;
   var $=function(s,r){return (r||document).querySelector(s);};
   var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
   var T=function(e){return e?e.textContent.replace(/\s+/g,' ').trim():'';};

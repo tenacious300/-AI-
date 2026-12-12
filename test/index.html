@@ -4176,6 +4176,8 @@ window.SSX={S:S,MODELS:MODELS,byCode:byCode,catOf:catOf,subOf:subOf,uniqYears:un
 
 (function(){var ios=/iPhone|iPad/i.test(navigator.userAgent)&&!window.navigator.standalone;if(ios&&!CUST&&!lsGet('instX'))setTimeout(function(){var b=$('#instBar');b.querySelector('span').innerHTML='📲 공유 버튼 → <b>홈 화면에 추가</b>로 앱처럼 쓸 수 있어요';$('#instGo').style.display='none';b.classList.add('on');},4000);})();
 
+/* 🧪 '새 틀' 시안 (test 전용 · 주소에 ?ui=pro): 왼쪽 메뉴 · 품목군 탭 · 담은 목록 + 사진 카드 — 계산 코드는 그대로, pro.js를 이 계산기 안에서 실행 */
+if(window.TEST_MODE&&/[?&]ui=pro(&|$)/.test(location.search))fetch('pro.js?t='+Date.now(),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){eval(t);}).catch(function(e){try{console.error('pro.js',e);}catch(x){}});
 /* 🧪 트렌드 UX 시안 (test 전용 · 주소에 ?ui=t): 계산 코드는 그대로 두고 화면만 새로 — trend.js를 이 계산기 안에서 실행 (admin.js와 같은 방식) */
 if(window.TEST_MODE&&/[?&]ui=t(&|$)/.test(location.search))fetch('trend.js?t='+Date.now(),{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(t){eval(t);}).catch(function(e){try{console.error('trend.js',e);}catch(x){}});
 
