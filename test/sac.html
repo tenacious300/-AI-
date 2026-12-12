@@ -796,9 +796,9 @@ function sacCap(box){var el=box&&box.querySelector('.qsum');if(!el||typeof capLi
 function qPhoto(q){var b=q.c.brand,n=b==='ss'?(remInf(q.o)?'ss-inf-p1':'ss-gen-r1'):b==='lg'?'lg-r1':'cr-1',C=CASES[b]||{};
   return {u:(window.TEST_MODE?'../':'')+'sacimg/'+n+'.jpg',pc:/-p\d$/.test(n),src:(b==='ss'?'삼성전자':b==='lg'?'LG전자':'캐리어에어컨')+' 공식 사이트 샘플사진 (실제 시공 사진 아님)',t:b==='ss'?(remInf(q.o)?'무풍 인피니트':'무풍 시스템에어컨'):b==='lg'?'휘센 시스템에어컨':'다배관 MULTI S'};}
 function cvOpen(q){var d=$('#csv');if(!d){d=document.createElement('div');d.id='csv';d.setAttribute('role','dialog');document.body.appendChild(d);
-    d.addEventListener('click',function(e){if(e.target.closest('[data-cvx]'))cvClose();});}
+    d.addEventListener('click',function(e){if(e.target.closest('[data-cvx]'))cvClose();else if(e.target.closest('[data-cvcap]'))cvCap();});}
   var P=qPhoto(q),s=q.src,ben=q.pay-(q.feel!=null?q.feel:q.fin);
-  var h='<div class="cv-w"><div class="cv-top"><b>ELECTROLAND · 시스템에어컨 상담</b><button data-cvx="1">✕ 닫기</button></div>';
+  var h='<div class="cv-w"><div class="cv-top"><b>ELECTROLAND · 시스템에어컨 상담</b><button data-cvcap="1">📸 캡처</button><button data-cvx="1">✕ 닫기</button></div>';
   h+='<div class="cv-ph"><img src="'+P.u+'"'+(P.pc?' class="pc"':'')+' alt=""><small>'+esc(P.src)+'</small></div><div>';
   h+='<div class="cv-br">'+esc(BR[q.c.brand])+' · '+esc(P.t)+'</div><h2>'+esc(q.o.set?setTitle(s)+' · '+setCombo(s):'맞춤 조합 '+s.rooms+'실')+'</h2><div class="cv-sub">'+esc(chName(q.c))+(S.ipj&&q.sp?' · 🏢 입주박람회 특가':'')+'</div>';
   h+='<div class="cv-row was"><span>판매가</span><b>'+won(q.pay)+'</b></div>';
@@ -809,6 +809,11 @@ function cvOpen(q){var d=$('#csv');if(!d){d=document.createElement('div');d.id='
   if(ben>0)h+='<div class="cv-badge">🎁 총 '+won(ben)+' 혜택</div>';
   h+='</div><div class="cv-nt">※ 참고용 예상 금액이에요. '+(q.mu?'체감가는 '+esc(q.mu.card)+'카드를 월 '+man(q.mu.use)+' 이상 '+q.mu.n+'개월 쓰실 때 받는 할인을 뺀 금액이에요 (결제 금액 아님). ':'')+'현장 · 요청에 따라 추가 설치비가 생길 수 있고, 캐시백 · 할인은 결제 조건 · 행사 기간에 따라 달라질 수 있어요.</div></div>';
   d.innerHTML=h;d.classList.add('on');PV.cvo=document.body.style.overflow;document.body.style.overflow='hidden';try{history.pushState({cv:1},'');}catch(e){}}
+function cvCap(){var el=$('#csv .cv-w');if(!el||typeof capLib!=='function'){toast('캡처를 못 했어요');return;}fuLog('sac_cvcap');toast('상담 화면 이미지 만드는 중…');
+  capLib().then(function(){return html2canvas(el,{scale:Math.min(3,Math.max(2,1200/el.offsetWidth)),backgroundColor:'#0d1626',useCORS:true,logging:false,imageTimeout:4000,
+    ignoreElements:function(n){return n.hasAttribute&&(n.hasAttribute('data-cvx')||n.hasAttribute('data-cvcap'));},
+    onclone:function(doc){var w=doc.querySelector('#csv .cv-w');if(w){w.style.minHeight='0';w.style.background='linear-gradient(160deg,#0a0f1a,#111c2e 60%,#0d2a2a)';}}});})
+  .then(function(cv){capSave(cv);},function(){toast('캡처를 못 했어요');});}
 function cvClose(fromPop){var d=$('#csv');if(!d||!d.classList.contains('on'))return;d.classList.remove('on');document.body.style.overflow=PV.cvo||'';if(!fromPop){try{if(history.state&&history.state.cv)history.back();}catch(e){}}}
 window.addEventListener('popstate',function(){cvClose(true);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#csv')&&$('#csv').classList.contains('on')&&!($('#pvw')&&$('#pvw').classList.contains('on')))cvClose();});
