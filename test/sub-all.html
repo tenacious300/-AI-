@@ -66,7 +66,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .lh{display:flex;align-items:center;justify-content:space-between;padding:0 4px;margin:20px 0 12px}.lh h3{margin:0;font-size:15.5px;font-weight:800;color:var(--s700);display:flex;align-items:center;gap:8px}
 .lh .c{font-size:14px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--s200);color:var(--s700)}.lh button{font-size:14.5px;font-weight:600;color:var(--s400)}.lh button:hover{color:#e11d48}
 /* 담은 품목: 한 줄에 2개 (동욱 12/12) */
-.items{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.items>.it{min-width:0}
 .it{padding:16px;display:flex;flex-direction:column;gap:12px;transition:border-color .2s,box-shadow .2s}.it:hover{border-color:var(--s300)}.it.fl{box-shadow:0 0 0 3px #bae6fd}
 .ith{display:flex;align-items:flex-start;gap:10px}
 .ith .th{width:52px;height:52px;border-radius:12px;background:var(--s100);flex:none;overflow:hidden;display:grid;place-items:center;font-size:22px;color:var(--s400)}.ith .th img{width:100%;height:100%;object-fit:contain}.th .ic{display:grid;place-items:center;color:var(--s400)}.ith .th .ic svg{width:28px;height:28px}.ddi .th .ic svg{width:20px;height:20px}
@@ -91,6 +91,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .ops{gap:4px}.ops button{min-width:0;padding:4px 9px;font-size:13.5px;border-radius:7px}.ops button small{display:inline;margin-left:4px;font-size:12px}
 .itf{padding-top:8px;align-items:center}.itf .k{display:none}.itf .v{font-size:19px}.itf .v2{font-size:13px}
 .cfb .og .k{flex-basis:62px}
+.icw{flex:1;min-width:0;display:flex;gap:6px}.icw .osel{flex:1 1 52%;padding-right:26px}.icw .osel.us{flex:1 1 48%}.icn{margin:-2px 0 0 62px;font-size:12.5px;color:#0f766e;font-weight:600}
+@media (max-width:640px){.icw{flex-wrap:wrap}.icw .osel{flex-basis:100%}.icn{margin-left:54px}}
 .osel{flex:1;min-width:0;max-width:100%;height:34px;padding:0 30px 0 10px;border:1px solid var(--s300);border-radius:8px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--s900)}
 @media (max-width:640px){.og .k{flex-basis:46px;font-size:12.5px}}
 .emp{padding:40px;text-align:center;border:1px dashed var(--s300);grid-column:1/-1}.emp b{display:block;font-size:15.5px;color:var(--s600)}.emp small{display:block;font-size:14.5px;color:var(--s400);margin-top:4px}
@@ -206,7 +208,7 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
 @media (max-width:1023px){.pk{padding:0;align-items:flex-end}.pkc{height:94vh;border-radius:20px 20px 0 0}.pkh{flex-wrap:wrap;gap:10px;padding:14px 16px}.pkh .sbx{order:3;max-width:none;flex-basis:100%}
   .pkm{grid-template-columns:1fr;grid-template-rows:auto 1fr}.pkg{display:flex;gap:6px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--s100);padding:10px 16px}.pkg button{width:auto;flex:none;gap:6px;padding:7px 12px;border:1px solid var(--s200)}
   .pkb{padding:10px 16px}.pkl{padding:12px 16px 20px}.pkgr{grid-template-columns:1fr 1fr;gap:10px}.pd .im{height:110px}.pd .im img{max-height:96px}.pkn span+span{display:none}.pkf{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.pkf span{font-size:14.5px}.pkf button{white-space:nowrap;padding:11px 14px}}
-@media (max-width:1180px){.items{grid-template-columns:1fr 1fr}.fl2{grid-template-columns:1fr}}
+@media (max-width:1180px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}.fl2{grid-template-columns:1fr}}
 @media (max-width:1023px){
   .main{grid-template-columns:1fr;padding:14px 14px 110px}.main>.side{display:none}
   .hdi{padding:10px 14px}.lgo p,.lgo h1 em,.hb .t{display:none}.lgo h1{font-size:17.5px}.mode button{padding:6px 9px;font-size:14.5px}
@@ -215,7 +217,7 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
   .mbi button{padding:11px 16px;border-radius:12px;background:#fff;color:var(--s900);font-weight:800;font-size:15px}
 
 }
-@media (max-width:640px){.items{grid-template-columns:1fr}.add{padding:16px}.srow{flex-direction:column}.go{justify-content:center}.cn{width:130px}}
+@media (max-width:640px){.items{grid-template-columns:minmax(0,1fr)}.add{padding:16px}.srow{flex-direction:column}.go{justify-content:center}.cn{width:130px}}
 @media print{
   body{background:#fff}.hd,.main,.mb,.ms,.md,.pvbar,.testbar,#frames,.toast{display:none!important}
   .pv{display:block!important;margin:0;padding:0;max-width:none}.qs{box-shadow:none;border:0;padding:0}.qsl,.qbar,.qi .tg3{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}
@@ -376,6 +378,16 @@ function xChg(d){var c=d&&d.chg;if(!c)return '';var dt=String(c.d).slice(5).repl
 function xRow(b,it){var d=it.dx;if(b!=='ss'||!d)return '';var h=xStk(d)+xRev(d)+xChg(d)+(d.lp?'<span class="xb">닷컴 기준가 '+won(d.lp)+'</span>':'');
   var a=d.sold?'<div class="alt"><b>삼성닷컴 품절</b> · '+(d.alt&&d.alt.length?'비슷한 금액의 재고 있는 모델로 바꿀 수 있어요<div class="al">'+d.alt.map(function(x){return '<button type="button" data-alt="'+esc(x.code)+'">'+esc(x.code)+'<small>월 '+won(x.mon)+'~'+(x.sub&&x.sub!==it.name?' · '+esc(x.sub):'')+'</small></button>';}).join('')+'</div>':'같은 품목 ±20% 안에 재고 있는 모델이 없어요')+'</div>':'';
   return (h?'<div class="dxr">'+h+'</div>':'')+a;}
+/* 품목 카드 안 제휴카드 (동욱 12/12) — 삼성 · LG는 각 계산기의 '모델마다 카드 고르기' 그대로(카드가 다르면 여러 장 나눠 결제, LG는 결합 · 기존 고객만),
+   쿠쿠 · 코웨이 계산기는 카드 한 장만 있어서 고르면 그 브랜드 품목 모두에 같은 카드 */
+function icRow(b,g,m){var S=SN[b],C=S&&S.cond,cd=C&&C.card;if(!cd||!m)return '';var per=!!m.icur,cur=per?m.icur(g.ids[0]):null,v=cur?cur.v:cd.v,u=cur?cur.u:(C.usage?C.usage.v:0);
+  var tiers=((cd.tiers||{})[v])||[],h='<div class="og ic"><div class="k">제휴카드</div><div class="icw"><select class="osel" data-csel="1">'+cd.o.map(function(z){return '<option value="'+esc(z[0])+'"'+(String(z[0])===String(v)?' selected':'')+'>'+esc(z[1])+'</option>';}).join('')+'</select>';
+  if(v!=='none'&&tiers.length){var on=tiers[0][0];tiers.forEach(function(t){if(+u>=t[0])on=t[0];});h+='<select class="osel us" data-usel="'+esc(v)+'">'+tiers.map(function(t){return '<option value="'+t[0]+'"'+(t[0]===on?' selected':'')+'>'+t[0]+'만↑ −'+num(t[1])+'</option>';}).join('')+'</select>';}
+  h+='</div></div>';var n=(S.sub&&S.sub.n)||0,nt='';
+  if(per&&cur&&cur.multi&&cur.n>1)nt='카드 '+cur.n+'장 나눠 결제 · 카드마다 전월 실적 따로';
+  else if(b==='lg'&&cur&&!cur.per&&n>1)nt='LG는 결합 · 기존 고객일 때만 품목마다 다른 카드 · 지금은 LG 품목 모두 같은 카드';
+  else if(!per&&n>1&&v!=='none')nt=BN[b].nm+' 계산기는 카드 한 장 · '+BN[b].nm+' 품목 모두에 적용';
+  return h+(nt?'<div class="icn">'+esc(nt)+'</div>':'');}
 function card(g){var b=g.b,it=g.it,m=F[b]&&F[b].mb,opts=[];try{opts=m?m.opts(it.code):[];}catch(e){}
   var cur=opts.filter(function(o){return o.k===it.k;})[0]||opts[0]||{y:'',care:''},ys=[];opts.forEach(function(o){if(ys.indexOf(o.y)<0)ys.push(o.y);});
   var cares=opts.filter(function(o){return o.y===cur.y;}),gid=b+'|'+g.ids.join(','),n=g.ids.length;
@@ -389,6 +401,7 @@ function card(g){var b=g.b,it=g.it,m=F[b]&&F[b].mb,opts=[];try{opts=m?m.opts(it.
   if(it.pres&&it.pres.length>5)h+='<div class="og"><div class="k">선납</div><select class="osel" data-psel="1">'+it.pres.map(function(p){return '<option value="'+esc(p[0])+'"'+(String(p[0])===String(it.pre)?' selected':'')+'>'+esc(String(p[1]).replace(/\s*\(.*\)$/,''))+'</option>';}).join('')+'</select></div>';
   else if(it.pres&&it.pres.length>1)h+='<div class="og"><div class="k">선납</div><div class="ops">'+it.pres.map(function(p){return '<button type="button" class="'+(String(p[0])===String(it.pre)?'on':'')+'" data-pre="'+esc(p[0])+'">'+esc(String(p[1]).replace(/\s*\(.*\)$/,''))+'</button>';}).join('')+'</div></div>';
   (it.ex||[]).forEach(function(e){h+='<div class="og"><div class="k">'+esc(e.lb)+'</div><div class="ops">'+e.o.map(function(o){return '<button type="button" class="'+(o[0]===e.v?'on':'')+'" data-ex="'+esc(e.k+'|'+o[0])+'">'+esc(o[1])+'</button>';}).join('')+'</div></div>';});
+  h+=icRow(b,g,m);
   h+='<div class="itf"><div><div class="k">월 구독료 '+(n>1?'(1대)':'')+'</div><div class="v tn">'+(it.mon>it.mon2?'<s>'+won(it.mon)+'</s>':'')+won(it.mon2)+'</div>'
     +'<div class="v2">'+esc(it.label)+(it.P?' · 선납금 '+won(it.P):'')+(it.after&&it.after!==it.mon2?' · 이후 월 '+won(it.after):'')+'</div></div>'
     +'<div class="qty"><button type="button" data-q="-1" aria-label="빼기">−</button><b class="tn">'+n+'</b><button type="button" data-q="1" aria-label="더하기">+</button></div></div></article>';
@@ -416,6 +429,8 @@ function itemClick(e){var g=e.target.closest('[data-g]');if(!g)return;var p=g.da
     act(b,function(m){var id=m.addSub(it.code,it.k);if(id&&it.pre!=null&&String(it.pre)!=='0')m.setPre(id,it.pre);if(id&&m.setEx)(it.ex||[]).forEach(function(e){m.setEx(id,e.k,e.v);});});}}
 $('#items').addEventListener('click',itemClick);$('#cfB').addEventListener('click',itemClick);
 function itemChange(e){var t=e.target,g=t.closest('[data-g]');if(!g||!t.matches('select.osel'))return;var p=g.dataset.g.split('|'),b=p[0],ids=p[1].split(',').map(Number),v=t.value;
+  if(t.dataset.csel){act(b,function(m){if(m.icard)ids.forEach(function(id){m.icard(id,v);});else m.set('card',v);});return;}
+  if(t.dataset.usel){var cid=t.dataset.usel;act(b,function(m){if(m.iuse)m.iuse(ids[0],cid,v);else m.set('usage',v);});return;}
   if(t.dataset.ksel)act(b,function(m){ids.forEach(function(id){m.setOpt(id,v);});});else if(t.dataset.psel)act(b,function(m){ids.forEach(function(id){m.setPre(id,v);});});}
 $('#items').addEventListener('change',itemChange);$('#cfB').addEventListener('change',itemChange);
 /* ===== 담기 → 조건 고르기 창 (동욱 12/12): 먼저 1대를 계산기에 넣고, 창에서 기간 · 케어 · 선납 · 수량을 바꾸면 계산기 금액이 바로 보여요. 취소하면 빼요 ===== */
@@ -450,7 +465,7 @@ function sideHTML(){var T=tot(),h='<div class="box sim"><div class="simh"><h3>�
     var cardOff=u.first-u.net;
     h+='<div class="bb"><div class="bbh"><span>'+bd(b)+' <b style="font-size:12.5px;margin-left:4px">'+u.n+'대</b></span><span class="r tn">첫 달 '+won(u.net)+'</span></div>'
       +(c.cust?'<div class="fl2"><label>'+(b==='cw'?'다품목 혜택':b==='ck'?'패키지':'고객 유형')+'</label>'+sel('cust',c.cust.o,c.cust.v)+'</div>':'')
-      +'<div class="fl2"><label>제휴카드</label>'+(c.multi?'<span class="bbn">모델마다 나눠 결제 중 (브랜드 계산기에서 변경)</span>':sel('card',cd.o,cd.v))+'</div>'
+      +'<div class="fl2"><label>제휴카드</label>'+(c.multi?'<span class="bbn">품목마다 다른 카드 · 카드 여러 장 나눠 결제 중 (품목 카드에서 바꿔요)</span>':sel('card',cd.o,cd.v))+'</div>'
       +(cd.v&&cd.v!=='none'&&uo?'<div class="fl2"><label>전월 실적</label>'+sel('usage',uo,uv)+'</div>':'')
       +(cardOff>0?'<div class="bbn">카드 할인 첫 달 −'+won(cardOff)+(u.card?' · '+esc(u.card):'')+'</div>':'')
       +(noteOf(x.note)?'<div class="bbn">'+esc(noteOf(x.note))+'</div>':'')

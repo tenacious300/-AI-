@@ -56,6 +56,10 @@ var MB=(function(){
       pay:{v:S.lpay,o:LPAY.slice()},
       card:{v:S.multi?'none':S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
       usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi};};
+    /* 통합 견적: 품목 카드 안에서 제휴카드 고르기 — 삼성 계산기의 '담은 모델에서 카드 고르기'(itemCard) 그대로. 카드가 다르면 '카드 여러 장 나눠 결제' */
+    api.icur=function(id){var i=at(S.cart,id);if(i<0)return null;var v=S.multi?(S.cart[i].pc||'none'):(S.card||'none');return {v:v,u:v==='none'?0:(S.multi?(S.mu[v]||100):S.usage),multi:!!S.multi,n:S.multi?S.mc.length:(v==='none'?0:1),per:1};};
+    api.icard=function(id,v){var i=at(S.cart,id);if(i<0)return;itemCard(i,v);go();};
+    api.iuse=function(id,cid,u){if(S.multi)S.mu[cid]=+u;else S.usage=+u;go();};
     api.set=function(k,v){if(k==='cust'){S.cust=v;setOn($('#custType'),v);}else if(k==='pay'){S.lpay=v;S.lov={};}else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
     api.dump=function(){return {cart:S.cart,lumps:S.lumps,cust:S.cust,lpay:S.lpay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu};};
     api.load=function(d){if(!d)return;['cart','lumps'].forEach(function(k){if(Array.isArray(d[k]))S[k]=d[k];});['cust','lpay','card','usage','mc','mu'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});S.multi=!!d.multi;fix(S.cart);fix(S.lumps);setOn($('#custType'),S.cust);go();};
@@ -117,6 +121,10 @@ var MB=(function(){
       pay:{v:L.pay,o:A.pays.slice()},
       card:{v:S.multi?'none':S.card,o:[['none','카드 없음']].concat(CARDS.map(function(c){return [c.id,c.name];})),tiers:cardTiers()},
       usage:{v:S.usage,o:USAGES.map(function(u){return [u,u+'만원 이상'];})},multi:!!S.multi};};
+    /* 통합 견적: 품목 카드 안에서 제휴카드 고르기 — LG 계산기 itemCard 그대로 (카드 여러 장은 결합 고객만 · multiOk) */
+    api.icur=function(id){var i=at(S.cart,id);if(i<0)return null;var MU=multiOn(),v=MU?(S.cart[i].pc||'none'):(S.card||'none');return {v:v,u:v==='none'?0:(MU?(S.mu[v]||70):S.usage),multi:MU,n:MU?S.mc.length:(v==='none'?0:1),per:multiOk()?1:0};};
+    api.icard=function(id,v){var i=at(S.cart,id);if(i<0)return;itemCard(i,v);go();};
+    api.iuse=function(id,cid,u){if(multiOn())S.mu[cid]=+u;else S.usage=+u;go();};
     api.set=function(k,v){if(k==='cust')S.cust=v;else if(k==='pay')L.pay=v;else if(k==='card'){S.multi=false;S.card=v;}else if(k==='usage')S.usage=+v;go();};
     api.dump=function(){return {cart:S.cart,lumps:L.lumps,cust:S.cust,sbN:S.sbN,pay:L.pay,card:S.card,usage:S.usage,multi:!!S.multi,mc:S.mc,mu:S.mu,add:L.add};};
     api.load=function(d){if(!d)return;if(Array.isArray(d.cart))S.cart=d.cart;if(Array.isArray(d.lumps))L.lumps=d.lumps;['cust','sbN','card','usage','mc','mu'].forEach(function(k){if(d[k]!=null)S[k]=d[k];});S.multi=!!d.multi;if(d.pay)L.pay=d.pay;L.add=+d.add||0;fix(S.cart);fix(L.lumps);go();};
