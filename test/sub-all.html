@@ -84,6 +84,15 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .itf{border-top:1px solid var(--s100);padding-top:12px;margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .itf .k{font-size:13.5px;font-weight:700;color:var(--s500)}.itf .v{font-size:21px;font-weight:800}.itf .v s{font-size:14px;color:var(--s400);font-weight:600;margin-right:4px}.itf .v2{font-size:13.5px;color:var(--s500)}
 .qty{display:inline-flex;align-items:center;border:1px solid var(--s200);border-radius:12px;background:var(--s50);padding:2px}.qty button{width:28px;height:28px;border-radius:8px;font-weight:800;color:var(--s700)}.qty button:hover{background:#fff}.qty b{width:26px;text-align:center;font-size:14.5px}
+/* 동욱 12/12: 담은 품목 카드 길이 줄이기 — 항목 이름은 왼쪽, 고르는 칸은 같은 줄 · 케어 금액도 한 줄 · 빈칸 줄임 */
+.items{gap:10px}.it{padding:12px 14px;gap:7px}
+.ith{gap:9px}.ith .th{width:44px;height:44px;border-radius:10px}.ith .th .ic svg{width:24px;height:24px}.ith .bg{margin-bottom:3px}.ith .nm{display:inline}.ith .cd{display:inline;margin-right:6px}.dxr{margin-top:5px}
+.og{border:0;padding:0;display:flex;align-items:flex-start;gap:8px}.og .k{flex:0 0 54px;margin:0;padding-top:6px;font-size:13px;white-space:nowrap}
+.ops{gap:4px}.ops button{min-width:0;padding:4px 9px;font-size:13.5px;border-radius:7px}.ops button small{display:inline;margin-left:4px;font-size:12px}
+.itf{padding-top:8px;align-items:center}.itf .k{display:none}.itf .v{font-size:19px}.itf .v2{font-size:13px}
+.cfb .og .k{flex-basis:62px}
+.osel{flex:1;min-width:0;max-width:100%;height:34px;padding:0 30px 0 10px;border:1px solid var(--s300);border-radius:8px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--s900)}
+@media (max-width:640px){.og .k{flex-basis:46px;font-size:12.5px}}
 .emp{padding:40px;text-align:center;border:1px dashed var(--s300);grid-column:1/-1}.emp b{display:block;font-size:15.5px;color:var(--s600)}.emp small{display:block;font-size:14.5px;color:var(--s400);margin-top:4px}
 /* 오른쪽 혜택 계산 */
 .side{position:sticky;top:82px;display:grid;gap:16px;max-height:calc(100vh - 98px);overflow-y:auto;padding-bottom:2px;scrollbar-width:thin}
@@ -292,7 +301,10 @@ function boot(){var w=$('#frames');BR.forEach(function(b){var f=document.createE
   w.appendChild(f);F[b.id]={f:f,mb:null};});}
 function stPaint(){var n=BR.filter(function(b){return F[b.id]&&F[b.id].mb;}).length;$('#st').textContent=n===4?'삼성 · LG · 쿠쿠 · 코웨이 계산기 연결됨 · 모델을 고르면 가장 긴 기간 · 기본 케어로 담기고, 카드에서 바로 바꿀 수 있어요':'계산기 불러오는 중 ('+n+'/4)';}
 window.MXready=function(b){var x=F[b];if(!x)return;x.mb=x.f.contentWindow.MB;try{x.mb.load(ST[b]);}catch(e){console.error(e);}stPaint();snap(b);paint();if(UI.q)find();};
-function snap(b){var m=F[b]&&F[b].mb;if(!m)return;try{SN[b]=m.snap();ST[b]=JSON.parse(JSON.stringify(m.dump()));lsPut(SK,ST);}catch(e){console.error(e);}}
+/* 담은 품목 사진: 계산기 자료에 사진이 없으면 전체 품목 창에서 찾은 사진(삼성닷컴에서 받아 온 것 포함)으로 */
+var IMGM={};function imgFill(b,S){if(!S||!S.sub)return;S.sub.items.forEach(function(it){if(it.img){IMGM[b+'|'+it.code]=it.img;return;}var k=b+'|'+it.code,v=IMGM[k];
+  if(!v){var mb=F[b]&&F[b].mb;try{v=mb&&mb.img&&mb.img(it.code)||'';}catch(e){}}if(!v&&PK.all)PK.all.forEach(function(x){if(!v&&x.b===b&&x.code===it.code&&x.img)v=x.img;});if(v){it.img=v;IMGM[k]=v;}});}
+function snap(b){var m=F[b]&&F[b].mb;if(!m)return;try{SN[b]=m.snap();imgFill(b,SN[b]);ST[b]=JSON.parse(JSON.stringify(m.dump()));lsPut(SK,ST);}catch(e){console.error(e);}}
 var XCK={};function xLive(){var m=F.ss&&F.ss.mb,s=SN.ss;if(!m||!m.pic||!s||!s.sub)return;var L=s.sub.items.map(function(i){return i.code;}).filter(function(c,i,a){return !XCK[c]&&a.indexOf(c)===i;});if(!L.length)return;
   L.forEach(function(c){XCK[c]=1;});Promise.all(L.map(function(c){return m.pic(c).catch(function(){});})).then(function(){snap('ss');paint();});}
 function act(b,fn){var m=F[b]&&F[b].mb;if(!m){toast(BN[b].nm+' 계산기를 불러오는 중이에요');return;}var r;try{r=fn(m);}catch(e){console.error(e);toast('처리하지 못했어요');}snap(b);paint();return r;}
@@ -372,8 +384,10 @@ function card(g){var b=g.b,it=g.it,m=F[b]&&F[b].mb,opts=[];try{opts=m?m.opts(it.
     +'<div class="cd">'+esc(it.code)+'</div>'+(it.name&&it.name!==it.cat?'<div class="nm">'+esc(it.name)+'</div>':'')+xRow(b,it)+'</div>'
     +'<button class="del" type="button" data-del="'+esc(gid)+'" title="품목 삭제"><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button></div>';
   if(ys.length)h+='<div class="og"><div class="k">계약 기간</div><div class="ops">'+ys.map(function(y){var best=opts.filter(function(o){return o.y===y;}).filter(function(o){return o.care===cur.care;})[0]||opts.filter(function(o){return o.y===y;}).sort(function(a,c){return a.mon-c.mon;})[0];return '<button type="button" class="'+(y===cur.y?'on':'')+'" data-k="'+esc(best.k)+'">'+esc(y)+'</button>';}).join('')+'</div></div>';
-  if(cares.length>1)h+='<div class="og"><div class="k">케어 서비스</div><div class="ops">'+cares.map(function(o){return '<button type="button" class="'+(o.k===it.k?'on':'')+'" data-k="'+esc(o.k)+'">'+esc(o.care)+'<small class="tn">월 '+won(o.mon)+'</small></button>';}).join('')+'</div></div>';
-  if(it.pres&&it.pres.length>1)h+='<div class="og"><div class="k">선납</div><div class="ops">'+it.pres.map(function(p){return '<button type="button" class="'+(String(p[0])===String(it.pre)?'on':'')+'" data-pre="'+esc(p[0])+'">'+esc(String(p[1]).replace(/\s*\(.*\)$/,''))+'</button>';}).join('')+'</div></div>';
+  if(cares.length>2)h+='<div class="og"><div class="k">케어 서비스</div><select class="osel" data-ksel="1">'+cares.map(function(o){return '<option value="'+esc(o.k)+'"'+(o.k===it.k?' selected':'')+'>'+esc(o.care)+' · 월 '+won(o.mon)+'</option>';}).join('')+'</select></div>';
+  else if(cares.length>1)h+='<div class="og"><div class="k">케어 서비스</div><div class="ops">'+cares.map(function(o){return '<button type="button" class="'+(o.k===it.k?'on':'')+'" data-k="'+esc(o.k)+'">'+esc(o.care)+'<small class="tn">월 '+won(o.mon)+'</small></button>';}).join('')+'</div></div>';
+  if(it.pres&&it.pres.length>5)h+='<div class="og"><div class="k">선납</div><select class="osel" data-psel="1">'+it.pres.map(function(p){return '<option value="'+esc(p[0])+'"'+(String(p[0])===String(it.pre)?' selected':'')+'>'+esc(String(p[1]).replace(/\s*\(.*\)$/,''))+'</option>';}).join('')+'</select></div>';
+  else if(it.pres&&it.pres.length>1)h+='<div class="og"><div class="k">선납</div><div class="ops">'+it.pres.map(function(p){return '<button type="button" class="'+(String(p[0])===String(it.pre)?'on':'')+'" data-pre="'+esc(p[0])+'">'+esc(String(p[1]).replace(/\s*\(.*\)$/,''))+'</button>';}).join('')+'</div></div>';
   (it.ex||[]).forEach(function(e){h+='<div class="og"><div class="k">'+esc(e.lb)+'</div><div class="ops">'+e.o.map(function(o){return '<button type="button" class="'+(o[0]===e.v?'on':'')+'" data-ex="'+esc(e.k+'|'+o[0])+'">'+esc(o[1])+'</button>';}).join('')+'</div></div>';});
   h+='<div class="itf"><div><div class="k">월 구독료 '+(n>1?'(1대)':'')+'</div><div class="v tn">'+(it.mon>it.mon2?'<s>'+won(it.mon)+'</s>':'')+won(it.mon2)+'</div>'
     +'<div class="v2">'+esc(it.label)+(it.P?' · 선납금 '+won(it.P):'')+(it.after&&it.after!==it.mon2?' · 이후 월 '+won(it.after):'')+'</div></div>'
@@ -386,7 +400,9 @@ function paint(){var G=groups(),n=G.reduce(function(a,g){return a+g.ids.length;}
   var sv=sideHTML();$('#side').innerHTML=sv;if($('#ms').classList.contains('on'))$('#msb').innerHTML=sv;
   var T=tot();$('#mbN').textContent=T.n;$('#mbV').textContent=won(T.net);
   if(document.body.classList.contains('pv-on'))pvPaint();
-  $('#cmpN').textContent=(lsGet('saCmp')||[]).length;xLive();if(CF)cfPaint();}
+  $('#cmpN').textContent=(lsGet('saCmp')||[]).length;xLive();imgRetry();if(CF)cfPaint();}
+var IRT={};function imgRetry(){var need=[];BR.forEach(function(b){var S=SN[b.id];if(S&&S.sub)S.sub.items.forEach(function(i){var k=b.id+'|'+i.code;if(!i.img&&!IRT[k]){IRT[k]=1;if(need.indexOf(b.id)<0)need.push(b.id);}});});
+  if(need.length)setTimeout(function(){need.forEach(snap);paint();},2000);}
 function itemClick(e){var g=e.target.closest('[data-g]');if(!g)return;var p=g.dataset.g.split('|'),b=p[0],ids=p[1].split(',').map(Number),t;
   if((t=e.target.closest('[data-alt]'))){var ac=t.dataset.alt,nid=act(b,function(m){var o=m.opts(ac)[0];if(!o)return 0;var r=0;ids.forEach(function(){r=m.addSub(ac,o.k)||r;});if(r)ids.forEach(function(id){m.del(id);});return r;});
     if(nid){UI.flash=b+'|'+nid;paint();toast(ac+' 모델로 바꿨어요 · 기간 · 케어를 확인해 주세요');}else toast('바꾸지 못했어요');return;}
@@ -399,6 +415,9 @@ function itemClick(e){var g=e.target.closest('[data-g]');if(!g)return;var p=g.da
     var it=null;(SN[b].sub.items||[]).forEach(function(x){if(x.id===ids[0])it=x;});if(!it)return;
     act(b,function(m){var id=m.addSub(it.code,it.k);if(id&&it.pre!=null&&String(it.pre)!=='0')m.setPre(id,it.pre);if(id&&m.setEx)(it.ex||[]).forEach(function(e){m.setEx(id,e.k,e.v);});});}}
 $('#items').addEventListener('click',itemClick);$('#cfB').addEventListener('click',itemClick);
+function itemChange(e){var t=e.target,g=t.closest('[data-g]');if(!g||!t.matches('select.osel'))return;var p=g.dataset.g.split('|'),b=p[0],ids=p[1].split(',').map(Number),v=t.value;
+  if(t.dataset.ksel)act(b,function(m){ids.forEach(function(id){m.setOpt(id,v);});});else if(t.dataset.psel)act(b,function(m){ids.forEach(function(id){m.setPre(id,v);});});}
+$('#items').addEventListener('change',itemChange);$('#cfB').addEventListener('change',itemChange);
 /* ===== 담기 → 조건 고르기 창 (동욱 12/12): 먼저 1대를 계산기에 넣고, 창에서 기간 · 케어 · 선납 · 수량을 바꾸면 계산기 금액이 바로 보여요. 취소하면 빼요 ===== */
 var CF=null;
 function idsOf(b){var s=SN[b];return s&&s.sub?s.sub.items.map(function(i){return i.id;}):[];}
