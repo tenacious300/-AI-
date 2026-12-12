@@ -106,18 +106,33 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;ba
 .msh{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border-radius:24px 24px 0 0;border-bottom:1px solid var(--s200)}.msh i{width:40px;height:5px;border-radius:99px;background:var(--s300)}.msh b{font-size:15px}.msh button{width:32px;height:32px;border-radius:8px;color:var(--s500)}
 .msb{padding:16px;overflow-y:auto;display:grid;gap:16px}
 /* 고객 제시용 */
-.pv{display:none;max-width:900px;margin:24px auto;padding:0 16px 60px}
+.pv{display:none;max-width:1120px;margin:24px auto;padding:0 16px 60px}
 body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:block}
-.pvc{background:#fff;border:1px solid var(--s200);border-radius:24px;box-shadow:0 10px 30px rgba(15,23,42,.1);padding:40px}
-.pvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:20px;border-bottom:2px solid var(--s900)}
-.pvh .tg2{display:inline-block;padding:4px 10px;border-radius:8px;background:var(--s900);color:var(--sky);font-size:12px;font-weight:800;margin-bottom:8px}.pvh h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.6px}.pvh .r{text-align:right;font-size:12.5px;color:var(--s500)}.pvh .r b{color:var(--s700)}
-.pvt{width:100%;border-collapse:collapse;margin-top:24px;font-size:13.5px}.pvt th{background:var(--s50);border-top:1px solid var(--s200);border-bottom:1px solid var(--s200);font-size:12px;color:var(--s600);padding:10px 12px;text-align:left}.pvt th.r,.pvt td.r{text-align:right}.pvt th.c,.pvt td.c{text-align:center}
-.pvt td{padding:12px;border-bottom:1px solid var(--s100);vertical-align:top}.pvt td b{font-weight:800}.pvt td small{display:block;color:var(--s500);font-size:12px}
-.pvs{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;padding-top:24px;border-top:1px solid var(--s200);align-items:end}
-.pvb{background:var(--s50);border:1px solid #e2e8f0cc;border-radius:16px;padding:20px;display:grid;gap:8px;font-size:12.5px;color:var(--s600)}.pvb .t{font-size:14px;font-weight:800;color:var(--s900);margin-bottom:4px}.pvb div{display:flex;justify-content:space-between;gap:10px}.pvb b{color:var(--s900)}.pvb .g b{color:var(--em)}
-.pvf{text-align:right}.pvf small{display:block;font-size:13px;font-weight:700;color:var(--s500)}.pvf b{display:block;font-size:40px;font-weight:900;color:var(--s900);letter-spacing:-1px}.pvf em{font-style:normal;font-size:12.5px;color:var(--s500)}
-.pvn{margin-top:24px;font-size:11.5px;color:var(--s400);line-height:1.6}
-.pvbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.pvbar button{padding:9px 14px;border-radius:12px;font-weight:800;font-size:13px;border:1px solid var(--s200);background:#fff}.pvbar .dk{background:var(--s900);color:#fff;border-color:var(--s900)}
+.pvbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.pvbar>div{display:flex;gap:8px;align-items:center}.pvbar button{padding:9px 14px;border-radius:12px;font-weight:800;font-size:13px;border:1px solid var(--s200);background:#fff}.pvbar .dk{background:var(--s900);color:#fff;border-color:var(--s900)}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--s700);background:#fff;border:1px solid var(--s200);border-radius:12px;padding:7px 12px;cursor:pointer;user-select:none}.sw i{width:34px;height:20px;border-radius:99px;background:var(--s300);position:relative;transition:background .15s}.sw i::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:99px;background:#fff;transition:left .15s}.sw.on i{background:var(--s900)}.sw.on i::after{left:16px}
+/* 견적서 (동욱 12/12: 매장 '고객맞춤플래너' 종이처럼 · 왼쪽 혜택 · 오른쪽 제품 목록) */
+.qs{background:#fff;border:1px solid var(--s200);box-shadow:0 10px 30px rgba(15,23,42,.08);padding:28px 32px 32px;color:var(--s900)}
+.qsh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--s900)}
+.qsh .l{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;letter-spacing:-.4px}.qsh .l i{font-style:normal;width:1px;height:18px;background:var(--s300)}.qsh .l span{color:var(--s600);font-weight:700}
+.qsh .r{text-align:right;font-size:12px;color:var(--s500);line-height:1.5}
+.qsb{display:grid;grid-template-columns:330px 1fr;gap:28px;margin-top:20px}
+.qsl{background:var(--s50);border:1px solid var(--s200);padding:18px 18px 20px;align-self:start}
+.qsl h2{margin:0 0 12px;font-size:16.5px;line-height:1.4;font-weight:800;letter-spacing:-.3px}
+.qr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;padding:3px 0}.qr b{font-weight:700}.qr.s{padding-left:10px;color:var(--s600);font-size:12.5px}.qr.s::before{content:'·';margin-right:4px}.qr.s span{flex:1}
+.qr .rd{color:#dc2626}.qr .gy{color:var(--s400);text-decoration:line-through}
+.qbar{background:var(--s900);color:#fff;font-size:13px;font-weight:800;padding:6px 10px;margin:14px 0 10px}.qbar.t{background:#0f766e}
+.qbig{margin:10px 0 4px}.qbig small{display:block;font-size:12.5px;font-weight:700;color:var(--s600)}.qbig b{display:block;text-align:right;font-size:26px;font-weight:900;letter-spacing:-.6px}.qbig b em{font-style:normal;font-size:14px;font-weight:700;margin-left:2px}
+.qsr h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.ql{border-top:1px solid var(--s300)}
+.qi{display:grid;grid-template-columns:28px 56px 64px 1fr 150px;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--s200)}
+.qi .no{font-size:15px;font-weight:700;color:var(--s500);text-align:center}
+.qi .tg3{font-size:11.5px;font-weight:800;color:#fff;border-radius:4px;padding:3px 0;text-align:center}
+.qi .im{width:64px;height:56px;display:grid;place-items:center}.qi .im img{max-width:64px;max-height:56px;object-fit:contain}.qi .im .ic{color:var(--s300)}.qi .im .ic svg{width:34px;height:34px}
+.qi .cd{font-size:11.5px;color:var(--s500);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.qi .nm{font-size:14.5px;font-weight:700;margin-top:2px}.qi .op{font-size:12px;color:var(--s500);margin-top:2px}
+.qi .pr{text-align:right}.qi .pr s{display:block;font-size:12.5px;color:var(--s400)}.qi .pr small{display:block;font-size:11px;color:var(--s500);margin-top:2px}.qi .pr b{font-size:15.5px;font-weight:800}
+.qn{margin-top:14px;font-size:11.5px;color:var(--s500);line-height:1.65}
+.qst{margin-top:14px;font-size:12px;color:var(--s600);display:flex;justify-content:space-between;gap:10px}
+@media (max-width:860px){.qs{padding:18px}.qsb{grid-template-columns:1fr}.qi{grid-template-columns:24px 48px 1fr 110px}.qi .im{display:none}.qsh .l{font-size:16px}}
 /* 비교함 */
 .md{position:fixed;inset:0;z-index:60;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:16px}.md.on{display:flex}
 .mdc{background:#fff;border-radius:20px;width:min(1000px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
@@ -171,12 +186,13 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
   .mb{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--s900);color:#fff;border-top:1px solid var(--s800);box-shadow:0 -4px 20px rgba(0,0,0,.18);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
   .mbi{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:520px;margin:0 auto}.mbi small{display:block;font-size:11.5px;color:#94a3b8}.mbi small b{color:#fff}.mbi .v{font-size:19px;font-weight:800;color:var(--sky)}
   .mbi button{padding:11px 16px;border-radius:12px;background:#fff;color:var(--s900);font-weight:800;font-size:13.5px}
-  .pvc{padding:22px}.pvs{grid-template-columns:1fr}.pvf b{font-size:32px}
+
 }
-@media (max-width:640px){.items{grid-template-columns:1fr}.add{padding:16px}.srow{flex-direction:column}.go{justify-content:center}.cn{width:130px}.pvt th:nth-child(3),.pvt td:nth-child(3){display:none}}
+@media (max-width:640px){.items{grid-template-columns:1fr}.add{padding:16px}.srow{flex-direction:column}.go{justify-content:center}.cn{width:130px}}
 @media print{
   body{background:#fff}.hd,.main,.mb,.ms,.md,.pvbar,.testbar,#frames,.toast{display:none!important}
-  .pv{display:block!important;margin:0;padding:0;max-width:none}.pvc{box-shadow:none;border:0;padding:0}
+  .pv{display:block!important;margin:0;padding:0;max-width:none}.qs{box-shadow:none;border:0;padding:0}.qsl,.qbar,.qi .tg3{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}
+  .qsb{grid-template-columns:250px 1fr!important;gap:16px;margin-top:12px}.qsl{padding:12px}.qi{grid-template-columns:18px 40px 40px 1fr 104px!important;gap:8px;padding:7px 2px}.qi .im{display:grid!important;width:40px;height:36px}.qi .im img{max-width:40px;max-height:36px}.qi .im .ic svg{width:24px;height:24px}.qi .nm{font-size:12.5px}.qi .op,.qi .cd{font-size:10.5px}.qi .pr b{font-size:13px}.qi .pr s,.qi .pr small{font-size:10px}.qsh .l{font-size:17px!important}
 }
 </style>
 </head>
@@ -215,7 +231,7 @@ body.pv-on .main,body.pv-on .mb{display:none!important}body.pv-on .pv{display:bl
 <div class="mb"><div class="mbi"><div><small>총 <b class="tn" id="mbN">0</b>대 · 첫 달 월 납부 (카드 적용)</small><div class="v tn" id="mbV">0원</div></div><button type="button" id="mbOpen">견적 보기 ▴</button></div></div>
 <div class="ms" id="ms"><div class="msc"><div class="msh"><span style="width:32px"></span><i></i><button type="button" id="msX" aria-label="닫기">✕</button></div><div class="msb" id="msb"></div></div></div>
 
-<div class="pv" id="pv"><div class="pvbar"><button type="button" data-mode="0">← 상담 입력으로</button><button type="button" class="dk" id="pvPrint">인쇄 / PDF 저장</button></div><div class="pvc" id="pvc"></div></div>
+<div class="pv" id="pv"><div class="pvbar"><button type="button" data-mode="0">← 상담 입력으로</button><div><span class="sw" id="pvHide" role="switch" tabindex="0"><i></i>모델명 보이기</span><button type="button" class="dk" id="pvPrint">인쇄 / PDF 저장</button></div></div><div class="qs" id="pvc"></div></div>
 
 <div class="md" id="cmpMd"><div class="mdc"><div class="mdh"><h3>견적 비교함</h3><button type="button" id="cmpX" aria-label="닫기">✕</button></div><div class="mdb" id="cmpB"></div></div></div>
 <div class="pk" id="pk"><div class="pkc">
@@ -401,16 +417,39 @@ $('#mbOpen').onclick=function(){sheet(true);};$('#msX').onclick=function(){sheet
 function mode(on){document.body.classList.toggle('pv-on',!!on);$$('.mode button').forEach(function(x){x.classList.toggle('on',+x.dataset.mode===(on?1:0));});if(on)pvPaint();window.scrollTo(0,0);}
 $$('[data-mode]').forEach(function(x){if(!x.closest('#side'))x.addEventListener('click',function(){mode(+x.dataset.mode);});});
 function staff(){var m=lsGet('calcMe')||{};var br=m.br?String(m.br).replace(/^전자랜드\s*/,''):'';return '전자랜드'+(br?' '+br:'')+(m.name?' · 담당 '+m.name:'');}
-function pvPaint(){var T=tot(),d=new Date(),nm=$('#cName').value.trim(),G=groups();
-  var rows=G.map(function(g){var it=g.it;return '<tr><td>'+bd(g.b)+'</td><td><b>'+esc(it.code)+'</b>'+(it.name&&it.name!==it.cat?'<small>'+esc(it.name)+'</small>':'<small>'+esc(it.cat)+'</small>')+'</td><td class="c">'+esc(it.label)+(it.P?'<small>선납금 '+won(it.P)+'</small>':'')+'</td><td class="c tn">'+g.ids.length+'</td><td class="r tn"><b>월 '+won(it.mon2*g.ids.length)+'</b>'+(it.mon>it.mon2?'<small><s>'+won(it.mon*g.ids.length)+'</s></small>':'')+'</td></tr>';}).join('');
-  var dc=T.mon-T.first,card=T.first-T.net;
-  $('#pvc').innerHTML='<div class="pvh"><div><span class="tg2">가전구독 맞춤 제안서</span><h1>'+(nm?esc(nm)+' ':'')+'가전구독 견적서</h1></div><div class="r"><b>상담 일자 '+d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.</b><br>구독 품목 총 '+T.n+'대<br>'+esc(staff())+'</div></div>'
-    +'<table class="pvt"><thead><tr><th style="width:72px">브랜드</th><th>모델</th><th class="c">계약 기간 · 케어</th><th class="c" style="width:48px">수량</th><th class="r" style="width:130px">월 구독료</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:40px">담은 구독 품목이 없어요</td></tr>')+'</tbody></table>'
-    +'<div class="pvs"><div class="pvb"><div class="t">구독 혜택 요약</div><div><span>월 구독료 합계 (할인 전)</span><b class="tn">월 '+won(T.mon)+'</b></div><div class="g"><span>다품목 · 결합 · 선납 · 행사 할인</span><b class="tn">−'+won(Math.max(0,dc))+'</b></div><div class="g"><span>제휴카드 할인 (첫 달)</span><b class="tn">−'+won(card)+'</b></div>'
-      +T.perks.map(function(p){return '<div><span>'+BN[p[0]].nm+' '+esc(plain(p[1][0]))+'</span><b class="tn">'+(p[1][2]==='P'?'+'+num(p[1][1])+'P':won(p[1][1]))+'</b></div>';}).join('')
-      +(T.pre?'<div><span>선납금 (계약할 때 한 번)</span><b class="tn">'+won(T.pre)+'</b></div>':'')+'<div><span>평균 월 체감 (계약기간)</span><b class="tn">'+won(T.feelM)+'</b></div><div><span>계약기간 총액</span><b class="tn">'+won(T.feelT)+'</b></div></div>'
-    +'<div class="pvf"><small>첫 달 월 납부액 (제휴카드 적용)</small><b class="tn">월 '+won(T.net)+'</b><em>'+T.brands.map(function(x){return BN[x.b].nm+' '+won(x.u.net);}).join(' · ')+'</em></div></div>'
-    +'<div class="pvn">· 제휴카드 할인은 전월 카드 이용 실적을 채웠을 때 적용돼요. 할인 · 혜택은 브랜드별 정책 기준이며 브랜드끼리 합쳐서 계산하지 않아요.<br>· 금액은 '+d.getFullYear()+'년 '+(d.getMonth()+1)+'월 정책 기준이며, 계약 시점 정책에 따라 달라질 수 있어요.</div>';}
+var BCOL={ss:'#1428a0',lg:'#a50034',ck:'#d9381e',cw:'#0095da'};
+var SHOW=lsGet('saShow');if(SHOW==null)SHOW=true;/* 견적서 모델명 보이기 (끄면 앞 4자리만 · 제품명 대신 품목 — 타사 노출 방지와 같은 규칙) */
+function mcode(c){return SHOW?c:String(c).slice(0,4)+'******';}
+function swPaint(){$('#pvHide').classList.toggle('on',!!SHOW);$('#pvHide').setAttribute('aria-checked',SHOW?'true':'false');}
+function pvPaint(){var T=tot(),d=new Date(),nm=$('#cName').value.trim(),G=groups(),me=lsGet('calcMe')||{},br=me.br?String(me.br).replace(/^전자랜드\s*/,''):'';swPaint();
+  var nT=0;G.forEach(function(g){nT+=(g.it.mon||0)*(g.it.N||0)*g.ids.length;});
+  var dc=Math.max(0,T.mon-T.first),card=T.first-T.net,ben=Math.max(0,nT-T.feelT),ds=d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.';
+  var R=function(l,v,c){return '<div class="qr'+(c||'')+'"><span>'+l+'</span><b class="tn">'+v+'</b></div>';};
+  var left='<div class="qsl"><h2>'+(nm?esc(nm)+'께':'고객님께')+' 전자랜드가 드리는<br>구독 혜택 내역입니다.</h2>'
+    +R('상담 매니저',esc(me.name||'-'))+R('상담 일자',ds)
+    +'<div class="qbar">가전구독 혜택 (월)</div>'
+    +R('정상 구독료 (월 · '+T.n+'대)',won(T.mon))
+    +'<div class="qr"><span><b>할인 내역</b></span><b class="tn rd">−'+won(dc+card)+'</b></div>'
+    +R('다품목 · 결합 · 선납 · 행사','−'+won(dc),' s')+R('제휴카드 (첫 달)','−'+won(card),' s')
+    +'<div class="qbig"><small>할인이 적용된 첫 달 월 납부액입니다.</small><b class="tn">'+num(T.net)+'<em>원</em></b></div>'
+    +'<div class="qbar t">계약기간 혜택</div>'
+    +R('정상 구독료 총액',won(nT))
+    +'<div class="qr"><span><b>총 구독료 혜택</b></span><b class="tn rd">−'+won(ben)+'</b></div>'
+    +R('할인 · 제휴카드 · 포인트 반영','',' s')
+    +T.perks.map(function(p){return R(esc(BN[p[0]].nm+' '+plain(p[1][0])),p[1][2]==='P'?num(p[1][1])+'P':won(p[1][1]),' s');}).join('')
+    +R('선납 금액',won(T.pre))
+    +'<div class="qbig"><small>카드 · 포인트까지 반영한 실부담 총액입니다.</small><b class="tn">'+num(T.feelT)+'<em>원</em></b></div>'
+    +R('평균 월 부담',won(T.feelM))+'</div>';
+  var k=0,rows=G.map(function(g){var it=g.it,n=g.ids.length,b=g.b;k++;
+    return '<div class="qi"><span class="no tn">'+k+'</span><span class="tg3" style="background:'+BCOL[b]+'">'+BN[b].nm+'</span><span class="im">'+thumb(it.img,it.cat)+'</span>'
+      +'<div style="min-width:0"><div class="cd">'+esc(mcode(it.code))+'</div><div class="nm">'+esc(SHOW&&it.name&&it.name!==it.cat?it.name:it.cat)+(n>1?' × '+n:'')+'</div><div class="op">'+esc(it.label)+(it.P?' · 선납금 '+won(it.P*n):'')+'</div></div>'
+      +'<div class="pr">'+(it.mon>it.mon2?'<s class="tn">월 '+num(it.mon*n)+'</s>':'')+'<small>고객 혜택가 (월)</small><b class="tn">'+won(it.mon2*n)+'</b></div></div>';}).join('');
+  $('#pvc').innerHTML='<div class="qsh"><div class="l">전자랜드<i></i><span>가전구독</span><i></i><span>고객맞춤 견적서</span></div><div class="r">'+esc('전자랜드'+(br?' '+br:''))+'<br>'+ds+'</div></div>'
+    +'<div class="qsb">'+left+'<div class="qsr"><h3>선택하신 제품 목록</h3><div class="ql">'+(rows||'<div class="qn" style="padding:30px 0;text-align:center">담은 구독 품목이 없어요</div>')+'</div>'
+    +'<div class="qst"><span>브랜드별 첫 달 월 납부 (카드 적용)</span><b class="tn">'+T.brands.map(function(x){return BN[x.b].nm+' '+won(x.u.net);}).join(' · ')+'</b></div>'
+    +'<div class="qn">· 고객 혜택가는 다품목 · 결합 · 선납 · 행사 할인이 들어간 월 구독료예요. 제휴카드 할인은 전월 카드 이용 실적을 채웠을 때 따로 빠져요.<br>· 할인 · 혜택은 브랜드별 정책 기준이며 브랜드끼리 합쳐서 계산하지 않아요. 금액은 '+d.getFullYear()+'년 '+(d.getMonth()+1)+'월 정책 기준이며 계약 시점에 따라 달라질 수 있어요.</div></div></div>';}
+$('#pvHide').onclick=function(){SHOW=!SHOW;lsPut('saShow',SHOW);pvPaint();};
+$('#pvHide').onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();this.click();}};
 $('#printBtn').onclick=function(){if(!tot().n){toast('담은 품목이 없어요');return;}mode(1);setTimeout(function(){window.print();},80);};
 $('#pvPrint').onclick=function(){window.print();};
 $('#cName').value=lsGet('saName')||'';$('#cName').addEventListener('input',function(){lsPut('saName',this.value);});
